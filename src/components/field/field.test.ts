@@ -11,7 +11,7 @@ describe('shadcn-field', () => {
     expect(await accessibleNames(page, 'textbox')).toEqual(['Email']);
   });
 
-  test.fails('a shadcn-label pointing at the input names it', async () => {
+  test('a shadcn-label pointing at the input names it', async () => {
     const page = await mount(`
       <shadcn-field>
         <shadcn-label for="email">Email</shadcn-label>

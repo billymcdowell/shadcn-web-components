@@ -17,7 +17,7 @@ describe('shadcn-dialog', () => {
     expect(await accessibleNames(page, 'dialog')).toEqual(['Edit profile']);
   });
 
-  test.fails('closing it returns focus to the button that opened it', async () => {
+  test('closing it returns focus to the button that opened it', async () => {
     const page = await mount(`
       <shadcn-dialog>
         <shadcn-dialog-trigger><shadcn-button>Open</shadcn-button></shadcn-dialog-trigger>
