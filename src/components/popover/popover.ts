@@ -1,8 +1,8 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { ContextProviderController, ContextConsumerController, createContext } from '../../context';
-import { PositioningController } from '../../controllers/positioning-controller';
-import { StateSyncController } from '../../controllers/state-sync-controller';
+import { ContextProviderController, ContextConsumerController, createContext } from '../../context/index.js';
+import { PositioningController } from '../../controllers/positioning-controller.js';
+import { StateSyncController } from '../../controllers/state-sync-controller.js';
 import { tokensBase, tokensMotion } from '../../styles/index.js';
 
 /**

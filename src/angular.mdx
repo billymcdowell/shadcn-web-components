@@ -51,7 +51,7 @@ file before the application's stylesheet in `angular.json`:
         "build": {
           "options": {
             "styles": [
-              "node_modules/@billy_mcdowell/shadcn-web-components/src/styles/tokens.css",
+              "node_modules/@billy_mcdowell/shadcn-web-components/dist/styles/tokens.css",
               "src/styles.css"
             ]
           }
@@ -62,7 +62,7 @@ file before the application's stylesheet in `angular.json`:
 }
 ```
 
-The package reset is optional. Add `src/styles/reset.css` before `src/styles.css`
+The package reset is optional. Add `node_modules/@billy_mcdowell/shadcn-web-components/dist/styles/reset.css` before `src/styles.css`
 only when it does not conflict with the application's existing reset. The
 `/styles` package export contains Lit helpers and is not a global stylesheet.
 

@@ -8,7 +8,7 @@
 - Register one family: `import '@billy_mcdowell/shadcn-web-components/button';`
 - Register everything: `import '@billy_mcdowell/shadcn-web-components';`
 - Elements use the `shadcn-` prefix and work in plain HTML, Lit, React, Vue, Svelte, and other environments that support custom elements.
-- Load `src/styles/tokens.css` once for the default design tokens. `src/styles/reset.css` is optional. The `/styles` JavaScript export contains Lit CSS helpers; it does not install the global token stylesheet.
+- Load `@billy_mcdowell/shadcn-web-components/styles/tokens.css` once for the default design tokens (on a CDN, the file under `dist/styles/`). `styles/reset.css` is optional. The `/styles` JavaScript export contains Lit CSS helpers; it does not install the global token stylesheet.
 - Boolean attributes are true when present. Omit `disabled`, `open`, `required`, and similar attributes for false; never write `disabled="false"`.
 - Use DOM properties for live values, DOM events for changes, slots for composition, and CSS custom properties for supported theming. Do not reach into component shadow roots.
 

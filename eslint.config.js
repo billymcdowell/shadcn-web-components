@@ -1,0 +1,60 @@
+import babelParser from '@babel/eslint-parser';
+import js from '@eslint/js';
+import lit from 'eslint-plugin-lit';
+import litA11y from 'eslint-plugin-lit-a11y';
+import globals from 'globals';
+
+// Published files must name the file they import, or Node-style type resolution fails.
+const extensionlessPath = '/^\\.\\.?(?=\\/|$)(?!.*\\.(js|mjs|css|json|html|md)(\\?\\w+)?$)/';
+const noExtensionlessImports = [
+  'ImportDeclaration',
+  'ExportNamedDeclaration',
+  'ExportAllDeclaration',
+  'ImportExpression',
+  'TSImportType',
+].map((node) => ({
+  selector: `${node} > Literal[value=${extensionlessPath}]`,
+  message: 'Give relative imports their file extension (.js).',
+}));
+
+export default [
+  { ignores: ['dist/', 'storybook-static/', 'coverage/', 'node_modules/'] },
+  js.configs.recommended,
+  {
+    files: ['**/*.ts'],
+    languageOptions: {
+      parser: babelParser,
+      parserOptions: {
+        requireConfigFile: false,
+        babelOptions: {
+          babelrc: false,
+          configFile: false,
+          parserOpts: { plugins: ['typescript', 'decorators'] },
+        },
+      },
+      globals: globals.browser,
+    },
+    rules: {
+      // The compiler checks these with type information; the parser here has none.
+      'no-undef': 'off',
+      'no-unused-vars': 'off',
+      'no-redeclare': 'off',
+      'no-useless-assignment': 'off',
+      'no-restricted-syntax': [
+        'error',
+        ...noExtensionlessImports,
+        { selector: 'TSAnyKeyword', message: 'Do not use any.' },
+      ],
+    },
+  },
+  { ...lit.configs['flat/recommended'], files: ['src/**/*.ts'] },
+  { ...litA11y.configs.recommended, files: ['src/**/*.ts'] },
+  {
+    files: ['scripts/**/*.mjs', '*.{js,mjs}'],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    files: ['scripts/size-limit/*.mjs'],
+    languageOptions: { globals: globals.browser },
+  },
+];

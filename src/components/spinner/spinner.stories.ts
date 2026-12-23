@@ -29,7 +29,7 @@ export const Default: Story = {
     args: {
         size: 'default',
     },
-    render: (args: any) => html`
+    render: (args) => html`
     <div style="padding: 1rem; background: var(--background);">
       <shadcn-spinner size=${args.size}></shadcn-spinner>
     </div>

@@ -47,7 +47,7 @@ import '@billy_mcdowell/shadcn-web-components';
 Load default tokens at application level. Pin the URL to the installed package version for production reproducibility:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@<version>/src/styles/tokens.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@<version>/dist/styles/tokens.css">
 ```
 
 Treat `reset.css` as optional. The `/styles` export is JavaScript containing Lit `CSSResult` helpers; never use it as a browser stylesheet.

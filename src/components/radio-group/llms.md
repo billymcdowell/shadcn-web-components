@@ -3,7 +3,7 @@
 > A form control for choosing exactly one option from a visible set.
 
 - **Package:** `@billy_mcdowell/shadcn-web-components/radio-group`
-- **Elements:** `<shadcn-radio>`, `<shadcn-radio-group>`
+- **Elements:** `<shadcn-radio-group>`, `<shadcn-radio>`
 - **Source:** [radio-group.ts](./radio-group.ts)
 - **Stories:** [radio-group.stories.ts](./radio-group.stories.ts)
 
@@ -52,36 +52,6 @@ Use visible labels for interactive controls, preserve logical DOM order, and do 
 
 ## Public API
 
-### `<shadcn-radio>`
-
-A radio button component for use within a radio group.
-
-**Attributes**
-
-| Attribute | Type | Default | Purpose |
-| --- | --- | --- | --- |
-| `checked` | `boolean` | `false` | Whether the radio is checked |
-| `disabled` | `boolean` | `false` | Whether the radio is disabled |
-| `required` | `boolean` | `false` | Whether the radio is required |
-| `name` | `string` | `''` | Name attribute (should match other radios in group) |
-| `value` | `string` | `''` | Value attribute |
-
-**Events**
-
-| Event | Type | When |
-| --- | --- | --- |
-| `radio-change` | `CustomEvent` | Fired when this radio is selected |
-
-**Slots**
-
-| Slot | Purpose |
-| --- | --- |
-| `default` | Radio label content |
-
-**CSS custom properties**
-
-_None._
-
 ### `<shadcn-radio-group>`
 
 A radio group component for managing a set of radio buttons.
@@ -107,6 +77,36 @@ A radio group component for managing a set of radio buttons.
 | Slot | Purpose |
 | --- | --- |
 | `default` | Radio buttons |
+
+**CSS custom properties**
+
+_None._
+
+### `<shadcn-radio>`
+
+A radio button component for use within a radio group.
+
+**Attributes**
+
+| Attribute | Type | Default | Purpose |
+| --- | --- | --- | --- |
+| `checked` | `boolean` | `false` | Whether the radio is checked |
+| `disabled` | `boolean` | `false` | Whether the radio is disabled |
+| `required` | `boolean` | `false` | Whether the radio is required |
+| `name` | `string` | `''` | Name attribute (should match other radios in group) |
+| `value` | `string` | `''` | Value attribute |
+
+**Events**
+
+| Event | Type | When |
+| --- | --- | --- |
+| `radio-change` | `CustomEvent` | Fired when this radio is selected |
+
+**Slots**
+
+| Slot | Purpose |
+| --- | --- |
+| `default` | Radio label content |
 
 **CSS custom properties**
 

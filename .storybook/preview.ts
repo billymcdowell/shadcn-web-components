@@ -1,5 +1,4 @@
 import type { Preview } from '@storybook/web-components-vite';
-import { setCustomElementsManifest } from '@storybook/web-components-vite';
 
 // Import design tokens
 import '../src/styles/tokens.css';

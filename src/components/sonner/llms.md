@@ -59,14 +59,14 @@ When there is no build step, provide an import map for Lit before importing the 
 ```html
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/src/styles/tokens.css"
+  href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/tokens.css"
 >
 
 <script type="importmap">
 {
   "imports": {
-    "lit": "https://esm.sh/lit@3.2.1",
-    "lit/decorators.js": "https://esm.sh/lit@3.2.1/decorators.js"
+    "lit": "https://esm.sh/lit@3.3.3",
+    "lit/decorators.js": "https://esm.sh/lit@3.3.3/decorators.js"
   }
 }
 </script>

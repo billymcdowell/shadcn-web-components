@@ -3,7 +3,7 @@
 > A vertically stacked set of expandable sections.
 
 - **Package:** `@billy_mcdowell/shadcn-web-components/accordion`
-- **Elements:** `<shadcn-accordion-item>`, `<shadcn-accordion>`
+- **Elements:** `<shadcn-accordion>`, `<shadcn-accordion-item>`
 - **Source:** [accordion.ts](./accordion.ts)
 - **Stories:** [accordion.stories.ts](./accordion.stories.ts)
 
@@ -54,34 +54,6 @@ Use visible labels for interactive controls, preserve logical DOM order, and do 
 
 ## Public API
 
-### `<shadcn-accordion-item>`
-
-An accordion item component.
-
-**Attributes**
-
-| Attribute | Type | Default | Purpose |
-| --- | --- | --- | --- |
-| `open` | `boolean` | `false` | No description provided. |
-| `value` | `string` | `''` | No description provided. |
-
-**Events**
-
-| Event | Type | When |
-| --- | --- | --- |
-| `accordion-item-toggle` | `CustomEvent` | Emitted by this element. |
-
-**Slots**
-
-| Slot | Purpose |
-| --- | --- |
-| `default` | Accordion content |
-| `trigger` | Trigger button content |
-
-**CSS custom properties**
-
-_None._
-
 ### `<shadcn-accordion>`
 
 Container for accordion items.
@@ -105,6 +77,34 @@ Container for accordion items.
 | Slot | Purpose |
 | --- | --- |
 | `default` | Accordion items |
+
+**CSS custom properties**
+
+_None._
+
+### `<shadcn-accordion-item>`
+
+An accordion item component.
+
+**Attributes**
+
+| Attribute | Type | Default | Purpose |
+| --- | --- | --- | --- |
+| `open` | `boolean` | `false` | No description provided. |
+| `value` | `string` | `''` | No description provided. |
+
+**Events**
+
+| Event | Type | When |
+| --- | --- | --- |
+| `accordion-item-toggle` | `CustomEvent` | Emitted by this element. |
+
+**Slots**
+
+| Slot | Purpose |
+| --- | --- |
+| `default` | Accordion content |
+| `trigger` | Trigger button content |
 
 **CSS custom properties**
 

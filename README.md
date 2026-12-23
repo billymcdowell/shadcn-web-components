@@ -80,13 +80,13 @@ map and the exact published module:
 <script type="importmap">
   {
     "imports": {
-      "lit": "https://esm.sh/lit@3.2.1",
-      "lit/decorators.js": "https://esm.sh/lit@3.2.1/decorators.js",
-      "@floating-ui/dom": "https://esm.sh/@floating-ui/dom@1.7.4",
-      "focus-trap": "https://esm.sh/focus-trap@7.8.0",
+      "lit": "https://esm.sh/lit@3.3.3",
+      "lit/decorators.js": "https://esm.sh/lit@3.3.3/decorators.js",
+      "@floating-ui/dom": "https://esm.sh/@floating-ui/dom@1.8.1",
+      "focus-trap": "https://esm.sh/focus-trap@8.2.6",
       "@lit/context": "https://esm.sh/@lit/context@1.1.6",
-      "chart.js": "https://esm.sh/chart.js@4.5.1",
-      "chart.js/": "https://esm.sh/chart.js@4.5.1/"
+      "chart.js": "https://esm.sh/chart.js@4.6.3",
+      "chart.js/": "https://esm.sh/chart.js@4.6.3/"
     }
   }
 </script>
@@ -295,8 +295,8 @@ Each component exposes CSS custom properties for theming. See the component docu
 
 ### Prerequisites
 
-- Node.js 18+
-- npm or pnpm
+- Node.js 24, as used in CI
+- npm
 
 ### Setup
 
@@ -315,6 +315,9 @@ npm run type-check
 
 # Generate component manifest
 npm run analyze
+
+# Run everything CI runs
+npm run check
 ```
 
 ### Project Structure
