@@ -1,4 +1,3 @@
-import type { PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { FormElement } from './form-element.js';
 import { isSubmitAttempt, watchSubmitAttempts } from './submit-attempt.js';
@@ -84,11 +83,6 @@ export abstract class FormControl extends FormElement {
     root.addEventListener('change', this._onChange);
     root.addEventListener('focusout', this._onFocusOut);
     return root;
-  }
-
-  protected override willUpdate(changed: PropertyValues): void {
-    super.willUpdate(changed);
-    this._setFormValue();
   }
 
   protected override afterRender(): void {

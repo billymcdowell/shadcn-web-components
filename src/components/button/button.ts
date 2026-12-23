@@ -205,6 +205,7 @@ export class Button extends FormElement {
       --_icon-padding: var(--spacing-1-5);
       gap: var(--spacing-1);
       font-size: 0.8rem;
+      line-height: 1.5;
     }
 
     .size-lg,

@@ -624,6 +624,19 @@ describe('shadcn-input attributes', () => {
     expect(offered()).toEqual(['Apple', 'Pear']);
   });
 
+  test('keeps what was set before it was in the page', async () => {
+    const page = await mount('<form></form>');
+    const input = document.createElement('shadcn-input');
+    input.name = 'early';
+    input.value = 'bird';
+
+    get(page, 'form').append(input);
+
+    expect(data(page)).toEqual([['early', 'bird']]);
+    await settle();
+    expect(part<HTMLInputElement>(input, 'input').value).toBe('bird');
+  });
+
   test('a value set as the type changes is kept', async () => {
     const page = await mount('<shadcn-input type="number" value="1"></shadcn-input>');
 

@@ -94,7 +94,7 @@ export class Input extends FormControl {
       height: var(--spacing-6);
       padding: 0;
       margin-block: 0;
-      margin-inline: 0 var(--spacing-2);
+      margin-inline: 0 var(--spacing-1);
       font-family: inherit;
       font-size: var(--font-size-sm);
       font-weight: var(--font-medium);
@@ -286,13 +286,15 @@ export class Input extends FormControl {
   }
 
   protected override userInput(): void {
-    this._emit('input-change', { value: this.value });
+    const detail = { value: this.value };
+    this.dispatchEvent(new CustomEvent('input-change', { bubbles: true, composed: true, detail }));
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this._stopWatchingList = observeRoot(this, () => {
-      if (this.list) this._copyList();
+    this._stopWatchingList = observeRoot(this, ({ ids, touched }) => {
+      const source = this.list ? this._listSource() : null;
+      if (this.list && (ids || (source && touched.has(source)))) this._copyList();
     });
   }
 
@@ -338,10 +340,14 @@ export class Input extends FormControl {
   private _copyList(): void {
     const copy = this.renderRoot.querySelector('datalist');
     if (!copy || !this.list) return;
-    const root = this.getRootNode() as Document | ShadowRoot;
-    const source = root.getElementById?.(this.list);
+    const source = this._listSource();
     const options = source instanceof HTMLDataListElement ? [...source.options] : [];
     copy.replaceChildren(...options.map((option) => option.cloneNode(true)));
+  }
+
+  private _listSource(): HTMLElement | null {
+    const root = this.getRootNode() as Document | ShadowRoot;
+    return root.getElementById?.(this.list!) ?? null;
   }
 
   private _handleKeydown(event: KeyboardEvent): void {
@@ -353,15 +359,13 @@ export class Input extends FormControl {
   }
 
   private _handleFocus(originalEvent: FocusEvent): void {
-    this._emit('input-focus', { originalEvent });
+    const detail = { originalEvent };
+    this.dispatchEvent(new CustomEvent('input-focus', { bubbles: true, composed: true, detail }));
   }
 
   private _handleBlur(originalEvent: FocusEvent): void {
-    this._emit('input-blur', { originalEvent });
-  }
-
-  private _emit(type: string, detail: object): void {
-    this.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true, detail }));
+    const detail = { originalEvent };
+    this.dispatchEvent(new CustomEvent('input-blur', { bubbles: true, composed: true, detail }));
   }
 }
 

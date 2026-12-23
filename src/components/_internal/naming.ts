@@ -12,7 +12,7 @@
  * `aria-labelledby`, then `aria-label`, then `labelledBy`, then the `<label>` and
  * `shadcn-label` elements that name the host. Descriptions come from
  * `aria-describedby`, then `aria-description`, then `describedBy`. A `title` is
- * copied as it is.
+ * copied as it is, and `aria-controls` is pointed at the same elements.
  *
  * Form controls get this from `FormElement` and need not add it.
  */
@@ -32,7 +32,35 @@ export interface NamingOptions {
 type ReferenceProperty = 'ariaLabelledByElements' | 'ariaDescribedByElements' | 'ariaControlsElements';
 type Referencing = Element & Partial<Record<ReferenceProperty, readonly Element[] | null>>;
 
-type RootListener = (records: MutationRecord[]) => void;
+/** What a batch of mutations did, worked out once for everyone watching the tree. */
+export interface Changes {
+  /** The nodes something changed in, and all their ancestors. */
+  touched: ReadonlySet<Node>;
+  /** A label came or went, or points somewhere else. */
+  labels: boolean;
+  /** An element with an `id` came or went, or an `id` changed. */
+  ids: boolean;
+}
+
+function summarize(records: MutationRecord[]): Changes {
+  const touched = new Set<Node>();
+  let labels = false;
+  let ids = false;
+  const label = 'label, shadcn-label';
+  for (const record of records) {
+    for (let node: Node | null = record.target; node && !touched.has(node); node = node.parentNode) touched.add(node);
+    if (record.attributeName === 'for') labels = true;
+    if (record.attributeName === 'id') labels = ids = true;
+    for (const node of [...record.addedNodes, ...record.removedNodes]) {
+      if (!(node instanceof Element)) continue;
+      labels ||= node.matches(label) || node.querySelector(label) !== null;
+      ids ||= node.id !== '' || node.querySelector('[id]') !== null;
+    }
+  }
+  return { touched, labels, ids };
+}
+
+type RootListener = (changes: Changes) => void;
 
 const roots = new WeakMap<Node, { observer: MutationObserver; listeners: Set<RootListener> }>();
 
@@ -42,7 +70,10 @@ export function observeRoot(node: Node, listener: RootListener): () => void {
   let watched = roots.get(root);
   if (!watched) {
     const listeners = new Set<RootListener>();
-    const observer = new MutationObserver((records) => listeners.forEach((each) => each(records)));
+    const observer = new MutationObserver((records) => {
+      const changes = summarize(records);
+      listeners.forEach((each) => each(changes));
+    });
     observer.observe(root, {
       subtree: true,
       childList: true,
@@ -123,8 +154,8 @@ function unrefer(target: Element, property: ReferenceProperty): void {
   if (references.get(target)?.delete(property)) (target as Referencing)[property] = null;
 }
 
-/** Copies a reference attribute of the host onto the control, for example `aria-controls`. */
-export function mirrorReference(host: Element, target: Element, attribute: string, property: ReferenceProperty): void {
+/** Copies a reference attribute of the host onto the target. */
+function mirrorReference(host: Element, target: Element, attribute: string, property: ReferenceProperty): void {
   const elements = referenced(host, attribute, property);
   if (elements.length && refer(target, property, elements)) {
     let own = references.get(target);
@@ -174,8 +205,8 @@ export class NamingController implements ReactiveController {
 
   hostConnected(): void {
     this.stop?.();
-    this.stop = observeRoot(this.host, (records) => {
-      if (records.some((record) => this.concerns(record))) this.update();
+    this.stop = observeRoot(this.host, (changes) => {
+      if (this.concerns(changes)) this.update();
     });
     // A moved element does not render again, but may have other labels now.
     void this.host.updateComplete.then(() => this.update());
@@ -189,13 +220,13 @@ export class NamingController implements ReactiveController {
     this.update();
   }
 
-  private concerns(record: MutationRecord): boolean {
-    if (record.attributeName === 'id' || record.attributeName === 'for') return true;
-    if (this.host.contains(record.target) || this.sources.some((source) => source.contains(record.target))) return true;
-    const naming = 'label, shadcn-label, [id]';
-    return [...record.addedNodes, ...record.removedNodes].some(
-      (node) => node instanceof Element && (node.matches(naming) || node.querySelector(naming) !== null),
-    );
+  private concerns({ touched, labels, ids }: Changes): boolean {
+    const { host } = this;
+    // A label finds an element by its id; the ARIA attributes find theirs by id.
+    if (labels && host.id) return true;
+    const refers = ['aria-labelledby', 'aria-describedby', 'aria-controls'].some((name) => host.hasAttribute(name));
+    if (ids && refers) return true;
+    return touched.has(host) || this.sources.some((source) => touched.has(source));
   }
 
   /** Names the target again. Only needed after a change nothing on the page shows. */
@@ -218,6 +249,7 @@ export class NamingController implements ReactiveController {
     this.apply(target, 'ariaLabelledByElements', 'aria-label', names, label);
     this.apply(target, 'ariaDescribedByElements', 'aria-description', descriptions, description);
     mirrorAttribute(target, 'title', host.getAttribute('title'));
+    mirrorReference(host, target, 'aria-controls', 'ariaControlsElements');
   }
 
   private apply(

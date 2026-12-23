@@ -83,6 +83,20 @@ describe.each([
     expect(await named(page, 'textbox')).toEqual([['', '']]);
   });
 
+  test('finds a description added later, and drops one removed', async () => {
+    arrange();
+    const page = await mount('<shadcn-input aria-label="P" aria-describedby="late"></shadcn-input>');
+    expect(await named(page, 'textbox')).toEqual([['P', '']]);
+
+    page.insertAdjacentHTML('beforeend', '<p id="late">Added later</p>');
+    await settle();
+    expect(await named(page, 'textbox')).toEqual([['P', 'Added later']]);
+
+    get(page, 'p').remove();
+    await settle();
+    expect(await named(page, 'textbox')).toEqual([['P', '']]);
+  });
+
   test('what the page says wins over the component’s own parts', async () => {
     arrange();
     const page = await mount(

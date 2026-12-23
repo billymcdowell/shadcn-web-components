@@ -1,6 +1,6 @@
 import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { mirrorAttribute, mirrorReference, NamingController } from './naming.js';
+import { mirrorAttribute, NamingController } from './naming.js';
 
 /**
  * A custom element that stands in a form for the real control in its shadow
@@ -18,10 +18,12 @@ export abstract class FormElement extends LitElement {
 
   static override shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
-  /** Host attributes copied onto the control as they are. Add to this list, do not replace it. */
+  /**
+   * Host attributes copied onto the control as they are. Add to this list, do not
+   * replace it. Names, descriptions, `title` and `aria-controls` are handled apart.
+   */
   static forwardedAttributes: readonly string[] = [
     'aria-busy',
-    'aria-controls',
     'aria-current',
     'aria-disabled',
     'aria-expanded',
@@ -33,7 +35,7 @@ export abstract class FormElement extends LitElement {
   ];
 
   static override get observedAttributes(): string[] {
-    return [...super.observedAttributes, ...this.forwardedAttributes];
+    return [...super.observedAttributes, ...this.forwardedAttributes, 'aria-controls'];
   }
 
   protected readonly internals: ElementInternals;
@@ -100,7 +102,8 @@ export abstract class FormElement extends LitElement {
 
   attributeChangedCallback(name: string, old: string | null, value: string | null): void {
     super.attributeChangedCallback(name, old, value);
-    if ((this.constructor as typeof FormElement).forwardedAttributes.includes(name)) this.requestUpdate();
+    const forwarded = (this.constructor as typeof FormElement).forwardedAttributes;
+    if (forwarded.includes(name) || name === 'aria-controls') this.requestUpdate();
   }
 
   /** Runs after every render, whatever a subclass does in `updated()`. */
@@ -112,8 +115,7 @@ export abstract class FormElement extends LitElement {
     const control = this.control;
     if (!control) return;
     for (const name of (this.constructor as typeof FormElement).forwardedAttributes) {
-      if (name === 'aria-controls') mirrorReference(this, control, name, 'ariaControlsElements');
-      else mirrorAttribute(control, name, this.getAttribute(name));
+      mirrorAttribute(control, name, this.getAttribute(name));
     }
   }
 

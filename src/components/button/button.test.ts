@@ -257,6 +257,18 @@ describe('shadcn-button accessibility', () => {
     expect(control.hasAttribute('aria-controls')).toBe(false);
   });
 
+  test('aria-controls finds an element added later', async () => {
+    const page = await mount('<shadcn-button aria-controls="later">Show</shadcn-button>');
+    const control = inner(page) as HTMLButtonElement & { ariaControlsElements?: Element[] | null };
+
+    page.insertAdjacentHTML('beforeend', '<div id="later">Panel</div>');
+    await settle();
+
+    if ('ariaControlsElements' in Element.prototype) {
+      expect(control.ariaControlsElements).toEqual([get(page, '#later')]);
+    }
+  });
+
   test('is one tab stop, focusable from the element', async () => {
     const page = await mount(
       `<input id="first"><shadcn-button>One</shadcn-button><shadcn-button disabled>Two</shadcn-button>
