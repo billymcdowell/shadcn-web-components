@@ -1,0 +1,29 @@
+/**
+ * The focus and invalid looks, as declarations to interpolate inside the rule
+ * that selects the state:
+ *
+ *     css`input:focus-visible { ${focusStyle} }
+ *         input[aria-invalid='true'] { ${invalidStyle} }`
+ *
+ * Both colour the border, so the element needs one, transparent if it has no
+ * visible border. An element can be both: write the invalid rule after the
+ * focus rule, with at least the same specificity.
+ */
+import { css } from 'lit';
+
+export const focusStyle = css`
+  /* Forced colours drop box shadows but paint this outline. */
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+`;
+
+export const invalidStyle = css`
+  border-color: light-dark(var(--destructive), color-mix(in oklab, var(--destructive) 50%, transparent));
+  box-shadow: 0 0 0 3px
+    light-dark(
+      color-mix(in oklab, var(--destructive) 20%, transparent),
+      color-mix(in oklab, var(--destructive) 40%, transparent)
+    );
+`;
