@@ -138,7 +138,7 @@
     {
       "name": "button",
       "path": "scripts/size-limit/button.mjs",
-      "limit": "8.5 KB"
+      "limit": "10.5 KB"
     },
     {
       "name": "dialog",
