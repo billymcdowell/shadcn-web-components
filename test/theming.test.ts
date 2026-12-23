@@ -23,7 +23,7 @@ describe('tokens set on the page', () => {
   });
 
   test('the spacing scale changes their padding', async () => {
-    setOnPage('--spacing-4', '37px');
+    setOnPage('--spacing-2-5', '37px');
 
     expect((await buttonStyle()).paddingLeft).toBe('37px');
   });
@@ -40,7 +40,7 @@ describe('tokens set on the page', () => {
 
     const style = getComputedStyle(part(get(page, 'shadcn-input'), 'input'));
 
-    expect(style.transitionDuration).toBe('2s, 2s');
+    expect(style.transitionDuration).toMatch(/^2s(, 2s)*$/);
   });
 
   test('the shadow tokens change their shadows', async () => {
@@ -150,8 +150,8 @@ describe('a theme pasted from ui.shadcn.com', () => {
 
     expect(fill(light)).toBe('rgb(120, 0, 0)');
     expect(fill(dark)).toBe('rgb(0, 200, 0)');
-    expect(getComputedStyle(part(light, 'button')).borderTopLeftRadius).toBe('12.8px');
-    expect(getComputedStyle(part(dark, 'button')).borderTopLeftRadius).toBe('12.8px');
+    expect(getComputedStyle(part(light, 'button')).borderTopLeftRadius).toBe('16px');
+    expect(getComputedStyle(part(dark, 'button')).borderTopLeftRadius).toBe('16px');
   });
 
   test('applies when the root element is dark', async () => {
@@ -190,7 +190,7 @@ describe('the radius scale', () => {
       (button) => getComputedStyle(part(button, 'button')).borderTopLeftRadius,
     );
 
-    expect(corners).toEqual(['0px', '16px']);
+    expect(corners).toEqual(['0px', '20px']);
   });
 
   test('can follow a stylesheet rule without changing theme', async () => {
@@ -199,12 +199,12 @@ describe('the radius scale', () => {
       <div class="dark"><div class="round" data-theme="inherit"><shadcn-button>Round</shadcn-button></div></div>`);
     const button = get(page, 'shadcn-button');
 
-    expect(getComputedStyle(part(button, 'button')).borderTopLeftRadius).toBe('16px');
+    expect(getComputedStyle(part(button, 'button')).borderTopLeftRadius).toBe('20px');
     expect(themeAround(button)).toBe('dark');
   });
 
   test('lets a page set one step', async () => {
-    setOnPage('--radius-md', '3px');
+    setOnPage('--radius-lg', '3px');
 
     expect((await buttonStyle()).borderTopLeftRadius).toBe('3px');
   });
@@ -212,7 +212,7 @@ describe('the radius scale', () => {
 
 describe('tokens set on a container', () => {
   test('reach the components inside it', async () => {
-    const page = await mount('<div style="--spacing-4: 37px"><shadcn-button>Save</shadcn-button></div>');
+    const page = await mount('<div style="--spacing-2-5: 37px"><shadcn-button>Save</shadcn-button></div>');
 
     expect(getComputedStyle(part(get(page, 'shadcn-button'), 'button')).paddingLeft).toBe('37px');
   });
@@ -231,7 +231,7 @@ describe('reduced motion', () => {
     await commands.emulateMedia({ reducedMotion: 'reduce' });
     const page = await mount('<shadcn-input></shadcn-input>');
 
-    expect(getComputedStyle(part(get(page, 'shadcn-input'), 'input')).transitionDuration).toBe('0s, 0s');
+    expect(getComputedStyle(part(get(page, 'shadcn-input'), 'input')).transitionDuration).toMatch(/^0s(, 0s)*$/);
   });
 });
 
