@@ -47,7 +47,7 @@ export const Default: Story = {
         type: 'text',
         placeholder: 'Enter text...',
     },
-    render: (args: any) => html`
+    render: (args) => html`
     <div style="padding: 1rem; background: var(--background); max-width: 400px;">
       <shadcn-input
         type=${args.type}

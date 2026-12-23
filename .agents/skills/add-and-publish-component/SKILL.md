@@ -54,15 +54,7 @@ Follow every gate in order. Keep a checklist in the working response and record 
 
 - Add the component's values and types to `src/components/index.ts`.
 - Rely on `src/index.ts` to re-export the component barrel; change it only if the repository structure requires it.
-- Add `./<component>` to `package.json#exports` with both targets:
-
-```json
-"./<component>": {
-  "types": "./dist/components/<component>/<component>.d.ts",
-  "default": "./dist/components/<component>/<component>.js"
-}
-```
-
+- `package.json#exports` needs no change: the `./*` pattern exposes `./<component>` from `dist/components/<component>/<component>.js`, so keep the file name equal to the folder name.
 - Add the component to the README's available-component list and update status or usage sections when relevant.
 - Check that direct and root imports both register the intended elements and expose the intended types.
 
@@ -87,12 +79,7 @@ Add the <Component> component.
 Run each command separately and fix failures before continuing:
 
 ```bash
-npm run type-check
-npm run build
-npm run analyze
-npm run docs:llms
-npm run verify:exports
-npm run build-storybook
+npm run check
 npm pack --dry-run --json
 git diff --check
 git status --short
@@ -104,7 +91,6 @@ Then verify the resulting artifacts:
 - Confirm `custom-elements.json` contains every new tag and its documented public API. Commit this generated manifest because it is included in the published package.
 - Regenerate AI docs with `npm run docs:llms` so `llms.txt`, each `src/components/<component>/llms.md`, and the matching Storybook `guide.mdx` stay aligned with the manifest.
 - Inspect the dry-run pack result. Confirm the implementation, declarations, source, and manifest are included; reject unexpected secrets, logs, or unrelated artifacts.
-- Confirm `verify:exports` checks the new package subpath and succeeds.
 - Confirm `examples/example.html` includes the new component with its relevant variants and states.
 - Review the complete diff for accidental generated churn and unrelated user changes.
 - If behavior is interactive and no automated browser test covers it, explicitly report the manual Storybook checks performed. Do not claim automated behavioral coverage when this repository has no matching test command.

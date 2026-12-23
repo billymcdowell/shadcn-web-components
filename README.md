@@ -315,6 +315,9 @@ npm run type-check
 
 # Generate component manifest
 npm run analyze
+
+# Run everything CI runs
+npm run check
 ```
 
 ### Project Structure
