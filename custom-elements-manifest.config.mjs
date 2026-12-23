@@ -1,6 +1,6 @@
 export default {
     globs: ['src/**/*.ts'],
-    exclude: ['src/**/*.stories.ts'],
+    exclude: ['src/**/*.stories.ts', 'src/**/*.test.ts'],
     outdir: '.',
     litelement: true,
     plugins: [

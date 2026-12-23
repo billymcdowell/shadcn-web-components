@@ -17,6 +17,8 @@ const noExtensionlessImports = [
   message: 'Give relative imports their file extension (.js).',
 }));
 
+const noAny = { selector: 'TSAnyKeyword', message: 'Do not use any.' };
+
 export default [
   { ignores: ['dist/', 'storybook-static/', 'coverage/', 'node_modules/'] },
   js.configs.recommended,
@@ -40,13 +42,10 @@ export default [
       'no-unused-vars': 'off',
       'no-redeclare': 'off',
       'no-useless-assignment': 'off',
-      'no-restricted-syntax': [
-        'error',
-        ...noExtensionlessImports,
-        { selector: 'TSAnyKeyword', message: 'Do not use any.' },
-      ],
+      'no-restricted-syntax': ['error', noAny],
     },
   },
+  { files: ['src/**/*.ts'], rules: { 'no-restricted-syntax': ['error', noAny, ...noExtensionlessImports] } },
   { ...lit.configs['flat/recommended'], files: ['src/**/*.ts'] },
   { ...litA11y.configs.recommended, files: ['src/**/*.ts'] },
   {

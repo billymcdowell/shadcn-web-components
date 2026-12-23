@@ -3,7 +3,7 @@
  * and every path published in 0.2.1 resolves through `exports`, and a bundler
  * that honours `sideEffects` still registers the elements.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -41,6 +41,11 @@ for (const blocked of ['_internal/menu-keyboard', '_internal/modal-surface']) {
     if (error.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error;
   }
 }
+
+const strays = readdirSync(join(rootDir, 'dist'), { recursive: true }).filter((file) =>
+  /\.(stories|test)\.|(^|\/)test\//.test(file),
+);
+if (strays.length) failures.push(`dist contains tests or stories: ${strays.join(', ')}`);
 
 async function bundle(specifier) {
   const result = await build({

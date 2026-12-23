@@ -48,5 +48,17 @@ jobs:
           npm run analyze
           npm run docs:llms
 
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Test
+        run: npm test
+
       - name: Build Storybook
         run: npm run build-storybook
