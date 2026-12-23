@@ -1819,6 +1819,585 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/context/context-consumer-controller.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A Lit ReactiveController that simplifies consuming context in a child component.\nThis controller manages the lifecycle of the ContextConsumer and updates the host\nwhen the context value changes.",
+          "name": "ContextConsumerController",
+          "members": [
+            {
+              "kind": "field",
+              "name": "host",
+              "type": {
+                "text": "ReactiveElement"
+              },
+              "privacy": "private",
+              "default": "host"
+            },
+            {
+              "kind": "field",
+              "name": "context",
+              "type": {
+                "text": "Context<string, T>"
+              },
+              "privacy": "private",
+              "default": "context"
+            },
+            {
+              "kind": "field",
+              "name": "consumer",
+              "type": {
+                "text": "ContextConsumer<Context<string, T>, ReactiveElement>"
+              },
+              "privacy": "private",
+              "default": "new ContextConsumer(host, { context, callback: (value: ContextType<Context<string, T>>) => { this._value = value as T; // Request an update when the context value changes this.host.requestUpdate(); }, subscribe: true, })"
+            },
+            {
+              "kind": "field",
+              "name": "_value",
+              "type": {
+                "text": "T | undefined"
+              },
+              "privacy": "private",
+              "default": "undefined"
+            },
+            {
+              "kind": "method",
+              "name": "hostConnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called when the host element is connected to the DOM.\nEnsures the consumer is active."
+            },
+            {
+              "kind": "method",
+              "name": "hostDisconnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called when the host element is disconnected from the DOM.\nCleans up the consumer to prevent memory leaks."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "T | undefined"
+              },
+              "description": "Gets the current consumed context value.\nReturns undefined if the context is not available.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "hasValue",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Checks if the context is available (has a value).",
+              "readonly": true
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ContextConsumerController",
+          "declaration": {
+            "name": "ContextConsumerController",
+            "module": "src/context/context-consumer-controller.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/context/context-provider-controller.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A Lit ReactiveController that simplifies providing context from a host component.\nThis controller manages the lifecycle of the ContextProvider from",
+          "name": "ContextProviderController",
+          "members": [
+            {
+              "kind": "field",
+              "name": "host",
+              "type": {
+                "text": "ReactiveElement"
+              },
+              "privacy": "private",
+              "default": "host"
+            },
+            {
+              "kind": "field",
+              "name": "provider",
+              "type": {
+                "text": "ContextProvider<Context<string, T>, ReactiveElement>"
+              },
+              "privacy": "private",
+              "default": "new ContextProvider(host, { context, initialValue, })"
+            },
+            {
+              "kind": "field",
+              "name": "_value",
+              "type": {
+                "text": "T"
+              },
+              "privacy": "private",
+              "default": "initialValue"
+            },
+            {
+              "kind": "method",
+              "name": "hostConnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called when the host element is connected to the DOM.\nEnsures the provider is active."
+            },
+            {
+              "kind": "method",
+              "name": "hostDisconnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called when the host element is disconnected from the DOM.\nCleans up the provider to prevent memory leaks."
+            },
+            {
+              "kind": "method",
+              "name": "getValue",
+              "return": {
+                "type": {
+                  "text": "T"
+                }
+              },
+              "description": "Gets the current context value."
+            },
+            {
+              "kind": "method",
+              "name": "setValue",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "T"
+                  },
+                  "description": "The new value to provide"
+                }
+              ],
+              "description": "Sets a new context value and notifies all consumers."
+            },
+            {
+              "kind": "method",
+              "name": "updateValue",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "updater",
+                  "type": {
+                    "text": "(current: T) => T"
+                  },
+                  "description": "A function that receives the current value and returns a new value"
+                }
+              ],
+              "description": "Updates the context value by calling a function with the current value.\nUseful for immutable updates."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ContextProviderController",
+          "declaration": {
+            "name": "ContextProviderController",
+            "module": "src/context/context-provider-controller.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/context/create-context.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "createContext",
+          "return": {
+            "type": {
+              "text": ""
+            }
+          },
+          "parameters": [
+            {
+              "name": "key",
+              "type": {
+                "text": "string"
+              },
+              "description": "A unique string identifier for the context"
+            }
+          ],
+          "description": "Creates a context key and associates it with a TypeScript type.\nThis utility ensures all contexts are created in a standardized way."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "createContext",
+          "declaration": {
+            "name": "createContext",
+            "module": "src/context/create-context.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/context/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "createContext",
+          "declaration": {
+            "name": "createContext",
+            "module": "./create-context.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ContextProviderController",
+          "declaration": {
+            "name": "ContextProviderController",
+            "module": "./context-provider-controller.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ContextConsumerController",
+          "declaration": {
+            "name": "ContextConsumerController",
+            "module": "./context-consumer-controller.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/controllers/focus-trap-controller.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A Lit ReactiveController that manages focus trapping within a specified element.\nThis controller is essential for modal accessibility as required for dialog components.",
+          "name": "FocusTrapController",
+          "members": [
+            {
+              "kind": "field",
+              "name": "host",
+              "type": {
+                "text": "ReactiveElement"
+              },
+              "privacy": "private",
+              "default": "host"
+            },
+            {
+              "kind": "field",
+              "name": "focusTrap",
+              "type": {
+                "text": "FocusTrap | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "method",
+              "name": "hostConnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called when the host element is connected to the DOM.\nCurrently unused but required by ReactiveController interface."
+            },
+            {
+              "kind": "method",
+              "name": "hostDisconnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called when the host element is disconnected from the DOM.\nEnsures cleanup of the focus trap to prevent memory leaks."
+            },
+            {
+              "kind": "method",
+              "name": "activate",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Activates the focus trap on the host element.\nInitializes the focus-trap library and starts trapping focus."
+            },
+            {
+              "kind": "method",
+              "name": "deactivate",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Deactivates the focus trap.\nStops trapping focus and cleans up the focus trap instance."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "FocusTrapController",
+          "declaration": {
+            "name": "FocusTrapController",
+            "module": "src/controllers/focus-trap-controller.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/controllers/positioning-controller.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A Lit ReactiveController that manages dynamic positioning of floating elements\nrelative to anchor elements using Floating UI.\n\nThis controller is essential for positioning non-modal components like Popover and Tooltip.\nIt uses Floating UI's `computePosition` function with middleware (`offset`, `flip`, `shift`)\nto calculate optimal positioning and automatically updates the position on scroll, resize,\nand other environmental changes.",
+          "name": "PositioningController",
+          "members": [
+            {
+              "kind": "field",
+              "name": "host",
+              "type": {
+                "text": "ReactiveElement"
+              },
+              "privacy": "private",
+              "default": "host"
+            },
+            {
+              "kind": "field",
+              "name": "anchorElement",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "floatingElement",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "cleanup",
+              "type": {
+                "text": "(() => void) | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "method",
+              "name": "setElements",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "anchor",
+                  "type": {
+                    "text": "HTMLElement"
+                  },
+                  "description": "The element that serves as the reference point for positioning"
+                },
+                {
+                  "name": "floater",
+                  "type": {
+                    "text": "HTMLElement"
+                  },
+                  "description": "The element that will be positioned relative to the anchor"
+                }
+              ],
+              "description": "Sets the anchor and floating elements for positioning."
+            },
+            {
+              "kind": "method",
+              "name": "updatePosition",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "description": "Calculates and applies the floating element's position relative to the anchor.\nUses Floating UI's computePosition with offset, flip, and shift middleware."
+            },
+            {
+              "kind": "method",
+              "name": "hostConnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called when the host element is connected to the DOM.\nStarts automatic position updates when elements are set."
+            },
+            {
+              "kind": "method",
+              "name": "hostDisconnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called when the host element is disconnected from the DOM.\nEnsures cleanup to prevent memory leaks."
+            },
+            {
+              "kind": "method",
+              "name": "start",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Starts automatic position updates.\nShould be called after setElements() to begin dynamic repositioning."
+            },
+            {
+              "kind": "method",
+              "name": "stop",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Stops automatic position updates."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "PositioningController",
+          "declaration": {
+            "name": "PositioningController",
+            "module": "src/controllers/positioning-controller.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/controllers/state-sync-controller.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A Lit ReactiveController that synchronizes a state value to the host element's\n`data-state` attribute. This is useful for headless components that need to\nexpose their internal state for styling purposes.",
+          "name": "StateSyncController",
+          "members": [
+            {
+              "kind": "field",
+              "name": "host",
+              "type": {
+                "text": "ReactiveElement"
+              },
+              "privacy": "private",
+              "default": "host"
+            },
+            {
+              "kind": "field",
+              "name": "getState",
+              "type": {
+                "text": "() => T | undefined"
+              },
+              "privacy": "private",
+              "default": "getState"
+            },
+            {
+              "kind": "field",
+              "name": "previousOpen",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "privacy": "private",
+              "default": "undefined"
+            },
+            {
+              "kind": "method",
+              "name": "hostConnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called when the host element is connected to the DOM.\nInitializes the data-state attribute."
+            },
+            {
+              "kind": "method",
+              "name": "hostUpdate",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called during the host element's update lifecycle.\nUpdates the data-state attribute if the open state has changed."
+            },
+            {
+              "kind": "method",
+              "name": "updateState",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Updates the host element's data-state attribute based on the current state."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "StateSyncController",
+          "declaration": {
+            "name": "StateSyncController",
+            "module": "src/controllers/state-sync-controller.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/index.ts",
       "declarations": [],
       "exports": [
@@ -3602,585 +4181,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/context/context-consumer-controller.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "A Lit ReactiveController that simplifies consuming context in a child component.\nThis controller manages the lifecycle of the ContextConsumer and updates the host\nwhen the context value changes.",
-          "name": "ContextConsumerController",
-          "members": [
-            {
-              "kind": "field",
-              "name": "host",
-              "type": {
-                "text": "ReactiveElement"
-              },
-              "privacy": "private",
-              "default": "host"
-            },
-            {
-              "kind": "field",
-              "name": "context",
-              "type": {
-                "text": "Context<string, T>"
-              },
-              "privacy": "private",
-              "default": "context"
-            },
-            {
-              "kind": "field",
-              "name": "consumer",
-              "type": {
-                "text": "ContextConsumer<Context<string, T>, ReactiveElement>"
-              },
-              "privacy": "private",
-              "default": "new ContextConsumer(host, { context, callback: (value: ContextType<Context<string, T>>) => { this._value = value as T; // Request an update when the context value changes this.host.requestUpdate(); }, subscribe: true, })"
-            },
-            {
-              "kind": "field",
-              "name": "_value",
-              "type": {
-                "text": "T | undefined"
-              },
-              "privacy": "private",
-              "default": "undefined"
-            },
-            {
-              "kind": "method",
-              "name": "hostConnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Called when the host element is connected to the DOM.\nEnsures the consumer is active."
-            },
-            {
-              "kind": "method",
-              "name": "hostDisconnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Called when the host element is disconnected from the DOM.\nCleans up the consumer to prevent memory leaks."
-            },
-            {
-              "kind": "field",
-              "name": "value",
-              "type": {
-                "text": "T | undefined"
-              },
-              "description": "Gets the current consumed context value.\nReturns undefined if the context is not available.",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "hasValue",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Checks if the context is available (has a value).",
-              "readonly": true
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "ContextConsumerController",
-          "declaration": {
-            "name": "ContextConsumerController",
-            "module": "src/context/context-consumer-controller.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/context/context-provider-controller.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "A Lit ReactiveController that simplifies providing context from a host component.\nThis controller manages the lifecycle of the ContextProvider from",
-          "name": "ContextProviderController",
-          "members": [
-            {
-              "kind": "field",
-              "name": "host",
-              "type": {
-                "text": "ReactiveElement"
-              },
-              "privacy": "private",
-              "default": "host"
-            },
-            {
-              "kind": "field",
-              "name": "provider",
-              "type": {
-                "text": "ContextProvider<Context<string, T>, ReactiveElement>"
-              },
-              "privacy": "private",
-              "default": "new ContextProvider(host, { context, initialValue, })"
-            },
-            {
-              "kind": "field",
-              "name": "_value",
-              "type": {
-                "text": "T"
-              },
-              "privacy": "private",
-              "default": "initialValue"
-            },
-            {
-              "kind": "method",
-              "name": "hostConnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Called when the host element is connected to the DOM.\nEnsures the provider is active."
-            },
-            {
-              "kind": "method",
-              "name": "hostDisconnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Called when the host element is disconnected from the DOM.\nCleans up the provider to prevent memory leaks."
-            },
-            {
-              "kind": "method",
-              "name": "getValue",
-              "return": {
-                "type": {
-                  "text": "T"
-                }
-              },
-              "description": "Gets the current context value."
-            },
-            {
-              "kind": "method",
-              "name": "setValue",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "value",
-                  "type": {
-                    "text": "T"
-                  },
-                  "description": "The new value to provide"
-                }
-              ],
-              "description": "Sets a new context value and notifies all consumers."
-            },
-            {
-              "kind": "method",
-              "name": "updateValue",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "updater",
-                  "type": {
-                    "text": "(current: T) => T"
-                  },
-                  "description": "A function that receives the current value and returns a new value"
-                }
-              ],
-              "description": "Updates the context value by calling a function with the current value.\nUseful for immutable updates."
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "ContextProviderController",
-          "declaration": {
-            "name": "ContextProviderController",
-            "module": "src/context/context-provider-controller.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/context/create-context.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "createContext",
-          "return": {
-            "type": {
-              "text": ""
-            }
-          },
-          "parameters": [
-            {
-              "name": "key",
-              "type": {
-                "text": "string"
-              },
-              "description": "A unique string identifier for the context"
-            }
-          ],
-          "description": "Creates a context key and associates it with a TypeScript type.\nThis utility ensures all contexts are created in a standardized way."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "createContext",
-          "declaration": {
-            "name": "createContext",
-            "module": "src/context/create-context.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/context/index.ts",
-      "declarations": [],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "createContext",
-          "declaration": {
-            "name": "createContext",
-            "module": "./create-context.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "ContextProviderController",
-          "declaration": {
-            "name": "ContextProviderController",
-            "module": "./context-provider-controller.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "ContextConsumerController",
-          "declaration": {
-            "name": "ContextConsumerController",
-            "module": "./context-consumer-controller.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/controllers/focus-trap-controller.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "A Lit ReactiveController that manages focus trapping within a specified element.\nThis controller is essential for modal accessibility as required for dialog components.",
-          "name": "FocusTrapController",
-          "members": [
-            {
-              "kind": "field",
-              "name": "host",
-              "type": {
-                "text": "ReactiveElement"
-              },
-              "privacy": "private",
-              "default": "host"
-            },
-            {
-              "kind": "field",
-              "name": "focusTrap",
-              "type": {
-                "text": "FocusTrap | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "method",
-              "name": "hostConnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Called when the host element is connected to the DOM.\nCurrently unused but required by ReactiveController interface."
-            },
-            {
-              "kind": "method",
-              "name": "hostDisconnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Called when the host element is disconnected from the DOM.\nEnsures cleanup of the focus trap to prevent memory leaks."
-            },
-            {
-              "kind": "method",
-              "name": "activate",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Activates the focus trap on the host element.\nInitializes the focus-trap library and starts trapping focus."
-            },
-            {
-              "kind": "method",
-              "name": "deactivate",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Deactivates the focus trap.\nStops trapping focus and cleans up the focus trap instance."
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "FocusTrapController",
-          "declaration": {
-            "name": "FocusTrapController",
-            "module": "src/controllers/focus-trap-controller.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/controllers/positioning-controller.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "A Lit ReactiveController that manages dynamic positioning of floating elements\nrelative to anchor elements using Floating UI.\n\nThis controller is essential for positioning non-modal components like Popover and Tooltip.\nIt uses Floating UI's `computePosition` function with middleware (`offset`, `flip`, `shift`)\nto calculate optimal positioning and automatically updates the position on scroll, resize,\nand other environmental changes.",
-          "name": "PositioningController",
-          "members": [
-            {
-              "kind": "field",
-              "name": "host",
-              "type": {
-                "text": "ReactiveElement"
-              },
-              "privacy": "private",
-              "default": "host"
-            },
-            {
-              "kind": "field",
-              "name": "anchorElement",
-              "type": {
-                "text": "HTMLElement | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "floatingElement",
-              "type": {
-                "text": "HTMLElement | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "cleanup",
-              "type": {
-                "text": "(() => void) | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "method",
-              "name": "setElements",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "anchor",
-                  "type": {
-                    "text": "HTMLElement"
-                  },
-                  "description": "The element that serves as the reference point for positioning"
-                },
-                {
-                  "name": "floater",
-                  "type": {
-                    "text": "HTMLElement"
-                  },
-                  "description": "The element that will be positioned relative to the anchor"
-                }
-              ],
-              "description": "Sets the anchor and floating elements for positioning."
-            },
-            {
-              "kind": "method",
-              "name": "updatePosition",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "Promise<void>"
-                }
-              },
-              "description": "Calculates and applies the floating element's position relative to the anchor.\nUses Floating UI's computePosition with offset, flip, and shift middleware."
-            },
-            {
-              "kind": "method",
-              "name": "hostConnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Called when the host element is connected to the DOM.\nStarts automatic position updates when elements are set."
-            },
-            {
-              "kind": "method",
-              "name": "hostDisconnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Called when the host element is disconnected from the DOM.\nEnsures cleanup to prevent memory leaks."
-            },
-            {
-              "kind": "method",
-              "name": "start",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Starts automatic position updates.\nShould be called after setElements() to begin dynamic repositioning."
-            },
-            {
-              "kind": "method",
-              "name": "stop",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Stops automatic position updates."
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "PositioningController",
-          "declaration": {
-            "name": "PositioningController",
-            "module": "src/controllers/positioning-controller.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/controllers/state-sync-controller.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "A Lit ReactiveController that synchronizes a state value to the host element's\n`data-state` attribute. This is useful for headless components that need to\nexpose their internal state for styling purposes.",
-          "name": "StateSyncController",
-          "members": [
-            {
-              "kind": "field",
-              "name": "host",
-              "type": {
-                "text": "ReactiveElement"
-              },
-              "privacy": "private",
-              "default": "host"
-            },
-            {
-              "kind": "field",
-              "name": "getState",
-              "type": {
-                "text": "() => T | undefined"
-              },
-              "privacy": "private",
-              "default": "getState"
-            },
-            {
-              "kind": "field",
-              "name": "previousOpen",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "privacy": "private",
-              "default": "undefined"
-            },
-            {
-              "kind": "method",
-              "name": "hostConnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Called when the host element is connected to the DOM.\nInitializes the data-state attribute."
-            },
-            {
-              "kind": "method",
-              "name": "hostUpdate",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Called during the host element's update lifecycle.\nUpdates the data-state attribute if the open state has changed."
-            },
-            {
-              "kind": "method",
-              "name": "updateState",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Updates the host element's data-state attribute based on the current state."
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "StateSyncController",
-          "declaration": {
-            "name": "StateSyncController",
-            "module": "src/controllers/state-sync-controller.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/styles/index.ts",
       "declarations": [
         {
@@ -4777,158 +4777,6 @@
           "declaration": {
             "name": "AccordionItem",
             "module": "./accordion.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/alert/alert.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "",
-          "name": "Alert",
-          "members": [
-            {
-              "kind": "field",
-              "name": "variant",
-              "type": {
-                "text": "AlertVariant"
-              },
-              "default": "'default'",
-              "attribute": "variant",
-              "reflects": true
-            }
-          ],
-          "attributes": [
-            {
-              "name": "variant",
-              "type": {
-                "text": "AlertVariant"
-              },
-              "default": "'default'",
-              "fieldName": "variant"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "shadcn-alert",
-          "customElement": true
-        },
-        {
-          "kind": "class",
-          "description": "",
-          "name": "AlertTitle",
-          "members": [],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "shadcn-alert-title",
-          "customElement": true
-        },
-        {
-          "kind": "class",
-          "description": "",
-          "name": "AlertDescription",
-          "members": [],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "shadcn-alert-description",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "Alert",
-          "declaration": {
-            "name": "Alert",
-            "module": "src/components/alert/alert.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-alert",
-          "declaration": {
-            "name": "Alert",
-            "module": "src/components/alert/alert.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "AlertTitle",
-          "declaration": {
-            "name": "AlertTitle",
-            "module": "src/components/alert/alert.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-alert-title",
-          "declaration": {
-            "name": "AlertTitle",
-            "module": "src/components/alert/alert.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "AlertDescription",
-          "declaration": {
-            "name": "AlertDescription",
-            "module": "src/components/alert/alert.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-alert-description",
-          "declaration": {
-            "name": "AlertDescription",
-            "module": "src/components/alert/alert.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/alert/index.ts",
-      "declarations": [],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "Alert",
-          "declaration": {
-            "name": "Alert",
-            "module": "./alert.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "AlertTitle",
-          "declaration": {
-            "name": "AlertTitle",
-            "module": "./alert.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "AlertDescription",
-          "declaration": {
-            "name": "AlertDescription",
-            "module": "./alert.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "AlertVariant",
-          "declaration": {
-            "name": "AlertVariant",
-            "module": "./alert.js"
           }
         }
       ]
@@ -5730,212 +5578,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/components/avatar/avatar.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "",
-          "name": "Avatar",
-          "members": [
-            {
-              "kind": "field",
-              "name": "imageLoaded",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "handleImageLoad",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "handleImageError",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "syncChildren",
-              "privacy": "private"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "shadcn-avatar",
-          "customElement": true
-        },
-        {
-          "kind": "class",
-          "description": "",
-          "name": "AvatarImage",
-          "members": [
-            {
-              "kind": "field",
-              "name": "src",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "src"
-            },
-            {
-              "kind": "field",
-              "name": "alt",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "attribute": "alt"
-            },
-            {
-              "kind": "method",
-              "name": "emit",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "type",
-                  "type": {
-                    "text": "string"
-                  }
-                }
-              ]
-            }
-          ],
-          "events": [
-            {
-              "name": "type",
-              "type": {
-                "text": "CustomEvent"
-              }
-            }
-          ],
-          "attributes": [
-            {
-              "name": "src",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "fieldName": "src"
-            },
-            {
-              "name": "alt",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "fieldName": "alt"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "shadcn-avatar-image",
-          "customElement": true
-        },
-        {
-          "kind": "class",
-          "description": "",
-          "name": "AvatarFallback",
-          "members": [],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "shadcn-avatar-fallback",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "Avatar",
-          "declaration": {
-            "name": "Avatar",
-            "module": "src/components/avatar/avatar.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-avatar",
-          "declaration": {
-            "name": "Avatar",
-            "module": "src/components/avatar/avatar.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "AvatarImage",
-          "declaration": {
-            "name": "AvatarImage",
-            "module": "src/components/avatar/avatar.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-avatar-image",
-          "declaration": {
-            "name": "AvatarImage",
-            "module": "src/components/avatar/avatar.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "AvatarFallback",
-          "declaration": {
-            "name": "AvatarFallback",
-            "module": "src/components/avatar/avatar.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-avatar-fallback",
-          "declaration": {
-            "name": "AvatarFallback",
-            "module": "src/components/avatar/avatar.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/avatar/index.ts",
-      "declarations": [],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "Avatar",
-          "declaration": {
-            "name": "Avatar",
-            "module": "./avatar.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "AvatarImage",
-          "declaration": {
-            "name": "AvatarImage",
-            "module": "./avatar.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "AvatarFallback",
-          "declaration": {
-            "name": "AvatarFallback",
-            "module": "./avatar.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/components/badge/badge.ts",
       "declarations": [
         {
@@ -6595,6 +6237,291 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/card/card.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A card container component for grouping related content.",
+          "name": "Card",
+          "cssProperties": [
+            {
+              "description": "Background color override",
+              "name": "--card-bg"
+            },
+            {
+              "description": "Border color override",
+              "name": "--card-border"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Card content",
+              "name": ""
+            },
+            {
+              "description": "Card header content",
+              "name": "header"
+            },
+            {
+              "description": "Card footer content",
+              "name": "footer"
+            }
+          ],
+          "members": [],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "shadcn-card",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "Card header component for styled card headers.",
+          "name": "CardHeader",
+          "slots": [
+            {
+              "description": "Header content",
+              "name": ""
+            }
+          ],
+          "members": [],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "shadcn-card-header",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "Card title component for styled card titles.",
+          "name": "CardTitle",
+          "slots": [
+            {
+              "description": "Title text",
+              "name": ""
+            }
+          ],
+          "members": [],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "shadcn-card-title",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "Card description component for styled card descriptions.",
+          "name": "CardDescription",
+          "slots": [
+            {
+              "description": "Description text",
+              "name": ""
+            }
+          ],
+          "members": [],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "shadcn-card-description",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "Card content component for main card content.",
+          "name": "CardContent",
+          "slots": [
+            {
+              "description": "Content",
+              "name": ""
+            }
+          ],
+          "members": [],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "shadcn-card-content",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "Card footer component for card footers.",
+          "name": "CardFooter",
+          "slots": [
+            {
+              "description": "Footer content",
+              "name": ""
+            }
+          ],
+          "members": [],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "shadcn-card-footer",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Card",
+          "declaration": {
+            "name": "Card",
+            "module": "src/components/card/card.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-card",
+          "declaration": {
+            "name": "Card",
+            "module": "src/components/card/card.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "CardHeader",
+          "declaration": {
+            "name": "CardHeader",
+            "module": "src/components/card/card.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-card-header",
+          "declaration": {
+            "name": "CardHeader",
+            "module": "src/components/card/card.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "CardTitle",
+          "declaration": {
+            "name": "CardTitle",
+            "module": "src/components/card/card.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-card-title",
+          "declaration": {
+            "name": "CardTitle",
+            "module": "src/components/card/card.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "CardDescription",
+          "declaration": {
+            "name": "CardDescription",
+            "module": "src/components/card/card.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-card-description",
+          "declaration": {
+            "name": "CardDescription",
+            "module": "src/components/card/card.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "CardContent",
+          "declaration": {
+            "name": "CardContent",
+            "module": "src/components/card/card.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-card-content",
+          "declaration": {
+            "name": "CardContent",
+            "module": "src/components/card/card.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "CardFooter",
+          "declaration": {
+            "name": "CardFooter",
+            "module": "src/components/card/card.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-card-footer",
+          "declaration": {
+            "name": "CardFooter",
+            "module": "src/components/card/card.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/card/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Card",
+          "declaration": {
+            "name": "Card",
+            "module": "./card.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "CardHeader",
+          "declaration": {
+            "name": "CardHeader",
+            "module": "./card.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "CardTitle",
+          "declaration": {
+            "name": "CardTitle",
+            "module": "./card.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "CardDescription",
+          "declaration": {
+            "name": "CardDescription",
+            "module": "./card.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "CardContent",
+          "declaration": {
+            "name": "CardContent",
+            "module": "./card.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "CardFooter",
+          "declaration": {
+            "name": "CardFooter",
+            "module": "./card.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/calendar/calendar.ts",
       "declarations": [
         {
@@ -6962,291 +6889,6 @@
           "declaration": {
             "name": "CalendarMonthChangeDetail",
             "module": "./calendar.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/card/card.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "A card container component for grouping related content.",
-          "name": "Card",
-          "cssProperties": [
-            {
-              "description": "Background color override",
-              "name": "--card-bg"
-            },
-            {
-              "description": "Border color override",
-              "name": "--card-border"
-            }
-          ],
-          "slots": [
-            {
-              "description": "Card content",
-              "name": ""
-            },
-            {
-              "description": "Card header content",
-              "name": "header"
-            },
-            {
-              "description": "Card footer content",
-              "name": "footer"
-            }
-          ],
-          "members": [],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "shadcn-card",
-          "customElement": true
-        },
-        {
-          "kind": "class",
-          "description": "Card header component for styled card headers.",
-          "name": "CardHeader",
-          "slots": [
-            {
-              "description": "Header content",
-              "name": ""
-            }
-          ],
-          "members": [],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "shadcn-card-header",
-          "customElement": true
-        },
-        {
-          "kind": "class",
-          "description": "Card title component for styled card titles.",
-          "name": "CardTitle",
-          "slots": [
-            {
-              "description": "Title text",
-              "name": ""
-            }
-          ],
-          "members": [],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "shadcn-card-title",
-          "customElement": true
-        },
-        {
-          "kind": "class",
-          "description": "Card description component for styled card descriptions.",
-          "name": "CardDescription",
-          "slots": [
-            {
-              "description": "Description text",
-              "name": ""
-            }
-          ],
-          "members": [],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "shadcn-card-description",
-          "customElement": true
-        },
-        {
-          "kind": "class",
-          "description": "Card content component for main card content.",
-          "name": "CardContent",
-          "slots": [
-            {
-              "description": "Content",
-              "name": ""
-            }
-          ],
-          "members": [],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "shadcn-card-content",
-          "customElement": true
-        },
-        {
-          "kind": "class",
-          "description": "Card footer component for card footers.",
-          "name": "CardFooter",
-          "slots": [
-            {
-              "description": "Footer content",
-              "name": ""
-            }
-          ],
-          "members": [],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "shadcn-card-footer",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "Card",
-          "declaration": {
-            "name": "Card",
-            "module": "src/components/card/card.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-card",
-          "declaration": {
-            "name": "Card",
-            "module": "src/components/card/card.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "CardHeader",
-          "declaration": {
-            "name": "CardHeader",
-            "module": "src/components/card/card.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-card-header",
-          "declaration": {
-            "name": "CardHeader",
-            "module": "src/components/card/card.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "CardTitle",
-          "declaration": {
-            "name": "CardTitle",
-            "module": "src/components/card/card.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-card-title",
-          "declaration": {
-            "name": "CardTitle",
-            "module": "src/components/card/card.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "CardDescription",
-          "declaration": {
-            "name": "CardDescription",
-            "module": "src/components/card/card.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-card-description",
-          "declaration": {
-            "name": "CardDescription",
-            "module": "src/components/card/card.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "CardContent",
-          "declaration": {
-            "name": "CardContent",
-            "module": "src/components/card/card.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-card-content",
-          "declaration": {
-            "name": "CardContent",
-            "module": "src/components/card/card.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "CardFooter",
-          "declaration": {
-            "name": "CardFooter",
-            "module": "src/components/card/card.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-card-footer",
-          "declaration": {
-            "name": "CardFooter",
-            "module": "src/components/card/card.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/card/index.ts",
-      "declarations": [],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "Card",
-          "declaration": {
-            "name": "Card",
-            "module": "./card.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "CardHeader",
-          "declaration": {
-            "name": "CardHeader",
-            "module": "./card.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "CardTitle",
-          "declaration": {
-            "name": "CardTitle",
-            "module": "./card.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "CardDescription",
-          "declaration": {
-            "name": "CardDescription",
-            "module": "./card.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "CardContent",
-          "declaration": {
-            "name": "CardContent",
-            "module": "./card.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "CardFooter",
-          "declaration": {
-            "name": "CardFooter",
-            "module": "./card.js"
           }
         }
       ]
@@ -8024,6 +7666,364 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/avatar/avatar.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "Avatar",
+          "members": [
+            {
+              "kind": "field",
+              "name": "imageLoaded",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "handleImageLoad",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "handleImageError",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "syncChildren",
+              "privacy": "private"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "shadcn-avatar",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "",
+          "name": "AvatarImage",
+          "members": [
+            {
+              "kind": "field",
+              "name": "src",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "src"
+            },
+            {
+              "kind": "field",
+              "name": "alt",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "alt"
+            },
+            {
+              "kind": "method",
+              "name": "emit",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "type",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "type",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "src",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "src"
+            },
+            {
+              "name": "alt",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "alt"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "shadcn-avatar-image",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "",
+          "name": "AvatarFallback",
+          "members": [],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "shadcn-avatar-fallback",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Avatar",
+          "declaration": {
+            "name": "Avatar",
+            "module": "src/components/avatar/avatar.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-avatar",
+          "declaration": {
+            "name": "Avatar",
+            "module": "src/components/avatar/avatar.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "AvatarImage",
+          "declaration": {
+            "name": "AvatarImage",
+            "module": "src/components/avatar/avatar.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-avatar-image",
+          "declaration": {
+            "name": "AvatarImage",
+            "module": "src/components/avatar/avatar.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "AvatarFallback",
+          "declaration": {
+            "name": "AvatarFallback",
+            "module": "src/components/avatar/avatar.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-avatar-fallback",
+          "declaration": {
+            "name": "AvatarFallback",
+            "module": "src/components/avatar/avatar.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/avatar/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Avatar",
+          "declaration": {
+            "name": "Avatar",
+            "module": "./avatar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "AvatarImage",
+          "declaration": {
+            "name": "AvatarImage",
+            "module": "./avatar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "AvatarFallback",
+          "declaration": {
+            "name": "AvatarFallback",
+            "module": "./avatar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/alert/alert.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "Alert",
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "AlertVariant"
+              },
+              "default": "'default'",
+              "attribute": "variant",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "variant",
+              "type": {
+                "text": "AlertVariant"
+              },
+              "default": "'default'",
+              "fieldName": "variant"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "shadcn-alert",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "",
+          "name": "AlertTitle",
+          "members": [],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "shadcn-alert-title",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "",
+          "name": "AlertDescription",
+          "members": [],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "shadcn-alert-description",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Alert",
+          "declaration": {
+            "name": "Alert",
+            "module": "src/components/alert/alert.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-alert",
+          "declaration": {
+            "name": "Alert",
+            "module": "src/components/alert/alert.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "AlertTitle",
+          "declaration": {
+            "name": "AlertTitle",
+            "module": "src/components/alert/alert.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-alert-title",
+          "declaration": {
+            "name": "AlertTitle",
+            "module": "src/components/alert/alert.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "AlertDescription",
+          "declaration": {
+            "name": "AlertDescription",
+            "module": "src/components/alert/alert.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-alert-description",
+          "declaration": {
+            "name": "AlertDescription",
+            "module": "src/components/alert/alert.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/alert/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Alert",
+          "declaration": {
+            "name": "Alert",
+            "module": "./alert.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "AlertTitle",
+          "declaration": {
+            "name": "AlertTitle",
+            "module": "./alert.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "AlertDescription",
+          "declaration": {
+            "name": "AlertDescription",
+            "module": "./alert.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "AlertVariant",
+          "declaration": {
+            "name": "AlertVariant",
+            "module": "./alert.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/chart/chart.ts",
       "declarations": [
         {
@@ -8307,217 +8307,6 @@
           "declaration": {
             "name": "ChartType",
             "module": "./chart.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/checkbox/checkbox.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "A checkbox input component.",
-          "name": "Checkbox",
-          "cssProperties": [
-            {
-              "description": "Background color override",
-              "name": "--checkbox-bg"
-            },
-            {
-              "description": "Border color override",
-              "name": "--checkbox-border"
-            }
-          ],
-          "members": [
-            {
-              "kind": "field",
-              "name": "inputElement",
-              "type": {
-                "text": "HTMLInputElement"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "checked",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Whether the checkbox is checked",
-              "attribute": "checked"
-            },
-            {
-              "kind": "field",
-              "name": "disabled",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Whether the checkbox is disabled",
-              "attribute": "disabled"
-            },
-            {
-              "kind": "field",
-              "name": "required",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Whether the checkbox is required",
-              "attribute": "required"
-            },
-            {
-              "kind": "field",
-              "name": "name",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Name attribute",
-              "attribute": "name"
-            },
-            {
-              "kind": "field",
-              "name": "value",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Value attribute",
-              "attribute": "value"
-            },
-            {
-              "kind": "method",
-              "name": "_handleClick",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "e",
-                  "type": {
-                    "text": "MouseEvent"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "_handleKeyDown",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "e",
-                  "type": {
-                    "text": "KeyboardEvent"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "_toggle",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "focus",
-              "description": "Focus the checkbox"
-            }
-          ],
-          "events": [
-            {
-              "name": "checkbox-change",
-              "type": {
-                "text": "CustomEvent"
-              },
-              "description": "Fired when the checked state changes"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "checked",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Whether the checkbox is checked",
-              "fieldName": "checked"
-            },
-            {
-              "name": "disabled",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Whether the checkbox is disabled",
-              "fieldName": "disabled"
-            },
-            {
-              "name": "required",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Whether the checkbox is required",
-              "fieldName": "required"
-            },
-            {
-              "name": "name",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Name attribute",
-              "fieldName": "name"
-            },
-            {
-              "name": "value",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Value attribute",
-              "fieldName": "value"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "shadcn-checkbox",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "Checkbox",
-          "declaration": {
-            "name": "Checkbox",
-            "module": "src/components/checkbox/checkbox.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-checkbox",
-          "declaration": {
-            "name": "Checkbox",
-            "module": "src/components/checkbox/checkbox.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/checkbox/index.ts",
-      "declarations": [],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "Checkbox",
-          "declaration": {
-            "name": "Checkbox",
-            "module": "./checkbox.js"
           }
         }
       ]
@@ -8815,6 +8604,217 @@
           "declaration": {
             "name": "CollapsibleContent",
             "module": "./collapsible.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/checkbox/checkbox.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A checkbox input component.",
+          "name": "Checkbox",
+          "cssProperties": [
+            {
+              "description": "Background color override",
+              "name": "--checkbox-bg"
+            },
+            {
+              "description": "Border color override",
+              "name": "--checkbox-border"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "inputElement",
+              "type": {
+                "text": "HTMLInputElement"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the checkbox is checked",
+              "attribute": "checked"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the checkbox is disabled",
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the checkbox is required",
+              "attribute": "required"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Name attribute",
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Value attribute",
+              "attribute": "value"
+            },
+            {
+              "kind": "method",
+              "name": "_handleClick",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "e",
+                  "type": {
+                    "text": "MouseEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_handleKeyDown",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "e",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_toggle",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "description": "Focus the checkbox"
+            }
+          ],
+          "events": [
+            {
+              "name": "checkbox-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the checked state changes"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the checkbox is checked",
+              "fieldName": "checked"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the checkbox is disabled",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the checkbox is required",
+              "fieldName": "required"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Name attribute",
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Value attribute",
+              "fieldName": "value"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "shadcn-checkbox",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Checkbox",
+          "declaration": {
+            "name": "Checkbox",
+            "module": "src/components/checkbox/checkbox.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-checkbox",
+          "declaration": {
+            "name": "Checkbox",
+            "module": "src/components/checkbox/checkbox.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/checkbox/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Checkbox",
+          "declaration": {
+            "name": "Checkbox",
+            "module": "./checkbox.js"
           }
         }
       ]
@@ -12533,6 +12533,747 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/drawer/drawer.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Modal drawer rooted at a viewport edge.",
+          "name": "Drawer",
+          "slots": [
+            {
+              "description": "Drawer trigger and content.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Whether Escape and backdrop interaction may dismiss the drawer.",
+              "attribute": "dismissible",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "guardEscape",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "open",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/components/dialog/dialog-core.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "contextProvider",
+              "type": {
+                "text": "ContextProviderController<DialogContextValue>"
+              },
+              "privacy": "private",
+              "default": "new ContextProviderController( this, dialogContext, { open: this.open, setOpen: (open: boolean) => this.setDialogOpen(open), }, )",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/components/dialog/dialog-core.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "escapeKeyHandler",
+              "type": {
+                "text": "((event: KeyboardEvent) => void) | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/components/dialog/dialog-core.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "previouslyFocusedElement",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/components/dialog/dialog-core.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "setDialogOpen",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "open",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/components/dialog/dialog-core.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "handleEscapeKey",
+              "privacy": "private",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/components/dialog/dialog-core.ts"
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "drawer-open-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the open state changes."
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/components/dialog/dialog-core.ts"
+              }
+            },
+            {
+              "name": "close",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/components/dialog/dialog-core.ts"
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Whether Escape and backdrop interaction may dismiss the drawer.",
+              "fieldName": "dismissible"
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "open",
+              "inheritedFrom": {
+                "name": "Dialog",
+                "module": "src/components/dialog/dialog-core.ts"
+              }
+            }
+          ],
+          "superclass": {
+            "name": "Dialog",
+            "module": "/src/components/dialog/dialog-core.js"
+          },
+          "tagName": "shadcn-drawer",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "",
+          "name": "DrawerTrigger",
+          "superclass": {
+            "name": "DialogTrigger",
+            "module": "/src/components/dialog/dialog-parts.js"
+          },
+          "tagName": "shadcn-drawer-trigger",
+          "customElement": true,
+          "members": [
+            {
+              "kind": "field",
+              "name": "contextConsumer",
+              "type": {
+                "text": "ContextConsumerController<DialogContextValue>"
+              },
+              "privacy": "private",
+              "default": "new ContextConsumerController(this, dialogContext)",
+              "inheritedFrom": {
+                "name": "DialogTrigger",
+                "module": "src/components/dialog/dialog-parts.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "handleClick",
+              "privacy": "private",
+              "inheritedFrom": {
+                "name": "DialogTrigger",
+                "module": "src/components/dialog/dialog-parts.ts"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "description": "",
+          "name": "DrawerClose",
+          "superclass": {
+            "name": "DialogClose",
+            "module": "/src/components/dialog/dialog-parts.js"
+          },
+          "tagName": "shadcn-drawer-close",
+          "customElement": true,
+          "members": [
+            {
+              "kind": "field",
+              "name": "contextConsumer",
+              "type": {
+                "text": "ContextConsumerController<DialogContextValue>"
+              },
+              "privacy": "private",
+              "default": "new ContextConsumerController(this, dialogContext)",
+              "inheritedFrom": {
+                "name": "DialogClose",
+                "module": "src/components/dialog/dialog-parts.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "handleClick",
+              "privacy": "private",
+              "inheritedFrom": {
+                "name": "DialogClose",
+                "module": "src/components/dialog/dialog-parts.ts"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "description": "Modal drawer surface.",
+          "name": "DrawerContent",
+          "cssProperties": [
+            {
+              "description": "Drawer width or maximum height.",
+              "name": "--drawer-size"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "Modal backdrop.",
+              "name": "overlay"
+            },
+            {
+              "description": "Drawer panel.",
+              "name": "content"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Drawer content.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "direction",
+              "type": {
+                "text": "DrawerDirection"
+              },
+              "default": "'bottom'",
+              "description": "Viewport edge from which the drawer appears.",
+              "attribute": "direction",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Whether backdrop interaction may dismiss the drawer.",
+              "attribute": "dismissible"
+            },
+            {
+              "kind": "field",
+              "name": "titleSelector",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "protected",
+              "readonly": true,
+              "default": "'shadcn-drawer-title'",
+              "inheritedFrom": {
+                "name": "ModalSurface",
+                "module": "src/components/_internal/modal-surface.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "dismissOnBackdrop",
+              "privacy": "protected",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "ModalSurface",
+                "module": "src/components/_internal/modal-surface.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "accessibleLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name used when no title element is present.",
+              "attribute": "aria-label",
+              "inheritedFrom": {
+                "name": "ModalSurface",
+                "module": "src/components/_internal/modal-surface.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "discoveredLabel",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''",
+              "inheritedFrom": {
+                "name": "ModalSurface",
+                "module": "src/components/_internal/modal-surface.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "dialogRole",
+              "type": {
+                "text": "'dialog' | 'alertdialog'"
+              },
+              "privacy": "protected",
+              "default": "'dialog'",
+              "inheritedFrom": {
+                "name": "ModalSurface",
+                "module": "src/components/_internal/modal-surface.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "contextConsumer",
+              "type": {
+                "text": "ContextConsumerController<DialogContextValue>"
+              },
+              "privacy": "protected",
+              "default": "new ContextConsumerController(this, dialogContext)",
+              "inheritedFrom": {
+                "name": "ModalSurface",
+                "module": "src/components/_internal/modal-surface.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "stateSync",
+              "type": {
+                "text": "StateSyncController<DialogContextValue>"
+              },
+              "privacy": "private",
+              "default": "new StateSyncController(this, () => this.contextConsumer.value)",
+              "inheritedFrom": {
+                "name": "ModalSurface",
+                "module": "src/components/_internal/modal-surface.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "focusTrap",
+              "type": {
+                "text": "FocusTrapController"
+              },
+              "privacy": "private",
+              "default": "new FocusTrapController(this)",
+              "inheritedFrom": {
+                "name": "ModalSurface",
+                "module": "src/components/_internal/modal-surface.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "originalBodyOverflow",
+              "type": {
+                "text": "string | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "inheritedFrom": {
+                "name": "ModalSurface",
+                "module": "src/components/_internal/modal-surface.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "updateAccessibleLabel",
+              "privacy": "private",
+              "inheritedFrom": {
+                "name": "ModalSurface",
+                "module": "src/components/_internal/modal-surface.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "handleBackdropClick",
+              "privacy": "private",
+              "inheritedFrom": {
+                "name": "ModalSurface",
+                "module": "src/components/_internal/modal-surface.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "lockBodyScroll",
+              "privacy": "private",
+              "inheritedFrom": {
+                "name": "ModalSurface",
+                "module": "src/components/_internal/modal-surface.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "unlockBodyScroll",
+              "privacy": "private",
+              "inheritedFrom": {
+                "name": "ModalSurface",
+                "module": "src/components/_internal/modal-surface.ts"
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "direction",
+              "type": {
+                "text": "DrawerDirection"
+              },
+              "default": "'bottom'",
+              "description": "Viewport edge from which the drawer appears.",
+              "fieldName": "direction"
+            },
+            {
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Whether backdrop interaction may dismiss the drawer.",
+              "fieldName": "dismissible"
+            },
+            {
+              "name": "aria-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name used when no title element is present.",
+              "fieldName": "accessibleLabel",
+              "inheritedFrom": {
+                "name": "ModalSurface",
+                "module": "src/components/_internal/modal-surface.ts"
+              }
+            }
+          ],
+          "superclass": {
+            "name": "ModalSurface",
+            "module": "/src/components/_internal/modal-surface.js"
+          },
+          "tagName": "shadcn-drawer-content",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "",
+          "name": "DrawerTitle",
+          "superclass": {
+            "name": "DialogTitle",
+            "module": "/src/components/dialog/dialog-parts.js"
+          },
+          "tagName": "shadcn-drawer-title",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "",
+          "name": "DrawerDescription",
+          "superclass": {
+            "name": "DialogDescription",
+            "module": "/src/components/dialog/dialog-parts.js"
+          },
+          "tagName": "shadcn-drawer-description",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "",
+          "name": "DrawerHeader",
+          "superclass": {
+            "name": "DialogHeader",
+            "module": "/src/components/dialog/dialog-parts.js"
+          },
+          "tagName": "shadcn-drawer-header",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "",
+          "name": "DrawerFooter",
+          "superclass": {
+            "name": "DialogFooter",
+            "module": "/src/components/dialog/dialog-parts.js"
+          },
+          "tagName": "shadcn-drawer-footer",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Drawer",
+          "declaration": {
+            "name": "Drawer",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-drawer",
+          "declaration": {
+            "name": "Drawer",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DrawerTrigger",
+          "declaration": {
+            "name": "DrawerTrigger",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-drawer-trigger",
+          "declaration": {
+            "name": "DrawerTrigger",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DrawerClose",
+          "declaration": {
+            "name": "DrawerClose",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-drawer-close",
+          "declaration": {
+            "name": "DrawerClose",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DrawerContent",
+          "declaration": {
+            "name": "DrawerContent",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-drawer-content",
+          "declaration": {
+            "name": "DrawerContent",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DrawerTitle",
+          "declaration": {
+            "name": "DrawerTitle",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-drawer-title",
+          "declaration": {
+            "name": "DrawerTitle",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DrawerDescription",
+          "declaration": {
+            "name": "DrawerDescription",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-drawer-description",
+          "declaration": {
+            "name": "DrawerDescription",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DrawerHeader",
+          "declaration": {
+            "name": "DrawerHeader",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-drawer-header",
+          "declaration": {
+            "name": "DrawerHeader",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DrawerFooter",
+          "declaration": {
+            "name": "DrawerFooter",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-drawer-footer",
+          "declaration": {
+            "name": "DrawerFooter",
+            "module": "src/components/drawer/drawer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/drawer/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Drawer",
+          "declaration": {
+            "name": "Drawer",
+            "module": "./drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DrawerTrigger",
+          "declaration": {
+            "name": "DrawerTrigger",
+            "module": "./drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DrawerClose",
+          "declaration": {
+            "name": "DrawerClose",
+            "module": "./drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DrawerContent",
+          "declaration": {
+            "name": "DrawerContent",
+            "module": "./drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DrawerTitle",
+          "declaration": {
+            "name": "DrawerTitle",
+            "module": "./drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DrawerDescription",
+          "declaration": {
+            "name": "DrawerDescription",
+            "module": "./drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DrawerHeader",
+          "declaration": {
+            "name": "DrawerHeader",
+            "module": "./drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DrawerFooter",
+          "declaration": {
+            "name": "DrawerFooter",
+            "module": "./drawer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DrawerDirection",
+          "declaration": {
+            "name": "DrawerDirection",
+            "module": "./drawer.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/dialog/dialog-content.ts",
       "declarations": [
         {
@@ -13312,747 +14053,6 @@
           "declaration": {
             "name": "DialogFooter",
             "module": "./dialog.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/drawer/drawer.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "Modal drawer rooted at a viewport edge.",
-          "name": "Drawer",
-          "slots": [
-            {
-              "description": "Drawer trigger and content.",
-              "name": ""
-            }
-          ],
-          "members": [
-            {
-              "kind": "field",
-              "name": "dismissible",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "true",
-              "description": "Whether Escape and backdrop interaction may dismiss the drawer.",
-              "attribute": "dismissible",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "guardEscape",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "open",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "open",
-              "reflects": true,
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/components/dialog/dialog-core.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "contextProvider",
-              "type": {
-                "text": "ContextProviderController<DialogContextValue>"
-              },
-              "privacy": "private",
-              "default": "new ContextProviderController( this, dialogContext, { open: this.open, setOpen: (open: boolean) => this.setDialogOpen(open), }, )",
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/components/dialog/dialog-core.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "escapeKeyHandler",
-              "type": {
-                "text": "((event: KeyboardEvent) => void) | null"
-              },
-              "privacy": "private",
-              "default": "null",
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/components/dialog/dialog-core.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "previouslyFocusedElement",
-              "type": {
-                "text": "HTMLElement | null"
-              },
-              "privacy": "private",
-              "default": "null",
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/components/dialog/dialog-core.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "setDialogOpen",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "open",
-                  "type": {
-                    "text": "boolean"
-                  }
-                }
-              ],
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/components/dialog/dialog-core.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "handleEscapeKey",
-              "privacy": "private",
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/components/dialog/dialog-core.ts"
-              }
-            }
-          ],
-          "events": [
-            {
-              "name": "drawer-open-change",
-              "type": {
-                "text": "CustomEvent"
-              },
-              "description": "Fired when the open state changes."
-            },
-            {
-              "name": "open",
-              "type": {
-                "text": "CustomEvent"
-              },
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/components/dialog/dialog-core.ts"
-              }
-            },
-            {
-              "name": "close",
-              "type": {
-                "text": "CustomEvent"
-              },
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/components/dialog/dialog-core.ts"
-              }
-            }
-          ],
-          "attributes": [
-            {
-              "name": "dismissible",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "true",
-              "description": "Whether Escape and backdrop interaction may dismiss the drawer.",
-              "fieldName": "dismissible"
-            },
-            {
-              "name": "open",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "open",
-              "inheritedFrom": {
-                "name": "Dialog",
-                "module": "src/components/dialog/dialog-core.ts"
-              }
-            }
-          ],
-          "superclass": {
-            "name": "Dialog",
-            "module": "/src/components/dialog/dialog-core.js"
-          },
-          "tagName": "shadcn-drawer",
-          "customElement": true
-        },
-        {
-          "kind": "class",
-          "description": "",
-          "name": "DrawerTrigger",
-          "superclass": {
-            "name": "DialogTrigger",
-            "module": "/src/components/dialog/dialog-parts.js"
-          },
-          "tagName": "shadcn-drawer-trigger",
-          "customElement": true,
-          "members": [
-            {
-              "kind": "field",
-              "name": "contextConsumer",
-              "type": {
-                "text": "ContextConsumerController<DialogContextValue>"
-              },
-              "privacy": "private",
-              "default": "new ContextConsumerController(this, dialogContext)",
-              "inheritedFrom": {
-                "name": "DialogTrigger",
-                "module": "src/components/dialog/dialog-parts.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "handleClick",
-              "privacy": "private",
-              "inheritedFrom": {
-                "name": "DialogTrigger",
-                "module": "src/components/dialog/dialog-parts.ts"
-              }
-            }
-          ]
-        },
-        {
-          "kind": "class",
-          "description": "",
-          "name": "DrawerClose",
-          "superclass": {
-            "name": "DialogClose",
-            "module": "/src/components/dialog/dialog-parts.js"
-          },
-          "tagName": "shadcn-drawer-close",
-          "customElement": true,
-          "members": [
-            {
-              "kind": "field",
-              "name": "contextConsumer",
-              "type": {
-                "text": "ContextConsumerController<DialogContextValue>"
-              },
-              "privacy": "private",
-              "default": "new ContextConsumerController(this, dialogContext)",
-              "inheritedFrom": {
-                "name": "DialogClose",
-                "module": "src/components/dialog/dialog-parts.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "handleClick",
-              "privacy": "private",
-              "inheritedFrom": {
-                "name": "DialogClose",
-                "module": "src/components/dialog/dialog-parts.ts"
-              }
-            }
-          ]
-        },
-        {
-          "kind": "class",
-          "description": "Modal drawer surface.",
-          "name": "DrawerContent",
-          "cssProperties": [
-            {
-              "description": "Drawer width or maximum height.",
-              "name": "--drawer-size"
-            }
-          ],
-          "cssParts": [
-            {
-              "description": "Modal backdrop.",
-              "name": "overlay"
-            },
-            {
-              "description": "Drawer panel.",
-              "name": "content"
-            }
-          ],
-          "slots": [
-            {
-              "description": "Drawer content.",
-              "name": ""
-            }
-          ],
-          "members": [
-            {
-              "kind": "field",
-              "name": "direction",
-              "type": {
-                "text": "DrawerDirection"
-              },
-              "default": "'bottom'",
-              "description": "Viewport edge from which the drawer appears.",
-              "attribute": "direction",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "dismissible",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "true",
-              "description": "Whether backdrop interaction may dismiss the drawer.",
-              "attribute": "dismissible"
-            },
-            {
-              "kind": "field",
-              "name": "titleSelector",
-              "type": {
-                "text": "string"
-              },
-              "privacy": "protected",
-              "readonly": true,
-              "default": "'shadcn-drawer-title'",
-              "inheritedFrom": {
-                "name": "ModalSurface",
-                "module": "src/components/_internal/modal-surface.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "dismissOnBackdrop",
-              "privacy": "protected",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "ModalSurface",
-                "module": "src/components/_internal/modal-surface.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "accessibleLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Accessible name used when no title element is present.",
-              "attribute": "aria-label",
-              "inheritedFrom": {
-                "name": "ModalSurface",
-                "module": "src/components/_internal/modal-surface.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "discoveredLabel",
-              "type": {
-                "text": "string"
-              },
-              "privacy": "private",
-              "default": "''",
-              "inheritedFrom": {
-                "name": "ModalSurface",
-                "module": "src/components/_internal/modal-surface.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "dialogRole",
-              "type": {
-                "text": "'dialog' | 'alertdialog'"
-              },
-              "privacy": "protected",
-              "default": "'dialog'",
-              "inheritedFrom": {
-                "name": "ModalSurface",
-                "module": "src/components/_internal/modal-surface.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "contextConsumer",
-              "type": {
-                "text": "ContextConsumerController<DialogContextValue>"
-              },
-              "privacy": "protected",
-              "default": "new ContextConsumerController(this, dialogContext)",
-              "inheritedFrom": {
-                "name": "ModalSurface",
-                "module": "src/components/_internal/modal-surface.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "stateSync",
-              "type": {
-                "text": "StateSyncController<DialogContextValue>"
-              },
-              "privacy": "private",
-              "default": "new StateSyncController(this, () => this.contextConsumer.value)",
-              "inheritedFrom": {
-                "name": "ModalSurface",
-                "module": "src/components/_internal/modal-surface.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "focusTrap",
-              "type": {
-                "text": "FocusTrapController"
-              },
-              "privacy": "private",
-              "default": "new FocusTrapController(this)",
-              "inheritedFrom": {
-                "name": "ModalSurface",
-                "module": "src/components/_internal/modal-surface.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "originalBodyOverflow",
-              "type": {
-                "text": "string | null"
-              },
-              "privacy": "private",
-              "default": "null",
-              "inheritedFrom": {
-                "name": "ModalSurface",
-                "module": "src/components/_internal/modal-surface.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "updateAccessibleLabel",
-              "privacy": "private",
-              "inheritedFrom": {
-                "name": "ModalSurface",
-                "module": "src/components/_internal/modal-surface.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "handleBackdropClick",
-              "privacy": "private",
-              "inheritedFrom": {
-                "name": "ModalSurface",
-                "module": "src/components/_internal/modal-surface.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "lockBodyScroll",
-              "privacy": "private",
-              "inheritedFrom": {
-                "name": "ModalSurface",
-                "module": "src/components/_internal/modal-surface.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "unlockBodyScroll",
-              "privacy": "private",
-              "inheritedFrom": {
-                "name": "ModalSurface",
-                "module": "src/components/_internal/modal-surface.ts"
-              }
-            }
-          ],
-          "attributes": [
-            {
-              "name": "direction",
-              "type": {
-                "text": "DrawerDirection"
-              },
-              "default": "'bottom'",
-              "description": "Viewport edge from which the drawer appears.",
-              "fieldName": "direction"
-            },
-            {
-              "name": "dismissible",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "true",
-              "description": "Whether backdrop interaction may dismiss the drawer.",
-              "fieldName": "dismissible"
-            },
-            {
-              "name": "aria-label",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Accessible name used when no title element is present.",
-              "fieldName": "accessibleLabel",
-              "inheritedFrom": {
-                "name": "ModalSurface",
-                "module": "src/components/_internal/modal-surface.ts"
-              }
-            }
-          ],
-          "superclass": {
-            "name": "ModalSurface",
-            "module": "/src/components/_internal/modal-surface.js"
-          },
-          "tagName": "shadcn-drawer-content",
-          "customElement": true
-        },
-        {
-          "kind": "class",
-          "description": "",
-          "name": "DrawerTitle",
-          "superclass": {
-            "name": "DialogTitle",
-            "module": "/src/components/dialog/dialog-parts.js"
-          },
-          "tagName": "shadcn-drawer-title",
-          "customElement": true
-        },
-        {
-          "kind": "class",
-          "description": "",
-          "name": "DrawerDescription",
-          "superclass": {
-            "name": "DialogDescription",
-            "module": "/src/components/dialog/dialog-parts.js"
-          },
-          "tagName": "shadcn-drawer-description",
-          "customElement": true
-        },
-        {
-          "kind": "class",
-          "description": "",
-          "name": "DrawerHeader",
-          "superclass": {
-            "name": "DialogHeader",
-            "module": "/src/components/dialog/dialog-parts.js"
-          },
-          "tagName": "shadcn-drawer-header",
-          "customElement": true
-        },
-        {
-          "kind": "class",
-          "description": "",
-          "name": "DrawerFooter",
-          "superclass": {
-            "name": "DialogFooter",
-            "module": "/src/components/dialog/dialog-parts.js"
-          },
-          "tagName": "shadcn-drawer-footer",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "Drawer",
-          "declaration": {
-            "name": "Drawer",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-drawer",
-          "declaration": {
-            "name": "Drawer",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DrawerTrigger",
-          "declaration": {
-            "name": "DrawerTrigger",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-drawer-trigger",
-          "declaration": {
-            "name": "DrawerTrigger",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DrawerClose",
-          "declaration": {
-            "name": "DrawerClose",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-drawer-close",
-          "declaration": {
-            "name": "DrawerClose",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DrawerContent",
-          "declaration": {
-            "name": "DrawerContent",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-drawer-content",
-          "declaration": {
-            "name": "DrawerContent",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DrawerTitle",
-          "declaration": {
-            "name": "DrawerTitle",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-drawer-title",
-          "declaration": {
-            "name": "DrawerTitle",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DrawerDescription",
-          "declaration": {
-            "name": "DrawerDescription",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-drawer-description",
-          "declaration": {
-            "name": "DrawerDescription",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DrawerHeader",
-          "declaration": {
-            "name": "DrawerHeader",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-drawer-header",
-          "declaration": {
-            "name": "DrawerHeader",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DrawerFooter",
-          "declaration": {
-            "name": "DrawerFooter",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-drawer-footer",
-          "declaration": {
-            "name": "DrawerFooter",
-            "module": "src/components/drawer/drawer.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/drawer/index.ts",
-      "declarations": [],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "Drawer",
-          "declaration": {
-            "name": "Drawer",
-            "module": "./drawer.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DrawerTrigger",
-          "declaration": {
-            "name": "DrawerTrigger",
-            "module": "./drawer.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DrawerClose",
-          "declaration": {
-            "name": "DrawerClose",
-            "module": "./drawer.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DrawerContent",
-          "declaration": {
-            "name": "DrawerContent",
-            "module": "./drawer.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DrawerTitle",
-          "declaration": {
-            "name": "DrawerTitle",
-            "module": "./drawer.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DrawerDescription",
-          "declaration": {
-            "name": "DrawerDescription",
-            "module": "./drawer.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DrawerHeader",
-          "declaration": {
-            "name": "DrawerHeader",
-            "module": "./drawer.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DrawerFooter",
-          "declaration": {
-            "name": "DrawerFooter",
-            "module": "./drawer.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "DrawerDirection",
-          "declaration": {
-            "name": "DrawerDirection",
-            "module": "./drawer.js"
           }
         }
       ]
@@ -23979,150 +23979,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/components/toggle/index.ts",
-      "declarations": [],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "Toggle",
-          "declaration": {
-            "name": "Toggle",
-            "module": "./toggle.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/toggle/toggle.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "A two-state toggle button component.",
-          "name": "Toggle",
-          "slots": [
-            {
-              "description": "Toggle content",
-              "name": ""
-            }
-          ],
-          "members": [
-            {
-              "kind": "field",
-              "name": "pressed",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Whether the toggle is pressed",
-              "attribute": "pressed"
-            },
-            {
-              "kind": "field",
-              "name": "disabled",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Whether the toggle is disabled",
-              "attribute": "disabled"
-            },
-            {
-              "kind": "field",
-              "name": "value",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Value attribute",
-              "attribute": "value"
-            },
-            {
-              "kind": "method",
-              "name": "_handleClick",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "e",
-                  "type": {
-                    "text": "MouseEvent"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "focus",
-              "description": "Focus the toggle"
-            }
-          ],
-          "events": [
-            {
-              "name": "toggle-change",
-              "type": {
-                "text": "CustomEvent"
-              },
-              "description": "Fired when the toggle state changes"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "pressed",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Whether the toggle is pressed",
-              "fieldName": "pressed"
-            },
-            {
-              "name": "disabled",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Whether the toggle is disabled",
-              "fieldName": "disabled"
-            },
-            {
-              "name": "value",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "Value attribute",
-              "fieldName": "value"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "shadcn-toggle",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "Toggle",
-          "declaration": {
-            "name": "Toggle",
-            "module": "src/components/toggle/toggle.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "shadcn-toggle",
-          "declaration": {
-            "name": "Toggle",
-            "module": "src/components/toggle/toggle.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/components/toggle-group/index.ts",
       "declarations": [],
       "exports": [
@@ -24290,6 +24146,150 @@
           "declaration": {
             "name": "ToggleGroup",
             "module": "src/components/toggle-group/toggle-group.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/toggle/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Toggle",
+          "declaration": {
+            "name": "Toggle",
+            "module": "./toggle.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/toggle/toggle.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A two-state toggle button component.",
+          "name": "Toggle",
+          "slots": [
+            {
+              "description": "Toggle content",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "pressed",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the toggle is pressed",
+              "attribute": "pressed"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the toggle is disabled",
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Value attribute",
+              "attribute": "value"
+            },
+            {
+              "kind": "method",
+              "name": "_handleClick",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "e",
+                  "type": {
+                    "text": "MouseEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "description": "Focus the toggle"
+            }
+          ],
+          "events": [
+            {
+              "name": "toggle-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the toggle state changes"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "pressed",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the toggle is pressed",
+              "fieldName": "pressed"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the toggle is disabled",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Value attribute",
+              "fieldName": "value"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "shadcn-toggle",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Toggle",
+          "declaration": {
+            "name": "Toggle",
+            "module": "src/components/toggle/toggle.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "shadcn-toggle",
+          "declaration": {
+            "name": "Toggle",
+            "module": "src/components/toggle/toggle.ts"
           }
         }
       ]

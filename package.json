@@ -264,7 +264,7 @@
     "build-storybook": "storybook build",
     "prepublishOnly": "npm run build && npm run type-check && npm run analyze",
     "changeset": "changeset",
-    "release": "npm run prepublishOnly && changeset publish --access=public --provenance"
+    "release": "npm run prepublishOnly && changeset publish"
   },
   "keywords": [
     "web-components",
@@ -284,10 +284,10 @@
   },
   "homepage": "https://github.com/billymcdowell/shadcn-web-components#readme",
   "dependencies": {
-    "@floating-ui/dom": "^1.7.4",
+    "@floating-ui/dom": "^1.8.1",
     "@lit/context": "^1.1.6",
-    "focus-trap": "^7.8.0",
-    "lit": "^3.2.1"
+    "focus-trap": "^8.2.6",
+    "lit": "^3.3.3"
   },
   "peerDependencies": {
     "chart.js": "^4.5.0"
@@ -298,21 +298,21 @@
     }
   },
   "devDependencies": {
-    "@changesets/cli": "^2.29.8",
-    "@custom-elements-manifest/analyzer": "^0.10.4",
-    "@size-limit/esbuild": "^12.1.0",
-    "@size-limit/file": "^12.1.0",
-    "@storybook/addon-a11y": "^10.4.6",
-    "@storybook/addon-docs": "^10.4.6",
-    "@storybook/web-components": "^10.4.6",
-    "@storybook/web-components-vite": "^10.4.6",
-    "chart.js": "^4.5.1",
+    "@changesets/cli": "^3.2.0",
+    "@custom-elements-manifest/analyzer": "^0.11.0",
+    "@size-limit/esbuild": "^14.3.0",
+    "@size-limit/file": "^14.3.0",
+    "@storybook/addon-a11y": "^11.1.0",
+    "@storybook/addon-docs": "^11.1.0",
+    "@storybook/web-components": "^11.1.0",
+    "@storybook/web-components-vite": "^11.1.0",
+    "chart.js": "^4.6.3",
     "remark-gfm": "^4.0.1",
-    "rollup-plugin-visualizer": "^7.0.1",
-    "size-limit": "^12.1.0",
-    "storybook": "^10.4.6",
-    "typescript": "^5.6.3",
-    "vite": "^6.0.1"
+    "rollup-plugin-visualizer": "^7.3.0",
+    "size-limit": "^14.3.0",
+    "storybook": "^11.1.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
   },
   "size-limit": [
     {
