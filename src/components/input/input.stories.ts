@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
+import '../button/button.js';
 import './input.js';
 import '../label/label.js';
 
@@ -10,7 +11,7 @@ const meta: Meta = {
     argTypes: {
         type: {
             control: 'select',
-            options: ['text', 'email', 'password', 'search', 'tel', 'url', 'number'],
+            options: ['text', 'email', 'password', 'search', 'tel', 'url', 'number', 'date', 'time', 'file'],
             description: 'Input type',
         },
         value: {
@@ -24,10 +25,6 @@ const meta: Meta = {
         disabled: {
             control: 'boolean',
             description: 'Whether the input is disabled',
-        },
-        error: {
-            control: 'boolean',
-            description: 'Whether the input has an error',
         },
     },
     parameters: {
@@ -53,7 +50,6 @@ export const Default: Story = {
         type=${args.type}
         placeholder=${args.placeholder}
         ?disabled=${args.disabled}
-        ?error=${args.error}
       ></shadcn-input>
     </div>
   `,
@@ -83,38 +79,38 @@ export const DifferentTypes: Story = {
     render: () => html`
     <div style="padding: 1rem; background: var(--background); display: flex; flex-direction: column; gap: 1rem; max-width: 400px;">
       <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-        <shadcn-label>Text</shadcn-label>
-        <shadcn-input type="text" placeholder="Enter text"></shadcn-input>
+        <shadcn-label for="input-type-1">Text</shadcn-label>
+        <shadcn-input id="input-type-1" type="text" placeholder="Enter text"></shadcn-input>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-        <shadcn-label>Email</shadcn-label>
-        <shadcn-input type="email" placeholder="email@example.com"></shadcn-input>
+        <shadcn-label for="input-type-2">Email</shadcn-label>
+        <shadcn-input id="input-type-2" type="email" placeholder="email@example.com"></shadcn-input>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-        <shadcn-label>Password</shadcn-label>
-        <shadcn-input type="password" placeholder="Enter password"></shadcn-input>
+        <shadcn-label for="input-type-3">Password</shadcn-label>
+        <shadcn-input id="input-type-3" type="password" placeholder="Enter password"></shadcn-input>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-        <shadcn-label>Number</shadcn-label>
-        <shadcn-input type="number" placeholder="0"></shadcn-input>
+        <shadcn-label for="input-type-4">Number</shadcn-label>
+        <shadcn-input id="input-type-4" type="number" placeholder="0"></shadcn-input>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-        <shadcn-label>Search</shadcn-label>
-        <shadcn-input type="search" placeholder="Search..."></shadcn-input>
+        <shadcn-label for="input-type-5">Search</shadcn-label>
+        <shadcn-input id="input-type-5" type="search" placeholder="Search..."></shadcn-input>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-        <shadcn-label>URL</shadcn-label>
-        <shadcn-input type="url" placeholder="https://"></shadcn-input>
+        <shadcn-label for="input-type-6">URL</shadcn-label>
+        <shadcn-input id="input-type-6" type="url" placeholder="https://"></shadcn-input>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-        <shadcn-label>Telephone</shadcn-label>
-        <shadcn-input type="tel" placeholder="+1 (555) 000-0000"></shadcn-input>
+        <shadcn-label for="input-type-7">Telephone</shadcn-label>
+        <shadcn-input id="input-type-7" type="tel" placeholder="+1 (555) 000-0000"></shadcn-input>
       </div>
     </div>
   `,
@@ -131,31 +127,31 @@ export const States: Story = {
     render: () => html`
     <div style="padding: 1rem; background: var(--background); display: flex; flex-direction: column; gap: 1rem; max-width: 400px;">
       <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-        <shadcn-label>Default</shadcn-label>
-        <shadcn-input placeholder="Default input"></shadcn-input>
+        <shadcn-label for="input-state-1">Default</shadcn-label>
+        <shadcn-input id="input-state-1" placeholder="Default input"></shadcn-input>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-        <shadcn-label>Disabled</shadcn-label>
-        <shadcn-input placeholder="Disabled input" disabled></shadcn-input>
+        <shadcn-label for="input-state-2">Disabled</shadcn-label>
+        <shadcn-input id="input-state-2" placeholder="Disabled input" disabled></shadcn-input>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-        <shadcn-label>Error</shadcn-label>
-        <shadcn-input placeholder="Error input" error></shadcn-input>
-        <span style="font-size: var(--font-size-sm); color: var(--destructive);">This field is required</span>
+        <shadcn-label for="invalid">Invalid</shadcn-label>
+        <shadcn-input id="invalid" value="ada@" aria-invalid="true" aria-describedby="invalid-message"></shadcn-input>
+        <span id="invalid-message" style="font-size: var(--font-size-sm); color: var(--destructive);">Enter a full address</span>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-        <shadcn-label>With Value</shadcn-label>
-        <shadcn-input value="example@email.com"></shadcn-input>
+        <shadcn-label for="input-state-3">With Value</shadcn-label>
+        <shadcn-input id="input-state-3" value="example@email.com"></shadcn-input>
       </div>
     </div>
   `,
     parameters: {
         docs: {
             description: {
-                story: 'Different input states including disabled and error.',
+                story: 'Default, disabled, invalid and filled.',
             },
         },
     },
@@ -164,11 +160,14 @@ export const States: Story = {
 export const FormExample: Story = {
     render: () => html`
     <div style="padding: 1rem; background: var(--background); max-width: 400px;">
-      <form style="display: flex; flex-direction: column; gap: 1rem;">
+      <form
+        style="display: flex; flex-direction: column; gap: 1rem;"
+        @submit=${(event: SubmitEvent) => event.preventDefault()}
+      >
         <div style="display: flex; flex-direction: column; gap: 0.5rem;">
           <shadcn-label for="name">Full Name</shadcn-label>
           <shadcn-input
-            id="name"
+            id="name" name="name"
             type="text"
             placeholder="John Doe"
             required
@@ -178,7 +177,7 @@ export const FormExample: Story = {
         <div style="display: flex; flex-direction: column; gap: 0.5rem;">
           <shadcn-label for="form-email">Email</shadcn-label>
           <shadcn-input
-            id="form-email"
+            id="form-email" name="email"
             type="email"
             placeholder="john@example.com"
             required
@@ -188,12 +187,14 @@ export const FormExample: Story = {
         <div style="display: flex; flex-direction: column; gap: 0.5rem;">
           <shadcn-label for="form-password">Password</shadcn-label>
           <shadcn-input
-            id="form-password"
+            id="form-password" name="password"
             type="password"
             placeholder="••••••••"
             required
           ></shadcn-input>
         </div>
+
+        <shadcn-button type="submit">Create account</shadcn-button>
       </form>
     </div>
   `,
