@@ -31,7 +31,7 @@ export class AccordionItem extends LitElement {
         background: none;
         border: none;
         width: 100%;
-        text-align: left;
+        text-align: start;
         cursor: pointer;
         color: var(--foreground);
         transition: all var(--transition-fast);

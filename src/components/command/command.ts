@@ -279,7 +279,7 @@ export class CommandSeparator extends LitElement {
 @customElement('shadcn-command-shortcut')
 export class CommandShortcut extends LitElement {
   static styles = [
-    tokensMotion, css`:host { display: inline-block; margin-left: auto; color: var(--muted-foreground); font-size: var(--font-size-xs); letter-spacing: var(--tracking-widest); }`];
+    tokensMotion, css`:host { display: inline-block; margin-inline-start: auto; color: var(--muted-foreground); font-size: var(--font-size-xs); letter-spacing: var(--tracking-widest); }`];
   protected render() { return html`<span part="shortcut"><slot></slot></span>`; }
 }
 

@@ -28,7 +28,7 @@ export class TableRow extends LitElement { static styles = [...base, css`:host {
 
 /** @element shadcn-table-head @slot - Header cell content */
 @customElement('shadcn-table-head')
-export class TableHead extends LitElement { static styles = [...base, css`:host { display: table-cell; height: 2.5rem; padding: 0 var(--spacing-2); color: var(--muted-foreground); font-weight: var(--font-medium); text-align: left; vertical-align: middle; white-space: nowrap; }`]; connectedCallback() { super.connectedCallback(); this.setAttribute('role', 'columnheader'); } render() { return html`<slot></slot>`; } }
+export class TableHead extends LitElement { static styles = [...base, css`:host { display: table-cell; height: 2.5rem; padding: 0 var(--spacing-2); color: var(--muted-foreground); font-weight: var(--font-medium); text-align: start; vertical-align: middle; white-space: nowrap; }`]; connectedCallback() { super.connectedCallback(); this.setAttribute('role', 'columnheader'); } render() { return html`<slot></slot>`; } }
 
 /** @element shadcn-table-cell @slot - Cell content */
 @customElement('shadcn-table-cell')
@@ -36,6 +36,6 @@ export class TableCell extends LitElement { static styles = [...base, css`:host 
 
 /** @element shadcn-table-caption @slot - Caption text */
 @customElement('shadcn-table-caption')
-export class TableCaption extends LitElement { static styles = [...base, css`:host { display: table-caption; caption-side: bottom; margin-top: var(--spacing-4); color: var(--muted-foreground); text-align: left; }`]; render() { return html`<slot></slot>`; } }
+export class TableCaption extends LitElement { static styles = [...base, css`:host { display: table-caption; caption-side: bottom; margin-top: var(--spacing-4); color: var(--muted-foreground); text-align: start; }`]; render() { return html`<slot></slot>`; } }
 
 declare global { interface HTMLElementTagNameMap { 'shadcn-table': Table; 'shadcn-table-header': TableHeader; 'shadcn-table-body': TableBody; 'shadcn-table-footer': TableFooter; 'shadcn-table-row': TableRow; 'shadcn-table-head': TableHead; 'shadcn-table-cell': TableCell; 'shadcn-table-caption': TableCaption; } }

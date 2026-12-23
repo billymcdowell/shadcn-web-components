@@ -50,7 +50,7 @@ export class Switch extends LitElement {
       .switch__thumb {
         position: absolute;
         top: 0.125rem;
-        left: 0.125rem;
+        inset-inline-start: 0.125rem;
         width: 1.25rem;
         height: 1.25rem;
         background-color: var(--background);
@@ -61,6 +61,10 @@ export class Switch extends LitElement {
 
       .switch--checked .switch__thumb {
         transform: translateX(1.25rem);
+      }
+
+      .switch--checked .switch__thumb:dir(rtl) {
+        transform: translateX(-1.25rem);
       }
 
       .switch__input {

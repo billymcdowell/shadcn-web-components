@@ -3,7 +3,7 @@ import { get, mount } from '../../../test/helpers.js';
 import './index.js';
 
 describe('shadcn-table', () => {
-  test.fails('right to left, aligns column headings to the right', async () => {
+  test('right to left, aligns column headings to the right', async () => {
     const page = await mount(`
       <div dir="rtl" style="width: 400px">
         <shadcn-table>

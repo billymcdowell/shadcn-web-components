@@ -35,7 +35,8 @@ export class NativeSelect extends LitElement {
         display: flex;
         width: 100%;
         height: 2.5rem;
-        padding: 0 var(--spacing-8) 0 var(--spacing-3);
+        padding-block: 0;
+        padding-inline: var(--spacing-3) var(--spacing-8);
         font-size: var(--font-size-sm);
         font-family: var(--font-sans);
         background-color: var(--select-bg, var(--background));
@@ -60,7 +61,7 @@ export class NativeSelect extends LitElement {
 
       .select-icon {
         position: absolute;
-        right: var(--spacing-3);
+        inset-inline-end: var(--spacing-3);
         top: 50%;
         transform: translateY(-50%);
         pointer-events: none;

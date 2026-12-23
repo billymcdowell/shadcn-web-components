@@ -22,7 +22,7 @@ export class Sidebar extends LitElement {
         flex-direction: column;
         height: 100%;
         background-color: var(--background);
-        border-right: 1px solid var(--border);
+        border-inline-end: 1px solid var(--border);
         width: var(--sidebar-width, 250px);
         transition: width var(--transition-normal);
       }

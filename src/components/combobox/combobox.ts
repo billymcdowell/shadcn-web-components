@@ -245,11 +245,11 @@ export class ComboboxInput extends LitElement {
     tokensMotion, css`
     :host { display: block; }
     .wrap { position: relative; }
-    input { box-sizing: border-box; width: 100%; height: 2.5rem; padding: 0 var(--spacing-9) 0 var(--spacing-3); border: 1px solid var(--input); border-radius: var(--radius-md); background: var(--background); color: var(--foreground); font: inherit; font-size: var(--font-size-sm); outline: none; }
+    input { box-sizing: border-box; width: 100%; height: 2.5rem; padding-block: 0; padding-inline: var(--spacing-3) var(--spacing-9); border: 1px solid var(--input); border-radius: var(--radius-md); background: var(--background); color: var(--foreground); font: inherit; font-size: var(--font-size-sm); outline: none; }
     input::placeholder { color: var(--muted-foreground); }
     input:focus-visible { border-color: var(--ring); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 30%, transparent); }
     input:disabled { cursor: not-allowed; opacity: .5; }
-    svg { position: absolute; top: 50%; right: var(--spacing-3); width: 1rem; height: 1rem; transform: translateY(-50%); opacity: .5; pointer-events: none; }
+    svg { position: absolute; top: 50%; inset-inline-end: var(--spacing-3); width: 1rem; height: 1rem; transform: translateY(-50%); opacity: .5; pointer-events: none; }
   `];
 
   @property({ type: String }) placeholder = '';
@@ -333,10 +333,10 @@ export class ComboboxItem extends LitElement {
     tokensMotion, css`
     :host { display: block; }
     :host([filtered]) { display: none; }
-    .item { position: relative; display: flex; min-height: 2rem; align-items: center; padding: var(--spacing-1) var(--spacing-8) var(--spacing-1) var(--spacing-2); border-radius: var(--radius-sm); font-size: var(--font-size-sm); cursor: default; outline: none; }
+    .item { position: relative; display: flex; min-height: 2rem; align-items: center; padding-block: var(--spacing-1); padding-inline: var(--spacing-2) var(--spacing-8); border-radius: var(--radius-sm); font-size: var(--font-size-sm); cursor: default; outline: none; }
     .item.active { background: var(--accent); color: var(--accent-foreground); }
     .item.disabled { opacity: .5; pointer-events: none; }
-    .check { position: absolute; right: var(--spacing-2); }
+    .check { position: absolute; inset-inline-end: var(--spacing-2); }
   `];
 
   /** Submitted item value. */

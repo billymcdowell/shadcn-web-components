@@ -162,10 +162,10 @@ export class SelectItem extends LitElement {
   static styles = [
     tokensMotion, css`
     :host { display: block; }
-    .item { position: relative; display: flex; align-items: center; min-height: 2rem; padding: var(--spacing-1) var(--spacing-8) var(--spacing-1) var(--spacing-2); border-radius: var(--radius-sm); color: var(--foreground); font-size: var(--font-size-sm); cursor: default; outline: none; }
+    .item { position: relative; display: flex; align-items: center; min-height: 2rem; padding-block: var(--spacing-1); padding-inline: var(--spacing-2) var(--spacing-8); border-radius: var(--radius-sm); color: var(--foreground); font-size: var(--font-size-sm); cursor: default; outline: none; }
     .item:hover, .item:focus-visible { background: var(--accent); color: var(--accent-foreground); }
     .item.disabled { opacity: .5; pointer-events: none; }
-    .check { position: absolute; right: var(--spacing-2); }
+    .check { position: absolute; inset-inline-end: var(--spacing-2); }
   `];
   @property({ type: String, reflect: true }) value = '';
   @property({ type: Boolean, reflect: true }) disabled = false;

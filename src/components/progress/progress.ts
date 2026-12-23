@@ -7,6 +7,7 @@ export class Progress extends LitElement {
   static styles = [css`
     :host { display: block; width: 100%; }
     .progress { position: relative; width: 100%; height: var(--progress-height, 0.5rem); overflow: hidden; background: var(--progress-track, color-mix(in oklch, var(--primary) 20%, transparent)); border-radius: var(--radius-full); }
+    .progress:dir(rtl) { transform: scaleX(-1); }
     .indicator { width: 100%; height: 100%; background: var(--progress-indicator, var(--primary)); border-radius: inherit; transform-origin: left; transition: transform var(--transition-normal); }
   `];
   @property({ type: Number }) value = 0;

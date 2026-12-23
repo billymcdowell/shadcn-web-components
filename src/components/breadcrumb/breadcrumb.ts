@@ -167,6 +167,10 @@ export class BreadcrumbSeparator extends LitElement {
         width: 1rem;
         height: 1rem;
       }
+
+      svg:dir(rtl) {
+        transform: scaleX(-1);
+      }
     `,
     ];
 

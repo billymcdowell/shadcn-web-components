@@ -61,6 +61,10 @@ const linkStyles = css`
     min-width: 0;
   }
 
+  .direction svg:dir(rtl) {
+    transform: scaleX(-1);
+  }
+
   @media (max-width: 39.999rem) {
     .direction {
       width: 2.25rem;

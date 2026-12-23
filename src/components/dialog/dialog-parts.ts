@@ -116,7 +116,7 @@ export class DialogHeader extends LitElement {
 
       @media (min-width: 640px) {
         :host {
-          text-align: left;
+          text-align: start;
         }
       }
     `,
