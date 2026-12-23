@@ -27,6 +27,9 @@ export async function mount(markup: string): Promise<HTMLDivElement> {
 }
 
 export async function cleanup(): Promise<void> {
+  // Firefox leaves a validation message open over an element that is removed
+  // while focused, and it swallows the next test's clicks.
+  (deepActiveElement() as HTMLElement | null)?.blur();
   for (const container of mounted) container.remove();
   mounted.clear();
   for (const attribute of rootAttributes) document.documentElement.removeAttribute(attribute);
@@ -153,8 +156,9 @@ export async function axeViolations(root: Element): Promise<AxeViolation[]> {
   for (const theme of ['light', 'dark'] as const) {
     document.documentElement.setAttribute('data-theme', theme);
     await settle();
-    // Colour transitions would otherwise be measured half way.
-    for (const animation of document.getAnimations()) {
+    // Colour transitions would otherwise be measured half way. Asked of each
+    // element, because the document's list leaves out shadow trees.
+    for (const animation of allElements(document.body).flatMap((element) => element.getAnimations())) {
       if (animation.effect?.getComputedTiming().endTime !== Infinity) animation.finish();
     }
     const results = await axe.run(root);
