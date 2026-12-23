@@ -1,6 +1,5 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 
 /**
  * An accessible form label component.
@@ -14,7 +13,6 @@ import { tokensBase } from '../../styles/index.js';
 @customElement('shadcn-label')
 export class Label extends LitElement {
     static styles = [
-        tokensBase,
         css`
       :host {
         display: inline-block;

@@ -1,6 +1,5 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 
 export type SpinnerSize = 'sm' | 'default' | 'lg';
 
@@ -14,7 +13,6 @@ export type SpinnerSize = 'sm' | 'default' | 'lg';
 @customElement('shadcn-spinner')
 export class Spinner extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         display: inline-block;

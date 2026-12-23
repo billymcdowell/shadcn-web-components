@@ -1,6 +1,5 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 import type { Toggle } from '../toggle/toggle.js';
 
 /**
@@ -15,7 +14,6 @@ import type { Toggle } from '../toggle/toggle.js';
 @customElement('shadcn-toggle-group')
 export class ToggleGroup extends LitElement {
     static styles = [
-        tokensBase,
         css`
       :host {
         display: inline-flex;

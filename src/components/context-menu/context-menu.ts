@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { handleMenuKeyDown } from '../_internal/menu-keyboard.js';
-import { tokensBase, tokensMotion } from '../../styles/index.js';
+import { tokensMotion } from '../../styles/index.js';
 
 /**
  * Context Menu container (trigger area).
@@ -14,7 +14,6 @@ import { tokensBase, tokensMotion } from '../../styles/index.js';
 @customElement('shadcn-context-menu')
 export class ContextMenu extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -116,7 +115,6 @@ export class ContextMenu extends LitElement {
 @customElement('shadcn-context-menu-content')
 export class ContextMenuContent extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -217,7 +215,6 @@ export class ContextMenuContent extends LitElement {
 @customElement('shadcn-context-menu-item')
 export class ContextMenuItem extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -290,7 +287,6 @@ export class ContextMenuItem extends LitElement {
 @customElement('shadcn-context-menu-separator')
 export class ContextMenuSeparator extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -317,7 +313,6 @@ export class ContextMenuSeparator extends LitElement {
 @customElement('shadcn-context-menu-label')
 export class ContextMenuLabel extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -351,7 +346,6 @@ export class ContextMenuLabel extends LitElement {
 @customElement('shadcn-context-menu-checkbox-item')
 export class ContextMenuCheckboxItem extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {

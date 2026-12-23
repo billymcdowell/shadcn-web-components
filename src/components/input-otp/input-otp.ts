@@ -1,6 +1,5 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 
 export type InputOTPMode = 'numeric' | 'text';
 
@@ -18,7 +17,7 @@ export type InputOTPMode = 'numeric' | 'text';
 @customElement('shadcn-input-otp')
 export class InputOTP extends LitElement {
   static formAssociated = true;
-  static styles = [tokensBase, css`
+  static styles = [css`
     :host { display: inline-block; }
     .root { position: relative; display: inline-flex; }
     .group { display: flex; align-items: center; }

@@ -1,7 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { ContextProviderController, createContext } from '../../context/index.js';
-import { tokensBase } from '../../styles/index.js';
 
 export interface DialogContextValue {
   open: boolean;
@@ -13,7 +12,6 @@ export const dialogContext = createContext<DialogContextValue>('shadcn-dialog');
 @customElement('shadcn-dialog')
 export class Dialog extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         display: contents;

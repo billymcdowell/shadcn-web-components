@@ -1,12 +1,11 @@
 import { LitElement, html, css } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { ContextConsumerController } from '../../context/index.js';
-import { tokensBase } from '../../styles/index.js';
 import { dialogContext, type DialogContextValue } from './dialog-core.js';
 
 @customElement('shadcn-dialog-trigger')
 export class DialogTrigger extends LitElement {
-  static styles = [tokensBase, css`:host { display: inline-block; }`];
+  static styles = [css`:host { display: inline-block; }`];
 
   private contextConsumer: ContextConsumerController<DialogContextValue>;
 
@@ -36,7 +35,7 @@ export class DialogTrigger extends LitElement {
 
 @customElement('shadcn-dialog-close')
 export class DialogClose extends LitElement {
-  static styles = [tokensBase, css`:host { display: inline-block; }`];
+  static styles = [css`:host { display: inline-block; }`];
 
   private contextConsumer: ContextConsumerController<DialogContextValue>;
 
@@ -67,7 +66,6 @@ export class DialogClose extends LitElement {
 @customElement('shadcn-dialog-title')
 export class DialogTitle extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         display: block;
@@ -89,7 +87,6 @@ export class DialogTitle extends LitElement {
 @customElement('shadcn-dialog-description')
 export class DialogDescription extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         display: block;
@@ -109,7 +106,6 @@ export class DialogDescription extends LitElement {
 @customElement('shadcn-dialog-header')
 export class DialogHeader extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         display: flex;
@@ -134,7 +130,6 @@ export class DialogHeader extends LitElement {
 @customElement('shadcn-dialog-footer')
 export class DialogFooter extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         display: flex;

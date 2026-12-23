@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { handleMenuKeyDown } from '../_internal/menu-keyboard.js';
-import { tokensBase, tokensMotion } from '../../styles/index.js';
+import { tokensMotion } from '../../styles/index.js';
 
 /**
  * Dropdown Menu container.
@@ -13,7 +13,6 @@ import { tokensBase, tokensMotion } from '../../styles/index.js';
 @customElement('shadcn-dropdown-menu')
 export class DropdownMenu extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -142,7 +141,6 @@ export class DropdownMenu extends LitElement {
 @customElement('shadcn-dropdown-menu-trigger')
 export class DropdownMenuTrigger extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -174,7 +172,6 @@ export class DropdownMenuTrigger extends LitElement {
 @customElement('shadcn-dropdown-menu-content')
 export class DropdownMenuContent extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -280,7 +277,6 @@ export class DropdownMenuContent extends LitElement {
 @customElement('shadcn-dropdown-menu-item')
 export class DropdownMenuItem extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -353,7 +349,6 @@ export class DropdownMenuItem extends LitElement {
 @customElement('shadcn-dropdown-menu-separator')
 export class DropdownMenuSeparator extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -380,7 +375,6 @@ export class DropdownMenuSeparator extends LitElement {
 @customElement('shadcn-dropdown-menu-label')
 export class DropdownMenuLabel extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -414,7 +408,6 @@ export class DropdownMenuLabel extends LitElement {
 @customElement('shadcn-dropdown-menu-checkbox-item')
 export class DropdownMenuCheckboxItem extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {

@@ -1,6 +1,5 @@
 import { LitElement, html, css } from 'lit';
 import { customElement } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 
 /**
  * A container for grouping inputs with addons (prefixes/suffixes).
@@ -14,7 +13,6 @@ import { tokensBase } from '../../styles/index.js';
 @customElement('shadcn-input-group')
 export class InputGroup extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         display: block;

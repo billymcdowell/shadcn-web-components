@@ -1,6 +1,6 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { tokensBase, tokensMotion } from '../../styles/index.js';
+import { tokensMotion } from '../../styles/index.js';
 
 export interface ComboboxChangeDetail {
   value: string;
@@ -18,7 +18,7 @@ export interface ComboboxChangeDetail {
 @customElement('shadcn-combobox')
 export class Combobox extends LitElement {
   static formAssociated = true;
-  static styles = [tokensBase,
+  static styles = [
     tokensMotion, css`
     :host { display: inline-block; position: relative; min-width: 12rem; }
   `];
@@ -241,7 +241,7 @@ export class Combobox extends LitElement {
 /** @element shadcn-combobox-input @fires combobox-input - Fired while filtering. @fires combobox-input-keydown - Requests keyboard navigation. @csspart input - Native search input. */
 @customElement('shadcn-combobox-input')
 export class ComboboxInput extends LitElement {
-  static styles = [tokensBase,
+  static styles = [
     tokensMotion, css`
     :host { display: block; }
     .wrap { position: relative; }
@@ -288,7 +288,7 @@ export class ComboboxInput extends LitElement {
 @customElement('shadcn-combobox-content')
 export class ComboboxContent extends LitElement {
   private static _nextId = 0;
-  static styles = [tokensBase,
+  static styles = [
     tokensMotion, css`
     :host { display: block; position: absolute; z-index: 50; top: calc(100% + var(--spacing-1)); left: 0; width: 100%; }
     :host(:not([open])) { display: none; }
@@ -303,7 +303,7 @@ export class ComboboxContent extends LitElement {
 /** @element shadcn-combobox-empty @slot - Empty-state message. */
 @customElement('shadcn-combobox-empty')
 export class ComboboxEmpty extends LitElement {
-  static styles = [tokensBase,
+  static styles = [
     tokensMotion, css`:host { display: none; padding: var(--spacing-6) var(--spacing-2); text-align: center; font-size: var(--font-size-sm); } :host([visible]) { display: block; }`];
   @property({ type: Boolean, reflect: true }) visible = false;
   protected render() { return html`<slot>No items found.</slot>`; }
@@ -320,7 +320,7 @@ export class ComboboxGroup extends LitElement {
 /** @element shadcn-combobox-label @slot - Group label. */
 @customElement('shadcn-combobox-label')
 export class ComboboxLabel extends LitElement {
-  static styles = [tokensBase,
+  static styles = [
     tokensMotion, css`:host { display: block; padding: var(--spacing-2); color: var(--muted-foreground); font-size: var(--font-size-xs); font-weight: 500; }`];
   protected render() { return html`<slot></slot>`; }
 }
@@ -329,7 +329,7 @@ export class ComboboxLabel extends LitElement {
 @customElement('shadcn-combobox-item')
 export class ComboboxItem extends LitElement {
   private static _nextId = 0;
-  static styles = [tokensBase,
+  static styles = [
     tokensMotion, css`
     :host { display: block; }
     :host([filtered]) { display: none; }
@@ -369,7 +369,7 @@ export class ComboboxItem extends LitElement {
 /** @element shadcn-combobox-separator */
 @customElement('shadcn-combobox-separator')
 export class ComboboxSeparator extends LitElement {
-  static styles = [tokensBase,
+  static styles = [
     tokensMotion, css`:host { display: block; height: 1px; margin: var(--spacing-1) calc(var(--spacing-1) * -1); background: var(--border); }`];
 }
 

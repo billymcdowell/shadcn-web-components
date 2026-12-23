@@ -4,11 +4,11 @@ import { ContextConsumerController } from '../../context/index.js';
 import { FocusTrapController } from '../../controllers/focus-trap-controller.js';
 import { StateSyncController } from '../../controllers/state-sync-controller.js';
 import { dialogContext, type DialogContextValue } from '../dialog/dialog.js';
-import { tokensBase, tokensMotion } from '../../styles/index.js';
+import { tokensMotion } from '../../styles/index.js';
 
 /** Internal shared modal surface used by dialog-derived components. */
 export abstract class ModalSurface extends LitElement {
-  static styles = [tokensBase,
+  static styles = [
     tokensMotion, css`
     :host { position: fixed; inset: 0; z-index: 50; display: flex; pointer-events: none; }
     .backdrop { position: fixed; inset: 0; z-index: 49; background: oklch(0 0 0 / 80%); pointer-events: auto; animation: shadcn-fade-in var(--transition-base); }

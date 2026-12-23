@@ -1,7 +1,6 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { addDays, iso, parseISO } from '../../utils/date.js';
-import { tokensBase } from '../../styles/index.js';
 
 export interface CalendarChangeDetail { value: string; date: Date; }
 export interface CalendarMonthChangeDetail { month: string; date: Date; }
@@ -16,19 +15,19 @@ export interface CalendarMonthChangeDetail { month: string; date: Date; }
  */
 @customElement('shadcn-calendar')
 export class Calendar extends LitElement {
-  static styles = [tokensBase, css`
-    :host { --calendar-cell-size: 2.25rem; display: inline-block; color: var(--foreground); font-family: var(--font-sans); }
+  static styles = [css`
+    :host { --_cell-size: var(--calendar-cell-size, 2.25rem); display: inline-block; color: var(--foreground); font-family: var(--font-sans); }
     .calendar { width: fit-content; padding: var(--spacing-3); border-radius: var(--radius-md); background: var(--background); }
-    .header { position: relative; display: flex; height: var(--calendar-cell-size); align-items: center; justify-content: center; margin-bottom: var(--spacing-2); }
+    .header { position: relative; display: flex; height: var(--_cell-size); align-items: center; justify-content: center; margin-bottom: var(--spacing-2); }
     .caption { font-size: var(--font-size-sm); font-weight: var(--font-medium); }
     .nav { position: absolute; inset: 0; display: flex; justify-content: space-between; pointer-events: none; }
     .nav button { pointer-events: auto; }
     button { border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; cursor: pointer; }
     button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
-    .nav button, .day { width: var(--calendar-cell-size); height: var(--calendar-cell-size); display: inline-flex; align-items: center; justify-content: center; }
+    .nav button, .day { width: var(--_cell-size); height: var(--_cell-size); display: inline-flex; align-items: center; justify-content: center; }
     .nav button:hover, .day:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
-    .weekdays, .week { display: grid; grid-template-columns: repeat(7, var(--calendar-cell-size)); }
-    .weekday { display: flex; height: var(--calendar-cell-size); align-items: center; justify-content: center; color: var(--muted-foreground); font-size: .8rem; font-weight: var(--font-normal); }
+    .weekdays, .week { display: grid; grid-template-columns: repeat(7, var(--_cell-size)); }
+    .weekday { display: flex; height: var(--_cell-size); align-items: center; justify-content: center; color: var(--muted-foreground); font-size: .8rem; font-weight: var(--font-normal); }
     .day { position: relative; font-size: var(--font-size-sm); }
     .day.outside { color: var(--muted-foreground); opacity: .5; }
     .day.today:not(.selected) { background: var(--muted); }
