@@ -11,7 +11,7 @@
         "declarationMap": true,
         "outDir": "./dist",
         "rootDir": "./src",
-        "removeComments": true,
+        "removeComments": false,
         "sourceMap": true,
         "strict": true,
         "noUnusedLocals": true,

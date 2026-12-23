@@ -12,246 +12,38 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./accordion": {
-      "types": "./dist/components/accordion/accordion.d.ts",
-      "default": "./dist/components/accordion/accordion.js"
-    },
-    "./alert": {
-      "types": "./dist/components/alert/alert.d.ts",
-      "default": "./dist/components/alert/alert.js"
-    },
-    "./alert-dialog": {
-      "types": "./dist/components/alert-dialog/alert-dialog.d.ts",
-      "default": "./dist/components/alert-dialog/alert-dialog.js"
-    },
-    "./aspect-ratio": {
-      "types": "./dist/components/aspect-ratio/aspect-ratio.d.ts",
-      "default": "./dist/components/aspect-ratio/aspect-ratio.js"
-    },
-    "./avatar": {
-      "types": "./dist/components/avatar/avatar.d.ts",
-      "default": "./dist/components/avatar/avatar.js"
-    },
-    "./badge": {
-      "types": "./dist/components/badge/badge.d.ts",
-      "default": "./dist/components/badge/badge.js"
-    },
-    "./breadcrumb": {
-      "types": "./dist/components/breadcrumb/breadcrumb.d.ts",
-      "default": "./dist/components/breadcrumb/breadcrumb.js"
-    },
-    "./button": {
-      "types": "./dist/components/button/button.d.ts",
-      "default": "./dist/components/button/button.js"
-    },
-    "./button-group": {
-      "types": "./dist/components/button-group/button-group.d.ts",
-      "default": "./dist/components/button-group/button-group.js"
-    },
-    "./calendar": {
-      "types": "./dist/components/calendar/calendar.d.ts",
-      "default": "./dist/components/calendar/calendar.js"
-    },
-    "./card": {
-      "types": "./dist/components/card/card.d.ts",
-      "default": "./dist/components/card/card.js"
-    },
-    "./carousel": {
-      "types": "./dist/components/carousel/carousel.d.ts",
-      "default": "./dist/components/carousel/carousel.js"
-    },
-    "./chart": {
-      "types": "./dist/components/chart/chart.d.ts",
-      "default": "./dist/components/chart/chart.js"
-    },
-    "./checkbox": {
-      "types": "./dist/components/checkbox/checkbox.d.ts",
-      "default": "./dist/components/checkbox/checkbox.js"
-    },
-    "./collapsible": {
-      "types": "./dist/components/collapsible/collapsible.d.ts",
-      "default": "./dist/components/collapsible/collapsible.js"
-    },
-    "./combobox": {
-      "types": "./dist/components/combobox/combobox.d.ts",
-      "default": "./dist/components/combobox/combobox.js"
-    },
-    "./command": {
-      "types": "./dist/components/command/command.d.ts",
-      "default": "./dist/components/command/command.js"
-    },
-    "./context-menu": {
-      "types": "./dist/components/context-menu/context-menu.d.ts",
-      "default": "./dist/components/context-menu/context-menu.js"
-    },
-    "./data-table": {
-      "types": "./dist/components/data-table/data-table.d.ts",
-      "default": "./dist/components/data-table/data-table.js"
-    },
-    "./date-picker": {
-      "types": "./dist/components/date-picker/date-picker.d.ts",
-      "default": "./dist/components/date-picker/date-picker.js"
-    },
-    "./dialog": {
-      "types": "./dist/components/dialog/dialog.d.ts",
-      "default": "./dist/components/dialog/dialog.js"
-    },
-    "./drawer": {
-      "types": "./dist/components/drawer/drawer.d.ts",
-      "default": "./dist/components/drawer/drawer.js"
-    },
-    "./dropdown-menu": {
-      "types": "./dist/components/dropdown-menu/dropdown-menu.d.ts",
-      "default": "./dist/components/dropdown-menu/dropdown-menu.js"
-    },
-    "./empty": {
-      "types": "./dist/components/empty/empty.d.ts",
-      "default": "./dist/components/empty/empty.js"
-    },
-    "./field": {
-      "types": "./dist/components/field/field.d.ts",
-      "default": "./dist/components/field/field.js"
-    },
-    "./hover-card": {
-      "types": "./dist/components/hover-card/hover-card.d.ts",
-      "default": "./dist/components/hover-card/hover-card.js"
-    },
-    "./input": {
-      "types": "./dist/components/input/input.d.ts",
-      "default": "./dist/components/input/input.js"
-    },
-    "./input-otp": {
-      "types": "./dist/components/input-otp/input-otp.d.ts",
-      "default": "./dist/components/input-otp/input-otp.js"
-    },
-    "./input-group": {
-      "types": "./dist/components/input-group/input-group.d.ts",
-      "default": "./dist/components/input-group/input-group.js"
-    },
-    "./item": {
-      "types": "./dist/components/item/item.d.ts",
-      "default": "./dist/components/item/item.js"
-    },
-    "./kbd": {
-      "types": "./dist/components/kbd/kbd.d.ts",
-      "default": "./dist/components/kbd/kbd.js"
-    },
-    "./label": {
-      "types": "./dist/components/label/label.d.ts",
-      "default": "./dist/components/label/label.js"
-    },
-    "./menubar": {
-      "types": "./dist/components/menubar/menubar.d.ts",
-      "default": "./dist/components/menubar/menubar.js"
-    },
-    "./native-select": {
-      "types": "./dist/components/native-select/native-select.d.ts",
-      "default": "./dist/components/native-select/native-select.js"
-    },
-    "./navigation-menu": {
-      "types": "./dist/components/navigation-menu/navigation-menu.d.ts",
-      "default": "./dist/components/navigation-menu/navigation-menu.js"
-    },
-    "./pagination": {
-      "types": "./dist/components/pagination/pagination.d.ts",
-      "default": "./dist/components/pagination/pagination.js"
-    },
-    "./popover": {
-      "types": "./dist/components/popover/popover.d.ts",
-      "default": "./dist/components/popover/popover.js"
-    },
-    "./progress": {
-      "types": "./dist/components/progress/progress.d.ts",
-      "default": "./dist/components/progress/progress.js"
-    },
-    "./radio-group": {
-      "types": "./dist/components/radio-group/radio-group.d.ts",
-      "default": "./dist/components/radio-group/radio-group.js"
-    },
-    "./resizable": {
-      "types": "./dist/components/resizable/resizable.d.ts",
-      "default": "./dist/components/resizable/resizable.js"
-    },
-    "./separator": {
-      "types": "./dist/components/separator/separator.d.ts",
-      "default": "./dist/components/separator/separator.js"
-    },
-    "./select": {
-      "types": "./dist/components/select/select.d.ts",
-      "default": "./dist/components/select/select.js"
-    },
-    "./sheet": {
-      "types": "./dist/components/sheet/sheet.d.ts",
-      "default": "./dist/components/sheet/sheet.js"
-    },
-    "./sidebar": {
-      "types": "./dist/components/sidebar/sidebar.d.ts",
-      "default": "./dist/components/sidebar/sidebar.js"
-    },
-    "./skeleton": {
-      "types": "./dist/components/skeleton/skeleton.d.ts",
-      "default": "./dist/components/skeleton/skeleton.js"
-    },
-    "./slider": {
-      "types": "./dist/components/slider/slider.d.ts",
-      "default": "./dist/components/slider/slider.js"
-    },
-    "./sonner": {
-      "types": "./dist/components/sonner/sonner.d.ts",
-      "default": "./dist/components/sonner/sonner.js"
-    },
-    "./spinner": {
-      "types": "./dist/components/spinner/spinner.d.ts",
-      "default": "./dist/components/spinner/spinner.js"
-    },
-    "./switch": {
-      "types": "./dist/components/switch/switch.d.ts",
-      "default": "./dist/components/switch/switch.js"
-    },
-    "./table": {
-      "types": "./dist/components/table/table.d.ts",
-      "default": "./dist/components/table/table.js"
-    },
-    "./tabs": {
-      "types": "./dist/components/tabs/tabs.d.ts",
-      "default": "./dist/components/tabs/tabs.js"
-    },
-    "./textarea": {
-      "types": "./dist/components/textarea/textarea.d.ts",
-      "default": "./dist/components/textarea/textarea.js"
-    },
-    "./toggle": {
-      "types": "./dist/components/toggle/toggle.d.ts",
-      "default": "./dist/components/toggle/toggle.js"
-    },
-    "./toggle-group": {
-      "types": "./dist/components/toggle-group/toggle-group.d.ts",
-      "default": "./dist/components/toggle-group/toggle-group.js"
-    },
-    "./tooltip": {
-      "types": "./dist/components/tooltip/tooltip.d.ts",
-      "default": "./dist/components/tooltip/tooltip.js"
-    },
-    "./typography": {
-      "types": "./dist/components/typography/typography.d.ts",
-      "default": "./dist/components/typography/typography.js"
-    },
     "./styles": {
       "types": "./dist/styles/index.d.ts",
       "default": "./dist/styles/index.js"
     },
     "./styles/tokens.css": "./dist/styles/tokens.css",
-    "./styles/reset.css": "./dist/styles/reset.css"
+    "./styles/reset.css": "./dist/styles/reset.css",
+    "./_internal/*": null,
+    "./*": {
+      "types": "./dist/components/*/*.d.ts",
+      "default": "./dist/components/*/*.js"
+    }
   },
   "files": [
     "dist",
     "custom-elements.json",
-    "llms.txt"
+    "llms.txt",
+    "LICENSE"
   ],
+  "sideEffects": [
+    "**/*.css",
+    "./dist/index.js",
+    "./dist/components/**/*.js",
+    "./src/index.ts",
+    "./src/components/**/*.ts"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "customElements": "custom-elements.json",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && node scripts/copy-styles.mjs && npm run verify:style-assets",
+    "build": "npm run clean && tsc && vite build && node scripts/copy-styles.mjs && npm run verify:style-assets",
     "build:analyze": "ANALYZE=true npm run build",
     "size-limit": "npx size-limit",
     "verify:style-assets": "node scripts/verify-style-assets.mjs",
@@ -264,7 +56,9 @@
     "build-storybook": "storybook build",
     "prepublishOnly": "npm run build && npm run type-check && npm run analyze",
     "changeset": "changeset",
-    "release": "npm run prepublishOnly && changeset publish"
+    "release": "npm run prepublishOnly && changeset publish",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "check:package": "node scripts/check-package.mjs"
   },
   "keywords": [
     "web-components",
@@ -273,7 +67,7 @@
     "shadcn",
     "ui-components"
   ],
-  "author": "",
+  "author": "Billy McDowell",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -298,6 +92,7 @@
     }
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
     "@changesets/cli": "^3.2.0",
     "@custom-elements-manifest/analyzer": "^0.11.0",
     "@size-limit/esbuild": "^14.3.0",
@@ -307,6 +102,8 @@
     "@storybook/web-components": "^11.1.0",
     "@storybook/web-components-vite": "^11.1.0",
     "chart.js": "^4.6.3",
+    "esbuild": "^0.28.2",
+    "publint": "^0.3.25",
     "remark-gfm": "^4.0.1",
     "rollup-plugin-visualizer": "^7.3.0",
     "size-limit": "^14.3.0",
