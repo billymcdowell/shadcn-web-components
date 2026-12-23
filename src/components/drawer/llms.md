@@ -64,7 +64,7 @@ Modal drawer rooted at a viewport edge.
 | Attribute | Type | Default | Purpose |
 | --- | --- | --- | --- |
 | `dismissible` | `boolean` | `true` | Whether Escape and backdrop interaction may dismiss the drawer. |
-| `open` | `boolean` | `false` | Whether the dialog is open. This property is reflected to the attribute. |
+| `open` | `boolean` | `false` | No description provided. |
 
 **Events**
 

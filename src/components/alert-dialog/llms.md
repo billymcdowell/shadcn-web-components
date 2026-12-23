@@ -69,7 +69,7 @@ Modal confirmation dialog requiring an explicit action or cancellation.
 
 | Attribute | Type | Default | Purpose |
 | --- | --- | --- | --- |
-| `open` | `boolean` | `false` | Whether the dialog is open. This property is reflected to the attribute. |
+| `open` | `boolean` | `false` | No description provided. |
 
 **Events**
 

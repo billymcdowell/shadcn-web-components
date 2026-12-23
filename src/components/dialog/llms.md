@@ -3,7 +3,7 @@
 > A modal window for focused content or a short task.
 
 - **Package:** `@billy_mcdowell/shadcn-web-components/dialog`
-- **Elements:** `<shadcn-dialog>`, `<shadcn-dialog-trigger>`, `<shadcn-dialog-title>`, `<shadcn-dialog-portal>`, `<shadcn-dialog-overlay>`, `<shadcn-dialog-description>`, `<shadcn-dialog-content>`, `<shadcn-dialog-close>`, `<shadcn-dialog-header>`, `<shadcn-dialog-footer>`
+- **Elements:** `<shadcn-dialog-portal>`, `<shadcn-dialog-overlay>`, `<shadcn-dialog-content>`, `<shadcn-dialog>`, `<shadcn-dialog-trigger>`, `<shadcn-dialog-close>`, `<shadcn-dialog-title>`, `<shadcn-dialog-description>`, `<shadcn-dialog-header>`, `<shadcn-dialog-footer>`
 - **Source:** [dialog.ts](./dialog.ts)
 - **Stories:** [dialog.stories.ts](./dialog.stories.ts)
 
@@ -21,9 +21,7 @@ Importing the component subpath registers every custom element in this component
 import '@billy_mcdowell/shadcn-web-components/dialog';
 ```
 
-**Dependencies:** Dialog uses `focus-trap` and `@lit/context`. npm installs resolve
-these automatically. On CDN, add both to your import map (see
-[Getting Started — Dependencies](../getting-started.mdx#dependencies)).
+**Dependencies:** Dialog uses `focus-trap` and `@lit/context`. npm installs them automatically. On a CDN, add both to your import map (see [Getting Started: Dependencies](../../getting-started.mdx#dependencies)).
 
 The package root also registers all components, but the subpath is preferable when the application only needs this family. Load the library design tokens once at application level; see [the root agent index](../../../llms.txt).
 
@@ -59,80 +57,9 @@ Always include `shadcn-dialog-title`; add a description when it improves context
 
 ## Public API
 
-### `<shadcn-dialog>`
-
-The root dialog component that manages the dialog's open state.
-Acts as a context provider for child components.
-
-**Attributes**
-
-| Attribute | Type | Default | Purpose |
-| --- | --- | --- | --- |
-| `open` | `boolean` | `false` | Whether the dialog is open. This property is reflected to the attribute. |
-
-**Events**
-
-| Event | Type | When |
-| --- | --- | --- |
-| `open` | `CustomEvent` | Emitted by this element. |
-| `close` | `CustomEvent` | Emitted by this element. |
-
-**Slots**
-
-_None._
-
-**CSS custom properties**
-
-_None._
-
-### `<shadcn-dialog-trigger>`
-
-The dialog trigger component that opens the dialog when clicked.
-Wraps its slotted content and adds click handling to open the dialog.
-
-**Attributes**
-
-_None._
-
-**Events**
-
-_None._
-
-**Slots**
-
-_None._
-
-**CSS custom properties**
-
-_None._
-
-### `<shadcn-dialog-title>`
-
-The dialog title component.
-A shell component that renders its slotted content.
-Future implementations may handle accessibility attributes and ARIA labeling.
-
-**Attributes**
-
-_None._
-
-**Events**
-
-_None._
-
-**Slots**
-
-_None._
-
-**CSS custom properties**
-
-_None._
-
 ### `<shadcn-dialog-portal>`
 
-The dialog portal component.
-A shell component that renders its slotted content.
-Future implementations may handle portal rendering to a different DOM location.
+Part of this component family.
 
 **Attributes**
 
@@ -152,32 +79,7 @@ _None._
 
 ### `<shadcn-dialog-overlay>`
 
-The dialog overlay component.
-A shell component that renders its slotted content.
-Future implementations may handle overlay styling and click-to-close behavior.
-
-**Attributes**
-
-_None._
-
-**Events**
-
-_None._
-
-**Slots**
-
-_None._
-
-**CSS custom properties**
-
-_None._
-
-### `<shadcn-dialog-description>`
-
-The dialog description component.
-A shell component that renders its slotted content.
-Used for providing additional context about the dialog's purpose.
-Automatically linked to the dialog via aria-describedby.
+Part of this component family.
 
 **Attributes**
 
@@ -197,8 +99,52 @@ _None._
 
 ### `<shadcn-dialog-content>`
 
-The dialog content component that conditionally renders its slotted content
-based on the dialog's open state.
+Part of this component family.
+
+**Attributes**
+
+_None._
+
+**Events**
+
+_None._
+
+**Slots**
+
+_None._
+
+**CSS custom properties**
+
+_None._
+
+### `<shadcn-dialog>`
+
+Part of this component family.
+
+**Attributes**
+
+| Attribute | Type | Default | Purpose |
+| --- | --- | --- | --- |
+| `open` | `boolean` | `false` | No description provided. |
+
+**Events**
+
+| Event | Type | When |
+| --- | --- | --- |
+| `open` | `CustomEvent` | Emitted by this element. |
+| `close` | `CustomEvent` | Emitted by this element. |
+
+**Slots**
+
+_None._
+
+**CSS custom properties**
+
+_None._
+
+### `<shadcn-dialog-trigger>`
+
+Part of this component family.
 
 **Attributes**
 
@@ -218,8 +164,47 @@ _None._
 
 ### `<shadcn-dialog-close>`
 
-The dialog close component that closes the dialog when clicked.
-Wraps its slotted content and adds click handling to close the dialog.
+Part of this component family.
+
+**Attributes**
+
+_None._
+
+**Events**
+
+_None._
+
+**Slots**
+
+_None._
+
+**CSS custom properties**
+
+_None._
+
+### `<shadcn-dialog-title>`
+
+Part of this component family.
+
+**Attributes**
+
+_None._
+
+**Events**
+
+_None._
+
+**Slots**
+
+_None._
+
+**CSS custom properties**
+
+_None._
+
+### `<shadcn-dialog-description>`
+
+Part of this component family.
 
 **Attributes**
 
@@ -239,8 +224,7 @@ _None._
 
 ### `<shadcn-dialog-header>`
 
-The dialog header component.
-Used to group the dialog title and description together.
+Part of this component family.
 
 **Attributes**
 
@@ -260,8 +244,7 @@ _None._
 
 ### `<shadcn-dialog-footer>`
 
-The dialog footer component.
-Used to group action buttons at the bottom of the dialog.
+Part of this component family.
 
 **Attributes**
 
