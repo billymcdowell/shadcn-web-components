@@ -39,6 +39,42 @@ Write the failing test, watch it fail for the right reason, then write the code.
 - Use native semantics first. Clean up listeners when the element disconnects.
 - No TODOs, commented-out code or `any`.
 
+## Form controls
+
+Extend a base from `src/components/_internal/`, so the control behaves like a native one:
+
+| Base | For | Copy from |
+| --- | --- | --- |
+| `FormElement` | No value: buttons | `button/button.ts` |
+| `FormControl` | A value or a checked state | `input/input.ts` |
+
+The base gives `form`, `labels`, `name`, `disabled` (also from a fieldset), focus, label clicks, `autofocus` and the host's ARIA. `FormControl` adds `required`, form data, validity, reset, restore, `input` and `change` events and the invalid state. The subclass does this:
+
+1. Render one native element and return it from the `control` getter. Prefer a native `input`, `textarea` or `select`, because validity, messages and events then come from the browser. A checkbox is `<input type="checkbox">`, a switch adds `role="switch"`.
+2. Bind `?disabled=${this.isDisabled}` and `?required=${this.required}` on it.
+3. Implement `formValue()`, `writeControl()`, `readControl()`, `resetValue()` and `restoreValue()`.
+4. Give `value` (or `checked`) a setter that ends with `this.syncForm()`. Leave it unreflected: a reset reads the attribute.
+5. Add extra ARIA or native attributes to the list: `static override forwardedAttributes = [...FormControl.forwardedAttributes, 'enterkeyhint']`.
+6. Style the error on `[aria-invalid='true']`. It appears after the user acts; `:invalid` matches on page load.
+
+Call `super` in every lifecycle and form callback you override.
+
+With no native form element inside, also override `validate()`, make `readControl()` empty and call `commitUserChange()` when the user changes the state. The `TestCheckbox` and `TestSwitch` elements in `_internal/form-control.test.ts` are the smallest examples of both kinds.
+
+## Names and descriptions
+
+`aria-labelledby="title"` cannot cross a shadow root. `NamingController` (`_internal/naming.ts`) carries the host's `aria-label`, `aria-labelledby`, `aria-describedby`, `title`, `aria-controls` and labels to one element inside. Form controls already have it. Anything else adds it:
+
+```ts
+new NamingController(this, {
+  target: () => this.renderRoot.querySelector('[role="dialog"]'),
+  labelledBy: () => [this.querySelector('shadcn-dialog-title')],
+  describedBy: () => [this.querySelector('shadcn-dialog-description')],
+});
+```
+
+Put the role and the name on that real element, not on `ElementInternals`: the test helper cannot read internals in Firefox and WebKit. Call the controller's `update()` when the elements it returns change without the DOM changing.
+
 ## meta.mjs and demo.html
 
 Copy both from a neighbouring component.
