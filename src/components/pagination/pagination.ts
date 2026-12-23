@@ -61,7 +61,8 @@ const linkStyles = css`
     min-width: 0;
   }
 
-  .direction svg:dir(rtl) {
+  /* On the HTML element: WebKit does not match :dir() on an SVG one. */
+  .direction:dir(rtl) svg {
     transform: scaleX(-1);
   }
 

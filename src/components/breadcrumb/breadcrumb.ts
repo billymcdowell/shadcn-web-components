@@ -168,7 +168,8 @@ export class BreadcrumbSeparator extends LitElement {
         height: 1rem;
       }
 
-      svg:dir(rtl) {
+      /* On the HTML element: WebKit does not match :dir() on an SVG one. */
+      li:dir(rtl) svg {
         transform: scaleX(-1);
       }
     `,
