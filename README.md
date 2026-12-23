@@ -129,10 +129,11 @@ Use in your HTML:
 
 ## Components
 
-See [Component Status](./src/component-status.mdx) for the complete shadcn/ui catalog and implementation status.
+See [Component Status](https://billymcdowell.github.io/shadcn-web-components/?path=/docs/component-status--docs) for the complete shadcn/ui catalog and implementation status.
 
 ### Currently Available
 
+<!-- components:start (npm run generate) -->
 - **Accordion**
 - **Alert**
 - **Alert Dialog**
@@ -160,8 +161,8 @@ See [Component Status](./src/component-status.mdx) for the complete shadcn/ui ca
 - **Field**
 - **Hover Card**
 - **Input**
-- **Input OTP**
 - **Input Group**
+- **Input OTP**
 - **Item**
 - **Kbd**
 - **Label**
@@ -189,6 +190,7 @@ See [Component Status](./src/component-status.mdx) for the complete shadcn/ui ca
 - **Toggle Group**
 - **Tooltip**
 - **Typography**
+<!-- components:end -->
 
 ### Implementation Status
 
@@ -313,8 +315,11 @@ npm run build
 # Type check
 npm run type-check
 
-# Generate component manifest
-npm run analyze
+# Run the browser tests (install the browsers once with: npx playwright install)
+npm test
+
+# Write the files generated from the component folders
+npm run generate
 
 # Run everything CI runs
 npm run check
@@ -325,10 +330,13 @@ npm run check
 ```
 shadcn-web-components/
 ├── src/
-│   ├── components/          # Component implementations
+│   ├── components/          # One folder per component
 │   │   └── button/
 │   │       ├── button.ts
 │   │       ├── button.stories.ts
+│   │       ├── button.test.ts
+│   │       ├── demo.html    # Gallery section
+│   │       ├── meta.mjs     # Text for the docs and lists
 │   │       └── index.ts
 │   ├── styles/             # Design tokens
 │   │   ├── tokens.css

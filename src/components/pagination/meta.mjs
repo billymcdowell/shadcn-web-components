@@ -1,0 +1,22 @@
+export default {
+  title: 'Pagination',
+  summary: 'Navigation links for moving between paged result sets.',
+  useWhen: 'splitting long lists or tables across numbered pages with previous and next controls',
+  avoidWhen: 'in-table paging with built-in controls; use Data Table',
+  category: 'Navigation',
+  gallery: 'Navigation',
+  example: `<shadcn-pagination>
+  <shadcn-pagination-content>
+    <shadcn-pagination-item><shadcn-pagination-previous href="?page=1"></shadcn-pagination-previous></shadcn-pagination-item>
+    <shadcn-pagination-item><shadcn-pagination-link href="?page=1">1</shadcn-pagination-link></shadcn-pagination-item>
+    <shadcn-pagination-item><shadcn-pagination-link href="?page=2" current>2</shadcn-pagination-link></shadcn-pagination-item>
+    <shadcn-pagination-item><shadcn-pagination-ellipsis></shadcn-pagination-ellipsis></shadcn-pagination-item>
+    <shadcn-pagination-item><shadcn-pagination-next href="?page=3"></shadcn-pagination-next></shadcn-pagination-item>
+  </shadcn-pagination-content>
+</shadcn-pagination>`,
+  accessibility: `Mark the current page with the \`current\` attribute on \`shadcn-pagination-link\`. Disable \`shadcn-pagination-previous\` on the first page.`,
+  rules: {
+    do: `Use real \`href\` values or application routing for page links; mark the active page with \`current\`.`,
+    dont: 'Do not disable every control when only the previous link should be unavailable on page one.',
+  },
+};

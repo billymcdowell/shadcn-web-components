@@ -1,0 +1,8 @@
+<section class="demo">
+  <h3>Dialog</h3>
+  <shadcn-dialog><shadcn-dialog-trigger><shadcn-button variant="outline">Edit profile</shadcn-button></shadcn-dialog-trigger><shadcn-dialog-portal><shadcn-dialog-overlay></shadcn-dialog-overlay><shadcn-dialog-content><shadcn-dialog-header><shadcn-dialog-title>Edit profile</shadcn-dialog-title><shadcn-dialog-description>Make changes to your public details.</shadcn-dialog-description></shadcn-dialog-header><shadcn-field><shadcn-label>Name</shadcn-label><shadcn-input value="Ada Lovelace"></shadcn-input></shadcn-field><shadcn-dialog-footer><shadcn-dialog-close><shadcn-button variant="outline">Cancel</shadcn-button></shadcn-dialog-close><shadcn-button>Save</shadcn-button></shadcn-dialog-footer></shadcn-dialog-content></shadcn-dialog-portal></shadcn-dialog>
+</section>
+<style>
+  shadcn-dialog-content:not(:defined),
+  shadcn-dialog-portal:not(:defined) { display: none; }
+</style>

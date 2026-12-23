@@ -1,0 +1,9 @@
+<section class="demo">
+  <h3>Select</h3>
+  <shadcn-select placeholder="Select a fruit"><shadcn-select-trigger><shadcn-select-value>Select a fruit</shadcn-select-value></shadcn-select-trigger><shadcn-select-content><shadcn-select-item value="apple">Apple</shadcn-select-item><shadcn-select-item value="banana">Banana</shadcn-select-item><shadcn-select-item value="pear">Pear</shadcn-select-item></shadcn-select-content></shadcn-select>
+</section>
+<style>
+  shadcn-select { width: 100%; }
+  shadcn-select:not([open]) > shadcn-select-content { display: none; }
+  shadcn-select-content:not(:defined) { display: none; }
+</style>

@@ -1,18 +1,36 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const rootDir = fileURLToPath(new URL('../..', import.meta.url));
 
-/** Every public component folder under src/components. */
+/** The two families of elements. `src/ai` does not have to exist yet. */
+const families = [
+  { family: 'components', subpathPrefix: '', tagPrefix: 'shadcn-' },
+  { family: 'ai', subpathPrefix: 'ai/', tagPrefix: 'shadcn-ai-' },
+];
+
+/** Every public component folder under src/components and src/ai. */
 export function listComponents() {
-  return readdirSync(join(rootDir, 'src', 'components'), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('_'))
-    .map((entry) => {
-      const dir = join(rootDir, 'src', 'components', entry.name);
-      return { name: entry.name, subpath: entry.name, dir, tags: registeredTags(dir) };
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return families.flatMap(({ family, subpathPrefix, tagPrefix }) => {
+    const familyDir = join(rootDir, 'src', family);
+    if (!existsSync(familyDir)) return [];
+    return readdirSync(familyDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith('_'))
+      .map((entry) => {
+        const dir = join(familyDir, entry.name);
+        return {
+          family,
+          name: entry.name,
+          subpath: `${subpathPrefix}${entry.name}`,
+          path: `src/${family}/${entry.name}`,
+          dir,
+          tagPrefix,
+          tags: registeredTags(dir),
+        };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  });
 }
 
 /** Tag names a component folder registers with `@customElement`. */

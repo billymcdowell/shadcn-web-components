@@ -1,0 +1,16 @@
+<section class="demo stack">
+  <h3>Sonner</h3>
+  <div class="row"><button type="button" id="toast-default">Default toast</button><button type="button" id="toast-success">Success</button><button type="button" id="toast-error">Error</button></div><p class="muted">Click a button to show a notification.</p><shadcn-sonner rich-colors close-button></shadcn-sonner>
+</section>
+<script>
+  const { toast } = library;
+  document.querySelector('#toast-default').addEventListener('click', () => {
+    toast('Event has been created', { description: 'Sunday, December 3 at 9:00 AM' });
+  });
+  document.querySelector('#toast-success').addEventListener('click', () => {
+    toast.success('Changes saved');
+  });
+  document.querySelector('#toast-error').addEventListener('click', () => {
+    toast.error('Something went wrong');
+  });
+</script>

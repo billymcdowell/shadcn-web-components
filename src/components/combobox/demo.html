@@ -1,0 +1,8 @@
+<section class="demo stack">
+  <h3>Combobox</h3>
+  <shadcn-combobox placeholder="Select a framework"><shadcn-combobox-input></shadcn-combobox-input><shadcn-combobox-content><shadcn-combobox-empty>No framework found.</shadcn-combobox-empty><shadcn-combobox-item value="next.js" keywords="react">Next.js</shadcn-combobox-item><shadcn-combobox-item value="sveltekit">SvelteKit</shadcn-combobox-item><shadcn-combobox-item value="nuxt.js" keywords="vue">Nuxt.js</shadcn-combobox-item><shadcn-combobox-item value="remix" disabled>Remix (unavailable)</shadcn-combobox-item><shadcn-combobox-item value="astro">Astro</shadcn-combobox-item></shadcn-combobox-content></shadcn-combobox><shadcn-combobox value="sveltekit" readonly><shadcn-combobox-input></shadcn-combobox-input><shadcn-combobox-content><shadcn-combobox-item value="next.js">Next.js</shadcn-combobox-item><shadcn-combobox-item value="sveltekit">SvelteKit</shadcn-combobox-item><shadcn-combobox-item value="astro">Astro</shadcn-combobox-item></shadcn-combobox-content></shadcn-combobox>
+</section>
+<style>
+  shadcn-combobox { width: 100%; }
+  shadcn-combobox:not([open]) > shadcn-combobox-content { display: none; }
+</style>

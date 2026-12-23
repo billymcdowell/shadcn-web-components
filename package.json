@@ -19,6 +19,10 @@
     "./styles/tokens.css": "./dist/styles/tokens.css",
     "./styles/reset.css": "./dist/styles/reset.css",
     "./_internal/*": null,
+    "./ai/*": {
+      "types": "./dist/ai/*/*.d.ts",
+      "default": "./dist/ai/*/*.js"
+    },
     "./*": {
       "types": "./dist/components/*/*.d.ts",
       "default": "./dist/components/*/*.js"
@@ -34,16 +38,18 @@
     "**/*.css",
     "./dist/index.js",
     "./dist/components/**/*.js",
+    "./dist/ai/**/*.js",
     "./src/index.ts",
-    "./src/components/**/*.ts"
+    "./src/components/**/*.ts",
+    "./src/ai/**/*.ts"
   ],
   "engines": {
     "node": ">=20"
   },
   "customElements": "custom-elements.json",
   "scripts": {
-    "dev": "vite",
-    "build": "npm run clean && tsc && vite build && node scripts/copy-styles.mjs && npm run verify:style-assets",
+    "dev": "npm run generate && vite",
+    "build": "npm run generate && npm run clean && tsc && vite build && node scripts/copy-styles.mjs && npm run verify:style-assets",
     "build:analyze": "ANALYZE=true npm run build",
     "size-limit": "size-limit",
     "verify:style-assets": "node scripts/verify-style-assets.mjs",
@@ -51,18 +57,19 @@
     "preview": "vite preview",
     "type-check": "tsc --noEmit && tsc -p tsconfig.test.json",
     "analyze": "cem analyze --litelement --outdir .",
-    "docs:llms": "node scripts/generate-llms-docs.mjs",
-    "storybook": "node scripts/storybook-dev.mjs -p 6006",
-    "build-storybook": "storybook build",
-    "prepublishOnly": "npm run build && npm run type-check && npm run analyze",
+    "storybook": "npm run generate && node scripts/storybook-dev.mjs -p 6006",
+    "build-storybook": "npm run generate && storybook build",
+    "prepublishOnly": "npm run build && npm run type-check",
     "changeset": "changeset",
     "release": "npm run prepublishOnly && changeset publish",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "check:package": "node scripts/check-package.mjs",
     "lint": "eslint . --pass-on-unpruned-suppressions",
-    "check": "npm run lint && npm run type-check && npm run build && npm run verify:exports && npm run check:package && npm run size-limit && npm test && npm run analyze && npm run docs:llms && npm run build-storybook",
+    "check": "npm run lint && npm run check:generated && npm run type-check && npm run build && npm run verify:exports && npm run check:package && npm run size-limit && npm test && npm run build-storybook",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "generate": "npm run analyze && node scripts/generate.mjs",
+    "check:generated": "node scripts/generate.mjs --check"
   },
   "keywords": [
     "web-components",

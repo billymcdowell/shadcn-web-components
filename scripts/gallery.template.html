@@ -1,0 +1,86 @@
+<!doctype html>
+<!-- examples/example.html is built from this file and src/**/demo.html by `npm run generate`. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Production CDN gallery for shadcn Web Components">
+  <title>shadcn Web Components - Production Gallery</title>
+  <script>
+    const requestedTheme = new URLSearchParams(location.search).get('theme');
+    document.documentElement.dataset.theme = requestedTheme === 'light' ? 'light' : 'dark';
+  </script>
+  <script>
+    const stylesheetBase = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+      ? '../src/styles/'
+      : 'https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/';
+
+    for (const stylesheet of ['tokens.css', 'reset.css']) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = `${stylesheetBase}${stylesheet}`;
+      document.head.append(link);
+    }
+  </script>
+  <script type="importmap">
+/* gallery:importmap */
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); color: var(--foreground); font: 16px/1.5 var(--font-sans); }
+    header, main { width: min(1200px, calc(100% - 2rem)); margin-inline: auto; }
+    header { padding: 3rem 0 1rem; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.04em; }
+    h2 { margin: 3rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border); }
+    h3 { margin: 0 0 1rem; font-size: 1rem; }
+    p { margin: .5rem 0; }
+    a { color: inherit; }
+    .muted { color: var(--muted-foreground); }
+    .source { display: inline-block; margin-top: 1rem; font-family: ui-monospace, monospace; font-size: .8rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
+    .wide { grid-column: 1 / -1; }
+    .demo { min-width: 0; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
+    .stack { display: flex; flex-direction: column; gap: .75rem; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+    .menu-panel { display: grid; gap: .5rem; min-width: 220px; padding: .5rem; }
+    /* gallery:styles */
+    .load-error { margin-top: 1rem; padding: .75rem 1rem; border: 1px solid var(--destructive); border-radius: var(--radius-md); color: var(--destructive); }
+    footer { padding: 4rem 1rem; text-align: center; color: var(--muted-foreground); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>shadcn Web Components</h1>
+    <p id="source-description" class="muted">Every component in the library, loaded from the published npm package.</p>
+    <code id="source-label" class="source">@billy_mcdowell/shadcn-web-components@latest</code>
+    <p id="load-status" class="load-error" role="status">Loading the component library...</p>
+  </header>
+  <main>
+<!-- gallery:sections -->
+  </main>
+  <footer id="source-footer">Loaded directly from the hosted npm release through jsDelivr.</footer>
+  <script type="module">
+    const status = document.querySelector('#load-status');
+    const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    const moduleUrl = isLocal
+      ? '../src/index.ts'
+      : 'https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/index.js';
+
+    if (isLocal) {
+      document.querySelector('#source-description').textContent = 'Every component in the library, loaded from the local source.';
+      document.querySelector('#source-label').textContent = '../src/index.ts';
+      document.querySelector('#source-footer').textContent = 'Loaded from the local source through Vite.';
+    }
+
+    try {
+      const library = await import(/* @vite-ignore */ moduleUrl);
+/* gallery:scripts */
+
+      status.hidden = true;
+    } catch (error) {
+      status.textContent = 'The component library could not be loaded. Check the browser console for details.';
+      console.error(error);
+    }
+  </script>
+</body>
+</html>
