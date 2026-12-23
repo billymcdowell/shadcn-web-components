@@ -2,409 +2,174 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Guides/Theming" />
 
-# Theming Guide
+# Theming
 
-This guide explains how to customize the appearance of shadcn-web-components using CSS variables.
-
-## Overview
-
-shadcn-web-components uses CSS custom properties (CSS variables) for theming. Load the global `tokens.css` file described in **Guides / Getting Started**, then override its values to match your application's design system.
-
-## Getting Started
-
-To customize the theme, you need to override the CSS variables defined in the `:root` selector. You can do this in several ways:
-
-### Method 1: Global Override
-
-Add your custom CSS variables to your application's global stylesheet:
-
-```css
-:root {
-  /* Override color tokens */
-  --background: oklch(0.95 0 0);
-  --foreground: oklch(0.15 0 0);
-  --primary: oklch(0.5 0.2 250);
-  --primary-foreground: oklch(0.98 0 0);
-  
-  /* Override spacing */
-  --spacing-4: 1.5rem;
-  
-  /* Override border radius */
-  --radius-lg: 0.75rem;
-}
-```
-
-### Method 2: Scoped Override
-
-Override variables for a specific container or component:
-
-```css
-.my-theme {
-  --background: oklch(0.95 0 0);
-  --foreground: oklch(0.15 0 0);
-  --primary: oklch(0.5 0.2 250);
-}
-
-/* Apply to a container */
-<div class="my-theme">
-  <shadcn-button>Button</shadcn-button>
-</div>
-```
-
-### Method 3: Load Defaults and Override
-
-Load the published global tokens, then override them in your own stylesheet:
+Components take their colours, radius, spacing, type, shadows and timing from CSS
+custom properties on the page. Load `tokens.css` once, then override what you
+want. Without the file, components have no colours and no spacing.
 
 ```html
 <link
   rel="stylesheet"
   href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/tokens.css"
 >
-<link rel="stylesheet" href="/styles/app.css">
+<link rel="stylesheet" href="/styles/theme.css">
 ```
+
+With a bundler, import `@billy_mcdowell/shadcn-web-components/styles/tokens.css`.
+The `/styles` JavaScript subpath is something else: Lit styles for your own
+components.
+
+## Light and dark
+
+The page is light unless you say otherwise.
+
+| Set on any element | Effect on it and everything inside |
+| --- | --- |
+| `class="dark"` or `data-theme="dark"` | Dark |
+| `class="light"` or `data-theme="light"` | Light again |
+
+They nest to any depth.
+
+```html
+<html lang="en" class="dark">
+  <body>
+    <main>Dark</main>
+    <aside class="light">Light</aside>
+  </body>
+</html>
+```
+
+A themed element sets `color-scheme` and its text colour. It does not paint a
+background, so give a container `background: var(--background)` when its theme
+differs from the page around it.
+
+The library does not follow the operating system setting on its own. To follow
+it, run this in your document head, before anything paints:
+
+```js
+document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches);
+```
+
+## Using a shadcn theme
+
+Copy a theme from [ui.shadcn.com](https://ui.shadcn.com/themes) into a
+stylesheet that loads after `tokens.css`:
 
 ```css
 :root {
-  --primary: oklch(0.5 0.2 250);
-  --primary-foreground: oklch(0.98 0 0);
+  --radius: 0.5rem;
+  --primary: oklch(0.55 0.2 260);
+}
+
+.dark {
+  --primary: oklch(0.7 0.15 260);
 }
 ```
 
-The package's `/styles` JavaScript subpath exports Lit `CSSResult` helpers. It is
-not a global CSS file and cannot be loaded with CSS `@import` or `<link>`.
+Two things differ from a Tailwind project:
 
-## Available CSS Variables
+- Such a theme keys its dark colours on `.dark`. If you switch with
+  `data-theme`, write `.dark, [data-theme='dark']` as the selector. Otherwise the
+  root element keeps your light colours.
+- Its `:root` block styles the root element only. A `.light` container inside a
+  dark page gets the default light colours unless you write `:root, .light`.
 
-### Color Tokens
+## Overriding tokens
 
-The library provides a comprehensive color system based on the shadcn design principles:
-
-#### Base Colors
-- `--background`: Main background color
-- `--foreground`: Main text/foreground color
-- `--card`: Card background color
-- `--card-foreground`: Card text color
-- `--popover`: Popover background color
-- `--popover-foreground`: Popover text color
-
-#### Semantic Colors
-- `--primary`: Primary brand color
-- `--primary-foreground`: Text color on primary background
-- `--secondary`: Secondary color
-- `--secondary-foreground`: Text color on secondary background
-- `--muted`: Muted/subtle background color
-- `--muted-foreground`: Text color on muted background
-- `--accent`: Accent color for highlights
-- `--accent-foreground`: Text color on accent background
-- `--destructive`: Error/destructive action color
-- `--destructive-foreground`: Text color on destructive background
-
-#### UI Element Colors
-- `--border`: Border color
-- `--input`: Input field border/background color
-- `--ring`: Focus ring color
-
-#### Sidebar Colors
-- `--sidebar`: Sidebar background color
-- `--sidebar-foreground`: Sidebar text color
-- `--sidebar-primary`: Sidebar primary accent color
-- `--sidebar-primary-foreground`: Text color on sidebar primary
-- `--sidebar-accent`: Sidebar accent color
-- `--sidebar-accent-foreground`: Text color on sidebar accent
-- `--sidebar-border`: Sidebar border color
-- `--sidebar-ring`: Sidebar focus ring color
-
-#### Chart Colors
-- `--chart-1` through `--chart-5`: Chart color palette
-
-### Typography Tokens
-
-#### Font Sizes
-- `--font-size-xs`: 0.75rem (12px)
-- `--font-size-sm`: 0.875rem (14px)
-- `--font-size-base`: 1rem (16px)
-- `--font-size-lg`: 1.125rem (18px)
-- `--font-size-xl`: 1.25rem (20px)
-- `--font-size-2xl`: 1.5rem (24px)
-- `--font-size-3xl`: 1.875rem (30px)
-- `--font-size-4xl`: 2.25rem (36px)
-
-#### Font Weights
-- `--font-normal`: 400
-- `--font-medium`: 500
-- `--font-semibold`: 600
-- `--font-bold`: 700
-
-#### Font Families
-- `--font-sans`: Sans-serif font stack
-- `--font-mono`: Monospace font stack
-
-#### Line Heights
-- `--leading-none`: 1
-- `--leading-tight`: 1.25
-- `--leading-snug`: 1.375
-- `--leading-normal`: 1.5
-- `--leading-relaxed`: 1.625
-- `--leading-loose`: 2
-
-### Spacing Tokens
-
-- `--spacing-1`: 0.25rem (4px)
-- `--spacing-1-5`: 0.375rem (6px)
-- `--spacing-2`: 0.5rem (8px)
-- `--spacing-3`: 0.75rem (12px)
-- `--spacing-4`: 1rem (16px)
-- `--spacing-5`: 1.25rem (20px)
-- `--spacing-6`: 1.5rem (24px)
-- `--spacing-8`: 2rem (32px)
-- `--spacing-10`: 2.5rem (40px)
-- `--spacing-12`: 3rem (48px)
-
-### Border Radius Tokens
-
-- `--radius-sm`: 0.25rem (4px)
-- `--radius-md`: 0.375rem (6px)
-- `--radius-lg`: 0.5rem (8px)
-- `--radius-xl`: 0.75rem (12px)
-- `--radius-2xl`: 1rem (16px)
-- `--radius-full`: 9999px (fully rounded)
-
-### Shadow Tokens
-
-- `--shadow-sm`: Small shadow
-- `--shadow-md`: Medium shadow
-- `--shadow-lg`: Large shadow
-- `--shadow-xl`: Extra large shadow
-
-### Transition Tokens
-
-- `--transition-fast`: 150ms cubic-bezier(0.4, 0, 0.2, 1)
-- `--transition-base`: 300ms cubic-bezier(0.4, 0, 0.2, 1)
-- `--transition-normal`: 300ms cubic-bezier(0.4, 0, 0.2, 1)
-- `--transition-slow`: 500ms cubic-bezier(0.4, 0, 0.2, 1)
-
-`--transition-base` and `--transition-normal` are equivalent aliases used by
-different component families.
-
-### Animation Tokens
-
-- `--animation-spin-duration`: 600ms
-- `--animation-spin-easing`: linear
-- `--animation-pulse-duration`: 2s
-- `--animation-pulse-easing`: cubic-bezier(0.4, 0, 0.6, 1)
-- `--animation-caret-duration`: 1s
-- `--animation-caret-easing`: steps(1)
-
-These tokens control spinner rotation, skeleton pulsing, and the input OTP caret.
-Their components disable keyframe animation when `prefers-reduced-motion: reduce`
-is active.
-
-### Letter Spacing Tokens
-
-- `--tracking-tight`: -0.025em
-- `--tracking-widest`: 0.1em
-
-**Note:** Transitions automatically respect `prefers-reduced-motion` and are set to 0ms when the user prefers reduced motion.
-
-## Color Format
-
-The library uses the `oklch()` color function for better color manipulation and consistency. The format is:
+Set any token on `:root` for the whole page, or on a container for part of it.
 
 ```css
-oklch(lightness chroma hue)
-```
-
-- **Lightness**: 0-1 (0 = black, 1 = white)
-- **Chroma**: 0-0.4 (0 = grayscale, higher = more saturated)
-- **Hue**: 0-360 (color wheel position)
-
-### Example Color Definitions
-
-```css
-:root {
-  /* Light theme example */
-  --background: oklch(0.98 0 0);        /* Near white */
-  --foreground: oklch(0.15 0 0);        /* Near black */
-  --primary: oklch(0.5 0.2 250);        /* Blue with medium saturation */
-  --destructive: oklch(0.55 0.22 25);   /* Red with medium saturation */
-  
-  /* Dark theme example */
-  --background: oklch(0.145 0 0);       /* Very dark gray */
-  --foreground: oklch(0.985 0 0);       /* Near white */
-  --primary: oklch(0.7 0.15 250);       /* Lighter blue for dark theme */
+.compact {
+  --spacing-4: 0.75rem;
+  --font-size-sm: 0.8125rem;
 }
 ```
 
-## Creating a Light Theme
+A colour set on `:root` applies to both themes on the root element. To keep the
+dark value different, set it under `.dark` too.
 
-To create a light theme, override the color variables with lighter values:
+## Radius
 
-```css
-:root {
-  --background: oklch(0.98 0 0);
-  --foreground: oklch(0.15 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.15 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.15 0 0);
-  --primary: oklch(0.4 0.2 250);
-  --primary-foreground: oklch(0.98 0 0);
-  --secondary: oklch(0.96 0 0);
-  --secondary-foreground: oklch(0.15 0 0);
-  --muted: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.45 0 0);
-  --accent: oklch(0.96 0 0);
-  --accent-foreground: oklch(0.15 0 0);
-  --destructive: oklch(0.55 0.22 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.9 0 0);
-  --input: oklch(0.9 0 0);
-  --ring: oklch(0.4 0.2 250);
-}
+`--radius` is the base. The steps are multiples of it.
+
+| Token | Multiple | At the default `0.625rem` |
+| --- | --- | --- |
+| `--radius-sm` | 0.6 | 6px |
+| `--radius-md` | 0.8 | 8px |
+| `--radius-lg` | 1 | 10px |
+| `--radius-xl` | 1.4 | 14px |
+| `--radius-2xl` | 1.8 | 18px |
+| `--radius-3xl` | 2.2 | 22px |
+| `--radius-4xl` | 2.6 | 26px |
+| `--radius-full` | none | 9999px |
+
+CSS works the steps out where they are declared, not where they are used.
+`tokens.css` declares them on `:root`, on elements with `class="light"`,
+`class="dark"` or `data-theme`, and on elements with `--radius` in their `style`
+attribute. To change `--radius` for part of the page from a stylesheet, mark that
+element:
+
+```html
+<style>
+  .square { --radius: 0; }
+</style>
+<div class="square" data-theme="inherit">...</div>
 ```
 
-## Creating a Custom Color Scheme
+`data-theme="inherit"` keeps the surrounding colours.
 
-You can create a custom color scheme by overriding the primary, accent, and other semantic colors:
+A step you override on `:root`, such as `--radius-md`, is replaced by the
+computed one inside a themed element below it. Set it there too.
 
-```css
-:root {
-  /* Custom purple theme */
-  --primary: oklch(0.5 0.2 280);
-  --primary-foreground: oklch(0.98 0 0);
-  --accent: oklch(0.6 0.15 280);
-  --accent-foreground: oklch(0.15 0 0);
-  
-  /* Custom destructive color (e.g., orange instead of red) */
-  --destructive: oklch(0.6 0.2 40);
-  --destructive-foreground: oklch(0.98 0 0);
-}
-```
+## Colour tokens
 
-## Dynamic Theming
+Each surface has a matching `-foreground` for the text on it.
 
-You can implement dynamic theme switching using JavaScript:
+| Tokens | Used for |
+| --- | --- |
+| `--background`, `--foreground` | The page and its text |
+| `--card`, `--card-foreground` | Cards |
+| `--popover`, `--popover-foreground` | Menus, popovers and other floating surfaces |
+| `--primary`, `--primary-foreground` | The main action |
+| `--secondary`, `--secondary-foreground` | Quieter actions |
+| `--muted`, `--muted-foreground` | Subtle surfaces and secondary text |
+| `--accent`, `--accent-foreground` | Hover and highlighted items |
+| `--destructive` | Destructive actions and errors |
+| `--border`, `--input` | Borders, and the borders of form controls |
+| `--ring` | Focus |
+| `--chart-1` to `--chart-5` | Charts |
+| `--sidebar`, `--sidebar-foreground`, `--sidebar-primary`, `--sidebar-primary-foreground`, `--sidebar-accent`, `--sidebar-accent-foreground`, `--sidebar-border`, `--sidebar-ring` | The sidebar |
 
-```javascript
-// Toggle between light and dark themes
-function toggleTheme() {
-  const root = document.documentElement;
-  const isDark = root.style.getPropertyValue('--background') === 'oklch(0.145 0 0)';
-  
-  if (isDark) {
-    // Switch to light theme
-    root.style.setProperty('--background', 'oklch(0.98 0 0)');
-    root.style.setProperty('--foreground', 'oklch(0.15 0 0)');
-    // ... set other light theme variables
-  } else {
-    // Switch to dark theme
-    root.style.setProperty('--background', 'oklch(0.145 0 0)');
-    root.style.setProperty('--foreground', 'oklch(0.985 0 0)');
-    // ... set other dark theme variables
-  }
-}
-```
+`--destructive-foreground` is deprecated. Current shadcn themes do not define it,
+so `tokens.css` keeps a value for the components that still read it.
 
-Or use CSS classes for theme switching:
+Give colours as complete values, such as `oklch(0.62 0.19 255)`, not as bare
+channels.
 
-```css
-.theme-light {
-  --background: oklch(0.98 0 0);
-  --foreground: oklch(0.15 0 0);
-  /* ... other light theme variables */
-}
+## Other tokens
 
-.theme-dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  /* ... other dark theme variables */
-}
-```
+| Tokens | Values |
+| --- | --- |
+| `--font-sans`, `--font-mono` | Geist and Geist Mono first, then system fonts. The library loads no font: add Geist yourself to use it. |
+| `--font-size-xs`, `sm`, `base`, `lg`, `xl`, `2xl`, `3xl`, `4xl` | 0.75rem to 2.25rem |
+| `--font-normal`, `medium`, `semibold`, `bold` | 400 to 700 |
+| `--leading-none`, `tight`, `snug`, `normal`, `relaxed`, `loose` | 1 to 2 |
+| `--tracking-tight`, `--tracking-widest` | -0.025em, 0.1em |
+| `--spacing-0-5`, `1`, `1-5`, `2`, `2-5`, `3`, `3-5`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `12` | `--spacing-1` is 0.25rem and the number is the multiple of it (`1-5` is 1.5) |
+| `--shadow-sm`, `md`, `lg`, `xl` | Box shadows |
+| `--transition-faster`, `fast`, `base`, `normal`, `slow` | 100ms, 150ms, 300ms, 300ms, 500ms, each with its easing. `base` and `normal` are the same. |
+| `--animation-spin-duration`, `--animation-spin-easing` | Spinner |
+| `--animation-pulse-duration`, `--animation-pulse-easing` | Skeleton |
+| `--animation-caret-duration`, `--animation-caret-easing` | Input OTP caret |
 
-```javascript
-// Toggle theme class
-document.documentElement.classList.toggle('theme-light');
-document.documentElement.classList.toggle('theme-dark');
-```
+Under `prefers-reduced-motion: reduce` the transition tokens on `:root` are zero,
+whatever your theme says. Transition tokens you set on a container are not
+changed, so handle reduced motion there yourself.
 
-## Best Practices
+## Your own Lit components
 
-1. **Maintain Contrast**: Ensure sufficient contrast between foreground and background colors for accessibility (WCAG AA minimum).
-
-2. **Use Semantic Colors**: Use semantic color names (`--primary`, `--destructive`) rather than specific colors (`--blue`, `--red`) to maintain flexibility.
-
-3. **Test Both Themes**: If supporting multiple themes, test all components in both light and dark modes.
-
-4. **Respect User Preferences**: Consider using `prefers-color-scheme` media query for automatic theme detection:
-   ```css
-   @media (prefers-color-scheme: light) {
-     :root {
-       --background: oklch(0.98 0 0);
-       --foreground: oklch(0.15 0 0);
-     }
-   }
-   
-   @media (prefers-color-scheme: dark) {
-     :root {
-       --background: oklch(0.145 0 0);
-       --foreground: oklch(0.985 0 0);
-     }
-   }
-   ```
-
-5. **Override Selectively**: Only override the variables you need to change. The library provides sensible defaults.
-
-6. **Use CSS Variables**: Always use CSS variables rather than hardcoded values to maintain theme consistency.
-
-## Examples
-
-### Complete Light Theme Override
-
-```css
-:root {
-  /* Base colors */
-  --background: oklch(0.98 0 0);
-  --foreground: oklch(0.15 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.15 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.15 0 0);
-  
-  /* Semantic colors */
-  --primary: oklch(0.4 0.2 250);
-  --primary-foreground: oklch(0.98 0 0);
-  --secondary: oklch(0.96 0 0);
-  --secondary-foreground: oklch(0.15 0 0);
-  --muted: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.45 0 0);
-  --accent: oklch(0.96 0 0);
-  --accent-foreground: oklch(0.15 0 0);
-  --destructive: oklch(0.55 0.22 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  
-  /* UI elements */
-  --border: oklch(0.9 0 0);
-  --input: oklch(0.9 0 0);
-  --ring: oklch(0.4 0.2 250);
-}
-```
-
-### Custom Brand Colors
-
-```css
-:root {
-  /* Brand colors */
-  --primary: oklch(0.5 0.25 200);        /* Custom blue */
-  --primary-foreground: oklch(0.98 0 0);
-  --accent: oklch(0.6 0.2 320);          /* Custom purple */
-  --accent-foreground: oklch(0.98 0 0);
-  
-  /* Keep other colors as default or customize as needed */
-}
-```
-
-## Additional Resources
-
-- [OKLCH Color Space](https://oklch.com/) - Learn more about the OKLCH color format
-- [CSS Custom Properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties) - MDN documentation on CSS variables
-- [WCAG Contrast Guidelines](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html) - Accessibility guidelines for color contrast
+`tokensMotion` from `@billy_mcdowell/shadcn-web-components/styles` holds the
+`shadcn-*` keyframes, and `focusRing` is an outline to interpolate inside a rule.
+`tokens` and `tokensBase` are deprecated: they set the scales on your element,
+which hides the page's values from it. Read the tokens from the page instead.

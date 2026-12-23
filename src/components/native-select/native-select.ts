@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
-import { tokensBase, focusRing } from '../../styles/index.js';
+import { focusRing } from '../../styles/index.js';
 
 /**
  * A styled native select element.
@@ -18,7 +18,6 @@ import { tokensBase, focusRing } from '../../styles/index.js';
 @customElement('shadcn-native-select')
 export class NativeSelect extends LitElement {
   static styles = [
-    tokensBase,
     focusRing,
     css`
       :host {
@@ -36,7 +35,8 @@ export class NativeSelect extends LitElement {
         display: flex;
         width: 100%;
         height: 2.5rem;
-        padding: 0 var(--spacing-8) 0 var(--spacing-3);
+        padding-block: 0;
+        padding-inline: var(--spacing-3) var(--spacing-8);
         font-size: var(--font-size-sm);
         font-family: var(--font-sans);
         background-color: var(--select-bg, var(--background));
@@ -61,7 +61,7 @@ export class NativeSelect extends LitElement {
 
       .select-icon {
         position: absolute;
-        right: var(--spacing-3);
+        inset-inline-end: var(--spacing-3);
         top: 50%;
         transform: translateY(-50%);
         pointer-events: none;

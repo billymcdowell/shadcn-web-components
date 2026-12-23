@@ -3,13 +3,12 @@ import { customElement } from 'lit/decorators.js';
 import { ContextConsumerController } from '../../context/index.js';
 import { StateSyncController } from '../../controllers/state-sync-controller.js';
 import { FocusTrapController } from '../../controllers/focus-trap-controller.js';
-import { tokensBase, tokensMotion } from '../../styles/index.js';
+import { tokensMotion } from '../../styles/index.js';
 import { dialogContext, type DialogContextValue } from './dialog-core.js';
 
 @customElement('shadcn-dialog-portal')
 export class DialogPortal extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         position: fixed;
@@ -41,7 +40,6 @@ export class DialogPortal extends LitElement {
 @customElement('shadcn-dialog-overlay')
 export class DialogOverlay extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         position: fixed;
@@ -107,7 +105,6 @@ export class DialogOverlay extends LitElement {
 @customElement('shadcn-dialog-content')
 export class DialogContent extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {

@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { handleMenuKeyDown } from '../_internal/menu-keyboard.js';
-import { tokensBase, tokensMotion } from '../../styles/index.js';
+import { tokensMotion } from '../../styles/index.js';
 
 /**
  * Dropdown Menu container.
@@ -13,7 +13,6 @@ import { tokensBase, tokensMotion } from '../../styles/index.js';
 @customElement('shadcn-dropdown-menu')
 export class DropdownMenu extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -142,7 +141,6 @@ export class DropdownMenu extends LitElement {
 @customElement('shadcn-dropdown-menu-trigger')
 export class DropdownMenuTrigger extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -174,7 +172,6 @@ export class DropdownMenuTrigger extends LitElement {
 @customElement('shadcn-dropdown-menu-content')
 export class DropdownMenuContent extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -280,7 +277,6 @@ export class DropdownMenuContent extends LitElement {
 @customElement('shadcn-dropdown-menu-item')
 export class DropdownMenuItem extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -306,7 +302,7 @@ export class DropdownMenuItem extends LitElement {
       }
 
       .shortcut {
-        margin-left: auto;
+        margin-inline-start: auto;
         font-size: var(--font-size-xs);
         letter-spacing: var(--tracking-widest);
         color: var(--muted-foreground);
@@ -318,7 +314,7 @@ export class DropdownMenuItem extends LitElement {
       }
       
       :host([inset]) .item {
-        padding-left: var(--spacing-8);
+        padding-inline-start: var(--spacing-8);
       }
     `,
   ];
@@ -353,7 +349,6 @@ export class DropdownMenuItem extends LitElement {
 @customElement('shadcn-dropdown-menu-separator')
 export class DropdownMenuSeparator extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -380,7 +375,6 @@ export class DropdownMenuSeparator extends LitElement {
 @customElement('shadcn-dropdown-menu-label')
 export class DropdownMenuLabel extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -392,7 +386,7 @@ export class DropdownMenuLabel extends LitElement {
       }
       
       :host([inset]) {
-        padding-left: var(--spacing-8);
+        padding-inline-start: var(--spacing-8);
       }
     `,
   ];
@@ -414,7 +408,6 @@ export class DropdownMenuLabel extends LitElement {
 @customElement('shadcn-dropdown-menu-checkbox-item')
 export class DropdownMenuCheckboxItem extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -425,7 +418,7 @@ export class DropdownMenuCheckboxItem extends LitElement {
         display: flex;
         align-items: center;
         padding: var(--spacing-1-5) var(--spacing-2);
-        padding-left: var(--spacing-8);
+        padding-inline-start: var(--spacing-8);
         font-size: var(--font-size-sm);
         border-radius: var(--radius-sm);
         cursor: default;
@@ -442,7 +435,7 @@ export class DropdownMenuCheckboxItem extends LitElement {
       
       .check-wrapper {
         position: absolute;
-        left: var(--spacing-2);
+        inset-inline-start: var(--spacing-2);
         display: flex;
         align-items: center;
         justify-content: center;

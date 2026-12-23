@@ -1,13 +1,12 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 
 export type TypographyVariant = 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'blockquote' | 'list' | 'lead' | 'large' | 'small' | 'muted' | 'inline-code';
 
 /** @element shadcn-typography @slot - Text content */
 @customElement('shadcn-typography')
 export class Typography extends LitElement {
-  static styles = [tokensBase, css`
+  static styles = [css`
     :host { display: block; color: var(--foreground); font-family: var(--font-sans); }
     :host([variant='large']), :host([variant='small']), :host([variant='muted']), :host([variant='inline-code']) { display: inline; }
     .text { margin: 0; }
@@ -16,8 +15,8 @@ export class Typography extends LitElement {
     .h3 { scroll-margin-top: 5rem; font-size: var(--font-size-2xl); font-weight: var(--font-semibold); line-height: var(--leading-tight); letter-spacing: -0.02em; }
     .h4 { scroll-margin-top: 5rem; font-size: var(--font-size-xl); font-weight: var(--font-semibold); line-height: var(--leading-tight); letter-spacing: -0.01em; }
     .p { font-size: var(--font-size-base); line-height: var(--leading-relaxed); }
-    .blockquote { margin: var(--spacing-6) 0 0; padding-left: var(--spacing-6); border-left: 2px solid var(--border); font-style: italic; line-height: var(--leading-relaxed); }
-    .list { margin: var(--spacing-6) 0; padding-left: var(--spacing-6); list-style: disc; }
+    .blockquote { margin: var(--spacing-6) 0 0; padding-inline-start: var(--spacing-6); border-inline-start: 2px solid var(--border); font-style: italic; line-height: var(--leading-relaxed); }
+    .list { margin: var(--spacing-6) 0; padding-inline-start: var(--spacing-6); list-style: disc; }
     .lead { color: var(--muted-foreground); font-size: var(--font-size-xl); line-height: var(--leading-relaxed); }
     .large { font-size: var(--font-size-lg); font-weight: var(--font-semibold); }
     .small { font-size: var(--font-size-sm); font-weight: var(--font-medium); line-height: var(--leading-none); }

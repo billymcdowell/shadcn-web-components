@@ -1,6 +1,5 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 import type { Toggle } from '../toggle/toggle.js';
 
 /**
@@ -15,7 +14,6 @@ import type { Toggle } from '../toggle/toggle.js';
 @customElement('shadcn-toggle-group')
 export class ToggleGroup extends LitElement {
     static styles = [
-        tokensBase,
         css`
       :host {
         display: inline-flex;
@@ -33,7 +31,7 @@ export class ToggleGroup extends LitElement {
 
       /* Merge adjacent borders */
       .toggle-group--horizontal ::slotted(:not(:first-child)) {
-        margin-left: -1px;
+        margin-inline-start: -1px;
       }
 
       .toggle-group--vertical ::slotted(:not(:first-child)) {
@@ -47,6 +45,16 @@ export class ToggleGroup extends LitElement {
 
       .toggle-group--horizontal ::slotted(*:last-child) {
         --toggle-border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      }
+
+      /* Right to left, the first item is on the right. Custom properties holding
+         a radius cannot be logical, so the two ends are swapped. */
+      .toggle-group--horizontal:where(:dir(rtl)) ::slotted(*:first-child) {
+        --toggle-border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      }
+
+      .toggle-group--horizontal:where(:dir(rtl)) ::slotted(*:last-child) {
+        --toggle-border-radius: var(--radius-md) 0 0 var(--radius-md);
       }
 
       .toggle-group--horizontal ::slotted(*:only-child) {

@@ -7,12 +7,14 @@ import { Meta } from '@storybook/addon-docs/blocks';
 shadcn Web Components are standards-based custom elements built with Lit. Setup
 has two parts:
 
-1. Load the global design tokens so component colors inherit valid CSS values.
+1. Load the global design tokens. Components read their colors and scales from
+   the page.
 2. Import component modules so their `shadcn-*` elements are registered.
 
 Component layout and interaction styles live inside each element's shadow root.
-The global token stylesheet supplies colors, typography, radii, shadows, and
-other values shared across those shadow roots. The reset is recommended for a
+The global token stylesheet supplies colors, typography, radii, spacing, shadows
+and timing to those shadow roots. Without it, components have no colors and no
+spacing. The reset is recommended for a
 consistent page baseline, but it is optional.
 
 ## npm and a bundler
@@ -176,10 +178,11 @@ See the complete working setup in the [production component gallery](./examples/
 color; a channel-only value such as `0.145 0 0` is not valid when a component uses
 `background: var(--background)`.
 
-Set `data-theme="light"` on the root element to use the bundled light palette:
+The page is light by default. Add `class="dark"` or `data-theme="dark"` to any
+element to make it and everything inside it dark, and `light` to switch back:
 
 ```html
-<html lang="en" data-theme="light">
+<html lang="en" class="dark">
 ```
 
 Override tokens after the default stylesheet to create your own theme:

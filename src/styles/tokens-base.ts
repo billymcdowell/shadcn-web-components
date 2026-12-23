@@ -1,5 +1,11 @@
 import { css } from 'lit';
 
+/**
+ * The scales, declared on an element's host.
+ *
+ * @deprecated Load `styles/tokens.css` on the page instead. These declarations
+ * override the page's tokens inside the element that uses them.
+ */
 export const tokensBase = css`
   :host {
     /* Spacing */
@@ -15,11 +21,11 @@ export const tokensBase = css`
     --spacing-12: 3rem;
 
     /* Border Radius */
-    --radius-sm: calc(var(--radius, 0.625rem) - 0.25rem);
-    --radius-md: calc(var(--radius, 0.625rem) - 0.125rem);
+    --radius-sm: calc(var(--radius, 0.625rem) * 0.6);
+    --radius-md: calc(var(--radius, 0.625rem) * 0.8);
     --radius-lg: var(--radius, 0.625rem);
-    --radius-xl: calc(var(--radius, 0.625rem) + 0.25rem);
-    --radius-2xl: calc(var(--radius, 0.625rem) + 0.5rem);
+    --radius-xl: calc(var(--radius, 0.625rem) * 1.4);
+    --radius-2xl: calc(var(--radius, 0.625rem) * 1.8);
     --radius-full: 9999px;
 
     /* Transitions */
@@ -37,7 +43,7 @@ export const tokensBase = css`
     --animation-caret-easing: steps(1);
 
     /* Shadows */
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
     --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
     --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
     --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
@@ -59,8 +65,8 @@ export const tokensBase = css`
     --font-bold: 700;
 
     /* Font Family */
-    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    --font-sans: Geist, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 
     /* Line Heights */
     --leading-none: 1;

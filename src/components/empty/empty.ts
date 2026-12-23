@@ -1,6 +1,5 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 
 /**
  * An empty state component for displaying when no content is available.
@@ -15,7 +14,6 @@ import { tokensBase } from '../../styles/index.js';
 @customElement('shadcn-empty')
 export class Empty extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         display: block;

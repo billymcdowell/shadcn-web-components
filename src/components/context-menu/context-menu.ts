@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { handleMenuKeyDown } from '../_internal/menu-keyboard.js';
-import { tokensBase, tokensMotion } from '../../styles/index.js';
+import { tokensMotion } from '../../styles/index.js';
 
 /**
  * Context Menu container (trigger area).
@@ -14,7 +14,6 @@ import { tokensBase, tokensMotion } from '../../styles/index.js';
 @customElement('shadcn-context-menu')
 export class ContextMenu extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -116,7 +115,6 @@ export class ContextMenu extends LitElement {
 @customElement('shadcn-context-menu-content')
 export class ContextMenuContent extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -217,7 +215,6 @@ export class ContextMenuContent extends LitElement {
 @customElement('shadcn-context-menu-item')
 export class ContextMenuItem extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -243,7 +240,7 @@ export class ContextMenuItem extends LitElement {
       }
 
       .shortcut {
-        margin-left: auto;
+        margin-inline-start: auto;
         font-size: var(--font-size-xs);
         letter-spacing: var(--tracking-widest);
         color: var(--muted-foreground);
@@ -255,7 +252,7 @@ export class ContextMenuItem extends LitElement {
       }
       
       :host([inset]) .item {
-        padding-left: var(--spacing-8);
+        padding-inline-start: var(--spacing-8);
       }
     `,
   ];
@@ -290,7 +287,6 @@ export class ContextMenuItem extends LitElement {
 @customElement('shadcn-context-menu-separator')
 export class ContextMenuSeparator extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -317,7 +313,6 @@ export class ContextMenuSeparator extends LitElement {
 @customElement('shadcn-context-menu-label')
 export class ContextMenuLabel extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -329,7 +324,7 @@ export class ContextMenuLabel extends LitElement {
       }
       
       :host([inset]) {
-        padding-left: var(--spacing-8);
+        padding-inline-start: var(--spacing-8);
       }
     `,
   ];
@@ -351,7 +346,6 @@ export class ContextMenuLabel extends LitElement {
 @customElement('shadcn-context-menu-checkbox-item')
 export class ContextMenuCheckboxItem extends LitElement {
   static styles = [
-    tokensBase,
     tokensMotion,
     css`
       :host {
@@ -362,7 +356,7 @@ export class ContextMenuCheckboxItem extends LitElement {
         display: flex;
         align-items: center;
         padding: var(--spacing-1-5) var(--spacing-2);
-        padding-left: var(--spacing-8);
+        padding-inline-start: var(--spacing-8);
         font-size: var(--font-size-sm);
         border-radius: var(--radius-sm);
         cursor: default;
@@ -379,7 +373,7 @@ export class ContextMenuCheckboxItem extends LitElement {
       
       .check-wrapper {
         position: absolute;
-        left: var(--spacing-2);
+        inset-inline-start: var(--spacing-2);
         display: flex;
         align-items: center;
         justify-content: center;

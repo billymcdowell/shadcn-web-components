@@ -1,6 +1,5 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 
 export type InputOTPMode = 'numeric' | 'text';
 
@@ -18,14 +17,14 @@ export type InputOTPMode = 'numeric' | 'text';
 @customElement('shadcn-input-otp')
 export class InputOTP extends LitElement {
   static formAssociated = true;
-  static styles = [tokensBase, css`
+  static styles = [css`
     :host { display: inline-block; }
     .root { position: relative; display: inline-flex; }
     .group { display: flex; align-items: center; }
-    .slot { width: var(--input-otp-slot-size, 2.5rem); height: var(--input-otp-slot-size, 2.5rem); display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--input); border-right-width: 0; color: var(--foreground); font-family: var(--font-sans); font-size: var(--font-size-sm); transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }
-    .slot:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
-    .slot:last-child { border-right-width: 1px; border-radius: 0 var(--radius-md) var(--radius-md) 0; }
-    .slot.active { border-right-width: 1px; border-color: var(--ring); box-shadow: 0 0 0 2px var(--ring); z-index: 1; }
+    .slot { width: var(--input-otp-slot-size, 2.5rem); height: var(--input-otp-slot-size, 2.5rem); display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--input); border-inline-end-width: 0; color: var(--foreground); font-family: var(--font-sans); font-size: var(--font-size-sm); transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }
+    .slot:first-child { border-start-start-radius: var(--radius-md); border-end-start-radius: var(--radius-md); }
+    .slot:last-child { border-inline-end-width: 1px; border-start-end-radius: var(--radius-md); border-end-end-radius: var(--radius-md); }
+    .slot.active { border-inline-end-width: 1px; border-color: var(--ring); box-shadow: 0 0 0 2px var(--ring); z-index: 1; }
     .caret { width: 1px; height: 1rem; background: currentColor; animation: blink var(--animation-caret-duration, 1s) var(--animation-caret-easing, steps(1)) infinite; }
     input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; margin: 0; cursor: text; }
     input:disabled { cursor: not-allowed; }

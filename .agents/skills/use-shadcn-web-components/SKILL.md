@@ -44,7 +44,7 @@ Use the root import only when the application deliberately needs most or all com
 import '@billy_mcdowell/shadcn-web-components';
 ```
 
-Load default tokens at application level. Pin the URL to the installed package version for production reproducibility:
+Load default tokens at application level; components have no colors or spacing without them. Pin the URL to the installed package version for production reproducibility:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@<version>/dist/styles/tokens.css">
@@ -59,7 +59,9 @@ Treat `reset.css` as optional. The `/styles` export is JavaScript containing Lit
 - Listen to the documented kebab-case `CustomEvent` name. Read payloads from `event.detail`; do not invent `onValueChange` or another framework-native API.
 - Preserve the documented parent-child hierarchy of compound families such as cards, dialogs, menus, selects, tabs, and accordions.
 - Do not query, mutate, or style private shadow-root nodes. Use public properties, events, slots, parts, and CSS custom properties.
-- Keep complete `oklch(...)` values when overriding color tokens. Apply `data-theme="light"` to a root or container for the bundled light palette.
+- Keep complete `oklch(...)` values when overriding color tokens. Components read every token from the page, so override on `:root` or a container; do not set tokens on the components' internals.
+- The theme is light by default. `.dark` or `data-theme="dark"` makes any element and its subtree dark, and `.light` or `data-theme="light"` switches back. The operating system setting is not followed unless the application toggles the class itself.
+- A theme copied from ui.shadcn.com works when it loads after `tokens.css`; if the application switches with `data-theme`, widen its `.dark` selector to `.dark, [data-theme='dark']`.
 - Guard browser-only registration imports in SSR environments according to the host framework. Render custom elements on the client when server evaluation of browser modules is unsupported.
 - Wait for registration with `customElements.whenDefined('shadcn-...')` before imperative calls that depend on an upgraded element.
 

@@ -1,6 +1,5 @@
 import { LitElement, html, css } from 'lit';
 import { customElement } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 
 /**
  * A container for grouping inputs with addons (prefixes/suffixes).
@@ -14,7 +13,6 @@ import { tokensBase } from '../../styles/index.js';
 @customElement('shadcn-input-group')
 export class InputGroup extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         display: block;
@@ -40,15 +38,15 @@ export class InputGroup extends LitElement {
       }
 
       .input-group__prefix {
-        border-right: none;
-        border-top-left-radius: var(--radius-md);
-        border-bottom-left-radius: var(--radius-md);
+        border-inline-end: none;
+        border-start-start-radius: var(--radius-md);
+        border-end-start-radius: var(--radius-md);
       }
 
       .input-group__suffix {
-        border-left: none;
-        border-top-right-radius: var(--radius-md);
-        border-bottom-right-radius: var(--radius-md);
+        border-inline-start: none;
+        border-start-end-radius: var(--radius-md);
+        border-end-end-radius: var(--radius-md);
       }
 
       .input-group__control {

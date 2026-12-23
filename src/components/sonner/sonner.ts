@@ -1,6 +1,5 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 
 export type ToastId = string | number;
 export type ToastType = 'default' | 'success' | 'info' | 'warning' | 'error' | 'loading';
@@ -131,7 +130,7 @@ const icons: Record<Exclude<ToastType, 'default'>, unknown> = {
  */
 @customElement('shadcn-sonner')
 export class Sonner extends LitElement {
-  static styles = [tokensBase, css`
+  static styles = [css`
     :host { display: contents; font-family: var(--font-sans); }
     .viewport { position: fixed; z-index: 100; display: flex; width: min(var(--sonner-width, 22rem), calc(100vw - 2rem)); margin: 0; padding: 0; list-style: none; pointer-events: none; }
     .viewport[data-position^='top'] { top: var(--sonner-offset, 1rem); flex-direction: column; }
@@ -156,9 +155,9 @@ export class Sonner extends LitElement {
     button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
     .cancel { color: var(--secondary-foreground); background: var(--secondary); }
     .close { width: 1.75rem; padding: 0; color: var(--muted-foreground); background: transparent; font-size: var(--font-size-lg); }
-    :host([rich-colors]) .toast--success { color: oklch(0.72 0.19 145); border-color: color-mix(in oklch, currentColor 35%, var(--border)); }
-    :host([rich-colors]) .toast--info { color: oklch(0.72 0.15 245); border-color: color-mix(in oklch, currentColor 35%, var(--border)); }
-    :host([rich-colors]) .toast--warning { color: oklch(0.8 0.16 85); border-color: color-mix(in oklch, currentColor 35%, var(--border)); }
+    :host([rich-colors]) .toast--success { color: light-dark(oklch(0.53 0.14 150), oklch(0.72 0.19 145)); border-color: color-mix(in oklch, currentColor 35%, var(--border)); }
+    :host([rich-colors]) .toast--info { color: light-dark(oklch(0.52 0.15 250), oklch(0.72 0.15 245)); border-color: color-mix(in oklch, currentColor 35%, var(--border)); }
+    :host([rich-colors]) .toast--warning { color: light-dark(oklch(0.54 0.12 70), oklch(0.8 0.16 85)); border-color: color-mix(in oklch, currentColor 35%, var(--border)); }
     :host([rich-colors]) .toast--error { color: var(--destructive); border-color: color-mix(in oklch, currentColor 45%, var(--border)); }
     @keyframes toast-in { from { opacity: 0; transform: translateY(0.75rem) scale(0.98); } }
     @keyframes spin { to { transform: rotate(360deg); } }

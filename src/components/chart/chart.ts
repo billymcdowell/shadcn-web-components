@@ -18,7 +18,6 @@ import {
 import type { ChartData, ChartDataset, ChartOptions, ChartType } from 'chart.js';
 import { LitElement, css, html, type PropertyValues } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 
 ChartJS.register(
     ArcElement,
@@ -58,7 +57,6 @@ export type { ChartData, ChartOptions, ChartType } from 'chart.js';
 @customElement('shadcn-chart')
 export class Chart extends LitElement {
     static styles = [
-        tokensBase,
         css`
             :host {
                 display: block;

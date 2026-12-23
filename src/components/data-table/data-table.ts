@@ -1,6 +1,5 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 
 export type DataTableSortDirection = 'asc' | 'desc' | 'none';
 export type DataTableColumnAlign = 'left' | 'center' | 'right';
@@ -50,7 +49,6 @@ export interface DataTableSelectionChangeDetail<TData extends object = Record<st
 @customElement('shadcn-data-table')
 export class DataTable<TData extends object = Record<string, unknown>> extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         display: block;
@@ -88,14 +86,14 @@ export class DataTable<TData extends object = Record<string, unknown>> extends L
       }
       .filter:disabled { cursor: not-allowed; opacity: 0.5; }
 
-      .columns { position: relative; margin-left: auto; }
+      .columns { position: relative; margin-inline-start: auto; }
       .columns summary { list-style: none; }
       .columns summary::-webkit-details-marker { display: none; }
       .columns-menu {
         position: absolute;
         z-index: 10;
         top: calc(100% + var(--spacing-1));
-        right: 0;
+        inset-inline-end: 0;
         min-width: 10rem;
         padding: var(--spacing-1);
         border: 1px solid var(--border);
@@ -147,9 +145,10 @@ export class DataTable<TData extends object = Record<string, unknown>> extends L
       tr { border-bottom: 1px solid var(--border); transition: background-color var(--transition-fast); }
       tbody tr:last-child { border-bottom: 0; }
       tbody tr:hover, tbody tr[data-state='selected'] { background: color-mix(in oklch, var(--muted) 50%, transparent); }
-      th, td { height: 2.75rem; padding: var(--spacing-2); text-align: left; vertical-align: middle; }
+      th, td { height: 2.75rem; padding: var(--spacing-2); text-align: start; vertical-align: middle; }
       th { color: var(--muted-foreground); font-weight: var(--font-medium); white-space: nowrap; }
       td { white-space: nowrap; }
+      .align-left { text-align: left; }
       .align-center { text-align: center; }
       .align-right { text-align: right; }
       .select-cell { width: 2.5rem; text-align: center; }
@@ -181,7 +180,7 @@ export class DataTable<TData extends object = Record<string, unknown>> extends L
         min-height: 4rem;
         padding: var(--spacing-4) 0;
       }
-      .selection-summary { margin-right: auto; color: var(--muted-foreground); font-size: var(--font-size-xs); }
+      .selection-summary { margin-inline-end: auto; color: var(--muted-foreground); font-size: var(--font-size-xs); }
       .page-summary { color: var(--muted-foreground); font-size: var(--font-size-xs); }
 
       @media (max-width: 40rem) {
@@ -313,7 +312,7 @@ export class DataTable<TData extends object = Record<string, unknown>> extends L
         <table part="table">
           <thead><tr>
             ${this.selectable ? html`<th class="select-cell"><input type="checkbox" aria-label="Select all rows on this page" .checked=${allPageSelected} .indeterminate=${selectedOnPage > 0 && !allPageSelected} ?disabled=${!pageRows.length || this.loading} @change=${this._togglePageSelection} /></th>` : nothing}
-            ${visibleColumns.map((column) => html`<th class=${`align-${column.align ?? 'left'}`} aria-sort=${this._ariaSort(column)}>
+            ${visibleColumns.map((column) => html`<th class=${column.align ? `align-${column.align}` : ''} aria-sort=${this._ariaSort(column)}>
               ${column.sortable ? html`<button class="sort-button" type="button" @click=${() => this._toggleSort(column)}>${column.header}<span class="sort-icon" aria-hidden="true">${this._sortIcon(column)}</span></button>` : column.header}
             </th>`)}
           </tr></thead>
@@ -323,7 +322,7 @@ export class DataTable<TData extends object = Record<string, unknown>> extends L
                 ${this.selectable ? html`<td class="select-cell"><input type="checkbox" aria-label="Select row" .checked=${this.selectedRowIds.includes(id)} @click=${(event: MouseEvent) => this._toggleRowSelection(id, event)} /></td>` : nothing}
                 ${visibleColumns.map((column) => {
                   const value = Reflect.get(row, column.accessorKey);
-                  return html`<td class=${`align-${column.align ?? 'left'}`}>${column.cell ? column.cell(value, row) : String(value ?? '')}</td>`;
+                  return html`<td class=${column.align ? `align-${column.align}` : ''}>${column.cell ? column.cell(value, row) : String(value ?? '')}</td>`;
                 })}
               </tr>
             `) : html`<tr><td class="message" colspan=${visibleColumns.length + (this.selectable ? 1 : 0)}>${this.emptyMessage}</td></tr>`}

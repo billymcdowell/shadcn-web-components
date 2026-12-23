@@ -28,7 +28,8 @@ If you use the Chart component, also install its peer dependency:
 npm install chart.js
 ```
 
-Load the default design tokens and optional reset in your document `<head>`:
+Load the design tokens, which components need for their colors and spacing, and
+the optional reset in your document `<head>`:
 
 ```html
 <link
@@ -223,7 +224,7 @@ import '@billy_mcdowell/shadcn-web-components/styles';
 
 This JavaScript subpath exports Lit `CSSResult` helpers for component authors. It
 does not load the global design tokens; use the stylesheet links shown above for
-the default application theme.
+the default application theme. `tokens` and `tokensBase` are deprecated.
 
 ## Button Component
 
@@ -349,7 +350,9 @@ shadcn-web-components/
 
 ## Design System
 
-This library follows shadcn's design principles with a dark theme color palette using oklch color space for better perceived uniformity.
+The tokens are shadcn's neutral theme, in oklch. The page is light by default;
+`class="dark"` or `data-theme="dark"` makes an element and its subtree dark. See
+the [theming guide](./src/theming.mdx).
 
 ### Color Tokens
 
@@ -365,7 +368,7 @@ This library follows shadcn's design principles with a dark theme color palette 
 
 ### Spacing Scale
 
-- `--spacing-1` (4px) to `--spacing-12` (48px)
+- `--spacing-0-5` (2px) to `--spacing-12` (48px)
 
 ### Border Radius
 
@@ -373,9 +376,9 @@ This library follows shadcn's design principles with a dark theme color palette 
 
 ## Browser Support
 
-- Chrome/Edge 90+
-- Firefox 88+
-- Safari 15+
+- Chrome/Edge 123+
+- Firefox 121+
+- Safari 17.5+
 
 ## Resources
 

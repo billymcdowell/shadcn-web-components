@@ -1,6 +1,5 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 
 /**
  * A checkbox input component.
@@ -15,7 +14,6 @@ import { tokensBase } from '../../styles/index.js';
 @customElement('shadcn-checkbox')
 export class Checkbox extends LitElement {
     static styles = [
-        tokensBase,
         css`
       :host {
         display: inline-block;

@@ -1,6 +1,5 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 
 export type ButtonGroupOrientation = 'horizontal' | 'vertical';
 
@@ -16,7 +15,6 @@ export type ButtonGroupOrientation = 'horizontal' | 'vertical';
 @customElement('shadcn-button-group')
 export class ButtonGroup extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         display: inline-flex;
@@ -38,7 +36,7 @@ export class ButtonGroup extends LitElement {
 
       /* Merge borders by overlapping */
       .button-group--horizontal ::slotted(:not(:first-child)) {
-        margin-left: -1px;
+        margin-inline-start: -1px;
       }
 
       .button-group--vertical ::slotted(:not(:first-child)) {
@@ -52,6 +50,16 @@ export class ButtonGroup extends LitElement {
 
       .button-group--horizontal ::slotted(*:last-child) {
         --button-border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      }
+
+      /* Right to left, the first item is on the right. Custom properties holding
+         a radius cannot be logical, so the two ends are swapped. */
+      .button-group--horizontal:where(:dir(rtl)) ::slotted(*:first-child) {
+        --button-border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      }
+
+      .button-group--horizontal:where(:dir(rtl)) ::slotted(*:last-child) {
+        --button-border-radius: var(--radius-md) 0 0 var(--radius-md);
       }
 
       .button-group--horizontal ::slotted(*:only-child) {

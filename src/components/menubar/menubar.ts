@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { handleMenuKeyDown } from '../_internal/menu-keyboard.js';
-import { tokensBase, tokensMotion } from '../../styles/index.js';
+import { tokensMotion } from '../../styles/index.js';
 
 /**
  * Menubar container.
@@ -13,7 +13,6 @@ import { tokensBase, tokensMotion } from '../../styles/index.js';
 @customElement('shadcn-menubar')
 export class Menubar extends LitElement {
     static styles = [
-        tokensBase,
     tokensMotion,
         css`
       :host {
@@ -113,7 +112,6 @@ export class Menubar extends LitElement {
 @customElement('shadcn-menubar-menu')
 export class MenubarMenu extends LitElement {
     static styles = [
-        tokensBase,
     tokensMotion,
         css`
       :host {
@@ -236,7 +234,6 @@ export class MenubarMenu extends LitElement {
 @customElement('shadcn-menubar-trigger')
 export class MenubarTrigger extends LitElement {
     static styles = [
-        tokensBase,
     tokensMotion,
         css`
       :host {
@@ -293,7 +290,6 @@ export class MenubarTrigger extends LitElement {
 @customElement('shadcn-menubar-content')
 export class MenubarContent extends LitElement {
     static styles = [
-        tokensBase,
     tokensMotion,
         css`
       :host {
@@ -392,7 +388,6 @@ export class MenubarContent extends LitElement {
 @customElement('shadcn-menubar-item')
 export class MenubarItem extends LitElement {
     static styles = [
-        tokensBase,
     tokensMotion,
         css`
       :host {
@@ -418,7 +413,7 @@ export class MenubarItem extends LitElement {
       }
 
       .shortcut {
-        margin-left: auto;
+        margin-inline-start: auto;
         font-size: var(--font-size-xs);
         letter-spacing: var(--tracking-widest);
         color: var(--muted-foreground);
@@ -430,7 +425,7 @@ export class MenubarItem extends LitElement {
       }
       
       :host([inset]) .item {
-        padding-left: var(--spacing-8);
+        padding-inline-start: var(--spacing-8);
       }
     `,
     ];
@@ -465,7 +460,6 @@ export class MenubarItem extends LitElement {
 @customElement('shadcn-menubar-separator')
 export class MenubarSeparator extends LitElement {
     static styles = [
-        tokensBase,
     tokensMotion,
         css`
       :host {
@@ -492,7 +486,6 @@ export class MenubarSeparator extends LitElement {
 @customElement('shadcn-menubar-label')
 export class MenubarLabel extends LitElement {
     static styles = [
-        tokensBase,
     tokensMotion,
         css`
       :host {
@@ -504,7 +497,7 @@ export class MenubarLabel extends LitElement {
       }
       
       :host([inset]) {
-        padding-left: var(--spacing-8);
+        padding-inline-start: var(--spacing-8);
       }
     `,
     ];
@@ -526,7 +519,6 @@ export class MenubarLabel extends LitElement {
 @customElement('shadcn-menubar-checkbox-item')
 export class MenubarCheckboxItem extends LitElement {
     static styles = [
-        tokensBase,
     tokensMotion,
         css`
       :host {
@@ -537,7 +529,7 @@ export class MenubarCheckboxItem extends LitElement {
         display: flex;
         align-items: center;
         padding: var(--spacing-1-5) var(--spacing-2);
-        padding-left: var(--spacing-8);
+        padding-inline-start: var(--spacing-8);
         font-size: var(--font-size-sm);
         border-radius: var(--radius-sm);
         cursor: default;
@@ -554,7 +546,7 @@ export class MenubarCheckboxItem extends LitElement {
       
       .check-wrapper {
         position: absolute;
-        left: var(--spacing-2);
+        inset-inline-start: var(--spacing-2);
         display: flex;
         align-items: center;
         justify-content: center;

@@ -3,7 +3,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { ContextProviderController, ContextConsumerController, createContext } from '../../context/index.js';
 import { PositioningController } from '../../controllers/positioning-controller.js';
 import { StateSyncController } from '../../controllers/state-sync-controller.js';
-import { tokensBase, tokensMotion } from '../../styles/index.js';
+import { tokensMotion } from '../../styles/index.js';
 
 /**
  * The shape of the popover context value.
@@ -248,7 +248,7 @@ export class Popover extends LitElement {
  */
 @customElement('shadcn-popover-content')
 export class PopoverContent extends LitElement {
-  static styles = [tokensBase,
+  static styles = [
     tokensMotion, css`
     :host { display: block; transform-origin: top; animation: shadcn-zoom-in var(--transition-fast); }
     @media (prefers-reduced-motion: reduce) { :host { animation: none; } }

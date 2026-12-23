@@ -1,7 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 import { parseISO } from '../../utils/date.js';
-import { tokensBase, tokensMotion } from '../../styles/index.js';
+import { tokensMotion } from '../../styles/index.js';
 import '../calendar/calendar.js';
 import type { Calendar, CalendarChangeDetail } from '../calendar/calendar.js';
 
@@ -18,10 +18,10 @@ export interface DatePickerChangeDetail { value: string; date: Date; }
 @customElement('shadcn-date-picker')
 export class DatePicker extends LitElement {
   static formAssociated = true;
-  static styles = [tokensBase,
+  static styles = [
     tokensMotion, css`
     :host { position: relative; display: inline-block; width: 17.5rem; font-family: var(--font-sans); }
-    .trigger { display: flex; width: 100%; height: 2.5rem; align-items: center; justify-content: flex-start; gap: var(--spacing-2); padding: 0 var(--spacing-3); border: 1px solid var(--input); border-radius: var(--radius-md); background: var(--background); color: var(--foreground); font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-normal); text-align: left; cursor: pointer; }
+    .trigger { display: flex; width: 100%; height: 2.5rem; align-items: center; justify-content: flex-start; gap: var(--spacing-2); padding: 0 var(--spacing-3); border: 1px solid var(--input); border-radius: var(--radius-md); background: var(--background); color: var(--foreground); font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-normal); text-align: start; cursor: pointer; }
     .trigger.empty { color: var(--muted-foreground); }
     .trigger:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
     .trigger:disabled { opacity: .5; cursor: not-allowed; }

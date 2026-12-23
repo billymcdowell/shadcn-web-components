@@ -1,6 +1,5 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 
 /**
  * A separator component for visually dividing content.
@@ -12,7 +11,6 @@ import { tokensBase } from '../../styles/index.js';
 @customElement('shadcn-separator')
 export class Separator extends LitElement {
     static styles = [
-        tokensBase,
         css`
       :host {
         display: block;

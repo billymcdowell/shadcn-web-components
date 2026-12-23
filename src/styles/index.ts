@@ -15,5 +15,10 @@ export const focusRing = css`
   }
 `;
 
-/** Combined base + motion tokens for backward-compatible barrel exports. */
+/**
+ * `tokensBase` and `tokensMotion` together.
+ *
+ * @deprecated Load `styles/tokens.css` on the page, and use `tokensMotion` for
+ * the keyframes.
+ */
 export const tokens = [tokensBase, tokensMotion];

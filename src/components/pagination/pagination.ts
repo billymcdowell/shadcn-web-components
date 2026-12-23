@@ -1,6 +1,5 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
 
 const linkStyles = css`
   :host {
@@ -62,6 +61,11 @@ const linkStyles = css`
     min-width: 0;
   }
 
+  /* On the HTML element: WebKit does not match :dir() on an SVG one. */
+  .direction:dir(rtl) svg {
+    transform: scaleX(-1);
+  }
+
   @media (max-width: 39.999rem) {
     .direction {
       width: 2.25rem;
@@ -92,7 +96,6 @@ const linkStyles = css`
 @customElement('shadcn-pagination')
 export class Pagination extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         display: flex;
@@ -122,7 +125,6 @@ export class Pagination extends LitElement {
 @customElement('shadcn-pagination-content')
 export class PaginationContent extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         display: block;
@@ -181,7 +183,7 @@ export class PaginationItem extends LitElement {
  */
 @customElement('shadcn-pagination-link')
 export class PaginationLink extends LitElement {
-  static styles = [tokensBase, linkStyles];
+  static styles = [linkStyles];
 
   /** Destination URL. Omitted from the anchor when disabled. */
   @property({ type: String }) href = '#';
@@ -306,7 +308,6 @@ export class PaginationNext extends PaginationLink {
 @customElement('shadcn-pagination-ellipsis')
 export class PaginationEllipsis extends LitElement {
   static styles = [
-    tokensBase,
     css`
       :host {
         display: inline-flex;
