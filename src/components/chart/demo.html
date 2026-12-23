@@ -1,0 +1,21 @@
+<section class="demo wide">
+  <h3>Chart</h3>
+  <shadcn-chart id="gallery-chart" aria-label="Monthly visitors by device"></shadcn-chart>
+</section>
+<style>
+  shadcn-chart { --chart-height: 16rem; }
+</style>
+<script>
+  const chart = document.querySelector('#gallery-chart');
+  chart.data = {
+    labels: ['January', 'February', 'March', 'April', 'May', 'June'],
+    datasets: [
+      { label: 'Desktop', data: [186, 305, 237, 73, 209, 214], borderRadius: 6 },
+      { label: 'Mobile', data: [80, 200, 120, 190, 130, 140], borderRadius: 6 },
+    ],
+  };
+  chart.options = {
+    plugins: { legend: { position: 'bottom' } },
+    scales: { y: { beginAtZero: true } },
+  };
+</script>

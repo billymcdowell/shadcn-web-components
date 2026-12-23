@@ -1,0 +1,30 @@
+<section class="demo wide">
+  <h3>Data Table</h3>
+  <shadcn-data-table id="gallery-data-table"></shadcn-data-table>
+</section>
+<script>
+  const dataTable = document.querySelector('#gallery-data-table');
+  dataTable.columns = [
+    { accessorKey: 'status', header: 'Status', sortable: true, hideable: true },
+    { accessorKey: 'email', header: 'Email', sortable: true, filterable: true, hideable: false },
+    {
+      accessorKey: 'amount',
+      header: 'Amount',
+      sortable: true,
+      hideable: true,
+      align: 'right',
+      cell: (value) => `$${Number(value).toFixed(2)}`,
+    },
+  ];
+  dataTable.data = [
+    { id: 'm5gr84i9', status: 'success', email: 'ken99@example.com', amount: 316 },
+    { id: '3u1reuv4', status: 'success', email: 'abe45@example.com', amount: 242 },
+    { id: 'derv1ws0', status: 'processing', email: 'monserrat44@example.com', amount: 837 },
+    { id: '5kma53ae', status: 'success', email: 'silas22@example.com', amount: 874 },
+    { id: 'bhqecj4p', status: 'failed', email: 'carmella@example.com', amount: 721 },
+    { id: '2h13fe8r', status: 'processing', email: 'marc@example.com', amount: 428 },
+  ];
+  dataTable.pageSize = 5;
+  dataTable.selectable = true;
+  dataTable.filterPlaceholder = 'Filter emails...';
+</script>

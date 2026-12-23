@@ -1,118 +1,86 @@
 ---
 name: add-and-publish-component
-description: Add, finish, validate, document, register, version, and publish components in the shadcn-web-components repository. Use whenever creating a component, porting a shadcn/ui component to Lit, completing an unfinished component, exposing a component through package exports, preparing a component pull request, or releasing a component to npm.
+description: Add, change, test, document, version and publish components in the shadcn-web-components repository. Use whenever creating a component, porting a shadcn/ui component to Lit, fixing or finishing a component, preparing a component pull request, or releasing to npm.
 ---
 
 # Add and Publish a Component
 
-Follow every gate in order. Keep a checklist in the working response and record each item as `pending`, `complete`, or `blocked`. Never call a component ready or publish it while an item is pending or blocked.
+## Folder
 
-## 1. Establish Scope and Baseline
+A component is one folder. Elements in `src/components/` are tagged `shadcn-<name>` and imported from `.../<name>`. AI elements in `src/ai/` are tagged `shadcn-ai-<name>` and imported from `.../ai/<name>`.
 
-- Read `package.json`, `src/components/index.ts`, `src/index.ts`, `README.md`, `.changeset/config.json`, and the relevant workflows under `.github/workflows/`.
-- Read at least one simple neighboring component and one component with comparable behavior. Reuse their Lit, CSS token, controller, context, export, and Storybook patterns.
-- Run `git status --short`. Preserve unrelated and pre-existing changes; do not overwrite or include them accidentally.
-- Define the public contract before implementation: folder name, element tag or tags, exported classes and types, properties and reflected attributes, slots, parts, events, methods, states, keyboard behavior, focus behavior, and form behavior where applicable.
-- Use kebab-case for the folder and the `shadcn-` prefix for custom-element tags. Check for duplicate tags and exports with `rg`.
+| File | Holds |
+| --- | --- |
+| `<name>.ts` | The elements, built with Lit |
+| `index.ts` | Every public class and type |
+| `<name>.test.ts` | Browser tests |
+| `<name>.stories.ts` | Storybook stories, `title: 'Components/<Title>'`, `tags: ['autodocs']` |
+| `demo.html` | The gallery section |
+| `meta.mjs` | Text for the generated docs and lists |
 
-## 2. Implement the Component
+Adding a folder needs no edit to `package.json` or to any list.
 
-- Create `src/components/<component>/<component>.ts` and `src/components/<component>/index.ts`.
-- Build with Lit and existing repository primitives. Import local ESM modules with `.js` extensions, matching neighboring components.
-- Reuse tokens and shared utilities from `src/styles/index.ts`. Add global tokens only when the value is genuinely shared; otherwise use component-local CSS custom properties.
-- Export every intended public class and type from the component `index.ts`.
-- Register every element with `@customElement('shadcn-...')` and add every tag/class pair to `HTMLElementTagNameMap`.
-- Document public elements, properties, events, slots, CSS parts, and CSS custom properties with Custom Elements Manifest-compatible JSDoc.
-- Use composed, bubbling custom events when consumers outside the shadow root need to observe them. Give events stable, purposeful names and documented detail shapes.
-- Implement native semantics first. Add ARIA only where native semantics are insufficient, and keep ARIA state synchronized with component state.
-- Cover disabled, empty, invalid, read-only, open/closed, loading, and controlled/programmatic states that apply.
-- For interactive components, implement the expected keyboard interaction, visible focus, focus entry/return, Escape behavior, outside interaction, and cleanup of listeners/controllers.
-- Avoid browser-global work during module evaluation so importing the package remains safe before an element connects.
-- Do not leave TODOs, placeholder behavior, commented-out implementations, debug logging, or claims of behavior that is not implemented.
+## Tests first
 
-## 3. Add Storybook Documentation
+Write the failing test, watch it fail for the right reason, then write the code.
 
-- Create `src/components/<component>/<component>.stories.ts` and import `./<component>.js`.
-- Set `title: 'Components/<Display Name>'`, the primary `component` tag, and `tags: ['autodocs']`.
-- Define controls and descriptions for public properties.
-- Add a default story plus stories for every variant, size, state, composition, and interaction that materially changes behavior.
-- Include disabled and edge states where relevant. Include realistic compound markup for multi-element components.
-- Exercise keyboard and focus behavior manually in Storybook for interactive components.
-- Run the Storybook accessibility panel on representative stories and resolve serious or critical violations. Do not treat the panel as a replacement for keyboard testing.
+- Import helpers from `../../../test/helpers.js`: mount markup, real keys and clicks, names, roles and descriptions from the accessibility tree, and `axeViolations` in light and dark.
+- Test what a user meets: clicks, keys, focus, form data, accessible names. Not private fields or class names.
+- Cover light, dark, right-to-left, reduced motion, disabled and an `overflow: hidden` parent where they apply.
+- A `test.fails` test records a known bug. When your change fixes it, change it to `test`. Never delete or weaken a test.
+- While working, run `npx vitest run <name> --project chromium`. Run `npx vitest run <name>` once at the end. A browser that cannot start locally is skipped with a warning; CI runs all three.
 
-## 4. Update the Production Gallery
+## Code
 
-- Add the component to `examples/example.html` with representative markup for every variant, size, and state that materially changes behavior.
-- Place the demo in the same category used elsewhere in the gallery (`Content and feedback`, `Actions and forms`, `Layout and data`, `Navigation`, or `Menus and overlays`).
-- Include compound markup for multi-element components. Mirror the structure used in the component's Storybook stories.
-- When a component requires JavaScript property configuration (for example `shadcn-chart` data/options or `shadcn-data-table` columns/data), wire it in the gallery script after the library import.
-- For imperative APIs such as `toast`, add trigger controls plus the required host element (for example `<shadcn-sonner>`).
-- The `Examples/Production Gallery` Storybook story embeds `examples/example.html` in an iframe, so updating the HTML file keeps both gallery entry points aligned.
-- After adding or changing gallery content, open the standalone gallery locally and confirm the new component renders with its relevant states.
+- Import local modules with `.js` extensions. No browser globals at module load.
+- Name events `<name>-<what>`, bubbling and composed, with documented detail.
+- Register each element with `@customElement` and add it to `HTMLElementTagNameMap`.
+- Document elements, properties, events, slots, parts and CSS custom properties in JSDoc. The API tables are generated from it.
+- Use native semantics first. Clean up listeners when the element disconnects.
+- No TODOs, commented-out code or `any`.
 
-## 5. Register Every Public Entry Point
+## meta.mjs and demo.html
 
-- Add the component's values and types to `src/components/index.ts`.
-- Rely on `src/index.ts` to re-export the component barrel; change it only if the repository structure requires it.
-- `package.json#exports` needs no change: the `./*` pattern exposes `./<component>` from `dist/components/<component>/<component>.js`, so keep the file name equal to the folder name.
-- Add the component to the README's available-component list and update status or usage sections when relevant.
-- Check that direct and root imports both register the intended elements and expose the intended types.
+Copy both from a neighbouring component.
 
-## 6. Add Release Metadata
+- `meta.mjs`: `title`, `summary`, `useWhen`, `avoidWhen`, `category`, `gallery`, `example`, and optionally `accessibility`, `rules`, `dependencies`, `guide`. The generator names the allowed `category` and `gallery` values if one is wrong.
+- `demo.html`: a `<section class="demo">` with its opening and closing tags on their own lines, then optionally `<style>` and `<script>`. The script runs after the library loads, with `library` in scope.
 
-- Add one Changeset under `.changeset/<descriptive-name>.md`; do not edit the package version or changelog by hand.
-- Use this exact frontmatter shape, replacing the summary:
+## Generated files
+
+`npm run generate` writes them. Never edit them by hand.
+
+- Commit: `src/index.ts`, `src/components/index.ts`, and the component list in `README.md`. CI fails when they are stale.
+- Ignored by git, produced by the build: `custom-elements.json`, `llms.txt`, each `llms.md` and `guide.mdx`, `src/component-status.mdx`, `examples/example.html`.
+
+If two branches conflict in a committed generated file, run `npm run generate` again.
+
+## Changeset
+
+Add `.changeset/<name>.md`. Do not edit the version or changelog.
 
 ```markdown
 ---
 "@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Add the <Component> component.
+What changed for people who use the library, and what they must do.
 ```
 
-- Treat a new public component as `minor`. Use `patch` only for a non-breaking correction to an already-published component; use `major` for a breaking public API change unless the maintainer explicitly chooses a different prerelease policy.
-- Make the summary consumer-facing and mention all related public additions.
+`minor` for a new component, `patch` for a fix, `major` for a breaking change.
 
-## 7. Run All Quality Gates
-
-Run each command separately and fix failures before continuing:
+## Checks
 
 ```bash
 npm run check
-npm pack --dry-run --json
 git diff --check
 git status --short
 ```
 
-Then verify the resulting artifacts:
+`check` runs what CI runs: lint, stale generated files, type check, build, exports, package contents, size limits, tests and the Storybook build. Raise a size limit in `package.json` only for a real increase, and say why.
 
-- Confirm `dist/components/<component>/<component>.js` and `.d.ts` exist and are current.
-- Confirm `custom-elements.json` contains every new tag and its documented public API. Commit this generated manifest because it is included in the published package.
-- Regenerate AI docs with `npm run docs:llms` so `llms.txt`, each `src/components/<component>/llms.md`, and the matching Storybook `guide.mdx` stay aligned with the manifest.
-- Inspect the dry-run pack result. Confirm the implementation, declarations, source, and manifest are included; reject unexpected secrets, logs, or unrelated artifacts.
-- Confirm `examples/example.html` includes the new component with its relevant variants and states.
-- Review the complete diff for accidental generated churn and unrelated user changes.
-- If behavior is interactive and no automated browser test covers it, explicitly report the manual Storybook checks performed. Do not claim automated behavioral coverage when this repository has no matching test command.
+Then look at the component in Storybook (`npm run storybook`) and the gallery (`npm run dev`, then `/shadcn-web-components/examples/example.html`), in light and dark.
 
-## 8. Component-Ready Gate
+## Publishing
 
-Declare the component ready for review only when all of these are true:
-
-- Public contract is implemented and documented.
-- Accessibility, keyboard, focus, state, and cleanup behavior has been checked where applicable.
-- Component implementation, local barrel, root barrel, package subpath, Storybook stories, production gallery entry in `examples/example.html`, README, and Changeset are present.
-- Type check, build, manifest generation, export verification, Storybook build, package dry run, and whitespace check all pass.
-- Generated `custom-elements.json` and build output agree with the source.
-- The final diff contains no accidental or unrelated edits.
-
-Report the checklist with command results and any residual manual-test risk. Stop if any item is incomplete.
-
-## 9. Publish Gate
-
-- Never publish merely because the component is ready. Publishing changes remote package state and requires an explicit user request.
-- Before publishing, confirm a clean intended release diff, the Changeset, npm authentication/provenance readiness, and that CI on the release commit is green.
-- Prefer the repository's Changesets workflow: merge the component change with its Changeset to `main`, allow the Changesets action to create/update the release PR, review and merge that PR, then let the workflow run `npm run release`.
-- If the user explicitly requests a manual publish, rerun all quality gates on the exact commit and run `npm run release` only after confirming the resulting version and tag are not already published.
-- After publication, verify the npm version, root import, direct `/<component>` import, type declarations, custom-elements manifest, and deployed Storybook documentation.
-- Report the published version, commit/tag, package URL, Storybook URL, and verification results. Never state that publication succeeded without remote evidence.
+Publish only when the user asks. Merging a changeset to `main` makes the release workflow open a version pull request; merging that one publishes. After publishing, check the version on npm, the root and `/<name>` imports, and the deployed Storybook before reporting success.

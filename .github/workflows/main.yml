@@ -29,6 +29,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Check generated files are up to date
+        run: npm run check:generated
+
       - name: Type check
         run: npm run type-check
 
@@ -43,10 +46,17 @@ jobs:
       - name: Check bundle sizes
         run: npm run size-limit
 
-      - name: Generate component manifest and docs
-        run: |
-          npm run analyze
-          npm run docs:llms
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Test
+        run: npm test
 
       - name: Build Storybook
         run: npm run build-storybook

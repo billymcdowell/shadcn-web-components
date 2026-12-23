@@ -4,7 +4,7 @@ Resolve the public contract before implementation. Prefer sources in this order:
 
 1. Consumer's installed `node_modules/@billy_mcdowell/shadcn-web-components/custom-elements.json` and matching package version.
 2. Installed per-component `src/components/<family>/llms.md` and package `llms.txt`.
-3. In this repository, `custom-elements.json`, `src/components/<family>/llms.md`, and `llms.txt`.
+3. In this repository, `custom-elements.json`, `src/components/<family>/llms.md`, and `llms.txt`, all written by `npm run generate`.
 4. For CDN-only work, the version-pinned published artifacts:
    - `https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@<version>/custom-elements.json`
    - `https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@<version>/llms.txt`

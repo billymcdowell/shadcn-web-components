@@ -1,0 +1,17 @@
+<section class="demo">
+  <h3>Popover</h3>
+  <shadcn-popover><shadcn-popover-trigger><shadcn-button variant="outline">Open popover</shadcn-button></shadcn-popover-trigger><shadcn-popover-content><div class="menu-panel"><strong>Dimensions</strong><shadcn-input value="100%"></shadcn-input></div></shadcn-popover-content></shadcn-popover>
+</section>
+<style>
+  shadcn-popover-content {
+    z-index: 50;
+    padding: .75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--shadow-md);
+  }
+  shadcn-popover:not([open]) > shadcn-popover-content { display: none; }
+  shadcn-popover-content:not(:defined) { display: none; }
+</style>
