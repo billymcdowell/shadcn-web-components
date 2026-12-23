@@ -3,7 +3,7 @@
 > A modal window for focused content or a short task.
 
 - **Package:** `@billy_mcdowell/shadcn-web-components/dialog`
-- **Elements:** `<shadcn-dialog-portal>`, `<shadcn-dialog-overlay>`, `<shadcn-dialog-content>`, `<shadcn-dialog>`, `<shadcn-dialog-trigger>`, `<shadcn-dialog-close>`, `<shadcn-dialog-title>`, `<shadcn-dialog-description>`, `<shadcn-dialog-header>`, `<shadcn-dialog-footer>`
+- **Elements:** `<shadcn-dialog>`, `<shadcn-dialog-portal>`, `<shadcn-dialog-overlay>`, `<shadcn-dialog-content>`, `<shadcn-dialog-trigger>`, `<shadcn-dialog-close>`, `<shadcn-dialog-title>`, `<shadcn-dialog-description>`, `<shadcn-dialog-header>`, `<shadcn-dialog-footer>`
 - **Source:** [dialog.ts](./dialog.ts)
 - **Stories:** [dialog.stories.ts](./dialog.stories.ts)
 
@@ -57,6 +57,31 @@ Always include `shadcn-dialog-title`; add a description when it improves context
 
 ## Public API
 
+### `<shadcn-dialog>`
+
+Part of this component family.
+
+**Attributes**
+
+| Attribute | Type | Default | Purpose |
+| --- | --- | --- | --- |
+| `open` | `boolean` | `false` | No description provided. |
+
+**Events**
+
+| Event | Type | When |
+| --- | --- | --- |
+| `open` | `CustomEvent` | Emitted by this element. |
+| `close` | `CustomEvent` | Emitted by this element. |
+
+**Slots**
+
+_None._
+
+**CSS custom properties**
+
+_None._
+
 ### `<shadcn-dialog-portal>`
 
 Part of this component family.
@@ -108,31 +133,6 @@ _None._
 **Events**
 
 _None._
-
-**Slots**
-
-_None._
-
-**CSS custom properties**
-
-_None._
-
-### `<shadcn-dialog>`
-
-Part of this component family.
-
-**Attributes**
-
-| Attribute | Type | Default | Purpose |
-| --- | --- | --- | --- |
-| `open` | `boolean` | `false` | No description provided. |
-
-**Events**
-
-| Event | Type | When |
-| --- | --- | --- |
-| `open` | `CustomEvent` | Emitted by this element. |
-| `close` | `CustomEvent` | Emitted by this element. |
 
 **Slots**
 

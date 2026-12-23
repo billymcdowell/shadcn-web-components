@@ -518,6 +518,11 @@ for (const module of manifest.modules ?? []) {
   }
 }
 
+// The family's own element comes first, whichever file declares it.
+for (const [slug, elements] of elementMap) {
+  elements.sort((a, b) => Number(b.tagName === `shadcn-${slug}`) - Number(a.tagName === `shadcn-${slug}`));
+}
+
 const esc = (value = '') => String(value).replaceAll('|', '\\|').replaceAll('\n', ' ');
 const code = (value) => value == null || value === '' ? '—' : `\`${esc(value)}\``;
 const table = (headers, rows) => {
