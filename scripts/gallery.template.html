@@ -8,7 +8,7 @@
   <title>shadcn Web Components - Production Gallery</title>
   <script>
     const requestedTheme = new URLSearchParams(location.search).get('theme');
-    document.documentElement.dataset.theme = requestedTheme === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = requestedTheme === 'dark' ? 'dark' : 'light';
   </script>
   <script>
     const stylesheetBase = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -30,6 +30,8 @@
     body { margin: 0; background: var(--background); color: var(--foreground); font: 16px/1.5 var(--font-sans); }
     header, main { width: min(1200px, calc(100% - 2rem)); margin-inline: auto; }
     header { padding: 3rem 0 1rem; }
+    .theme-switch { float: inline-end; margin-inline-start: 1rem; padding: .5rem .75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); color: inherit; font: 500 .875rem/1.25 var(--font-sans); cursor: pointer; }
+    .theme-switch[aria-pressed='true'] { background: var(--muted); }
     h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.04em; }
     h2 { margin: 3rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border); }
     h3 { margin: 0 0 1rem; font-size: 1rem; }
@@ -50,6 +52,7 @@
 </head>
 <body>
   <header>
+    <button id="theme-switch" class="theme-switch" type="button" aria-pressed="false">Dark mode</button>
     <h1>shadcn Web Components</h1>
     <p id="source-description" class="muted">Every component in the library, loaded from the published npm package.</p>
     <code id="source-label" class="source">@billy_mcdowell/shadcn-web-components@latest</code>
@@ -59,6 +62,16 @@
 <!-- gallery:sections -->
   </main>
   <footer id="source-footer">Loaded directly from the hosted npm release through jsDelivr.</footer>
+  <script>
+    // Not part of the module below, so that it works while the library loads.
+    const themeSwitch = document.querySelector('#theme-switch');
+    const isDark = () => document.documentElement.dataset.theme === 'dark';
+    themeSwitch.setAttribute('aria-pressed', String(isDark()));
+    themeSwitch.addEventListener('click', () => {
+      document.documentElement.dataset.theme = isDark() ? 'light' : 'dark';
+      themeSwitch.setAttribute('aria-pressed', String(isDark()));
+    });
+  </script>
   <script type="module">
     const status = document.querySelector('#load-status');
     const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);

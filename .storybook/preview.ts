@@ -8,13 +8,26 @@ import '../src/styles/utilities.css';
 const preview: Preview = {
     decorators: [
         (story, { globals }) => {
-            const theme = globals.backgrounds?.value === 'light' ? 'light' : 'dark';
-
-            document.documentElement.dataset.theme = theme;
+            document.documentElement.dataset.theme = globals.theme === 'dark' ? 'dark' : 'light';
 
             return story();
         },
     ],
+
+    globalTypes: {
+        theme: {
+            description: 'Light or dark',
+            toolbar: {
+                title: 'Theme',
+                icon: 'contrast',
+                items: [
+                    { value: 'light', title: 'Light', icon: 'sun' },
+                    { value: 'dark', title: 'Dark', icon: 'moon' },
+                ],
+                dynamicTitle: true,
+            },
+        },
+    },
 
     parameters: {
         controls: {
@@ -23,18 +36,9 @@ const preview: Preview = {
                 date: /Date$/i,
             },
         },
+        // The theme paints the background; a second background control would fight it.
         backgrounds: {
-            options: {
-                dark: {
-                    name: 'dark',
-                    value: 'oklch(0.145 0 0)',
-                },
-
-                light: {
-                    name: 'light',
-                    value: 'oklch(1 0 0)',
-                }
-            }
+            disable: true,
         },
         docs: {
             toc: true,
@@ -57,10 +61,8 @@ const preview: Preview = {
     tags: ['autodocs'],
 
     initialGlobals: {
-        backgrounds: {
-            value: 'dark'
-        }
-    }
+        theme: 'light',
+    },
 };
 
 export default preview;
