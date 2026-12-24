@@ -1,4 +1,34 @@
 <section class="demo wide">
   <h3>Table</h3>
-  <shadcn-table><shadcn-table-caption>Recent invoices</shadcn-table-caption><shadcn-table-header><shadcn-table-row><shadcn-table-head>Invoice</shadcn-table-head><shadcn-table-head>Status</shadcn-table-head><shadcn-table-head>Amount</shadcn-table-head></shadcn-table-row></shadcn-table-header><shadcn-table-body><shadcn-table-row><shadcn-table-cell>INV001</shadcn-table-cell><shadcn-table-cell>Paid</shadcn-table-cell><shadcn-table-cell>$250.00</shadcn-table-cell></shadcn-table-row><shadcn-table-row><shadcn-table-cell>INV002</shadcn-table-cell><shadcn-table-cell>Pending</shadcn-table-cell><shadcn-table-cell>$150.00</shadcn-table-cell></shadcn-table-row></shadcn-table-body><shadcn-table-footer><shadcn-table-row><shadcn-table-cell>Total</shadcn-table-cell><shadcn-table-cell></shadcn-table-cell><shadcn-table-cell>$400.00</shadcn-table-cell></shadcn-table-row></shadcn-table-footer></shadcn-table>
+  <shadcn-table>
+    <shadcn-table-caption>Recent invoices</shadcn-table-caption>
+    <shadcn-table-header>
+      <shadcn-table-row>
+        <shadcn-table-head>Invoice</shadcn-table-head>
+        <shadcn-table-head>Status</shadcn-table-head>
+        <shadcn-table-head>Method</shadcn-table-head>
+        <shadcn-table-head style="text-align: end">Amount</shadcn-table-head>
+      </shadcn-table-row>
+    </shadcn-table-header>
+    <shadcn-table-body>
+      <shadcn-table-row>
+        <shadcn-table-cell>INV001</shadcn-table-cell>
+        <shadcn-table-cell><shadcn-badge variant="secondary">Paid</shadcn-badge></shadcn-table-cell>
+        <shadcn-table-cell>Credit card</shadcn-table-cell>
+        <shadcn-table-cell style="text-align: end">$250.00</shadcn-table-cell>
+      </shadcn-table-row>
+      <shadcn-table-row selected>
+        <shadcn-table-cell>INV002</shadcn-table-cell>
+        <shadcn-table-cell><shadcn-badge variant="outline">Pending</shadcn-badge></shadcn-table-cell>
+        <shadcn-table-cell>Bank transfer</shadcn-table-cell>
+        <shadcn-table-cell style="text-align: end">$150.00</shadcn-table-cell>
+      </shadcn-table-row>
+    </shadcn-table-body>
+    <shadcn-table-footer>
+      <shadcn-table-row>
+        <shadcn-table-cell colspan="3">Total</shadcn-table-cell>
+        <shadcn-table-cell style="text-align: end">$400.00</shadcn-table-cell>
+      </shadcn-table-row>
+    </shadcn-table-footer>
+  </shadcn-table>
 </section>

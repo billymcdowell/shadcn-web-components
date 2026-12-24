@@ -7,6 +7,7 @@ import {
   deepActiveElement,
   get,
   mount,
+  movePointer,
   part,
   press,
   settle,
@@ -406,6 +407,15 @@ describe('shadcn-button looks', () => {
        <shadcn-button href="#a">Link button</shadcn-button>
        <shadcn-button disabled>Off</shadcn-button>`,
     );
+
+    expect(await axeViolations(page)).toEqual([]);
+  });
+
+  test.each(['destructive', 'ghost', 'outline'])('%s can be read while it is hovered', async (variant) => {
+    const page = await mount(`<shadcn-button variant="${variant}">${variant}</shadcn-button>`);
+    const box = host(page).getBoundingClientRect();
+    await movePointer(box.x + box.width / 2, box.y + box.height / 2);
+    await settle();
 
     expect(await axeViolations(page)).toEqual([]);
   });

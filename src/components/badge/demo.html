@@ -1,4 +1,27 @@
 <section class="demo">
   <h3>Badge</h3>
-  <div class="row"><shadcn-badge>Default</shadcn-badge><shadcn-badge variant="secondary">Secondary</shadcn-badge><shadcn-badge variant="destructive">Destructive</shadcn-badge><shadcn-badge variant="outline">Outline</shadcn-badge></div>
+  <div class="stack">
+    <div class="row">
+      <shadcn-badge>Default</shadcn-badge>
+      <shadcn-badge variant="secondary">Secondary</shadcn-badge>
+      <shadcn-badge variant="destructive">Destructive</shadcn-badge>
+      <shadcn-badge variant="outline">Outline</shadcn-badge>
+      <shadcn-badge variant="ghost">Ghost</shadcn-badge>
+      <shadcn-badge variant="link">Link</shadcn-badge>
+    </div>
+    <div class="row">
+      <shadcn-badge variant="secondary">
+        <svg data-icon="inline-start" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg>
+        Verified
+      </shadcn-badge>
+      <shadcn-badge variant="destructive">
+        <shadcn-spinner decorative data-icon="inline-start"></shadcn-spinner>
+        Deleting
+      </shadcn-badge>
+      <shadcn-badge href="#badge">
+        Open link
+        <svg data-icon="inline-end" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h10v10M7 17 17 7" /></svg>
+      </shadcn-badge>
+    </div>
+  </div>
 </section>

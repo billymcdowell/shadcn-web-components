@@ -1,4 +1,13 @@
 <section class="demo">
   <h3>Skeleton</h3>
-  <div class="stack"><shadcn-skeleton style="height: 1rem; width: 65%"></shadcn-skeleton><shadcn-skeleton style="height: 5rem"></shadcn-skeleton></div>
+  <div class="stack" aria-busy="true">
+    <div style="display: flex; align-items: center; gap: 1rem">
+      <shadcn-skeleton variant="avatar"></shadcn-skeleton>
+      <div style="display: grid; gap: 0.5rem; flex: 1">
+        <shadcn-skeleton style="height: 1rem"></shadcn-skeleton>
+        <shadcn-skeleton style="height: 1rem; width: 65%"></shadcn-skeleton>
+      </div>
+    </div>
+    <shadcn-skeleton style="height: 5rem"></shadcn-skeleton>
+  </div>
 </section>

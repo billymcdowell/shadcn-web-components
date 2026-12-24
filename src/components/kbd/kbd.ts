@@ -1,56 +1,118 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
 /**
- * A component for displaying keyboard shortcuts and key combinations.
- * 
+ * A key or a key combination, as text.
+ *
  * @element shadcn-kbd
- * 
- * @slot - Key text (e.g., "Ctrl", "K", "⌘")
- * 
+ *
+ * @slot - The key, such as `Ctrl`, `K` or `⌘`, or an icon.
+ *
+ * @csspart kbd - The `kbd` element.
+ *
  * @cssprop --kbd-bg - Background color override
  * @cssprop --kbd-color - Text color override
  * @cssprop --kbd-border - Border color override
  */
 @customElement('shadcn-kbd')
 export class Kbd extends LitElement {
-    static styles = [
-        css`
-      :host {
-        display: inline-block;
-      }
-
-      .kbd {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.125rem 0.375rem;
-        font-size: var(--font-size-xs);
-        font-family: var(--font-mono);
-        font-weight: var(--font-semibold);
-        line-height: var(--leading-none);
-        background-color: var(--kbd-bg, var(--muted));
-        color: var(--kbd-color, var(--muted-foreground));
-        border: 1px solid var(--kbd-border, var(--border));
-        border-radius: var(--radius-sm);
-        box-shadow: 0 1px 0 0 var(--border);
-        min-width: 1.5rem;
-        text-align: center;
-      }
-    `,
-    ];
-
-    render() {
-        return html`
-      <kbd part="kbd" class="kbd">
-        <slot></slot>
-      </kbd>
-    `;
+  static override styles = css`
+    :host {
+      display: inline-flex;
+      max-width: 100%;
+      vertical-align: middle;
     }
+
+    :host([hidden]) {
+      display: none;
+    }
+
+    .kbd {
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--spacing-1);
+      height: var(--spacing-5);
+      min-width: var(--spacing-5);
+      max-width: 100%;
+      overflow: hidden;
+      /* With the border this is upstream's 4px. */
+      padding-inline: 3px;
+      white-space: nowrap;
+      user-select: none;
+      font-family: var(--font-sans);
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-medium);
+      line-height: 1rem;
+      /* Muted text on the muted background is under 4.5:1 as upstream has it. */
+      color: var(--kbd-color, color-mix(in oklab, var(--muted-foreground) 85%, var(--foreground)));
+      background-color: var(--kbd-bg, var(--muted));
+      border: 1px solid var(--kbd-border, transparent);
+      border-radius: var(--radius-sm);
+    }
+
+    ::slotted(svg) {
+      width: 0.75rem;
+      height: 0.75rem;
+      flex-shrink: 0;
+    }
+  `;
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.dataset.slot = 'kbd';
+  }
+
+  override render() {
+    return html`<kbd part="kbd" class="kbd"><slot></slot></kbd>`;
+  }
+}
+
+/**
+ * Keys that are pressed together or in turn.
+ *
+ * @element shadcn-kbd-group
+ *
+ * @slot - `shadcn-kbd` elements, and any text between them.
+ *
+ * @csspart group - The `kbd` element around the keys.
+ */
+@customElement('shadcn-kbd-group')
+export class KbdGroup extends LitElement {
+  static override styles = css`
+    :host {
+      display: inline-flex;
+      max-width: 100%;
+      vertical-align: middle;
+    }
+
+    :host([hidden]) {
+      display: none;
+    }
+
+    .group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--spacing-1);
+      font-family: var(--font-sans);
+    }
+  `;
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.dataset.slot = 'kbd-group';
+  }
+
+  override render() {
+    return html`<kbd part="group" class="group"><slot></slot></kbd>`;
+  }
 }
 
 declare global {
-    interface HTMLElementTagNameMap {
-        'shadcn-kbd': Kbd;
-    }
+  interface HTMLElementTagNameMap {
+    'shadcn-kbd': Kbd;
+    'shadcn-kbd-group': KbdGroup;
+  }
 }

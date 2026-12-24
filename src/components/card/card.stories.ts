@@ -3,148 +3,58 @@ import { html } from 'lit';
 import './card.js';
 import '../button/button.js';
 
-const meta: Meta = {
-    title: 'Components/Card',
-    component: 'shadcn-card',
-    tags: ['autodocs'],
-    parameters: {
-        docs: {
-            description: {
-                component: 'A versatile card container for grouping related content with header, content, and footer sections.',
-            },
-        },
-    },
-};
-
-export default meta;
+export default { title: 'Components/Card', component: 'shadcn-card', tags: ['autodocs'] } satisfies Meta;
 type Story = StoryObj;
 
 export const Default: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); max-width: 400px;">
-      <shadcn-card>
-        <shadcn-card-header slot="header">
-          <shadcn-card-title>Card Title</shadcn-card-title>
-          <shadcn-card-description>Card description goes here</shadcn-card-description>
-        </shadcn-card-header>
-        <shadcn-card-content>
-          This is the main content of the card. You can put any content here.
-        </shadcn-card-content>
-      </shadcn-card>
-    </div>
+  render: () => html`
+    <shadcn-card style="max-width: 24rem">
+      <shadcn-card-header>
+        <shadcn-card-title>Notifications</shadcn-card-title>
+        <shadcn-card-description>You have 3 unread messages.</shadcn-card-description>
+        <shadcn-card-action><shadcn-button variant="link">Settings</shadcn-button></shadcn-card-action>
+      </shadcn-card-header>
+      <shadcn-card-content>Nothing needs your attention today.</shadcn-card-content>
+      <shadcn-card-footer><shadcn-button style="flex: 1">Mark all as read</shadcn-button></shadcn-card-footer>
+    </shadcn-card>
   `,
 };
 
-export const WithFooter: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); max-width: 400px;">
-      <shadcn-card>
-        <shadcn-card-header slot="header">
-          <shadcn-card-title>Notifications</shadcn-card-title>
-          <shadcn-card-description>You have 3 unread messages</shadcn-card-description>
-        </shadcn-card-header>
-        <shadcn-card-content>
-          <div style="display: flex; flex-direction: column; gap: 1rem;">
-            <div style="padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md);">
-              <div style="font-weight: var(--font-medium);">New message from Sarah</div>
-              <div style="font-size: var(--font-size-sm); color: var(--muted-foreground);">2 minutes ago</div>
-            </div>
-            <div style="padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md);">
-              <div style="font-weight: var(--font-medium);">Meeting reminder</div>
-              <div style="font-size: var(--font-size-sm); color: var(--muted-foreground);">10 minutes ago</div>
-            </div>
-          </div>
-        </shadcn-card-content>
-        <shadcn-card-footer slot="footer">
-          <shadcn-button variant="outline" style="flex: 1;">Mark as read</shadcn-button>
-        </shadcn-card-footer>
-      </shadcn-card>
-    </div>
+export const Small: Story = {
+  render: () => html`
+    <shadcn-card size="sm" style="max-width: 20rem">
+      <shadcn-card-header><shadcn-card-title>Small card</shadcn-card-title></shadcn-card-header>
+      <shadcn-card-content>Less space, for dense layouts.</shadcn-card-content>
+    </shadcn-card>
   `,
 };
 
-export const LoginForm: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); max-width: 400px;">
-      <shadcn-card>
-        <shadcn-card-header slot="header">
-          <shadcn-card-title>Login</shadcn-card-title>
-          <shadcn-card-description>Enter your credentials to access your account</shadcn-card-description>
-        </shadcn-card-header>
-        <shadcn-card-content>
-          <form style="display: flex; flex-direction: column; gap: 1rem;">
-            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-              <label style="font-size: var(--font-size-sm); font-weight: var(--font-medium);">Email</label>
-              <input type="email" placeholder="email@example.com" style="height: 2.5rem; padding: 0 var(--spacing-3); font-size: var(--font-size-sm); background: var(--background); color: var(--foreground); border: 1px solid var(--input); border-radius: var(--radius-md);" />
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-              <label style="font-size: var(--font-size-sm); font-weight: var(--font-medium);">Password</label>
-              <input type="password" placeholder="••••••••" style="height: 2.5rem; padding: 0 var(--spacing-3); font-size: var(--font-size-sm); background: var(--background); color: var(--foreground); border: 1px solid var(--input); border-radius: var(--radius-md);" />
-            </div>
-          </form>
-        </shadcn-card-content>
-        <shadcn-card-footer slot="footer">
-          <shadcn-button variant="default" style="flex: 1;">Sign in</shadcn-button>
-        </shadcn-card-footer>
-      </shadcn-card>
-    </div>
+export const WithImage: Story = {
+  render: () => html`
+    <shadcn-card style="max-width: 20rem">
+      <img
+        alt=""
+        style="aspect-ratio: 16 / 9; object-fit: cover"
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9'%3E%3Crect width='16' height='9' fill='%23888'/%3E%3C/svg%3E"
+      />
+      <shadcn-card-header><shadcn-card-title>Product</shadcn-card-title></shadcn-card-header>
+      <shadcn-card-content>A short description.</shadcn-card-content>
+    </shadcn-card>
   `,
 };
 
-export const ProductCard: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); max-width: 350px;">
-      <shadcn-card>
-        <div style="aspect-ratio: 16/9; background: var(--muted); border-radius: var(--radius-md); margin: var(--spacing-6); margin-bottom: 0;"></div>
-        <shadcn-card-header slot="header">
-          <shadcn-card-title>Product Name</shadcn-card-title>
-          <shadcn-card-description>$99.99</shadcn-card-description>
-        </shadcn-card-header>
-        <shadcn-card-content>
-          <p style="margin: 0; font-size: var(--font-size-sm); color: var(--muted-foreground);">
-            A brief description of the product and its key features.
-          </p>
-        </shadcn-card-content>
-        <shadcn-card-footer slot="footer">
-          <shadcn-button variant="default" style="flex: 1;">Add to Cart</shadcn-button>
-        </shadcn-card-footer>
-      </shadcn-card>
-    </div>
-  `,
-};
-
-export const MultipleCards: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; max-width: 1000px;">
-      <shadcn-card>
-        <shadcn-card-header slot="header">
-          <shadcn-card-title>Total Revenue</shadcn-card-title>
-          <shadcn-card-description>+20.1% from last month</shadcn-card-description>
-        </shadcn-card-header>
-        <shadcn-card-content>
-          <div style="font-size: var(--font-size-3xl); font-weight: var(--font-bold);">$45,231.89</div>
-        </shadcn-card-content>
-      </shadcn-card>
-
-      <shadcn-card>
-        <shadcn-card-header slot="header">
-          <shadcn-card-title>Subscriptions</shadcn-card-title>
-          <shadcn-card-description>+180.1% from last month</shadcn-card-description>
-        </shadcn-card-header>
-        <shadcn-card-content>
-          <div style="font-size: var(--font-size-3xl); font-weight: var(--font-bold);">+2,350</div>
-        </shadcn-card-content>
-      </shadcn-card>
-
-      <shadcn-card>
-        <shadcn-card-header slot="header">
-          <shadcn-card-title>Sales</shadcn-card-title>
-          <shadcn-card-description>+19% from last month</shadcn-card-description>
-        </shadcn-card-header>
-        <shadcn-card-content>
-          <div style="font-size: var(--font-size-3xl); font-weight: var(--font-bold);">+12,234</div>
-        </shadcn-card-content>
-      </shadcn-card>
+export const InAGrid: Story = {
+  render: () => html`
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; max-width: 48rem">
+      ${['Free', 'Team', 'Enterprise'].map(
+        (plan, index) => html`
+          <shadcn-card>
+            <shadcn-card-header><shadcn-card-title>${plan}</shadcn-card-title></shadcn-card-header>
+            <shadcn-card-content>${'Every feature you need. '.repeat(index + 1)}</shadcn-card-content>
+            <shadcn-card-footer><shadcn-button variant="outline">Choose</shadcn-button></shadcn-card-footer>
+          </shadcn-card>
+        `,
+      )}
     </div>
   `,
 };

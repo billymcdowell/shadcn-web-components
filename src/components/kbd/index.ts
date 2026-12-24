@@ -1,1 +1,1 @@
-export { Kbd } from './kbd.js';
+export { Kbd, KbdGroup } from './kbd.js';
