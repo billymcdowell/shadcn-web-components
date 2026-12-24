@@ -9,4 +9,10 @@ export {
   CommandSeparator,
   CommandShortcut,
 } from './command.js';
-export type { CommandSelectDetail } from './command.js';
+export type {
+  CommandFilter,
+  CommandSelectDetail,
+  CommandValueChangeDetail,
+  OpenChangeDetail,
+  OpenChangeReason,
+} from './command.js';

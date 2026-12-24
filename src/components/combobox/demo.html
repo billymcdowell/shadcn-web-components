@@ -1,8 +1,74 @@
 <section class="demo stack">
   <h3>Combobox</h3>
-  <shadcn-combobox placeholder="Select a framework"><shadcn-combobox-input></shadcn-combobox-input><shadcn-combobox-content><shadcn-combobox-empty>No framework found.</shadcn-combobox-empty><shadcn-combobox-item value="next.js" keywords="react">Next.js</shadcn-combobox-item><shadcn-combobox-item value="sveltekit">SvelteKit</shadcn-combobox-item><shadcn-combobox-item value="nuxt.js" keywords="vue">Nuxt.js</shadcn-combobox-item><shadcn-combobox-item value="remix" disabled>Remix (unavailable)</shadcn-combobox-item><shadcn-combobox-item value="astro">Astro</shadcn-combobox-item></shadcn-combobox-content></shadcn-combobox><shadcn-combobox value="sveltekit" readonly><shadcn-combobox-input></shadcn-combobox-input><shadcn-combobox-content><shadcn-combobox-item value="next.js">Next.js</shadcn-combobox-item><shadcn-combobox-item value="sveltekit">SvelteKit</shadcn-combobox-item><shadcn-combobox-item value="astro">Astro</shadcn-combobox-item></shadcn-combobox-content></shadcn-combobox>
+  <shadcn-label for="combobox-demo-framework">Framework</shadcn-label>
+  <shadcn-combobox id="combobox-demo-framework" placeholder="Select a framework">
+    <shadcn-combobox-input show-clear></shadcn-combobox-input>
+    <shadcn-combobox-content>
+      <shadcn-combobox-empty>No framework found.</shadcn-combobox-empty>
+      <shadcn-combobox-list>
+        <shadcn-combobox-item value="next.js" keywords="react">Next.js</shadcn-combobox-item>
+        <shadcn-combobox-item value="sveltekit">SvelteKit</shadcn-combobox-item>
+        <shadcn-combobox-item value="nuxt.js" keywords="vue">Nuxt.js</shadcn-combobox-item>
+        <shadcn-combobox-item value="remix" disabled>Remix (unavailable)</shadcn-combobox-item>
+        <shadcn-combobox-item value="astro">Astro</shadcn-combobox-item>
+      </shadcn-combobox-list>
+    </shadcn-combobox-content>
+  </shadcn-combobox>
+
+  <shadcn-combobox multiple placeholder="Add a language">
+    <shadcn-combobox-chips>
+      <shadcn-combobox-chips-input aria-label="Languages"></shadcn-combobox-chips-input>
+    </shadcn-combobox-chips>
+    <shadcn-combobox-content>
+      <shadcn-combobox-empty>No language found.</shadcn-combobox-empty>
+      <shadcn-combobox-list>
+        <shadcn-combobox-group>
+          <shadcn-combobox-label>Compiled</shadcn-combobox-label>
+          <shadcn-combobox-item value="go">Go</shadcn-combobox-item>
+          <shadcn-combobox-item value="rust">Rust</shadcn-combobox-item>
+        </shadcn-combobox-group>
+        <shadcn-combobox-separator></shadcn-combobox-separator>
+        <shadcn-combobox-group>
+          <shadcn-combobox-label>Interpreted</shadcn-combobox-label>
+          <shadcn-combobox-item value="python">Python</shadcn-combobox-item>
+          <shadcn-combobox-item value="ruby">Ruby</shadcn-combobox-item>
+        </shadcn-combobox-group>
+      </shadcn-combobox-list>
+    </shadcn-combobox-content>
+  </shadcn-combobox>
+
+  <shadcn-combobox placeholder="Select a country">
+    <shadcn-combobox-trigger aria-label="Country"></shadcn-combobox-trigger>
+    <shadcn-combobox-content>
+      <shadcn-combobox-input aria-label="Search countries" show-trigger="false"></shadcn-combobox-input>
+      <shadcn-combobox-empty>No country found.</shadcn-combobox-empty>
+      <shadcn-combobox-list>
+        <shadcn-combobox-item value="be">Belgium</shadcn-combobox-item>
+        <shadcn-combobox-item value="ci">Côte d'Ivoire</shadcn-combobox-item>
+        <shadcn-combobox-item value="pe">Peru</shadcn-combobox-item>
+      </shadcn-combobox-list>
+    </shadcn-combobox-content>
+  </shadcn-combobox>
+
+  <shadcn-combobox allow-custom-value aria-label="Tag" placeholder="Choose or type a tag">
+    <shadcn-combobox-input></shadcn-combobox-input>
+    <shadcn-combobox-content>
+      <shadcn-combobox-item value="bug">bug</shadcn-combobox-item>
+      <shadcn-combobox-item value="docs">docs</shadcn-combobox-item>
+    </shadcn-combobox-content>
+  </shadcn-combobox>
+
+  <shadcn-combobox value="sveltekit" aria-label="Read-only framework" readonly>
+    <shadcn-combobox-input></shadcn-combobox-input>
+    <shadcn-combobox-content><shadcn-combobox-item value="sveltekit">SvelteKit</shadcn-combobox-item></shadcn-combobox-content>
+  </shadcn-combobox>
+
+  <shadcn-combobox aria-label="Disabled framework" disabled>
+    <shadcn-combobox-input></shadcn-combobox-input>
+    <shadcn-combobox-content><shadcn-combobox-item value="astro">Astro</shadcn-combobox-item></shadcn-combobox-content>
+  </shadcn-combobox>
 </section>
 <style>
   shadcn-combobox { width: 100%; }
-  shadcn-combobox:not([open]) > shadcn-combobox-content { display: none; }
+  shadcn-combobox-content:not(:defined) { display: none; }
 </style>

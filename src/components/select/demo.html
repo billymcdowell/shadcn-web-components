@@ -1,9 +1,65 @@
-<section class="demo">
+<section class="demo stack">
   <h3>Select</h3>
-  <shadcn-select placeholder="Select a fruit"><shadcn-select-trigger><shadcn-select-value>Select a fruit</shadcn-select-value></shadcn-select-trigger><shadcn-select-content><shadcn-select-item value="apple">Apple</shadcn-select-item><shadcn-select-item value="banana">Banana</shadcn-select-item><shadcn-select-item value="pear">Pear</shadcn-select-item></shadcn-select-content></shadcn-select>
+  <shadcn-label for="select-demo-fruit">Fruit</shadcn-label>
+  <shadcn-select id="select-demo-fruit" placeholder="Select a fruit">
+    <shadcn-select-trigger></shadcn-select-trigger>
+    <shadcn-select-content>
+      <shadcn-select-group>
+        <shadcn-select-label>Fruit</shadcn-select-label>
+        <shadcn-select-item value="apple">Apple</shadcn-select-item>
+        <shadcn-select-item value="banana">Banana</shadcn-select-item>
+        <shadcn-select-item value="grapes" disabled>Grapes (sold out)</shadcn-select-item>
+      </shadcn-select-group>
+      <shadcn-select-separator></shadcn-select-separator>
+      <shadcn-select-group>
+        <shadcn-select-label>Vegetables</shadcn-select-label>
+        <shadcn-select-item value="carrot">Carrot</shadcn-select-item>
+        <shadcn-select-item value="leek">Leek</shadcn-select-item>
+      </shadcn-select-group>
+    </shadcn-select-content>
+  </shadcn-select>
+  <shadcn-select multiple aria-label="Toppings" placeholder="Choose toppings">
+    <shadcn-select-trigger></shadcn-select-trigger>
+    <shadcn-select-content>
+      <shadcn-select-item value="basil">Basil</shadcn-select-item>
+      <shadcn-select-item value="olives">Olives</shadcn-select-item>
+      <shadcn-select-item value="capers">Capers</shadcn-select-item>
+    </shadcn-select-content>
+  </shadcn-select>
+  <shadcn-select value="10" aria-label="Rows per page">
+    <shadcn-select-trigger size="sm"></shadcn-select-trigger>
+    <shadcn-select-content>
+      <shadcn-select-item value="10">10</shadcn-select-item>
+      <shadcn-select-item value="20">20</shadcn-select-item>
+      <shadcn-select-item value="50">50</shadcn-select-item>
+    </shadcn-select-content>
+  </shadcn-select>
+  <shadcn-select aria-label="Hour" placeholder="Hour">
+    <shadcn-select-trigger></shadcn-select-trigger>
+    <shadcn-select-content>
+      <shadcn-select-item value="00">00:00</shadcn-select-item>
+      <shadcn-select-item value="01">01:00</shadcn-select-item>
+      <shadcn-select-item value="02">02:00</shadcn-select-item>
+      <shadcn-select-item value="03">03:00</shadcn-select-item>
+      <shadcn-select-item value="04">04:00</shadcn-select-item>
+      <shadcn-select-item value="05">05:00</shadcn-select-item>
+      <shadcn-select-item value="06">06:00</shadcn-select-item>
+      <shadcn-select-item value="07">07:00</shadcn-select-item>
+      <shadcn-select-item value="08">08:00</shadcn-select-item>
+      <shadcn-select-item value="09">09:00</shadcn-select-item>
+      <shadcn-select-item value="10">10:00</shadcn-select-item>
+      <shadcn-select-item value="11">11:00</shadcn-select-item>
+      <shadcn-select-item value="12">12:00</shadcn-select-item>
+      <shadcn-select-item value="13">13:00</shadcn-select-item>
+      <shadcn-select-item value="14">14:00</shadcn-select-item>
+      <shadcn-select-item value="15">15:00</shadcn-select-item>
+    </shadcn-select-content>
+  </shadcn-select>
+  <shadcn-select value="apple" aria-label="Disabled select" disabled>
+    <shadcn-select-trigger></shadcn-select-trigger>
+    <shadcn-select-content><shadcn-select-item value="apple">Apple</shadcn-select-item></shadcn-select-content>
+  </shadcn-select>
 </section>
 <style>
-  shadcn-select { width: 100%; }
-  shadcn-select:not([open]) > shadcn-select-content { display: none; }
   shadcn-select-content:not(:defined) { display: none; }
 </style>

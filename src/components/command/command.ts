@@ -1,346 +1,938 @@
-import { LitElement, css, html, nothing } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
-import { tokensMotion } from '../../styles/index.js';
+import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
+import '../dialog/dialog-content.js';
+import '../dialog/dialog-parts.js';
+import '../input-group/input-group.js';
+import { onByDefault } from '../_internal/boolean-converter.js';
+import { closestOfType } from '../_internal/focus.js';
+import { checkIcon, searchIcon } from '../_internal/icons.js';
+import {
+  ensureId,
+  followPointer,
+  Highlight,
+  ListItem,
+  ListObserver,
+  ListSeparator,
+  pointControls,
+  stripAccents,
+} from '../_internal/list.js';
+import { visuallyHiddenStyles } from '../_internal/list-styles.js';
+import type { OpenChangeDetail, OpenChangeReason } from '../_internal/overlay-root.js';
+import { Dialog } from '../dialog/dialog-core.js';
+import { commandScore } from './command-score.js';
+
+export type { OpenChangeDetail, OpenChangeReason };
 
 export interface CommandSelectDetail {
   value: string;
 }
 
+export interface CommandValueChangeDetail {
+  /** The new search text. */
+  value: string;
+}
+
+/** How well an item matches a search: 0 leaves it out, and higher comes first. */
+export type CommandFilter = (value: string, search: string, keywords: string[]) => number;
+
+const rank: CommandFilter = (value, search, keywords) =>
+  commandScore(stripAccents(value), stripAccents(search), keywords.map(stripAccents));
+
 /**
- * A searchable command menu styled after shadcn/ui.
+ * A search field over a list of commands. Typing ranks them, best first, and the
+ * arrows move through them while focus stays in the field.
  *
  * @element shadcn-command
- * @slot - Command input, list, groups, and items.
- * @fires command-select - Fired when an enabled command item is selected.
- * @csspart root - Command menu container.
- * @cssprop --command-list-max-height - Maximum height of the command list.
+ *
+ * @slot - A `shadcn-command-input` and a `shadcn-command-list`.
+ *
+ * @fires {CustomEvent<CommandSelectDetail>} command-select - When a command is
+ * chosen. It is fired on the item. Detail `{ value }`.
+ * @fires {CustomEvent<CommandValueChangeDetail>} command-value-change - Before
+ * typed text is taken up as the search. Cancelable. Detail `{ value }`.
+ *
+ * @csspart root - The menu.
+ *
+ * @cssprop --command-list-max-height - How tall the list gets before it scrolls.
  */
 @customElement('shadcn-command')
 export class Command extends LitElement {
-  static styles = [
-    tokensMotion, css`
-    :host { display: flex; width: 100%; height: 100%; min-height: 0; }
-    .root { display: flex; width: 100%; height: 100%; min-height: 0; flex-direction: column; overflow: hidden; border-radius: var(--radius-md); background: var(--popover, var(--background)); color: var(--popover-foreground, var(--foreground)); }
-  `];
+  static override styles = [
+    visuallyHiddenStyles,
+    css`
+      :host {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        font-family: var(--font-sans);
+      }
 
-  /** Current search query. */
+      :host([hidden]) {
+        display: none;
+      }
+
+      .root {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        min-height: 0;
+        overflow: hidden;
+        padding: var(--spacing-1);
+        border-radius: var(--radius-xl);
+        background: var(--popover);
+        color: var(--popover-foreground);
+        text-align: start;
+      }
+    `,
+  ];
+
+  /** The search text. */
   @property({ type: String }) value = '';
-  /** Disables built-in text filtering when true. */
+
+  /** Keeps every item, in its own order, for a page that searches itself. */
   @property({ type: Boolean, attribute: 'disable-filter' }) disableFilter = false;
 
-  private _activeIndex = -1;
+  /** Ranks items instead of the ranking of cmdk. */
+  @property({ attribute: false }) filter?: CommandFilter;
 
-  connectedCallback() {
-    super.connectedCallback();
-    this.addEventListener('command-input', this._handleInput as EventListener);
-    this.addEventListener('command-keydown', this._handleKeydown as EventListener);
-    this.addEventListener('command-item-active', this._handleItemActive as EventListener);
-    this.addEventListener('command-item-select', this._handleItemSelect as EventListener);
+  /** Whether the arrows go from the last item to the first. */
+  @property({ type: Boolean }) loop = false;
+
+  /** Whether Ctrl+N, J, P and K move too. Turn it off with `vim-bindings="false"`. */
+  @property({ attribute: 'vim-bindings', converter: onByDefault }) vimBindings = true;
+
+  /** Announced for one result. */
+  @property({ type: String, attribute: 'result-text' }) resultText = '1 result';
+
+  /** Announced for several results, or none without an empty message. `{count}` is their number. */
+  @property({ type: String, attribute: 'results-text' }) resultsText = '{count} results';
+
+  /** The items in the order they are shown. */
+  private order: CommandItem[] = [];
+  private scores = new Map<CommandItem, number>();
+  private searched = '';
+  private announcing = false;
+  private readonly observer = new ListObserver(this, () => this.requestUpdate());
+
+  /** The item the keys are on. For the parts of the menu. */
+  readonly highlight = new Highlight<CommandItem>({
+    host: this,
+    items: () => this.reachable,
+    control: () => this.input?.input,
+    selects: true,
+    announce: (text) => this.announce(text),
+  });
+
+  constructor() {
+    super();
+    this.addEventListener('command-input', this.handleTyped as EventListener);
+    this.addEventListener('command-item-select', this.handleItemSelect as EventListener);
+    this.addEventListener('keydown', this.handleKeyDown);
+    this.addEventListener('mousedown', (event) => {
+      // A press on an item leaves focus in the field.
+      if (event.composedPath().some((node) => node instanceof CommandList)) event.preventDefault();
+    });
+    followPointer(this, CommandItem, (item) => this.highlight.set(item, { scroll: false }));
   }
 
-  disconnectedCallback() {
-    this.removeEventListener('command-input', this._handleInput as EventListener);
-    this.removeEventListener('command-keydown', this._handleKeydown as EventListener);
-    this.removeEventListener('command-item-active', this._handleItemActive as EventListener);
-    this.removeEventListener('command-item-select', this._handleItemSelect as EventListener);
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.observer.connect();
+    this.requestUpdate();
+  }
+
+  override disconnectedCallback(): void {
+    this.observer.disconnect();
     super.disconnectedCallback();
   }
 
-  protected render() {
-    return html`<div part="root" class="root"><slot @slotchange=${this._filter}></slot></div>`;
+  private get input(): CommandInput | null {
+    return this.querySelector('shadcn-command-input');
   }
 
-  protected firstUpdated() { this._filter(); }
-
-  protected updated(changes: Map<string, unknown>) {
-    if (changes.has('value') || changes.has('disableFilter')) this._filter();
+  private get reachable(): CommandItem[] {
+    return this.order.filter((item) => item.isConnected && !item.disabled && item.shown);
   }
 
-  private _items() {
-    return Array.from(this.querySelectorAll<CommandItem>('shadcn-command-item'));
+  private get ranking(): boolean {
+    return this.value !== '' && !this.disableFilter;
   }
 
-  private _visibleItems() {
-    return this._items().filter((item) => !item.hidden && !item.disabled);
+  private score(item: CommandItem): number {
+    const value = item.value.trim();
+    const keywords = item.keywords.trim();
+    return value ? (this.filter ?? rank)(value, this.value, keywords ? [keywords] : []) : 0;
   }
 
-  private _filter = () => {
-    const query = this.value.trim().toLocaleLowerCase();
-    const items = this._items();
-    for (const item of items) {
-      const searchable = `${item.value || item.textContent || ''} ${item.keywords}`.toLocaleLowerCase();
-      item.hidden = !this.disableFilter && query.length > 0 && !searchable.includes(query);
-      item.active = false;
+  /** Scores the items and hides what does not match, then the parts around them. */
+  private applyFilter(): void {
+    const ranking = this.ranking;
+    this.scores = new Map();
+    let found = 0;
+    for (const item of this.querySelectorAll('shadcn-command-item')) {
+      const score = ranking ? this.score(item) : 1;
+      this.scores.set(item, score);
+      item.filtered = score <= 0 && !item.forceMount;
+      if (item.shown) found += 1;
     }
+    for (const group of this.querySelectorAll('shadcn-command-group')) group.syncVisibility(ranking);
+    for (const separator of this.querySelectorAll('shadcn-command-separator')) {
+      separator.toggleAttribute('filtered', this.value !== '' && !separator.forceMount);
+    }
+    for (const empty of this.querySelectorAll('shadcn-command-empty')) empty.toggleAttribute('hidden', found > 0);
+    for (const list of this.querySelectorAll('shadcn-command-list')) list.offersOptions = found > 0;
+  }
 
-    this.querySelectorAll<CommandGroup>('shadcn-command-group').forEach((group) => group.syncVisibility());
-    const hasResults = items.some((item) => !item.hidden);
-    this.querySelectorAll<CommandEmpty>('shadcn-command-empty').forEach((empty) => { empty.hidden = hasResults; });
-    this.querySelectorAll<CommandSeparator>('shadcn-command-separator').forEach((separator) => { separator.hidden = !hasResults; });
-    this._activeIndex = -1;
-    this._syncInput();
-  };
+  /**
+   * The children of a list or a group as they are shown: while searching, what
+   * holds no item first, then loose items and then groups, each best first.
+   */
+  private arranged(container: Element): Node[] {
+    const nodes = [...container.childNodes];
+    if (!this.ranking) return nodes;
+    const still: Node[] = [];
+    const loose: [Node, number][] = [];
+    const groups: [Node, number][] = [];
+    for (const node of nodes) {
+      if (node instanceof CommandItem) {
+        loose.push([node, this.scores.get(node) ?? 0]);
+        continue;
+      }
+      const items = node instanceof Element ? [...node.querySelectorAll('shadcn-command-item')] : [];
+      if (!items.length) still.push(node);
+      else groups.push([node, Math.max(...items.map((item) => this.scores.get(item) ?? 0))]);
+    }
+    const best = (entries: [Node, number][]) => entries.sort((a, b) => b[1] - a[1]).map(([node]) => node);
+    return [...still, ...best(loose), ...best(groups)];
+  }
 
-  private _handleInput = (event: CustomEvent<{ value: string }>) => {
-    this.value = event.detail.value;
-  };
+  /** Puts the slots of lists and groups in order, and notes the order of the items. */
+  private arrange(): void {
+    for (const container of this.querySelectorAll<Arranged>('shadcn-command-list, shadcn-command-group')) {
+      container.place(this.arranged(container));
+    }
+    this.order = [];
+    const visit = (container: Element) => {
+      const ordered = container.matches('shadcn-command-list, shadcn-command-group');
+      for (const node of ordered ? this.arranged(container) : container.childNodes) {
+        if (node instanceof CommandItem) this.order.push(node);
+        else if (node instanceof Element) visit(node);
+      }
+    };
+    visit(this);
+  }
 
-  private _handleKeydown = (event: CustomEvent<{ key: string }>) => {
-    const items = this._visibleItems();
-    if (items.length === 0) return;
-    const { key } = event.detail;
-    if (key === 'ArrowDown') this._activeIndex = (this._activeIndex + 1) % items.length;
-    else if (key === 'ArrowUp') this._activeIndex = (this._activeIndex - 1 + items.length) % items.length;
-    else if (key === 'Home') this._activeIndex = 0;
-    else if (key === 'End') this._activeIndex = items.length - 1;
-    else if (key === 'Enter' && this._activeIndex >= 0) { items[this._activeIndex]?.select(); return; }
-    else return;
-    items.forEach((item, index) => { item.active = index === this._activeIndex; });
-    items[this._activeIndex]?.scrollIntoView({ block: 'nearest' });
-    this._syncInput();
-  };
+  /** Highlights the best item after a search, and another when the highlighted one has gone. */
+  private refreshHighlight(): void {
+    const items = this.reachable;
+    const searchedAgain = this.searched !== this.value;
+    this.searched = this.value;
+    const current = this.highlight.item;
+    if (!searchedAgain && current && items.includes(current)) return this.highlight.point();
+    this.highlight.set(items[0] ?? null, { scroll: false });
+    if (searchedAgain) for (const list of this.querySelectorAll('shadcn-command-list')) list.scrollToStart();
+  }
 
-  private _handleItemSelect = (event: CustomEvent<CommandSelectDetail>) => {
-    event.stopPropagation();
-    this.dispatchEvent(new CustomEvent<CommandSelectDetail>('command-select', {
+  private announce(text: string): void {
+    const status = this.renderRoot.querySelector('[role="status"]');
+    if (status) status.textContent = text;
+  }
+
+  /** Whether there is anything to choose. */
+  get hasResults(): boolean {
+    return this.order.some((item) => item.shown);
+  }
+
+  private announceResults(): void {
+    const count = this.order.filter((item) => item.shown).length;
+    const empty = this.querySelector('shadcn-command-empty')?.textContent?.trim();
+    if (count === 1) this.announce(this.resultText);
+    else this.announce((count === 0 && empty) || this.resultsText.replace('{count}', String(count)));
+  }
+
+  private handleTyped = (event: CustomEvent<{ value: string }>): void => {
+    const { value } = event.detail;
+    if (value === this.value) return;
+    const change = new CustomEvent<CommandValueChangeDetail>('command-value-change', {
       bubbles: true,
       composed: true,
-      detail: event.detail,
-    }));
-  };
-
-  private _handleItemActive = (event: CustomEvent<{ item: CommandItem }>) => {
-    const items = this._visibleItems();
-    this._activeIndex = items.indexOf(event.detail.item);
-    items.forEach((item, index) => { item.active = index === this._activeIndex; });
-    this._syncInput();
-  };
-
-  private _syncInput() {
-    const active = this._visibleItems()[this._activeIndex];
-    this.querySelectorAll<CommandInput>('shadcn-command-input').forEach((input) => {
-      input.value = this.value;
-      input.activeDescendant = active?.id ?? '';
-      input.expanded = this._visibleItems().length > 0;
+      cancelable: true,
+      detail: { value },
     });
+    if (!this.dispatchEvent(change)) {
+      this.input?.requestUpdate();
+      return;
+    }
+    this.announcing = true;
+    this.value = value;
+  };
+
+  private handleItemSelect = (event: CustomEvent<CommandSelectDetail>): void => {
+    event.stopPropagation();
+    const item = event.composedPath().find((node) => node instanceof CommandItem);
+    item?.dispatchEvent(
+      new CustomEvent<CommandSelectDetail>('command-select', { bubbles: true, composed: true, detail: event.detail }),
+    );
+  };
+
+  /** Moves to the first item of the next group, or of the one before. */
+  private moveGroup(step: 1 | -1): void {
+    const items = this.reachable;
+    const current = this.highlight.item;
+    const groupOf = (item: CommandItem) => item.closest('shadcn-command-group');
+    const from = current ? groupOf(current) : null;
+    if (from) {
+      for (let at = items.indexOf(current!) + step; items[at]; at += step) {
+        const group = groupOf(items[at]);
+        if (group && group !== from) return this.highlight.set(items.find((item) => groupOf(item) === group)!);
+      }
+    }
+    this.highlight.move(step, { loop: this.loop });
+  }
+
+  private handleKeyDown = (event: KeyboardEvent): void => {
+    if (event.defaultPrevented || event.isComposing) return;
+    const [target] = event.composedPath();
+    // Another field or a button inside the menu keeps its keys.
+    if (target !== this && !(target === this.input?.input)) return;
+    let { key } = event;
+    if (this.vimBindings && event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (key === 'n' || key === 'j') key = 'ArrowDown';
+      else if (key === 'p' || key === 'k') key = 'ArrowUp';
+    }
+    switch (key) {
+      case 'ArrowDown':
+      case 'ArrowUp': {
+        event.preventDefault();
+        const down = key === 'ArrowDown';
+        if (event.metaKey) down ? this.highlight.last() : this.highlight.first();
+        else if (event.altKey) this.moveGroup(down ? 1 : -1);
+        else this.highlight.move(down ? 1 : -1, { loop: this.loop });
+        break;
+      }
+      case 'Home':
+      case 'End':
+        event.preventDefault();
+        if (key === 'Home') this.highlight.first();
+        else this.highlight.last();
+        break;
+      case 'Enter':
+        event.preventDefault();
+        if (!event.repeat) this.highlight.item?.select();
+        return;
+      default:
+        return;
+    }
+    const item = this.highlight.item;
+    // Above the first item is the heading of its group.
+    if (item && item === this.reachable[0]) {
+      for (const list of this.querySelectorAll('shadcn-command-list')) list.scrollToStart();
+    }
+  };
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    this.applyFilter();
+    this.arrange();
+    // What was just written is no change to react to.
+    this.observer.settle();
+    const input = this.input;
+    input?.requestUpdate();
+    this.refreshHighlight();
+    void input?.updateComplete.then(() => {
+      if (!input.input) return;
+      pointControls(input.input, this.querySelector('shadcn-command-list'));
+      this.highlight.point();
+    });
+    if (this.announcing) this.announceResults();
+    this.announcing = false;
+  }
+
+  override render() {
+    return html`<div part="root" class="root"><slot></slot></div>
+      <span class="sr-only" role="status" aria-live="polite"></span>`;
   }
 }
 
+const rootOf = (element: Element) => closestOfType(element, Command);
+
 /**
- * Search field for a command menu.
+ * The search field of a command menu.
+ *
  * @element shadcn-command-input
- * @fires command-input - Fired as the search query changes.
- * @fires command-keydown - Fired for command-navigation keys.
- * @csspart wrapper - Search field wrapper.
- * @csspart input - Native search input.
+ *
+ * @fires command-input - Deprecated: use `command-value-change`. As the user types.
+ * @fires command-keydown - Deprecated: use `keydown`. As a key that moves or chooses is pressed.
+ *
+ * @csspart wrapper - The box around the field.
+ * @csspart input-group - The bordered box.
+ * @csspart input - The native input.
  */
 @customElement('shadcn-command-input')
 export class CommandInput extends LitElement {
-  static styles = [
-    tokensMotion, css`
-    :host { display: block; }
-    .wrapper { display: flex; height: 2.875rem; align-items: center; gap: var(--spacing-2); border-bottom: 1px solid var(--border); padding: 0 var(--spacing-3); }
-    svg { width: 1rem; height: 1rem; flex: none; opacity: .5; }
-    input { display: flex; width: 100%; height: 2.75rem; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--foreground); font: inherit; font-size: var(--font-size-sm); }
-    input::placeholder { color: var(--muted-foreground); }
-    input:disabled { cursor: not-allowed; opacity: .5; }
-  `];
+  static override styles = css`
+    :host {
+      display: block;
+      flex-shrink: 0;
+    }
 
-  /** Input placeholder. */
+    :host([hidden]) {
+      display: none;
+    }
+
+    .wrapper {
+      padding: var(--spacing-1) var(--spacing-1) 0;
+    }
+
+    shadcn-input-group::part(input-group) {
+      border-color: color-mix(in oklab, var(--input) 30%, transparent);
+      background: color-mix(in oklab, var(--input) 30%, transparent);
+      box-shadow: none;
+    }
+
+    input::placeholder {
+      color: var(--muted-foreground);
+    }
+
+    svg {
+      opacity: 0.5;
+    }
+  `;
+
+  private _value = '';
+
+  /** Shown while the field is empty. */
   @property({ type: String }) placeholder = 'Type a command or search...';
-  /** Current query. */
-  @property({ type: String }) value = '';
-  /** Whether the input is disabled. */
+
+  /** Disables the field. */
   @property({ type: Boolean, reflect: true }) disabled = false;
-  /** Accessible label. */
+
+  /** The name of the field. */
   @property({ type: String, attribute: 'aria-label' }) ariaLabel = 'Search commands';
-  @property({ type: String, attribute: false }) activeDescendant = '';
-  @property({ type: Boolean, attribute: false }) expanded = false;
-  @query('input') private _input!: HTMLInputElement;
 
-  focus(options?: FocusOptions) { this._input?.focus(options); }
+  /** The search text: the `value` of the menu. */
+  @property({ type: String })
+  get value(): string {
+    return rootOf(this)?.value ?? this._value;
+  }
 
-  protected render() {
+  set value(value: string) {
+    const root = rootOf(this);
+    if (root) root.value = value;
+    else this._value = value;
+    this.requestUpdate();
+  }
+
+  /** The native input. */
+  get input(): HTMLInputElement | null {
+    return this.shadowRoot?.querySelector('input') ?? null;
+  }
+
+  /** @deprecated The id of the highlighted item. */
+  get activeDescendant(): string {
+    return rootOf(this)?.highlight.item?.id ?? '';
+  }
+
+  /** @deprecated Whether an item is highlighted. */
+  get expanded(): boolean {
+    return !!rootOf(this)?.highlight.item;
+  }
+
+  override focus(options?: FocusOptions): void {
+    this.input?.focus(options);
+  }
+
+  protected override firstUpdated(): void {
+    rootOf(this)?.requestUpdate();
+  }
+
+  protected override updated(): void {
+    const input = this.input;
+    if (input && input.value !== this.value) input.value = this.value;
+  }
+
+  private typed(event: Event): void {
+    // The native event would tell the page a value changed, which it has not.
+    event.stopPropagation();
+    const { value } = event.target as HTMLInputElement;
+    if (!rootOf(this)) this._value = value;
+    this.dispatchEvent(new CustomEvent('command-input', { bubbles: true, composed: true, detail: { value } }));
+  }
+
+  private keyed(event: KeyboardEvent): void {
+    const { key } = event;
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter'].includes(key)) return;
+    this.dispatchEvent(new CustomEvent('command-keydown', { bubbles: true, composed: true, detail: { key } }));
+  }
+
+  // `aria-controls` is set as an element reference, which alone reaches the list from here.
+  /* eslint-disable lit-a11y/role-has-required-aria-attrs */
+  override render() {
     return html`<div part="wrapper" class="wrapper">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-      <input part="input" type="text" role="combobox" autocomplete="off" spellcheck="false" aria-label=${this.ariaLabel} aria-autocomplete="list" aria-expanded=${this.expanded} aria-activedescendant=${this.activeDescendant || nothing} .placeholder=${this.placeholder} .value=${this.value} ?disabled=${this.disabled} @input=${this._onInput} @keydown=${this._onKeydown} />
+      <shadcn-input-group part="input-group">
+        <input
+          part="input"
+          data-slot="input-group-control"
+          type="text"
+          role="combobox"
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+          aria-autocomplete="list"
+          aria-expanded=${String(rootOf(this)?.hasResults ?? false)}
+          aria-label=${this.ariaLabel || 'Search commands'}
+          placeholder=${this.placeholder}
+          ?disabled=${this.disabled}
+          @input=${this.typed}
+          @keydown=${this.keyed}
+        />
+        <shadcn-input-group-addon>${searchIcon()}</shadcn-input-group-addon>
+      </shadcn-input-group>
     </div>`;
   }
+  /* eslint-enable lit-a11y/role-has-required-aria-attrs */
+}
 
-  private _onInput(event: Event) {
-    this.value = (event.target as HTMLInputElement).value;
-    this.dispatchEvent(new CustomEvent('command-input', { bubbles: true, composed: true, detail: { value: this.value } }));
+/** A list or group whose slot order the menu sets, so ranking moves no element. */
+abstract class Arranged extends LitElement {
+  static override shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, slotAssignment: 'manual' };
+
+  /** Shows `nodes` in this order. */
+  place(nodes: Node[]): void {
+    const slot = this.shadowRoot?.querySelector('slot');
+    slot?.assign(...nodes.filter((node): node is Element | Text => node instanceof Element || node instanceof Text));
   }
 
-  private _onKeydown(event: KeyboardEvent) {
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter'].includes(event.key)) return;
-    event.preventDefault();
-    this.dispatchEvent(new CustomEvent('command-keydown', { bubbles: true, composed: true, detail: { key: event.key } }));
+  protected override firstUpdated(): void {
+    const root = rootOf(this);
+    if (root) root.requestUpdate();
+    else this.place([...this.childNodes]);
   }
 }
 
-/** @element shadcn-command-list @slot - Command groups, items, separators, and empty state. @csspart list - Scrollable listbox. */
+/**
+ * The scrolling list of commands.
+ *
+ * @element shadcn-command-list
+ *
+ * @slot - Empty message, groups, items and separators.
+ *
+ * @csspart list - The box around the commands. The element itself scrolls.
+ */
 @customElement('shadcn-command-list')
-export class CommandList extends LitElement {
-  static styles = [
-    tokensMotion, css`
-    :host { display: block; min-height: 0; }
-    .list { max-height: var(--command-list-max-height, 18.75rem); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: var(--spacing-1); }
-  `];
-  protected render() { return html`<div part="list" class="list" role="listbox"><slot></slot></div>`; }
+export class CommandList extends Arranged {
+  static override styles = css`
+    /* The host scrolls: browsers make a scroller inside a listbox a Tab stop. */
+    :host {
+      display: block;
+      min-height: 0;
+      max-height: var(--command-list-max-height, 18rem);
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      outline: none;
+      scroll-padding-block: var(--spacing-1);
+      scrollbar-width: none;
+    }
+
+    :host([hidden]) {
+      display: none;
+    }
+
+    :host::-webkit-scrollbar {
+      display: none;
+    }
+  `;
+
+  private namedByPage = false;
+
+  /** What the list is called. */
+  @property({ type: String }) label = 'Suggestions';
+
+  /**
+   * Whether it holds anything to choose. The menu sets it: a listbox with no
+   * option is only an empty message, and must not be one.
+   */
+  @property({ attribute: false }) offersOptions = true;
+
+  override connectedCallback(): void {
+    if (!this.hasUpdated) this.namedByPage = this.hasAttribute('aria-label') || this.hasAttribute('aria-labelledby');
+    super.connectedCallback();
+    this.setAttribute('role', 'listbox');
+    // The arrows in the field scroll it, so Tab need not stop here.
+    this.tabIndex = -1;
+    ensureId(this);
+  }
+
+  /** Scrolls back to the top. */
+  scrollToStart(): void {
+    this.scrollTop = 0;
+  }
+
+  protected override updated(): void {
+    if (this.offersOptions) this.setAttribute('role', 'listbox');
+    else this.removeAttribute('role');
+    if (this.namedByPage) return;
+    if (this.offersOptions) this.setAttribute('aria-label', this.label);
+    else this.removeAttribute('aria-label');
+  }
+
+  override render() {
+    return html`<div part="list"><slot></slot></div>`;
+  }
 }
 
-/** @element shadcn-command-empty @slot - Empty-state message. @csspart empty - Empty-state container. */
+/**
+ * Shown when a search finds nothing.
+ *
+ * @element shadcn-command-empty
+ *
+ * @slot - The message.
+ *
+ * @csspart empty - The box around the message.
+ */
 @customElement('shadcn-command-empty')
 export class CommandEmpty extends LitElement {
-  static styles = [
-    tokensMotion, css`:host { display: block; } :host([hidden]) { display: none; } .empty { padding: var(--spacing-6); text-align: center; font-size: var(--font-size-sm); }`];
-  protected render() { return html`<div part="empty" class="empty" role="status"><slot></slot></div>`; }
-}
+  static override styles = css`
+    :host {
+      display: block;
+    }
 
-/** @element shadcn-command-group @slot - Command items. @csspart group - Group container. @csspart heading - Group heading. */
-@customElement('shadcn-command-group')
-export class CommandGroup extends LitElement {
-  static styles = [
-    tokensMotion, css`
-    :host { display: block; overflow: hidden; padding: var(--spacing-1); color: var(--foreground); }
-    :host([hidden]) { display: none; }
-    .heading { padding: var(--spacing-1-5) var(--spacing-2); color: var(--muted-foreground); font-size: var(--font-size-xs); font-weight: var(--font-medium); }
-  `];
-  /** Optional group heading. */
-  @property({ type: String }) heading = '';
-  protected render() { return html`${this.heading ? html`<div part="heading" class="heading">${this.heading}</div>` : nothing}<div part="group" role="group" aria-label=${this.heading || nothing}><slot @slotchange=${this.syncVisibility}></slot></div>`; }
-  syncVisibility = () => { this.hidden = !Array.from(this.querySelectorAll<CommandItem>('shadcn-command-item')).some((item) => !item.hidden); };
+    :host([hidden]) {
+      display: none;
+    }
+
+    .empty {
+      padding-block: var(--spacing-6);
+      text-align: center;
+      font-size: var(--font-size-sm);
+      line-height: 1.25rem;
+    }
+  `;
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    // A listbox holds options; this is only read where it is found.
+    this.setAttribute('role', 'presentation');
+  }
+
+  override render() {
+    return html`<div part="empty" class="empty"><slot></slot></div>`;
+  }
 }
 
 /**
- * A selectable command menu item.
+ * Commands that belong together, under a heading. A search orders groups by
+ * their best item, and hides one with no match.
+ *
+ * @element shadcn-command-group
+ *
+ * @slot - Command items.
+ *
+ * @csspart group - The box around the heading and the items.
+ * @csspart heading - The heading.
+ */
+@customElement('shadcn-command-group')
+export class CommandGroup extends Arranged {
+  static override styles = css`
+    :host {
+      display: block;
+      overflow: hidden;
+      color: var(--foreground);
+    }
+
+    .group {
+      padding: var(--spacing-1);
+    }
+
+    :host([hidden]),
+    :host([filtered]) {
+      display: none;
+    }
+
+    .heading {
+      padding: var(--spacing-1-5) var(--spacing-2);
+      color: var(--muted-foreground);
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-medium);
+      line-height: 1rem;
+    }
+  `;
+
+  private namedByPage = false;
+
+  /** The heading, which names the group. */
+  @property({ type: String }) heading = '';
+
+  /** Keeps the group shown when a search matches none of its items. */
+  @property({ type: Boolean, attribute: 'force-mount' }) forceMount = false;
+
+  override connectedCallback(): void {
+    if (!this.hasUpdated) this.namedByPage = this.hasAttribute('aria-label') || this.hasAttribute('aria-labelledby');
+    super.connectedCallback();
+    this.setAttribute('role', 'group');
+  }
+
+  /** Hides the group if a search leaves none of its items. */
+  syncVisibility(searching = !!rootOf(this)?.value): void {
+    const found = [...this.querySelectorAll('shadcn-command-item')].some((item) => item.shown);
+    this.toggleAttribute('filtered', searching && !found && !this.forceMount);
+  }
+
+  protected override updated(): void {
+    if (this.namedByPage) return;
+    if (this.heading) this.setAttribute('aria-label', this.heading);
+    else this.removeAttribute('aria-label');
+  }
+
+  override render() {
+    return html`<div part="group" class="group">
+      ${this.heading ? html`<div part="heading" class="heading" aria-hidden="true">${this.heading}</div>` : nothing}
+      <slot></slot>
+    </div>`;
+  }
+}
+
+/**
+ * One command. Its value is the `value` attribute, or its text without the shortcut.
+ *
  * @element shadcn-command-item
- * @slot - Item label and optional leading content.
- * @fires command-item-select - Requests selection of this item.
- * @csspart item - Command item container.
+ *
+ * @slot - An icon, the text and a `shadcn-command-shortcut`.
+ *
+ * @fires command-item-select - Deprecated: use `command-select`. When it is chosen.
+ *
+ * @csspart item - The row.
  */
 @customElement('shadcn-command-item')
-export class CommandItem extends LitElement {
-  static styles = [
-    tokensMotion, css`
-    :host { display: block; }
-    :host([hidden]) { display: none; }
-    .item { position: relative; display: flex; min-height: 2rem; cursor: default; user-select: none; align-items: center; gap: var(--spacing-2); border-radius: var(--radius-sm); padding: var(--spacing-1-5) var(--spacing-2); color: var(--foreground); font-size: var(--font-size-sm); outline: none; }
-    .item.active { background: var(--accent); color: var(--accent-foreground); }
-    .item.disabled { pointer-events: none; opacity: .5; }
-    ::slotted(svg) { width: 1rem; height: 1rem; flex: none; pointer-events: none; }
-  `];
-  private static _id = 0;
-  /** Stable value emitted on selection and used for filtering. */
-  @property({ type: String }) value = '';
-  /** Space-separated extra search terms. */
+export class CommandItem extends ListItem {
+  static override styles = [
+    ListItem.styles,
+    css`
+      .item {
+        gap: var(--spacing-2);
+        padding: var(--spacing-1-5) var(--spacing-2);
+        border-radius: var(--command-item-radius, var(--radius-sm));
+      }
+
+      :host([data-highlighted]) .item {
+        background-color: var(--muted);
+        color: var(--foreground);
+      }
+
+      .check {
+        display: flex;
+        flex-shrink: 0;
+        width: 1rem;
+        height: 1rem;
+        margin-inline-start: auto;
+        opacity: 0;
+      }
+
+      :host([checked]) .check {
+        opacity: 1;
+      }
+
+      :host([data-highlighted]) ::slotted(shadcn-command-shortcut) {
+        color: var(--foreground);
+      }
+    `,
+  ];
+
+  /** Extra words a search finds it by. */
   @property({ type: String }) keywords = '';
-  /** Whether the item is unavailable. */
-  @property({ type: Boolean, reflect: true }) disabled = false;
-  /** Whether the item is the active keyboard option. */
-  @property({ type: Boolean, reflect: true }) active = false;
 
-  connectedCallback() {
-    super.connectedCallback();
-    if (!this.id) this.id = `shadcn-command-item-${++CommandItem._id}`;
-    this.setAttribute('role', 'option');
-    this.addEventListener('pointermove', this._activate);
-    this.addEventListener('click', this._click);
-  }
-  disconnectedCallback() {
-    this.removeEventListener('pointermove', this._activate);
-    this.removeEventListener('click', this._click);
-    super.disconnectedCallback();
-  }
-  protected updated() { this.setAttribute('aria-selected', String(this.active)); this.setAttribute('aria-disabled', String(this.disabled)); }
-  protected render() { return html`<div part="item" class="item ${this.active ? 'active' : ''} ${this.disabled ? 'disabled' : ''}"><slot></slot></div>`; }
-  select() {
-    if (this.disabled || this.hidden) return;
-    const value = this.value || this.textContent?.trim() || '';
-    this.dispatchEvent(new CustomEvent<CommandSelectDetail>('command-item-select', { bubbles: true, composed: true, detail: { value } }));
-  }
-  private _activate = () => {
-    if (this.disabled) return;
-    this.dispatchEvent(new CustomEvent('command-item-active', { bubbles: true, composed: true, detail: { item: this } }));
-  };
-  private _click = () => this.select();
-}
+  /** Shows a check at the end, for a command that is in effect. */
+  @property({ type: Boolean, reflect: true }) checked = false;
 
-/** @element shadcn-command-separator @csspart separator - Visual separator. */
-@customElement('shadcn-command-separator')
-export class CommandSeparator extends LitElement {
-  static styles = [
-    tokensMotion, css`:host { display: block; height: 1px; margin: 0 calc(var(--spacing-1) * -1); background: var(--border); }`];
-  protected render() { return html`<div part="separator" role="separator"></div>`; }
-}
+  /** Keeps the item shown when a search does not match it. */
+  @property({ type: Boolean, attribute: 'force-mount' }) forceMount = false;
 
-/** @element shadcn-command-shortcut @slot - Keyboard shortcut text. @csspart shortcut - Shortcut label. */
-@customElement('shadcn-command-shortcut')
-export class CommandShortcut extends LitElement {
-  static styles = [
-    tokensMotion, css`:host { display: inline-block; margin-inline-start: auto; color: var(--muted-foreground); font-size: var(--font-size-xs); letter-spacing: var(--tracking-widest); }`];
-  protected render() { return html`<span part="shortcut"><slot></slot></span>`; }
+  constructor() {
+    super();
+    this.addEventListener('click', () => this.select());
+  }
+
+  /** @deprecated Whether the keys or the pointer are on it. Read `aria-selected`. */
+  get active(): boolean {
+    return this.highlighted;
+  }
+
+  set active(value: boolean) {
+    const root = rootOf(this);
+    if (value) root?.highlight.set(this);
+    else if (root?.highlight.item === this) root.highlight.set(null);
+  }
+
+  override get highlighted(): boolean {
+    return super.highlighted;
+  }
+
+  override set highlighted(value: boolean) {
+    super.highlighted = value;
+    this.toggleAttribute('active', value);
+  }
+
+  /** Chooses it, as a press or Enter does. */
+  select(): void {
+    if (this.disabled || !this.shown) return;
+    this.dispatchEvent(
+      new CustomEvent<CommandSelectDetail>('command-item-select', {
+        bubbles: true,
+        composed: true,
+        detail: { value: this.value },
+      }),
+    );
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    if (this.checked) this.setAttribute('aria-checked', 'true');
+    else this.removeAttribute('aria-checked');
+  }
+
+  override render() {
+    return html`<div part="item" class="item">
+      <slot @slotchange=${() => this.requestUpdate()}></slot>
+      ${this.querySelector(':scope > shadcn-command-shortcut')
+        ? nothing
+        : html`<span class="check" aria-hidden="true">${checkIcon()}</span>`}
+    </div>`;
+  }
 }
 
 /**
- * Presents a command menu in a modal dialog.
+ * A line between groups. It is hidden while there is a search.
+ *
+ * @element shadcn-command-separator
+ *
+ * @csspart separator - The line.
+ */
+@customElement('shadcn-command-separator')
+export class CommandSeparator extends ListSeparator {
+  static override styles = [
+    ListSeparator.styles,
+    css`
+      :host([filtered]) {
+        display: none;
+      }
+
+      .separator {
+        margin-block: 0;
+      }
+    `,
+  ];
+
+  /** Keeps the line while there is a search. */
+  @property({ type: Boolean, attribute: 'force-mount' }) forceMount = false;
+}
+
+/**
+ * The keys that run a command, at the end of its row. It only shows them.
+ *
+ * @element shadcn-command-shortcut
+ *
+ * @slot - The keys.
+ *
+ * @csspart shortcut - The text.
+ */
+@customElement('shadcn-command-shortcut')
+export class CommandShortcut extends LitElement {
+  static override styles = css`
+    /* It takes what is left of the row, so the keys sit at its end. */
+    :host {
+      display: block;
+      flex: 1 0 auto;
+      text-align: end;
+      color: var(--muted-foreground);
+      font-size: var(--font-size-xs);
+      line-height: 1rem;
+      letter-spacing: var(--tracking-widest);
+    }
+
+    :host([hidden]) {
+      display: none;
+    }
+  `;
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    // Marks it as not part of the item's value.
+    this.dataset.slot = 'command-shortcut';
+  }
+
+  override render() {
+    return html`<span part="shortcut"><slot></slot></span>`;
+  }
+}
+
+/**
+ * A command menu in a modal dialog. It opens from a script, or from a
+ * `shadcn-dialog-trigger` with `slot="trigger"`.
+ *
  * @element shadcn-command-dialog
- * @slot - A shadcn-command composition.
- * @fires command-dialog-open-change - Fired when the dialog opens or closes.
- * @csspart overlay - Modal backdrop.
- * @csspart dialog - Modal command container.
+ *
+ * @slot - A `shadcn-command`.
+ * @slot trigger - A `shadcn-dialog-trigger`.
+ *
+ * @fires {CustomEvent<OpenChangeDetail>} command-dialog-open-change - Before a
+ * user action opens or closes it. Cancelable. Detail `{ open, reason }`.
+ *
+ * @csspart overlay - The dimmed layer behind the panel.
+ * @csspart dialog - The panel.
  */
 @customElement('shadcn-command-dialog')
-export class CommandDialog extends LitElement {
-  static styles = [
-    tokensMotion, css`
-    :host { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 20vh var(--spacing-4) var(--spacing-4); }
-    :host(:not([open])) { display: none; }
-    .overlay { position: fixed; inset: 0; background: oklch(0 0 0 / 80%); animation: shadcn-fade-in var(--transition-base); }
-    .dialog { position: relative; z-index: 1; width: 100%; max-width: 32rem; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--popover, var(--background)); box-shadow: var(--shadow-lg); animation: shadcn-zoom-in var(--transition-base); }
-    @media (prefers-reduced-motion: reduce) { .overlay, .dialog { animation: none; } }
-  `];
-  /** Whether the modal is open. */
-  @property({ type: Boolean, reflect: true }) open = false;
-  /** Accessible dialog label. */
-  @property({ type: String, attribute: 'aria-label' }) ariaLabel = 'Command menu';
-  private _previousFocus: HTMLElement | null = null;
-  private _bodyOverflow: string | null = null;
-
-  connectedCallback() { super.connectedCallback(); window.addEventListener('keydown', this._keydown); }
-  disconnectedCallback() { window.removeEventListener('keydown', this._keydown); this._unlockBody(); super.disconnectedCallback(); }
-  protected render() { return this.open ? html`<div part="overlay" class="overlay" @click=${this.close}></div><div part="dialog" class="dialog" role="dialog" aria-modal="true" aria-label=${this.ariaLabel}><slot></slot></div>` : nothing; }
-  protected updated(changes: Map<string, unknown>) {
-    if (!changes.has('open')) return;
-    if (this.open) {
-      this._previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      this._lockBody();
-      requestAnimationFrame(() => this.querySelector<CommandInput>('shadcn-command-input')?.focus());
-    } else {
-      this._unlockBody();
-      const target = this._previousFocus;
-      this._previousFocus = null;
-      requestAnimationFrame(() => target?.focus());
+export class CommandDialog extends Dialog {
+  static override styles = css`
+    :host {
+      display: contents;
     }
-  }
-  close = () => {
-    if (!this.open) return;
-    this.open = false;
-    this.dispatchEvent(new CustomEvent('command-dialog-open-change', { bubbles: true, composed: true, detail: { open: false } }));
-  };
-  show() {
-    if (this.open) return;
+
+    ${visuallyHiddenStyles}
+
+    shadcn-dialog-content {
+      --command-item-radius: var(--radius-lg);
+    }
+
+    shadcn-dialog-content::part(content) {
+      margin-block: min(20vh, 10rem) auto;
+      padding: 0;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+    }
+  `;
+
+  protected override readonly openChangeEvent = 'command-dialog-open-change';
+
+  /** The name of the dialog. */
+  @property({ type: String, attribute: 'aria-label' }) ariaLabel = 'Command menu';
+
+  /** What assistive technology says about the dialog. */
+  @property({ type: String }) description = 'Search for a command to run...';
+
+  /** Opens it. */
+  show(): void {
     this.open = true;
-    this.dispatchEvent(new CustomEvent('command-dialog-open-change', { bubbles: true, composed: true, detail: { open: true } }));
   }
-  private _keydown = (event: KeyboardEvent) => {
-    if (!this.open) return;
-    if (event.key === 'Escape') { event.preventDefault(); this.close(); }
-    else if (event.key === 'Tab') { event.preventDefault(); this.querySelector<CommandInput>('shadcn-command-input')?.focus(); }
-  };
-  private _lockBody() { if (this._bodyOverflow === null) { this._bodyOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; } }
-  private _unlockBody() { if (this._bodyOverflow !== null) { document.body.style.overflow = this._bodyOverflow; this._bodyOverflow = null; } }
+
+  /** Closes it. */
+  close(): void {
+    this.open = false;
+  }
+
+  // The dialog's own `open` and `close` events were never this element's.
+  protected override openChangedByUser(): void {}
+
+  override render() {
+    return html`<slot name="trigger"></slot>
+      <shadcn-dialog-content show-close-button="false" exportparts="overlay, content: dialog">
+        <shadcn-dialog-title class="sr-only">${this.ariaLabel || 'Command menu'}</shadcn-dialog-title>
+        <shadcn-dialog-description class="sr-only">${this.description}</shadcn-dialog-description>
+        <slot></slot>
+      </shadcn-dialog-content>`;
+  }
 }
 
 declare global {
