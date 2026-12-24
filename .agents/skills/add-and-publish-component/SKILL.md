@@ -110,7 +110,7 @@ Something that floats without being a `FloatingContent` uses `FloatingController
 
 ### Menus
 
-Dropdown Menu, Context Menu and Menubar share one engine: `_internal/menu.ts` (root, trigger, content, submenu) and `_internal/menu-items.ts` (items, checkbox and radio items, sub trigger, groups, label, separator, shortcut). Copy `dropdown-menu/dropdown-menu.ts`: it subclasses each class under its own tag and documents it. Fix behaviour and look in the engine, not in a component.
+Menus are built on one engine: `_internal/menu.ts` (root, trigger, content, submenu) and `_internal/menu-items.ts` (items, checkbox and radio items, sub trigger, groups, label, separator, shortcut). Context Menu and Menubar move to it next; until then they use `_internal/menu-keyboard.ts`. Copy `dropdown-menu/dropdown-menu.ts`: it subclasses each class under its own tag and documents it. Fix behaviour and look in the engine, not in a component.
 
 - The root sets `menuName`. Events are `<menuName>-open-change`, `-sub-open-change`, `-select`, `-checked-change` and `-value-change`.
 - Parts find each other by class, walking up the flat tree. No context and no tag names.
