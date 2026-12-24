@@ -150,6 +150,11 @@
       "limit": "20.5 KB"
     },
     {
+      "name": "dropdown-menu",
+      "path": "scripts/size-limit/dropdown-menu.mjs",
+      "limit": "24.5 KB"
+    },
+    {
       "name": "chart",
       "path": "scripts/size-limit/chart.mjs",
       "limit": "8.9 KB"
@@ -157,7 +162,7 @@
     {
       "name": "root",
       "path": "scripts/size-limit/root.mjs",
-      "limit": "60 KB"
+      "limit": "63 KB"
     }
   ],
   "publishConfig": {

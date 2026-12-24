@@ -52,7 +52,7 @@ function isControl(element: Element): boolean {
 
 export interface TriggerOptions {
   /** The control was pressed and is enabled. */
-  press: () => void;
+  press: (event: Event) => void;
   /** ARIA for whatever is pressed. `null` removes an attribute. */
   aria?: () => Record<string, string | null>;
 }
@@ -149,7 +149,7 @@ export class TriggerController implements ReactiveController {
 
   private onClick = (event: Event): void => {
     if (event.defaultPrevented || this.disabled) return;
-    this.options.press();
+    this.options.press(event);
   };
 
   private isOwnKey(event: KeyboardEvent): boolean {

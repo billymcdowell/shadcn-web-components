@@ -86,7 +86,7 @@ Anything that opens uses the bases in `src/components/_internal/`, so Escape, ou
 | `ModalContent` | Content that makes the page inert: dialogs, sheets, drawers | `dialog/dialog-content.ts` |
 | `FloatingContent` | Content beside its trigger: popovers, menus, tooltips, pickers | `popover/popover.ts` |
 
-**Root.** Extend `OverlayRoot`, set `openChangeEvent = '<name>-open-change'` and pass the element down with a context. Call `requestOpenChange(open, reason)` for everything a user does. It fires the cancelable event and returns `false` if refused. Set `open` only for a script's change, which fires nothing. The reasons are `trigger-press`, `close-press`, `escape-key`, `outside-press` and `focus-out`; add no others without need.
+**Root.** Extend `OverlayRoot`, set `openChangeEvent = '<name>-open-change'` and pass the element down with a context. Call `requestOpenChange(open, reason)` for everything a user does. It fires the cancelable event and returns `false` if refused. Set `open` only for a script's change, which fires nothing. The reasons are `trigger-press`, `close-press`, `escape-key`, `outside-press` and `focus-out`, and for menus `item-press` (an item was chosen) and `trigger-hover`; add no others without need.
 
 **Trigger.** Extend `OverlayTrigger` and return the root from `get root()`. Set `popupRole` if it does not open a dialog, and override `press()` if it does not toggle. The ARIA goes on the user's control, or on the wrapper when it holds only text. An element that wraps a control but opens nothing, such as a close element, uses `TriggerController` and `triggerStyles` itself.
 
@@ -107,6 +107,17 @@ Something that floats without being a `FloatingContent` uses `FloatingController
 **Keys inside an overlay.** The stack closes the top layer on Escape unless something called `preventDefault()` first. Call it only when the key did something else.
 
 **Text and switches.** Text the library shows or announces can be overridden, such as `close-label`. A boolean that is on by default uses the `onByDefault` converter and is turned off with `="false"`.
+
+### Menus
+
+Menus are built on one engine: `_internal/menu.ts` (root, trigger, content, submenu) and `_internal/menu-items.ts` (items, checkbox and radio items, sub trigger, groups, label, separator, shortcut). Context Menu and Menubar move to it next; until then they use `_internal/menu-keyboard.ts`. Copy `dropdown-menu/dropdown-menu.ts`: it subclasses each class under its own tag and documents it. Fix behaviour and look in the engine, not in a component.
+
+- The root sets `menuName`. Events are `<menuName>-open-change`, `-sub-open-change`, `-select`, `-checked-change` and `-value-change`.
+- Parts find each other by class, walking up the flat tree. No context and no tag names.
+- `root.openMenu(focus, { trigger, reason })` opens from anywhere; `focus` is `first`, `last`, `menu` or `none`. `root.closeAll(reason)` closes every level and returns focus.
+- A context menu has no `MenuTrigger`. Its content returns a point from `anchor`, calls `requestUpdate()` after moving it, and needs a name, because it has no trigger to take one from.
+- A menubar overrides `arrowPast(step)` on the root, which gets the inline arrows no item used. It overrides `focusTargets()` too, or a menu opened by hover returns focus to where it was. Switch on `pointermove`, not `pointerover`, which also fires when something moves under a resting pointer.
+- Keys reach the menu only from an item or the panel. Other controls inside keep their own, apart from Tab, Escape, and Up and Down in a single-line text field.
 
 Test with real presses and keys: Escape and outside press with a second overlay open, keyboard only from trigger to close, focus return, `overflow: hidden`, and reduced motion in its own file, because WebKit does not apply a preference changed halfway through a file.
 

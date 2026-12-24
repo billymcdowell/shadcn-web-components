@@ -22,7 +22,7 @@ export abstract class OverlayTrigger extends LitElement {
   private registeredWith?: OverlayRoot;
 
   private readonly trigger = new TriggerController(this, {
-    press: () => this.press(),
+    press: (event) => this.press(event),
     aria: () => {
       const { root } = this;
       const content = root?.contentElement;
@@ -43,8 +43,13 @@ export abstract class OverlayTrigger extends LitElement {
     return this.trigger.control;
   }
 
+  /** Whether the control, or the wrapper around it, is disabled. */
+  protected get inactive(): boolean {
+    return this.trigger.disabled;
+  }
+
   /** The control was pressed. It toggles, unless a subclass does something else. */
-  protected press(): void {
+  protected press(_event: Event): void {
     const { root } = this;
     root?.pressTrigger(this, !root.open);
   }

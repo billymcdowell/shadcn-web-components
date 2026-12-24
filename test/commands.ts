@@ -26,6 +26,29 @@ export const resetPointer: BrowserCommand<[]> = async (context) => {
   await context.page.mouse.move(0, 0);
 };
 
+/** Where a point of the test frame is in the Playwright page around it. */
+async function pagePoint(frame: Frame, x: number, y: number): Promise<{ x: number; y: number }> {
+  const box = await (await frame.frameElement()).boundingBox();
+  if (!box) throw new Error('The test frame is not shown.');
+  const scale = box.width / (await frame.evaluate(() => window.innerWidth));
+  return { x: box.x + x * scale, y: box.y + y * scale };
+}
+
+/** One move of the real pointer, for paths across several elements. */
+export const movePointer: BrowserCommand<[x: number, y: number]> = async (context, x, y) => {
+  const point = await pagePoint(await context.frame(), x, y);
+  await context.page.mouse.move(point.x, point.y);
+};
+
+/** A real touch at a point. Chromium only: the others need a context made for touch. */
+export const tapAt: BrowserCommand<[x: number, y: number]> = async (context, x, y) => {
+  const point = await pagePoint(await context.frame(), x, y);
+  const session = await context.page.context().newCDPSession(context.page);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await session.detach();
+};
+
 interface DomNode {
   backendNodeId: number;
   attributes?: string[];

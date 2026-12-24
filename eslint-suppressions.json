@@ -28,11 +28,6 @@
       "count": 2
     }
   },
-  "src/components/dropdown-menu/dropdown-menu.ts": {
-    "lit-a11y/click-events-have-key-events": {
-      "count": 2
-    }
-  },
   "src/components/item/item.ts": {
     "lit-a11y/click-events-have-key-events": {
       "count": 1

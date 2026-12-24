@@ -143,6 +143,11 @@ export abstract class FloatingContent extends LitElement {
     // Something in the content may have taken focus itself.
     const active = deepActiveElement();
     if (this.floating.state !== 'open' || !surface || (active !== surface && flatContains(surface, active))) return;
+    this.takeFocus(surface);
+  }
+
+  /** Moves focus in once it has opened: to `autofocus`, the first Tab stop or the surface. */
+  protected takeFocus(surface: HTMLElement): void {
     focusInitial(surface, surface, { preventScroll: true });
   }
 
@@ -156,11 +161,13 @@ export abstract class FloatingContent extends LitElement {
     await hidden;
   }
 
-  private returnFocus(reason: OpenChangeReason | undefined): void {
+  /** Puts focus back where it came from, if it is still in here. */
+  protected returnFocus(reason: OpenChangeReason | undefined): void {
     const active = deepActiveElement();
     const inside = !!active && flatContains(this, active);
     // A press or a focus move elsewhere has already chosen where focus goes.
-    const asked = reason === 'escape-key' || reason === 'close-press' || reason === 'trigger-press';
+    const asked =
+      reason === 'escape-key' || reason === 'close-press' || reason === 'item-press' || reason === 'trigger-press';
     if (!inside && !(asked && (active === null || active === document.body))) return;
     focusFirstAvailable(this.root?.focusTargets(this.opener) ?? [this.opener], { preventScroll: true });
   }

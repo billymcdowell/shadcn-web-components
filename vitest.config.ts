@@ -1,7 +1,7 @@
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 import { browsersToRun } from './test/browsers.ts';
-import { accessibleNodes, emulateMedia, resetPointer } from './test/commands.ts';
+import { accessibleNodes, emulateMedia, movePointer, resetPointer, tapAt } from './test/commands.ts';
 
 export default defineConfig(async () => ({
   // Listed so Vite bundles them up front; finding one mid-run reloads the page.
@@ -25,7 +25,7 @@ export default defineConfig(async () => ({
       provider: playwright(),
       screenshotFailures: false,
       instances: (await browsersToRun()).map((browser) => ({ browser })),
-      commands: { accessibleNodes, emulateMedia, resetPointer },
+      commands: { accessibleNodes, emulateMedia, movePointer, resetPointer, tapAt },
     },
   },
 }));
