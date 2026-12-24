@@ -5,7 +5,8 @@
  * menu lives in the engine.
  */
 import { css, html, LitElement, type CSSResultGroup, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import type { Align, Point, Side } from '../_internal/floating.js';
 import { closestOfType, deepActiveElement, flatContains, flatDescendants } from '../_internal/focus.js';
 import {
@@ -517,6 +518,8 @@ export class ContextMenuSubContent extends MenuSubContent {
     `,
   ];
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

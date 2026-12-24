@@ -1,5 +1,6 @@
 import { css, html, nothing } from 'lit';
-import { customElement, property, query, state } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { FormElement } from '../_internal/form-element.js';
 import { isDefaultButtonForNativeFields } from '../_internal/implicit-submission.js';
 import { focusStyle, invalidStyle } from '../_internal/state-styles.js';
@@ -399,6 +400,8 @@ export class Button extends FormElement {
     });
   };
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

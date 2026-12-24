@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 
 /**
  * Sidebar container.
@@ -43,6 +44,8 @@ export class Sidebar extends LitElement {
     `;
     }
 }
+
+defineElements();
 
 declare global {
     interface HTMLElementTagNameMap {

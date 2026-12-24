@@ -17,7 +17,8 @@ import {
 } from 'chart.js';
 import type { ChartData, ChartDataset, ChartOptions, ChartType } from 'chart.js';
 import { LitElement, css, html, type PropertyValues } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
+import { property, query } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 
 ChartJS.register(
     ArcElement,
@@ -215,6 +216,8 @@ export class Chart extends LitElement {
         this.chartInstance = undefined;
     }
 }
+
+defineElements();
 
 declare global {
     interface HTMLElementTagNameMap {

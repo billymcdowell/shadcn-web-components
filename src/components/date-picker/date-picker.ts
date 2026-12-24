@@ -1,5 +1,6 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
-import { customElement, property, query, state } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { onByDefault } from '../_internal/boolean-converter.js';
 import { FormControl, type FormValue, type Validity } from '../_internal/form-control.js';
 import { blocksImplicitSubmission, submitImplicitly } from '../_internal/implicit-submission.js';
@@ -764,6 +765,8 @@ export class DatePicker extends FormControl {
   }
   /* eslint-enable lit-a11y/click-events-have-key-events */
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

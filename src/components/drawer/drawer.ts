@@ -1,5 +1,6 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { onByDefault } from '../_internal/boolean-converter.js';
 import { closestOfType, flatContains, focusInitial, tabbableElements } from '../_internal/focus.js';
 import { dimmedOverlayStyles, ModalContent, modalStyles } from '../_internal/modal.js';
@@ -998,6 +999,8 @@ export class DrawerFooter extends DialogFooter {
     }
   `;
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

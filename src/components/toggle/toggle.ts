@@ -1,5 +1,6 @@
 import { css, html, nothing } from 'lit';
-import { customElement, property, query, state } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { FormElement } from '../_internal/form-element.js';
 import { focusStyle, invalidStyle } from '../_internal/state-styles.js';
 
@@ -266,6 +267,8 @@ export class Toggle extends FormElement {
     parent?.pressedByUser();
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

@@ -1,5 +1,6 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { isRtl } from '../_internal/direction.js';
 import { FormControl, type FormValue } from '../_internal/form-control.js';
 import { mirrorAttribute, NamingController } from '../_internal/naming.js';
@@ -524,6 +525,8 @@ export class Slider extends FormControl {
     if (event.target === this.area && !event.isTrusted) this.focus();
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

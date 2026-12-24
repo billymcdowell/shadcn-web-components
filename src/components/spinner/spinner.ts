@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { loaderCircleIcon } from '../_internal/icons.js';
 import { NamingController } from '../_internal/naming.js';
 
@@ -122,6 +123,8 @@ export class Spinner extends LitElement {
     >`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

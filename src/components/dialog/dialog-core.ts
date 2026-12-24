@@ -1,6 +1,7 @@
 import { ContextProvider, createContext } from '@lit/context';
 import { html, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { OverlayRoot, type OpenChangeDetail, type OpenChangeReason } from '../_internal/overlay-root.js';
 
 export type { OpenChangeDetail, OpenChangeReason };
@@ -64,6 +65,8 @@ export class Dialog extends OverlayRoot {
     return html`<slot></slot>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

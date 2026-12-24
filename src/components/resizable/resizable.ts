@@ -1,5 +1,6 @@
 import { css, html, LitElement, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { isRtl } from '../_internal/direction.js';
 import { mirrorAttribute } from '../_internal/naming.js';
 import { fit, floor, isCollapsed, move, toPercent, total, type Limits } from './layout.js';
@@ -736,6 +737,8 @@ export class ResizableHandle extends LitElement {
     </div>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { closestOfType } from '../_internal/focus.js';
 import { FormControl, type FormValue, type Validity } from '../_internal/form-control.js';
 import { chevronDownIcon, chevronUpIcon, checkIcon } from '../_internal/icons.js';
@@ -943,6 +944,8 @@ export class SelectSeparator extends ListSeparator {
     `,
   ];
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

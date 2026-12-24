@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement, defineElements, whenRegistered } from '../_internal/define.js';
 import { mirrorAttribute, NamingController } from '../_internal/naming.js';
 import { joinStyles } from '../_internal/join.js';
 import { focusStyle, invalidStyle } from '../_internal/state-styles.js';
@@ -239,9 +240,7 @@ export class InputGroup extends LitElement {
   }
 
   render() {
-    for (const element of this.querySelectorAll(':not(:defined)')) {
-      void customElements.whenDefined(element.localName).then(() => this.requestUpdate());
-    }
+    whenRegistered(this.querySelectorAll(':not(:defined)'), () => this.requestUpdate());
     const control = this.control;
     const has = (selector: string) => this.querySelector(`:scope > ${selector}`) !== null;
     const prefix = has('[slot="prefix"]');
@@ -618,6 +617,8 @@ export class InputGroupTextarea extends Textarea {
     this.setAttribute('data-slot', 'input-group-control');
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

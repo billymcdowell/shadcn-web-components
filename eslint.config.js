@@ -45,7 +45,24 @@ export default [
       'no-restricted-syntax': ['error', noAny],
     },
   },
-  { files: ['src/**/*.ts'], rules: { 'no-restricted-syntax': ['error', noAny, ...noExtensionlessImports] } },
+  {
+    files: ['src/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', noAny, ...noExtensionlessImports],
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'lit/decorators.js',
+              importNames: ['customElement'],
+              message: 'Import it from _internal/define.js, and call defineElements() after the last class.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   { ...lit.configs['flat/recommended'], files: ['src/**/*.ts'] },
   { ...litA11y.configs.recommended, files: ['src/**/*.ts'] },
   {

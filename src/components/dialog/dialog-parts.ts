@@ -1,6 +1,7 @@
 import { ContextConsumer } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import '../button/button.js';
 import type { OverlayRoot } from '../_internal/overlay-root.js';
 import { OverlayTrigger } from '../_internal/overlay-trigger.js';
@@ -203,6 +204,8 @@ export class DialogFooter extends LitElement {
     </div>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

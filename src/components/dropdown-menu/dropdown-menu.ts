@@ -3,7 +3,7 @@
  * Behaviour and look live there; this file has the names and what they document.
  */
 import { css, type CSSResultGroup } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import {
   MenuCheckboxItem,
   MenuGroup,
@@ -244,6 +244,8 @@ export class DropdownMenuSubTrigger extends MenuSubTrigger {}
  */
 @customElement('shadcn-dropdown-menu-sub-content')
 export class DropdownMenuSubContent extends MenuSubContent {}
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

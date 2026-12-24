@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import '../button/index.js';
 import type { ButtonSize } from '../button/index.js';
 import { chevronLeftIcon, chevronRightIcon, ellipsisIcon } from '../_internal/icons.js';
@@ -387,6 +388,8 @@ export class PaginationEllipsis extends LitElement {
       ><span class="sr-only">${this.label}</span>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

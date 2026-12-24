@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 
 export type ToastId = string | number;
 export type ToastType = 'default' | 'success' | 'info' | 'warning' | 'error' | 'loading';
@@ -279,6 +280,8 @@ export class Sonner extends LitElement {
     `;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

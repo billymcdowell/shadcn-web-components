@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { NamingController } from '../_internal/naming.js';
 import { focusStyle, invalidStyle } from '../_internal/state-styles.js';
 
@@ -234,6 +235,8 @@ export class Badge extends LitElement {
     this._iconEnd = marked.includes('inline-end');
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

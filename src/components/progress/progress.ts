@@ -1,6 +1,7 @@
 import { ContextConsumer, ContextProvider, createContext } from '@lit/context';
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { NamingController, observeRoot, ownPart } from '../_internal/naming.js';
 
 interface ProgressContextValue {
@@ -297,6 +298,8 @@ export class ProgressValue extends LitElement {
     return html`<span part="value" aria-hidden="true"><slot>${this._progress.value?.text ?? ''}</slot></span>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

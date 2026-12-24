@@ -1,6 +1,7 @@
 import { ContextConsumer, ContextProvider, createContext } from '@lit/context';
 import { css, html, type CSSResultGroup, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { floatingStyles, type Align, type Side } from '../_internal/floating.js';
 import { HoverContent, HoverRoot, hoverStyles, HoverTrigger } from '../_internal/hover-overlay.js';
 import type { OpenChangeDetail, OpenChangeReason } from '../_internal/overlay-root.js';
@@ -175,6 +176,8 @@ export class HoverCardContent extends HoverContent {
     return html`<slot></slot><span class="bridge" aria-hidden="true"></span>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

@@ -1,5 +1,6 @@
 import { css, html, LitElement, type PropertyValues } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { FormElement } from '../_internal/form-element.js';
 import { isJoinTarget, joinStyles } from '../_internal/join.js';
 import { mirrorAttribute, NamingController } from '../_internal/naming.js';
@@ -302,6 +303,8 @@ export class ButtonGroupSeparator extends LitElement {
     ></div>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

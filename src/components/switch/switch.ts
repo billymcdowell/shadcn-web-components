@@ -1,5 +1,6 @@
 import { css, html, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { CheckedControl, choiceStyles } from '../_internal/choice.js';
 import { focusStyle, invalidStyle } from '../_internal/state-styles.js';
 
@@ -139,6 +140,8 @@ export class Switch extends CheckedControl {
   }
   /* eslint-enable lit-a11y/role-has-required-aria-attrs */
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

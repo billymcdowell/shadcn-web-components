@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements, whenRegistered } from '../_internal/define.js';
 import { mirrorAttribute, observeRoot } from '../_internal/naming.js';
 import { associate, isLabelable, isMuted, watchDisabled, type Association } from './association.js';
 
@@ -102,9 +103,7 @@ export class Label extends LitElement {
   syncControl(): void {
     if (!this.isConnected) return;
     const found = this.control;
-    if (found?.localName.includes('-') && !found.matches(':defined')) {
-      void customElements.whenDefined(found.localName).then(() => this.syncControl());
-    }
+    if (found) whenRegistered([found], () => this.syncControl());
     const control = found && isLabelable(found) ? found : null;
     if (this._labelled && this._labelled !== control) associate(this._labelled, this, null);
     this._labelled = control;
@@ -145,6 +144,8 @@ export class Label extends LitElement {
     control.click();
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

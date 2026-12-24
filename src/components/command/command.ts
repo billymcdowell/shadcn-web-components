@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import '../dialog/dialog-content.js';
 import '../dialog/dialog-parts.js';
 import '../input-group/input-group.js';
@@ -934,6 +935,8 @@ export class CommandDialog extends Dialog {
       </shadcn-dialog-content>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

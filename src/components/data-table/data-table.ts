@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 
 export type DataTableSortDirection = 'asc' | 'desc' | 'none';
 export type DataTableColumnAlign = 'left' | 'center' | 'right';
@@ -444,6 +445,8 @@ export class DataTable<TData extends object = Record<string, unknown>> extends L
     this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

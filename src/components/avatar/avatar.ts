@@ -1,7 +1,8 @@
 import { ContextConsumer, ContextProvider, createContext } from '@lit/context';
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
 import { keyed } from 'lit/directives/keyed.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { NamingController } from '../_internal/naming.js';
 
 export type AvatarSize = 'default' | 'sm' | 'lg';
@@ -488,6 +489,8 @@ export class AvatarGroupCount extends LitElement {
     return html`<div part="count" class="count"><slot></slot></div>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

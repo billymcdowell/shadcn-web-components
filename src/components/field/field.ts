@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements, whenRegistered } from '../_internal/define.js';
 import { mirrorAttribute, NamingController, observeRoot } from '../_internal/naming.js';
 import { focusStyle } from '../_internal/state-styles.js';
 import { associate, hasValue, isLabelable, isMuted, watchDisabled } from '../label/association.js';
@@ -261,9 +262,7 @@ export class Field extends LitElement {
 
   private _sync(): void {
     if (!this.isConnected) return;
-    for (const element of this.querySelectorAll(':not(:defined)')) {
-      void customElements.whenDefined(element.localName).then(() => this.requestUpdate());
-    }
+    whenRegistered(this.querySelectorAll(':not(:defined)'), () => this.requestUpdate());
     const control = this.control;
     if (this._control && this._control !== control) associate(this._control, this, null);
     this._control = control;
@@ -913,6 +912,8 @@ export class FieldSeparator extends LitElement {
     `;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

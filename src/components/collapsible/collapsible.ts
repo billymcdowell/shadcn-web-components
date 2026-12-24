@@ -1,5 +1,6 @@
 import { css, html, LitElement, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { DisclosurePanel, panelStyles } from '../_internal/disclosure.js';
 import { closestOfType, flatDescendants } from '../_internal/focus.js';
 import { mirrorAttribute, NamingController } from '../_internal/naming.js';
@@ -298,6 +299,8 @@ export class CollapsibleContent extends DisclosurePanel {
     this.root?.updateParts();
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {
