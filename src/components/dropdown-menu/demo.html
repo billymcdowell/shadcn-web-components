@@ -1,6 +1,36 @@
 <section class="demo">
   <h3>Dropdown Menu</h3>
-  <shadcn-dropdown-menu><shadcn-dropdown-menu-trigger><shadcn-button variant="outline">Open menu</shadcn-button></shadcn-dropdown-menu-trigger><shadcn-dropdown-menu-content><shadcn-dropdown-menu-label>Account</shadcn-dropdown-menu-label><shadcn-dropdown-menu-item>Profile</shadcn-dropdown-menu-item><shadcn-dropdown-menu-separator></shadcn-dropdown-menu-separator><shadcn-dropdown-menu-checkbox-item checked>Notifications</shadcn-dropdown-menu-checkbox-item></shadcn-dropdown-menu-content></shadcn-dropdown-menu>
+  <shadcn-dropdown-menu>
+    <shadcn-dropdown-menu-trigger><shadcn-button variant="outline">Open menu</shadcn-button></shadcn-dropdown-menu-trigger>
+    <shadcn-dropdown-menu-content>
+      <shadcn-dropdown-menu-group>
+        <shadcn-dropdown-menu-label>Account</shadcn-dropdown-menu-label>
+        <shadcn-dropdown-menu-item>Profile<shadcn-dropdown-menu-shortcut>⇧⌘P</shadcn-dropdown-menu-shortcut></shadcn-dropdown-menu-item>
+        <shadcn-dropdown-menu-item>Billing<shadcn-dropdown-menu-shortcut>⌘B</shadcn-dropdown-menu-shortcut></shadcn-dropdown-menu-item>
+        <shadcn-dropdown-menu-item href="#dropdown-menu" target="_blank">Documentation</shadcn-dropdown-menu-item>
+        <shadcn-dropdown-menu-sub>
+          <shadcn-dropdown-menu-sub-trigger>Invite people</shadcn-dropdown-menu-sub-trigger>
+          <shadcn-dropdown-menu-sub-content>
+            <shadcn-dropdown-menu-item>Email</shadcn-dropdown-menu-item>
+            <shadcn-dropdown-menu-item>Message</shadcn-dropdown-menu-item>
+            <shadcn-dropdown-menu-separator></shadcn-dropdown-menu-separator>
+            <shadcn-dropdown-menu-item>More options</shadcn-dropdown-menu-item>
+          </shadcn-dropdown-menu-sub-content>
+        </shadcn-dropdown-menu-sub>
+      </shadcn-dropdown-menu-group>
+      <shadcn-dropdown-menu-separator></shadcn-dropdown-menu-separator>
+      <shadcn-dropdown-menu-checkbox-item checked>Status bar</shadcn-dropdown-menu-checkbox-item>
+      <shadcn-dropdown-menu-checkbox-item disabled>Activity bar</shadcn-dropdown-menu-checkbox-item>
+      <shadcn-dropdown-menu-separator></shadcn-dropdown-menu-separator>
+      <shadcn-dropdown-menu-radio-group value="bottom">
+        <shadcn-dropdown-menu-label>Panel position</shadcn-dropdown-menu-label>
+        <shadcn-dropdown-menu-radio-item value="top">Top</shadcn-dropdown-menu-radio-item>
+        <shadcn-dropdown-menu-radio-item value="bottom">Bottom</shadcn-dropdown-menu-radio-item>
+      </shadcn-dropdown-menu-radio-group>
+      <shadcn-dropdown-menu-separator></shadcn-dropdown-menu-separator>
+      <shadcn-dropdown-menu-item variant="destructive">Delete account</shadcn-dropdown-menu-item>
+    </shadcn-dropdown-menu-content>
+  </shadcn-dropdown-menu>
 </section>
 <style>
   shadcn-dropdown-menu-content:not(:defined) { display: none; }

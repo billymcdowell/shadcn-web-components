@@ -185,8 +185,9 @@ export const menuContentStyles = [floatingStyles, menuSurfaceStyles];
 export abstract class MenuContent extends FloatingContent {
   static override styles: CSSResultGroup = menuContentStyles;
 
+  // Declared again, here and on the submenu, so the manifest has these defaults.
   /** How the menu lines up along that side. `start` and `end` follow the text direction. */
-  override align: Align = 'start';
+  @property({ type: String }) override align: Align = 'start';
 
   protected override readonly surfaceRole = 'menu';
 
@@ -219,7 +220,10 @@ export abstract class MenuContent extends FloatingContent {
     return closestOfType(this, MenuRoot);
   }
 
-  /** @deprecated Set `open` on the menu itself. */
+  /**
+   * Deprecated: set `open` on the menu itself.
+   * @deprecated Set `open` on the menu itself.
+   */
   @property({ type: Boolean })
   get open(): boolean {
     return this.root?.open ?? this.pendingOpen ?? false;
@@ -576,11 +580,14 @@ export abstract class MenuContent extends FloatingContent {
 export abstract class MenuSubContent extends MenuContent {
   static override styles: CSSResultGroup = [...menuContentStyles, submenuSurfaceStyles];
 
-  override side: Side = 'inline-end';
+  /** The side of the sub trigger to open on. It flips when there is no room. */
+  @property({ type: String }) override side: Side = 'inline-end';
 
-  override sideOffset = 0;
+  /** Distance from the sub trigger in pixels. */
+  @property({ type: Number, attribute: 'side-offset' }) override sideOffset = 0;
 
-  override alignOffset = -3;
+  /** Shift along the side in pixels. */
+  @property({ type: Number, attribute: 'align-offset' }) override alignOffset = -3;
 
   protected override get dismissOnFocusOut(): boolean {
     // Focus on another item of the parent is the parent's to judge.

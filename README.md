@@ -62,6 +62,7 @@ or the production gallery.
 | Most primitives (`button`, `input`, `badge`, etc.) | `lit` |
 | `dialog`, `sheet`, `drawer`, `alert-dialog` | `lit`, `@lit/context` |
 | `popover` | `lit`, `@floating-ui/dom`, `@lit/context` |
+| `dropdown-menu` | `lit`, `@floating-ui/dom` |
 | `chart` | `lit`, `chart.js` |
 | Root `dist/index.js` (all components) | all of the above |
 
