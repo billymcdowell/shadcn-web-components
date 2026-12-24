@@ -1,7 +1,49 @@
 <section class="demo">
   <h3>Sheet</h3>
-  <shadcn-sheet><shadcn-sheet-trigger><shadcn-button variant="outline">Open sheet</shadcn-button></shadcn-sheet-trigger><shadcn-sheet-content side="right"><shadcn-sheet-header><shadcn-sheet-title>Project settings</shadcn-sheet-title><shadcn-sheet-description>Adjust settings for this project.</shadcn-sheet-description></shadcn-sheet-header><shadcn-sheet-footer><shadcn-sheet-close><shadcn-button>Save</shadcn-button></shadcn-sheet-close></shadcn-sheet-footer></shadcn-sheet-content></shadcn-sheet>
+  <div class="sheet-demo">
+    <shadcn-sheet>
+      <shadcn-sheet-trigger><shadcn-button variant="outline">Open sheet</shadcn-button></shadcn-sheet-trigger>
+      <shadcn-sheet-content>
+        <shadcn-sheet-header>
+          <shadcn-sheet-title>Edit profile</shadcn-sheet-title>
+          <shadcn-sheet-description>Make changes to your profile, then save.</shadcn-sheet-description>
+        </shadcn-sheet-header>
+        <div class="sheet-demo-body"><shadcn-input aria-label="Name" value="Pedro Duarte"></shadcn-input></div>
+        <shadcn-sheet-footer>
+          <shadcn-button>Save changes</shadcn-button>
+          <shadcn-sheet-close><shadcn-button variant="outline">Close</shadcn-button></shadcn-sheet-close>
+        </shadcn-sheet-footer>
+      </shadcn-sheet-content>
+    </shadcn-sheet>
+    <shadcn-sheet>
+      <shadcn-sheet-trigger><shadcn-button variant="outline">From the inline start</shadcn-button></shadcn-sheet-trigger>
+      <shadcn-sheet-content side="inline-start">
+        <shadcn-sheet-header><shadcn-sheet-title>Navigation</shadcn-sheet-title></shadcn-sheet-header>
+      </shadcn-sheet-content>
+    </shadcn-sheet>
+    <shadcn-sheet>
+      <shadcn-sheet-trigger><shadcn-button variant="outline">From the bottom</shadcn-button></shadcn-sheet-trigger>
+      <shadcn-sheet-content side="bottom" show-close-button="false">
+        <shadcn-sheet-header>
+          <shadcn-sheet-title>Cookies</shadcn-sheet-title>
+          <shadcn-sheet-description>We only use the ones the site needs.</shadcn-sheet-description>
+        </shadcn-sheet-header>
+        <shadcn-sheet-footer><shadcn-sheet-close><shadcn-button>Got it</shadcn-button></shadcn-sheet-close></shadcn-sheet-footer>
+      </shadcn-sheet-content>
+    </shadcn-sheet>
+  </div>
 </section>
 <style>
+  .sheet-demo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .sheet-demo-body {
+    display: grid;
+    padding-inline: 1rem;
+  }
+
   shadcn-sheet-content:not(:defined) { display: none; }
 </style>

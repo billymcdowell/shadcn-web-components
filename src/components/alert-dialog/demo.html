@@ -1,7 +1,43 @@
 <section class="demo">
   <h3>Alert Dialog</h3>
-  <shadcn-alert-dialog><shadcn-alert-dialog-trigger><shadcn-button variant="destructive">Delete account</shadcn-button></shadcn-alert-dialog-trigger><shadcn-alert-dialog-content><shadcn-alert-dialog-header><shadcn-alert-dialog-title>Are you sure?</shadcn-alert-dialog-title><shadcn-alert-dialog-description>This action cannot be undone.</shadcn-alert-dialog-description></shadcn-alert-dialog-header><shadcn-alert-dialog-footer><shadcn-alert-dialog-cancel><shadcn-button variant="outline">Cancel</shadcn-button></shadcn-alert-dialog-cancel><shadcn-alert-dialog-action><shadcn-button variant="destructive">Continue</shadcn-button></shadcn-alert-dialog-action></shadcn-alert-dialog-footer></shadcn-alert-dialog-content></shadcn-alert-dialog>
+  <div class="alert-dialog-demo">
+    <shadcn-alert-dialog>
+      <shadcn-alert-dialog-trigger><shadcn-button variant="outline">Delete account</shadcn-button></shadcn-alert-dialog-trigger>
+      <shadcn-alert-dialog-content>
+        <shadcn-alert-dialog-header>
+          <shadcn-alert-dialog-title>Are you sure?</shadcn-alert-dialog-title>
+          <shadcn-alert-dialog-description>This action cannot be undone.</shadcn-alert-dialog-description>
+        </shadcn-alert-dialog-header>
+        <shadcn-alert-dialog-footer>
+          <shadcn-alert-dialog-cancel>Cancel</shadcn-alert-dialog-cancel>
+          <shadcn-alert-dialog-action>Continue</shadcn-alert-dialog-action>
+        </shadcn-alert-dialog-footer>
+      </shadcn-alert-dialog-content>
+    </shadcn-alert-dialog>
+    <shadcn-alert-dialog>
+      <shadcn-alert-dialog-trigger><shadcn-button variant="destructive">Delete chat</shadcn-button></shadcn-alert-dialog-trigger>
+      <shadcn-alert-dialog-content size="sm">
+        <shadcn-alert-dialog-header>
+          <shadcn-alert-dialog-media>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+          </shadcn-alert-dialog-media>
+          <shadcn-alert-dialog-title>Delete chat?</shadcn-alert-dialog-title>
+          <shadcn-alert-dialog-description>This removes the chat and everything in it.</shadcn-alert-dialog-description>
+        </shadcn-alert-dialog-header>
+        <shadcn-alert-dialog-footer>
+          <shadcn-alert-dialog-cancel>Cancel</shadcn-alert-dialog-cancel>
+          <shadcn-alert-dialog-action variant="destructive">Delete</shadcn-alert-dialog-action>
+        </shadcn-alert-dialog-footer>
+      </shadcn-alert-dialog-content>
+    </shadcn-alert-dialog>
+  </div>
 </section>
 <style>
+  .alert-dialog-demo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
   shadcn-alert-dialog-content:not(:defined) { display: none; }
 </style>

@@ -3,7 +3,7 @@
  * says where the overlay's `OverlayRoot` is; the context it comes from has to
  * make the trigger render again when `open` changes.
  */
-import { html, LitElement, type PropertyValues } from 'lit';
+import { html, LitElement, type CSSResultGroup, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import type { OverlayRoot } from './overlay-root.js';
 import { TriggerController, triggerStyles } from './trigger.js';
@@ -11,7 +11,7 @@ import { TriggerController, triggerStyles } from './trigger.js';
 let contentIds = 0;
 
 export abstract class OverlayTrigger extends LitElement {
-  static override styles = triggerStyles;
+  static override styles: CSSResultGroup = triggerStyles;
 
   /** Disables a trigger that holds only text. A control is disabled itself. */
   @property({ type: Boolean, reflect: true }) disabled = false;
@@ -23,16 +23,7 @@ export abstract class OverlayTrigger extends LitElement {
 
   private readonly trigger = new TriggerController(this, {
     press: (event) => this.press(event),
-    aria: () => {
-      const { root } = this;
-      const content = root?.contentElement;
-      if (content && !content.id) content.id = `${content.localName}-${(contentIds += 1)}`;
-      return {
-        'aria-haspopup': this.popupRole,
-        'aria-expanded': String(root?.open === true),
-        'aria-controls': root?.open && content ? content.id : null,
-      };
-    },
+    aria: () => this.ariaFor(),
   });
 
   /** The element that holds the open state. */
@@ -46,6 +37,18 @@ export abstract class OverlayTrigger extends LitElement {
   /** Whether the control, or the wrapper around it, is disabled. */
   protected get inactive(): boolean {
     return this.trigger.disabled;
+  }
+
+  /** The ARIA of whatever is pressed. `null` removes an attribute. */
+  protected ariaFor(): Record<string, string | null> {
+    const { root } = this;
+    const content = root?.contentElement;
+    if (content && !content.id) content.id = `${content.localName}-${(contentIds += 1)}`;
+    return {
+      'aria-haspopup': this.popupRole,
+      'aria-expanded': String(root?.open === true),
+      'aria-controls': root?.open && content ? content.id : null,
+    };
   }
 
   /** The control was pressed. It toggles, unless a subclass does something else. */

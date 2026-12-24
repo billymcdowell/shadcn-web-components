@@ -1,7 +1,32 @@
 <section class="demo">
   <h3>Tooltip</h3>
-  <shadcn-tooltip><shadcn-tooltip-trigger><shadcn-button size="icon" aria-label="Add item">+</shadcn-button></shadcn-tooltip-trigger><shadcn-tooltip-content>Add item</shadcn-tooltip-content></shadcn-tooltip>
+  <shadcn-tooltip-provider delay="200">
+    <div class="tooltip-demo">
+      <shadcn-tooltip>
+        <shadcn-tooltip-trigger><shadcn-button variant="outline" size="icon" aria-label="Add item">+</shadcn-button></shadcn-tooltip-trigger>
+        <shadcn-tooltip-content>Add item</shadcn-tooltip-content>
+      </shadcn-tooltip>
+      <shadcn-tooltip>
+        <shadcn-tooltip-trigger><shadcn-button variant="outline">Save</shadcn-button></shadcn-tooltip-trigger>
+        <shadcn-tooltip-content side="bottom">Save changes <shadcn-kbd>S</shadcn-kbd></shadcn-tooltip-content>
+      </shadcn-tooltip>
+      <shadcn-tooltip>
+        <shadcn-tooltip-trigger><shadcn-button variant="outline">Inline end</shadcn-button></shadcn-tooltip-trigger>
+        <shadcn-tooltip-content side="inline-end">After the text direction</shadcn-tooltip-content>
+      </shadcn-tooltip>
+      <shadcn-tooltip>
+        <shadcn-tooltip-trigger><shadcn-button variant="outline" disabled>Disabled</shadcn-button></shadcn-tooltip-trigger>
+        <shadcn-tooltip-content>You have no changes to publish</shadcn-tooltip-content>
+      </shadcn-tooltip>
+    </div>
+  </shadcn-tooltip-provider>
 </section>
 <style>
+  .tooltip-demo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
   shadcn-tooltip-content:not(:defined) { display: none; }
 </style>

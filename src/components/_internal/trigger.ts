@@ -55,6 +55,11 @@ export interface TriggerOptions {
   press: (event: Event) => void;
   /** ARIA for whatever is pressed. `null` removes an attribute. */
   aria?: () => Record<string, string | null>;
+  /**
+   * A button the element draws in its shadow root when the page slots no
+   * control. It renders it only while `slottedControl` is absent.
+   */
+  own?: () => HTMLElement | null | undefined;
 }
 
 export class TriggerController implements ReactiveController {
@@ -62,12 +67,18 @@ export class TriggerController implements ReactiveController {
   private current?: HTMLElement;
   private applied: string[] = [];
   private readonly awaited = new WeakSet<Element>();
+  private slotted?: HTMLElement;
 
   constructor(
     private readonly host: ReactiveControllerHost & HTMLElement,
     private readonly options: TriggerOptions,
   ) {
     host.addController(this);
+  }
+
+  /** The control the page put inside, if it did. */
+  get slottedControl(): HTMLElement | undefined {
+    return [...this.host.querySelectorAll<HTMLElement>('*')].find(isControl);
   }
 
   /** The user's control, or the wrapper where there is none. */
@@ -96,6 +107,7 @@ export class TriggerController implements ReactiveController {
       attributes: true,
       attributeFilter: ['disabled', 'href', 'tabindex', 'role', 'contenteditable'],
     });
+    this.host.addEventListener('click', this.pressLast, true);
     this.host.addEventListener('click', this.onClick);
     this.host.addEventListener('keydown', this.onKeyDown);
     this.host.addEventListener('keyup', this.onKeyUp);
@@ -103,6 +115,7 @@ export class TriggerController implements ReactiveController {
 
   hostDisconnected(): void {
     this.observer?.disconnect();
+    this.host.removeEventListener('click', this.pressLast, true);
     this.host.removeEventListener('click', this.onClick);
     this.host.removeEventListener('keydown', this.onKeyDown);
     this.host.removeEventListener('keyup', this.onKeyUp);
@@ -117,8 +130,11 @@ export class TriggerController implements ReactiveController {
     const elements = [...host.querySelectorAll<HTMLElement>('*')];
     const control = elements.find(isControl);
     this.awaitElements(control ? elements.slice(0, elements.indexOf(control)) : elements);
+    // The element renders its own button, or takes it away.
+    if (this.options.own && control !== this.slotted) host.requestUpdate();
+    this.slotted = control;
 
-    const target = control ?? host;
+    const target = control ?? this.options.own?.() ?? host;
     if (this.current && this.current !== target) {
       this.applied.forEach((name) => mirrorAttribute(this.current!, name, null));
     }
@@ -146,6 +162,15 @@ export class TriggerController implements ReactiveController {
       });
     }
   }
+
+  /**
+   * Moves the press behind the listeners the page added to this element, so that
+   * `preventDefault()` in one of them stops it.
+   */
+  private pressLast = (): void => {
+    this.host.removeEventListener('click', this.onClick);
+    this.host.addEventListener('click', this.onClick);
+  };
 
   private onClick = (event: Event): void => {
     if (event.defaultPrevented || this.disabled) return;

@@ -1,7 +1,53 @@
 <section class="demo">
   <h3>Drawer</h3>
-  <shadcn-drawer><shadcn-drawer-trigger><shadcn-button variant="outline">Open drawer</shadcn-button></shadcn-drawer-trigger><shadcn-drawer-content direction="bottom"><shadcn-drawer-header><shadcn-drawer-title>Activity goal</shadcn-drawer-title><shadcn-drawer-description>Set your daily target.</shadcn-drawer-description></shadcn-drawer-header><shadcn-drawer-footer><shadcn-drawer-close><shadcn-button>Done</shadcn-button></shadcn-drawer-close></shadcn-drawer-footer></shadcn-drawer-content></shadcn-drawer>
+  <shadcn-drawer show-swipe-handle>
+    <shadcn-drawer-trigger><shadcn-button variant="outline">Open drawer</shadcn-button></shadcn-drawer-trigger>
+    <shadcn-drawer-content>
+      <shadcn-drawer-header>
+        <shadcn-drawer-title>Activity goal</shadcn-drawer-title>
+        <shadcn-drawer-description>Set your daily target.</shadcn-drawer-description>
+      </shadcn-drawer-header>
+      <div class="drawer-demo-body">
+        <shadcn-drawer>
+          <shadcn-drawer-trigger><shadcn-button variant="ghost">How is this counted?</shadcn-button></shadcn-drawer-trigger>
+          <shadcn-drawer-content>
+            <shadcn-drawer-header>
+              <shadcn-drawer-title>Active energy</shadcn-drawer-title>
+              <shadcn-drawer-description>Movement above what you burn at rest.</shadcn-drawer-description>
+            </shadcn-drawer-header>
+            <shadcn-drawer-footer><shadcn-drawer-close><shadcn-button variant="outline">Back</shadcn-button></shadcn-drawer-close></shadcn-drawer-footer>
+          </shadcn-drawer-content>
+        </shadcn-drawer>
+      </div>
+      <shadcn-drawer-footer>
+        <shadcn-drawer-close><shadcn-button>Done</shadcn-button></shadcn-drawer-close>
+      </shadcn-drawer-footer>
+    </shadcn-drawer-content>
+  </shadcn-drawer>
+
+  <shadcn-drawer swipe-direction="right">
+    <shadcn-drawer-trigger><shadcn-button variant="outline">From the right</shadcn-button></shadcn-drawer-trigger>
+    <shadcn-drawer-content>
+      <shadcn-drawer-header>
+        <shadcn-drawer-title>Filters</shadcn-drawer-title>
+        <shadcn-drawer-description>Swipe right to close.</shadcn-drawer-description>
+      </shadcn-drawer-header>
+      <shadcn-drawer-footer><shadcn-drawer-close><shadcn-button>Apply</shadcn-button></shadcn-drawer-close></shadcn-drawer-footer>
+    </shadcn-drawer-content>
+  </shadcn-drawer>
+
+  <shadcn-drawer snap-points="20rem 1" modal="false" disable-pointer-dismissal>
+    <shadcn-drawer-trigger><shadcn-button variant="outline">With snap points</shadcn-button></shadcn-drawer-trigger>
+    <shadcn-drawer-content>
+      <shadcn-drawer-header>
+        <shadcn-drawer-title>Now playing</shadcn-drawer-title>
+        <shadcn-drawer-description>The page stays usable. Drag the handle for more.</shadcn-drawer-description>
+      </shadcn-drawer-header>
+      <shadcn-drawer-footer><shadcn-drawer-close><shadcn-button variant="outline">Close</shadcn-button></shadcn-drawer-close></shadcn-drawer-footer>
+    </shadcn-drawer-content>
+  </shadcn-drawer>
 </section>
 <style>
   shadcn-drawer-content:not(:defined) { display: none; }
+  .drawer-demo-body { display: flex; justify-content: center; padding: 1rem; }
 </style>
