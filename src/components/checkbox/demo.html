@@ -1,4 +1,10 @@
 <section class="demo">
   <h3>Checkbox</h3>
-  <div class="row"><shadcn-checkbox id="terms" checked></shadcn-checkbox><shadcn-label for="terms">Accept the terms</shadcn-label><shadcn-checkbox disabled></shadcn-checkbox><shadcn-label>Disabled</shadcn-label></div>
+  <div class="stack">
+    <shadcn-checkbox name="terms" checked>Accept the terms</shadcn-checkbox>
+    <div class="row"><shadcn-checkbox id="updates"></shadcn-checkbox><shadcn-label for="updates">Email me updates</shadcn-label></div>
+    <shadcn-checkbox indeterminate>Some selected</shadcn-checkbox>
+    <shadcn-checkbox aria-invalid="true">Required to continue</shadcn-checkbox>
+    <shadcn-checkbox disabled checked>Disabled</shadcn-checkbox>
+  </div>
 </section>

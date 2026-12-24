@@ -1,155 +1,78 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import './radio-group.js';
+import '../label/label.js';
 
 const meta: Meta = {
-    title: 'Components/Radio Group',
-    component: 'shadcn-radio-group',
-    tags: ['autodocs'],
-    argTypes: {
-        value: {
-            control: 'text',
-            description: 'Selected value',
-        },
-        orientation: {
-            control: 'radio',
-            options: ['vertical', 'horizontal'],
-            description: 'Layout orientation',
-        },
-        disabled: {
-            control: 'boolean',
-            description: 'Whether the group is disabled',
-        },
-    },
-    parameters: {
-        docs: {
-            description: {
-                component: 'A set of radio buttons that allows single selection from multiple options.',
-            },
-        },
-    },
+  title: 'Components/Radio Group',
+  component: 'shadcn-radio-group',
+  tags: ['autodocs'],
+  argTypes: {
+    value: { control: 'text' },
+    orientation: { control: 'radio', options: ['vertical', 'horizontal'] },
+    disabled: { control: 'boolean' },
+    required: { control: 'boolean' },
+  },
 };
 
 export default meta;
 type Story = StoryObj;
 
 export const Default: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background);">
-      <shadcn-radio-group name="default">
-        <shadcn-radio value="option1">Option 1</shadcn-radio>
-        <shadcn-radio value="option2">Option 2</shadcn-radio>
-        <shadcn-radio value="option3">Option 3</shadcn-radio>
-      </shadcn-radio-group>
-    </div>
-  `,
-};
-
-export const WithDefault: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background);">
-      <shadcn-radio-group name="withDefault" value="option2">
-        <shadcn-radio value="option1">Option 1</shadcn-radio>
-        <shadcn-radio value="option2">Option 2 (Selected)</shadcn-radio>
-        <shadcn-radio value="option3">Option 3</shadcn-radio>
-      </shadcn-radio-group>
-    </div>
+  args: { value: 'comfortable', orientation: 'vertical', disabled: false, required: false },
+  render: (args) => html`
+    <shadcn-radio-group
+      name="density"
+      aria-label="Density"
+      value=${args.value}
+      orientation=${args.orientation}
+      ?disabled=${args.disabled}
+      ?required=${args.required}
+    >
+      <shadcn-radio value="compact">Compact</shadcn-radio>
+      <shadcn-radio value="comfortable">Comfortable</shadcn-radio>
+      <shadcn-radio value="spacious">Spacious</shadcn-radio>
+    </shadcn-radio-group>
   `,
 };
 
 export const Horizontal: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background);">
-      <shadcn-radio-group name="horizontal" orientation="horizontal">
-        <shadcn-radio value="sm">Small</shadcn-radio>
-        <shadcn-radio value="md">Medium</shadcn-radio>
-        <shadcn-radio value="lg">Large</shadcn-radio>
+  render: () => html`
+    <shadcn-radio-group orientation="horizontal" value="monthly" aria-label="Billing period">
+      <shadcn-radio value="monthly">Monthly</shadcn-radio>
+      <shadcn-radio value="yearly">Yearly</shadcn-radio>
+    </shadcn-radio-group>
+  `,
+};
+
+export const WithLabels: Story = {
+  render: () => html`
+    <fieldset style="border: 0; padding: 0;">
+      <legend style="margin-block-end: 0.75rem;">Plan</legend>
+      <shadcn-radio-group name="plan" value="pro">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <shadcn-radio id="story-free" value="free"></shadcn-radio>
+          <shadcn-label for="story-free">Free</shadcn-label>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <shadcn-radio id="story-pro" value="pro"></shadcn-radio>
+          <shadcn-label for="story-pro">Pro</shadcn-label>
+        </div>
+      </shadcn-radio-group>
+    </fieldset>
+  `,
+};
+
+export const States: Story = {
+  render: () => html`
+    <div style="display: grid; gap: 1.5rem;">
+      <shadcn-radio-group disabled value="a" aria-label="Disabled">
+        <shadcn-radio value="a">Disabled and selected</shadcn-radio>
+        <shadcn-radio value="b">Disabled</shadcn-radio>
+      </shadcn-radio-group>
+      <shadcn-radio-group aria-invalid="true" aria-label="Invalid">
+        <shadcn-radio value="a">Invalid</shadcn-radio>
       </shadcn-radio-group>
     </div>
   `,
-};
-
-export const Disabled: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background);">
-      <shadcn-radio-group name="disabled" disabled value="option1">
-        <shadcn-radio value="option1">Option 1</shadcn-radio>
-        <shadcn-radio value="option2">Option 2</shadcn-radio>
-        <shadcn-radio value="option3">Option 3</shadcn-radio>
-      </shadcn-radio-group>
-    </div>
-  `,
-};
-
-export const FormExample: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); max-width: 400px;">
-      <form style="display: flex; flex-direction: column; gap: 1.5rem;">
-        <div>
-          <h4 style="margin: 0 0 0.75rem 0; font-size: var(--font-size-sm); font-weight: var(--font-semibold); color: var(--foreground);">
-            Choose your plan
-          </h4>
-          <shadcn-radio-group name="plan" value="pro">
-            <shadcn-radio value="free">
-              <div>
-                <div style="font-weight: var(--font-medium);">Free</div>
-                <div style="font-size: var(--font-size-xs); color: var(--muted-foreground);">
-                  Perfect for trying out our service
-                </div>
-              </div>
-            </shadcn-radio>
-            <shadcn-radio value="pro">
-              <div>
-                <div style="font-weight: var(--font-medium);">Pro</div>
-                <div style="font-size: var(--font-size-xs); color: var(--muted-foreground);">
-                  Best for professionals
-                </div>
-              </div>
-            </shadcn-radio>
-            <shadcn-radio value="enterprise">
-              <div>
-                <div style="font-weight: var(--font-medium);">Enterprise</div>
-                <div style="font-size: var(--font-size-xs); color: var(--muted-foreground);">
-                  Advanced features for teams
-                </div>
-              </div>
-            </shadcn-radio>
-          </shadcn-radio-group>
-        </div>
-
-        <div>
-          <h4 style="margin: 0 0 0.75rem 0; font-size: var(--font-size-sm); font-weight: var(--font-semibold); color: var(--foreground);">
-            Notification method
-          </h4>
-          <shadcn-radio-group name="notify" orientation="horizontal">
-            <shadcn-radio value="email">Email</shadcn-radio>
-            <shadcn-radio value="sms">SMS</shadcn-radio>
-            <shadcn-radio value="push">Push</shadcn-radio>
-          </shadcn-radio-group>
-        </div>
-      </form>
-    </div>
-  `,
-};
-
-export const Interactive: Story = {
-    render: () => {
-        const handler = (e: Event) => {
-            const detail = (e as CustomEvent).detail;
-            console.log('Radio group changed:', detail);
-        };
-
-        return html`
-      <div style="padding: 1rem; background: var(--background);">
-        <shadcn-radio-group name="interactive" @radio-group-change=${handler}>
-          <shadcn-radio value="a">Option A</shadcn-radio>
-          <shadcn-radio value="b">Option B</shadcn-radio>
-          <shadcn-radio value="c">Option C</shadcn-radio>
-        </shadcn-radio-group>
-        <p style="margin-top: 1rem; font-size: var(--font-size-sm); color: var(--muted-foreground);">
-          Check the console to see events
-        </p>
-      </div>
-    `;
-    },
 };

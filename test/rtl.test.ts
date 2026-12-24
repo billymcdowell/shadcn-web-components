@@ -60,22 +60,22 @@ describe('right to left', () => {
       <shadcn-button-group><shadcn-button>Alone</shadcn-button></shadcn-button-group>`);
 
     expect(corners(page, 'shadcn-button', 'button')).toEqual([
-      ['0px', '8px'],
+      ['0px', '10px'],
       ['0px', '0px'],
-      ['8px', '0px'],
-      ['8px', '8px'],
+      ['10px', '0px'],
+      ['10px', '10px'],
     ]);
   });
 
   test('a toggle group rounds its outer corners', async () => {
     const page = await rtl(`
-      <shadcn-toggle-group>
+      <shadcn-toggle-group spacing="0">
         <shadcn-toggle>One</shadcn-toggle><shadcn-toggle>Two</shadcn-toggle>
       </shadcn-toggle-group>`);
 
     expect(corners(page, 'shadcn-toggle', 'toggle')).toEqual([
-      ['0px', '8px'],
-      ['8px', '0px'],
+      ['0px', '10px'],
+      ['10px', '0px'],
     ]);
   });
 

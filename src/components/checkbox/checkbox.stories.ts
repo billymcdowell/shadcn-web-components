@@ -2,133 +2,75 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import './checkbox.js';
 import '../label/label.js';
+import '../button/button.js';
 
 const meta: Meta = {
-    title: 'Components/Checkbox',
-    component: 'shadcn-checkbox',
-    tags: ['autodocs'],
-    argTypes: {
-        checked: {
-            control: 'boolean',
-            description: 'Whether the checkbox is checked',
-        },
-        disabled: {
-            control: 'boolean',
-            description: 'Whether the checkbox is disabled',
-        },
-    },
-    parameters: {
-        docs: {
-            description: {
-                component: 'A checkbox input with WCAG 2.1 AA compliant accessibility and keyboard support.',
-            },
-        },
-    },
+  title: 'Components/Checkbox',
+  component: 'shadcn-checkbox',
+  tags: ['autodocs'],
+  argTypes: {
+    checked: { control: 'boolean' },
+    indeterminate: { control: 'boolean' },
+    disabled: { control: 'boolean' },
+    required: { control: 'boolean' },
+  },
 };
 
 export default meta;
 type Story = StoryObj;
 
 export const Default: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background);">
-      <shadcn-checkbox>Accept terms and conditions</shadcn-checkbox>
-    </div>
+  args: { checked: false, indeterminate: false, disabled: false, required: false },
+  render: (args) => html`
+    <shadcn-checkbox
+      ?checked=${args.checked}
+      ?indeterminate=${args.indeterminate}
+      ?disabled=${args.disabled}
+      ?required=${args.required}
+      >Accept the terms and conditions</shadcn-checkbox
+    >
   `,
 };
 
-export const Checked: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background);">
-      <shadcn-checkbox checked>Already accepted</shadcn-checkbox>
-    </div>
-  `,
-};
-
-export const Disabled: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); display: flex; flex-direction: column; gap: 1rem;">
-      <shadcn-checkbox disabled>Disabled unchecked</shadcn-checkbox>
-      <shadcn-checkbox disabled checked>Disabled checked</shadcn-checkbox>
+export const States: Story = {
+  render: () => html`
+    <div style="display: grid; gap: 0.75rem;">
+      <shadcn-checkbox>Unchecked</shadcn-checkbox>
+      <shadcn-checkbox checked>Checked</shadcn-checkbox>
+      <shadcn-checkbox indeterminate>Indeterminate</shadcn-checkbox>
+      <shadcn-checkbox aria-invalid="true">Invalid</shadcn-checkbox>
+      <shadcn-checkbox disabled>Disabled</shadcn-checkbox>
+      <shadcn-checkbox disabled checked>Disabled and checked</shadcn-checkbox>
     </div>
   `,
 };
 
 export const WithLabel: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); display: flex; flex-direction: column; gap: 1rem;">
-      <div style="display: flex; align-items: center; gap: 0.5rem;">
-        <shadcn-checkbox id="terms">
-          Accept terms and conditions
-        </shadcn-checkbox>
-      </div>
-      
-      <div style="display: flex; align-items: center; gap: 0.5rem;">
-        <shadcn-checkbox id="marketing">
-          Receive marketing emails
-        </shadcn-checkbox>
-      </div>
-
-      <div style="display: flex; align-items: center; gap: 0.5rem;">
-        <shadcn-checkbox id="newsletter">
-          Subscribe to newsletter
-        </shadcn-checkbox>
-      </div>
+  render: () => html`
+    <div style="display: flex; align-items: center; gap: 0.5rem;">
+      <shadcn-checkbox id="story-marketing"></shadcn-checkbox>
+      <shadcn-label for="story-marketing">Receive marketing emails</shadcn-label>
     </div>
   `,
 };
 
-export const FormExample: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); max-width: 400px;">
-      <form style="display: flex; flex-direction: column; gap: 1rem;">
-        <div>
-          <h3 style="margin: 0 0 0.5rem 0; font-size: var(--font-size-base); font-weight: var(--font-semibold); color: var(--foreground);">
-            Preferences
-          </h3>
-          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-            <shadcn-checkbox name="notifications">
-              Enable notifications
-            </shadcn-checkbox>
-            <shadcn-checkbox name="updates" checked>
-              Receive updates
-            </shadcn-checkbox>
-            <shadcn-checkbox name="tips">
-              Show tips on startup
-            </shadcn-checkbox>
-          </div>
-        </div>
-
-        <div style="border-top: 1px solid var(--border); padding-top: 1rem;">
-          <shadcn-checkbox name="terms" required>
-            I agree to the terms and conditions *
-          </shadcn-checkbox>
-        </div>
-      </form>
-    </div>
-  `,
-};
-
-export const Interactive: Story = {
-    render: () => {
-        const handler = (e: Event) => {
-            const detail = (e as CustomEvent).detail;
-            console.log('Checkbox changed:', detail);
-        };
-
-        return html`
-      <div style="padding: 1rem; background: var(--background);">
-        <shadcn-checkbox @checkbox-change=${handler}>
-          Click me (check console)
-        </shadcn-checkbox>
+export const InAForm: Story = {
+  render: () => html`
+    <form
+      style="display: grid; gap: 0.75rem; justify-items: start;"
+      @submit=${(event: SubmitEvent) => {
+        event.preventDefault();
+        const form = event.target as HTMLFormElement;
+        form.querySelector('output')!.value = new URLSearchParams(new FormData(form) as never).toString();
+      }}
+    >
+      <shadcn-checkbox name="updates" checked>Receive updates</shadcn-checkbox>
+      <shadcn-checkbox name="terms" value="accepted" required>I agree to the terms</shadcn-checkbox>
+      <div style="display: flex; gap: 0.5rem;">
+        <shadcn-button type="submit">Save</shadcn-button>
+        <shadcn-button type="reset" variant="outline">Reset</shadcn-button>
       </div>
-    `;
-    },
-    parameters: {
-        docs: {
-            description: {
-                story: 'Checkbox with event listener. Open the console to see events.',
-            },
-        },
-    },
+      <output></output>
+    </form>
+  `,
 };

@@ -1,4 +1,14 @@
 <section class="demo">
   <h3>Radio Group</h3>
-  <shadcn-radio-group value="comfortable"><div class="stack"><div class="row"><shadcn-radio id="compact" value="compact"></shadcn-radio><shadcn-label for="compact">Compact</shadcn-label></div><div class="row"><shadcn-radio id="comfortable" value="comfortable"></shadcn-radio><shadcn-label for="comfortable">Comfortable</shadcn-label></div></div></shadcn-radio-group>
+  <div class="stack">
+    <shadcn-radio-group name="density" value="comfortable" aria-label="Density">
+      <shadcn-radio value="compact">Compact</shadcn-radio>
+      <shadcn-radio value="comfortable">Comfortable</shadcn-radio>
+      <shadcn-radio value="spacious" disabled>Spacious</shadcn-radio>
+    </shadcn-radio-group>
+    <shadcn-radio-group name="billing" value="monthly" orientation="horizontal" aria-label="Billing period">
+      <shadcn-radio value="monthly">Monthly</shadcn-radio>
+      <shadcn-radio value="yearly">Yearly</shadcn-radio>
+    </shadcn-radio-group>
+  </div>
 </section>
