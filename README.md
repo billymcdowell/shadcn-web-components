@@ -376,7 +376,7 @@ the [theming guide](./src/theming.mdx).
 ## Browser Support
 
 - Chrome/Edge 123+
-- Firefox 121+
+- Firefox 125+
 - Safari 17.5+
 
 ## Resources
