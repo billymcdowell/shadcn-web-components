@@ -1,440 +1,538 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
-import { handleMenuKeyDown } from '../_internal/menu-keyboard.js';
-import { tokensMotion } from '../../styles/index.js';
+/**
+ * Context Menu: the menu engine of `_internal/menu.ts` under its own tags. It
+ * has no trigger control, so this file adds what opens it (right click, the menu
+ * key and a long press) and the point it opens at. Everything else about the
+ * menu lives in the engine.
+ */
+import { css, html, LitElement, type CSSResultGroup, type PropertyValues } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
+import type { Align, Point, Side } from '../_internal/floating.js';
+import { closestOfType, deepActiveElement, flatContains, flatDescendants } from '../_internal/focus.js';
+import {
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuItem,
+  MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuShortcut,
+  MenuSubTrigger,
+  type CheckedChangeDetail,
+  type MenuItemVariant,
+  type ValueChangeDetail,
+} from '../_internal/menu-items.js';
+import { MenuContent, menuContentStyles, MenuRoot, MenuSubContent, MenuSubRoot, type MenuFocus } from '../_internal/menu.js';
+import type { OpenChangeDetail, OpenChangeReason } from '../_internal/overlay-root.js';
+
+export type { CheckedChangeDetail, MenuItemVariant, OpenChangeDetail, OpenChangeReason, ValueChangeDetail };
+
+/** How long a finger rests before the menu opens, in milliseconds. */
+const longPressDelay = 500;
+
+/** How far a resting finger may drift, in pixels. */
+const longPressSlop = 10;
+
+const centre = (element: Element): Point => {
+  const box = element.getBoundingClientRect();
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+};
+
+const isMenuKey = (event: KeyboardEvent): boolean =>
+  event.key === 'ContextMenu' ||
+  (event.key === 'F10' && event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey);
 
 /**
- * Context Menu container (trigger area).
- * 
+ * Holds the open state of a menu that opens over an area: on a right click, with
+ * the menu key or Shift+F10 on something focused inside it, and by a long press
+ * on touch. It has no box of its own.
+ *
+ * The area is its `shadcn-context-menu-trigger`. Without one, everything in the
+ * element but the menu opens it.
+ *
+ * The browser's own menu stays away over the area and over the menu. It does
+ * appear over content that stops its `contextmenu` event from bubbling, such as
+ * a text field that should keep copy and paste, and when
+ * `context-menu-open-change` is refused.
+ *
+ * Setting `open` from a script fires nothing. A user action fires
+ * `context-menu-open-change` first, on this element; `preventDefault()` keeps
+ * the menu as it is.
+ *
+ * The menu is not modal: the page still scrolls, and the menu stays where it
+ * opened.
+ *
  * @element shadcn-context-menu
- * 
- * @slot - Trigger content
- * @slot menu - Menu content
+ *
+ * @slot - The trigger area and the content.
+ * @slot menu - Deprecated: put the content in the default slot.
+ *
+ * @fires {CustomEvent<OpenChangeDetail>} context-menu-open-change - Before a
+ * user action opens or closes it. Cancelable. Detail `{ open, reason }`, where
+ * `reason` is `trigger-press`, `item-press`, `escape-key`, `outside-press` or
+ * `focus-out`.
  */
 @customElement('shadcn-context-menu')
-export class ContextMenu extends LitElement {
-  static styles = [
-    tokensMotion,
-    css`
-      :host {
-        display: block;
-      }
-    `,
-  ];
+export class ContextMenu extends MenuRoot {
+  readonly menuName = 'context-menu';
 
-  @state() private _open = false;
-  @state() private _x = 0;
-  @state() private _y = 0;
+  /** @internal Where the menu opens, in the viewport. */
+  point?: Point;
 
-  connectedCallback() {
-    super.connectedCallback();
-    this.addEventListener('select', this._handleItemSelect as EventListener);
+  private returnTo: Element[] = [];
+  private focusedAtPress: Element | null = null;
+  private pressPoint?: Point;
+  private pressTimer?: number;
+  private swallowClick = false;
+
+  constructor() {
+    super();
+    this.addEventListener('contextmenu', this.handleContextMenu);
+    this.addEventListener('keydown', this.handleMenuKey);
+    this.addEventListener('pointerdown', this.handlePointerDown);
+    this.addEventListener('pointermove', this.handlePointerMove);
+    this.addEventListener('pointerup', this.cancelLongPress);
+    this.addEventListener('pointercancel', this.cancelLongPress);
+    this.addEventListener('click', this.handleClick, true);
   }
 
-  disconnectedCallback() {
+  /** Where focus was before the menu opened. */
+  override focusTargets(before: Element | null): (Element | null | undefined)[] {
+    return [...this.returnTo, before === document.body ? null : before];
+  }
+
+  /** Whether the event comes from this menu's content, submenus included. */
+  private inMenu(path: EventTarget[]): boolean {
+    return path.find((node) => node instanceof MenuContent)?.root?.top === this;
+  }
+
+  /** Whether the event comes from the part of the page that opens the menu. */
+  private inArea(path: EventTarget[]): boolean {
+    const areas = flatDescendants(this, (element) => element instanceof ContextMenu).filter(
+      (element) => element instanceof ContextMenuTrigger,
+    );
+    if (!areas.length) return !this.inMenu(path);
+    return areas.some((area) => !area.disabled && path.includes(area));
+  }
+
+  /** Focus that is somewhere worth returning to. */
+  private outsideFocus(): Element | null {
+    const active = deepActiveElement();
+    if (!active || active === document.body) return null;
+    return this.content && flatContains(this.content, active) ? null : active;
+  }
+
+  /** Opens at `point`, or moves there. Returns whether it is open. */
+  private openAt(point: Point, focus: MenuFocus): boolean {
+    if (!this.open) {
+      const active = this.outsideFocus();
+      // A press on something focusable moves focus there; anywhere else it takes focus away.
+      const pressed = active && flatContains(this, active);
+      this.returnTo = [pressed ? null : this.focusedAtPress, active].filter((element) => element !== null);
+    }
+    this.point = point;
+    this.openMenu(focus);
+    this.content?.requestUpdate();
+    return this.open;
+  }
+
+  private handleContextMenu = (event: MouseEvent): void => {
+    this.cancelLongPress();
+    const path = event.composedPath();
+    // Over the menu itself there is nothing to ask the browser for.
+    if (this.inMenu(path)) {
+      event.preventDefault();
+      return;
+    }
+    // Something inside has taken it, such as another context menu.
+    if (event.defaultPrevented || !this.inArea(path)) return;
+    // An empty pointer type is the keyboard's. Safari sends a `MouseEvent`, which has none.
+    const byKey = (event as Partial<PointerEvent>).pointerType === '';
+    if (this.openAt({ x: event.clientX, y: event.clientY }, byKey ? 'first' : 'menu')) event.preventDefault();
+  };
+
+  private handleMenuKey = (event: KeyboardEvent): void => {
+    // A long press that no click followed must not swallow one from the keyboard.
+    this.swallowClick = false;
+    if (!isMenuKey(event)) return;
+    const path = event.composedPath();
+    if (this.inMenu(path)) {
+      event.preventDefault();
+      return;
+    }
+    if (event.defaultPrevented || !this.inArea(path)) return;
+    // Preventing the key also keeps the browser from following it with its own menu.
+    if (this.openAt(centre(path[0] as Element), 'first')) event.preventDefault();
+  };
+
+  private handlePointerDown = (event: PointerEvent): void => {
+    this.cancelLongPress();
+    this.swallowClick = false;
+    const path = event.composedPath();
+    if (this.inMenu(path)) return;
+    this.focusedAtPress = this.outsideFocus();
+    // Browsers send `contextmenu` for a mouse. Safari on iOS sends none for a finger.
+    if (event.pointerType === 'mouse' || !event.isPrimary || this.open || !this.inArea(path)) return;
+    const point = { x: event.clientX, y: event.clientY };
+    this.pressPoint = point;
+    this.pressTimer = window.setTimeout(() => {
+      this.pressPoint = undefined;
+      if (this.openAt(point, 'menu')) this.swallowClick = true;
+    }, longPressDelay);
+  };
+
+  private handlePointerMove = (event: PointerEvent): void => {
+    const from = this.pressPoint;
+    if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > longPressSlop) this.cancelLongPress();
+  };
+
+  private cancelLongPress = (): void => {
+    window.clearTimeout(this.pressTimer);
+    this.pressPoint = undefined;
+  };
+
+  /** The finger that held the menu open must not also press what it lifts from. */
+  private handleClick = (event: Event): void => {
+    if (!this.swallowClick || this.inMenu(event.composedPath())) return;
+    this.swallowClick = false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+
+  /** Somewhere to open when a script did not say: the middle of the area. */
+  private areaPoint(): Point {
+    const area = flatDescendants(this).find(
+      (element) => !(element instanceof MenuContent) && element.getClientRects().length > 0,
+    );
+    return area ? centre(area) : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  }
+
+  override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.removeEventListener('select', this._handleItemSelect as EventListener);
-    this._removeDocumentListeners();
+    this.cancelLongPress();
   }
 
-  render() {
-    return html`
-      <div @contextmenu=${this._handleContextMenu}>
-        <slot></slot>
-        <slot name="menu"></slot>
-      </div>
-    `;
-  }
-
-  private _handleContextMenu(e: MouseEvent) {
-    e.preventDefault();
-    this._open = true;
-    this._x = e.clientX;
-    this._y = e.clientY;
-    this._updateMenu();
-
-    // Close on click outside
-    document.addEventListener('click', this._handleDocumentClick);
-    document.addEventListener('keydown', this._handleDocumentKeyDown);
-
-    requestAnimationFrame(() => {
-      const menu = this.querySelector('shadcn-context-menu-content') as ContextMenuContent | null;
-      menu?.focusFirst();
-    });
-  }
-
-  private _handleDocumentClick = () => {
-    this._close();
-  };
-
-  private _handleItemSelect = () => {
-    this._close();
-  };
-
-  private _handleDocumentKeyDown = (event: KeyboardEvent) => {
-    if (!this._open) {
-      return;
+  protected override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    if (!changed.has('open')) return;
+    if (this.open) {
+      // A script opened it: what had focus then is where it goes back to.
+      if (!this.changeReason) this.returnTo = [];
+      this.point ??= this.areaPoint();
+    } else if (changed.get('open')) {
+      this.point = undefined;
     }
-
-    const menu = this.querySelector('shadcn-context-menu-content') as ContextMenuContent | null;
-    handleMenuKeyDown(event, menu, () => this._close());
-  };
-
-  private _close() {
-    if (!this._open) {
-      return;
-    }
-
-    this._open = false;
-    this._updateMenu();
-    this._removeDocumentListeners();
   }
 
-  private _removeDocumentListeners() {
-    document.removeEventListener('click', this._handleDocumentClick);
-    document.removeEventListener('keydown', this._handleDocumentKeyDown);
-  }
-
-  private _updateMenu() {
-    const menu = this.querySelector('shadcn-context-menu-content');
-    if (menu) {
-      (menu as ContextMenuContent).open = this._open;
-      (menu as ContextMenuContent).x = this._x;
-      (menu as ContextMenuContent).y = this._y;
-    }
+  override render() {
+    return html`<slot></slot><slot name="menu"></slot>`;
   }
 }
 
 /**
- * Context Menu content.
- * 
- * @element shadcn-context-menu-content
- * 
- * @slot - Menu items
+ * The area that opens the menu. Give it, or something in it, `tabindex="0"` so
+ * that keyboard users can reach the menu. A right click selects no text in it.
+ *
+ * @element shadcn-context-menu-trigger
+ *
+ * @slot - The area's content.
  */
-@customElement('shadcn-context-menu-content')
-export class ContextMenuContent extends LitElement {
-  static styles = [
-    tokensMotion,
-    css`
-      :host {
-        display: none;
-      }
+@customElement('shadcn-context-menu-trigger')
+export class ContextMenuTrigger extends LitElement {
+  static override styles = css`
+    :host {
+      display: block;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
 
-      :host([open]) {
-        display: contents;
-      }
+    :host([hidden]) {
+      display: none;
+    }
 
-      .content {
-        position: fixed;
-        z-index: 50;
-        min-width: 8rem;
-        padding: var(--spacing-1);
-        background-color: var(--popover);
-        color: var(--popover-foreground);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-md);
-        box-shadow: var(--shadow-md);
-        overflow: hidden;
-        transform-origin: top left;
-      }
+    :host([disabled]) {
+      -webkit-touch-callout: default;
+      -webkit-user-select: auto;
+      user-select: auto;
+    }
+  `;
 
-      :host([open]) .content { animation: shadcn-zoom-in var(--transition-fast); }
-      @media (prefers-reduced-motion: reduce) { .content { animation: none; } }
-    `,
-  ];
-
-  @property({ type: Boolean, reflect: true }) open = false;
-  @property({ type: Number }) x = 0;
-  @property({ type: Number }) y = 0;
-
-  render() {
-    const safeX = Math.max(8, Math.min(this.x, window.innerWidth - 8));
-    const safeY = Math.max(8, Math.min(this.y, window.innerHeight - 8));
-    const style = `top: ${safeY}px; left: ${safeX}px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto;`;
-    return html`
-      <div class="content" role="menu" style=${style}>
-        <slot></slot>
-      </div>
-    `;
-  }
-
-  private _items(): Array<ContextMenuItem | ContextMenuCheckboxItem> {
-    return Array.from(this.querySelectorAll('shadcn-context-menu-item, shadcn-context-menu-checkbox-item'))
-      .filter((item): item is ContextMenuItem | ContextMenuCheckboxItem => {
-        return item instanceof ContextMenuItem || item instanceof ContextMenuCheckboxItem;
-      })
-      .filter((item) => !item.disabled);
-  }
-
-  private _focusedIndex(): number {
-    const items = this._items();
-    const activeElement = document.activeElement;
-    return items.findIndex((item) => item.contains(activeElement) || item.shadowRoot?.contains(activeElement));
-  }
-
-  focusFirst(): void {
-    this._items()[0]?.focusItem();
-  }
-
-  focusLast(): void {
-    const items = this._items();
-    items[items.length - 1]?.focusItem();
-  }
-
-  focusNext(): void {
-    const items = this._items();
-    if (items.length === 0) return;
-    const nextIndex = (this._focusedIndex() + 1) % items.length;
-    items[nextIndex]?.focusItem();
-  }
-
-  focusPrevious(): void {
-    const items = this._items();
-    if (items.length === 0) return;
-    const index = this._focusedIndex();
-    const nextIndex = index <= 0 ? items.length - 1 : index - 1;
-    items[nextIndex]?.focusItem();
-  }
-
-  activateFocused(): void {
-    const items = this._items();
-    const focusedItem = items[this._focusedIndex()];
-    focusedItem?.activate();
-  }
-}
-
-/**
- * Context Menu item.
- * 
- * @element shadcn-context-menu-item
- * 
- * @slot - Item content
- * @slot shortcut - Keyboard shortcut
- */
-@customElement('shadcn-context-menu-item')
-export class ContextMenuItem extends LitElement {
-  static styles = [
-    tokensMotion,
-    css`
-      :host {
-        display: block;
-      }
-
-      .item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: var(--spacing-1-5) var(--spacing-2);
-        font-size: var(--font-size-sm);
-        border-radius: var(--radius-sm);
-        cursor: default;
-        user-select: none;
-        outline: none;
-        color: var(--foreground);
-      }
-
-      .item:hover {
-        background-color: var(--accent);
-        color: var(--accent-foreground);
-      }
-
-      .shortcut {
-        margin-inline-start: auto;
-        font-size: var(--font-size-xs);
-        letter-spacing: var(--tracking-widest);
-        color: var(--muted-foreground);
-      }
-      
-      :host([disabled]) .item {
-        opacity: 0.5;
-        pointer-events: none;
-      }
-      
-      :host([inset]) .item {
-        padding-inline-start: var(--spacing-8);
-      }
-    `,
-  ];
-
+  /** Opens nothing, and leaves the browser's own menu. */
   @property({ type: Boolean, reflect: true }) disabled = false;
-  @property({ type: Boolean, reflect: true }) inset = false;
 
-  render() {
-    return html`
-      <div class="item" role="menuitem" tabindex="-1" ?aria-disabled=${this.disabled} @click=${this.activate}>
-        <slot></slot>
-        <slot name="shortcut" class="shortcut"></slot>
-      </div>
-    `;
-  }
-
-  focusItem(): void {
-    this.shadowRoot?.querySelector<HTMLElement>('.item')?.focus();
-  }
-
-  activate(): void {
-    if (this.disabled) return;
-    this.dispatchEvent(new CustomEvent('select', { bubbles: true, composed: true }));
-  }
-}
-
-/**
- * Context Menu separator.
- * 
- * @element shadcn-context-menu-separator
- */
-@customElement('shadcn-context-menu-separator')
-export class ContextMenuSeparator extends LitElement {
-  static styles = [
-    tokensMotion,
-    css`
-      :host {
-        display: block;
-        height: 1px;
-        background-color: var(--muted);
-        margin: var(--spacing-1) 0;
-      }
-    `,
-  ];
-
-  render() {
-    return html``;
-  }
-}
-
-/**
- * Context Menu label.
- * 
- * @element shadcn-context-menu-label
- * 
- * @slot - Label text
- */
-@customElement('shadcn-context-menu-label')
-export class ContextMenuLabel extends LitElement {
-  static styles = [
-    tokensMotion,
-    css`
-      :host {
-        display: block;
-        padding: var(--spacing-1-5) var(--spacing-2);
-        font-size: var(--font-size-sm);
-        font-weight: var(--font-semibold);
-        color: var(--foreground);
-      }
-      
-      :host([inset]) {
-        padding-inline-start: var(--spacing-8);
-      }
-    `,
-  ];
-
-  @property({ type: Boolean, reflect: true }) inset = false;
-
-  render() {
+  override render() {
     return html`<slot></slot>`;
   }
 }
 
 /**
- * Context Menu checkbox item.
- * 
- * @element shadcn-context-menu-checkbox-item
- * 
- * @slot - Item content
+ * The floating menu. It is in the browser's top layer, so no ancestor clips it,
+ * it stays on screen, and it scrolls when there is more than fits.
+ *
+ * It is named "Context menu"; say what it is for with `aria-label` or `label`.
+ * `side` (default `inline-end`), `align` (default `start`), `side-offset`
+ * (default 0), `align-offset` (default 4) and `collision-padding` place it
+ * against the point it opened at.
+ *
+ * @element shadcn-context-menu-content
+ *
+ * @slot - Items, groups, labels, separators and submenus.
+ *
+ * @csspart content - The panel. Style this, not the element.
+ *
+ * @cssprop --available-width - Set on the panel: room to the viewport's edge.
+ * @cssprop --available-height - Set on the panel: room to the viewport's edge.
+ * @cssprop --transform-origin - Set on the panel: the point nearest the pointer.
  */
-@customElement('shadcn-context-menu-checkbox-item')
-export class ContextMenuCheckboxItem extends LitElement {
-  static styles = [
-    tokensMotion,
+@customElement('shadcn-context-menu-content')
+export class ContextMenuContent extends MenuContent {
+  static override styles: CSSResultGroup = [
+    ...menuContentStyles,
     css`
-      :host {
-        display: block;
-      }
-
-      .item {
-        display: flex;
-        align-items: center;
-        padding: var(--spacing-1-5) var(--spacing-2);
-        padding-inline-start: var(--spacing-8);
-        font-size: var(--font-size-sm);
-        border-radius: var(--radius-sm);
-        cursor: default;
-        user-select: none;
-        outline: none;
-        color: var(--foreground);
-        position: relative;
-      }
-
-      .item:hover {
-        background-color: var(--accent);
-        color: var(--accent-foreground);
-      }
-      
-      .check-wrapper {
-        position: absolute;
-        inset-inline-start: var(--spacing-2);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 1rem;
-        height: 1rem;
-      }
-      
-      :host([disabled]) .item {
-        opacity: 0.5;
-        pointer-events: none;
+      .surface {
+        min-width: 9rem;
       }
     `,
   ];
 
-  @property({ type: Boolean, reflect: true }) checked = false;
-  @property({ type: Boolean, reflect: true }) disabled = false;
+  /** The side of the pointer to open on. It flips when there is no room. */
+  @property({ type: String }) override side: Side = 'inline-end';
 
-  render() {
-    return html`
-      <div 
-        class="item" 
-        role="menuitemcheckbox" 
-        tabindex="-1"
-        aria-checked=${this.checked}
-        ?aria-disabled=${this.disabled}
-        @click=${this._toggle}
-      >
-        <div class="check-wrapper">
-          ${this.checked ? html`
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
-          ` : ''}
-        </div>
-        <slot></slot>
-      </div>
-    `;
+  /** How the menu lines up along that side. */
+  @property({ type: String }) override align: Align = 'start';
+
+  /** Distance from the pointer in pixels. */
+  @property({ type: Number, attribute: 'side-offset' }) override sideOffset = 0;
+
+  /** Shift along the side in pixels. */
+  @property({ type: Number, attribute: 'align-offset' }) override alignOffset = 4;
+
+  /** The menu's name, when it has no `aria-label`. */
+  @property({ type: String }) label = 'Context menu';
+
+  private get menu(): ContextMenu | undefined {
+    return closestOfType(this, ContextMenu);
   }
 
-  private _toggle() {
-    if (this.disabled) return;
-    this.checked = !this.checked;
-    this.dispatchEvent(new CustomEvent('change', { detail: { checked: this.checked } }));
+  /** Where it opens from the left of the viewport, for a script that sets `open`. */
+  @property({ type: Number })
+  get x(): number {
+    return this.menu?.point?.x ?? 0;
   }
 
-  focusItem(): void {
-    this.shadowRoot?.querySelector<HTMLElement>('.item')?.focus();
+  set x(x: number) {
+    this.moveTo({ x, y: this.y });
   }
 
-  activate(): void {
-    this._toggle();
+  /** Where it opens from the top of the viewport. */
+  @property({ type: Number })
+  get y(): number {
+    return this.menu?.point?.y ?? 0;
   }
+
+  set y(y: number) {
+    this.moveTo({ x: this.x, y });
+  }
+
+  private moveTo(point: Point): void {
+    const menu = this.menu;
+    if (!menu) return;
+    menu.point = point;
+    this.requestUpdate();
+  }
+
+  protected override get anchor(): Point | null {
+    return this.menu?.point ?? null;
+  }
+
+  // There is no trigger control to take a name from.
+  protected override get labelSource(): Element | undefined {
+    return this.renderRoot.querySelector('.name') ?? undefined;
+  }
+
+  override render() {
+    return html`${super.render()}<span class="name" hidden>${this.label}</span>`;
+  }
+}
+
+/**
+ * A set of related items, named by the `shadcn-context-menu-label` in it.
+ *
+ * @element shadcn-context-menu-group
+ *
+ * @slot - A label and items.
+ */
+@customElement('shadcn-context-menu-group')
+export class ContextMenuGroup extends MenuGroup {}
+
+/**
+ * A heading in the menu. Inside a group it names the group.
+ *
+ * @element shadcn-context-menu-label
+ *
+ * @slot - Label text.
+ *
+ * @csspart label - The box around the text.
+ */
+@customElement('shadcn-context-menu-label')
+export class ContextMenuLabel extends MenuLabel {}
+
+/**
+ * A command, or with `href` a link. Choosing it fires `context-menu-select` and
+ * closes the menu.
+ *
+ * @element shadcn-context-menu-item
+ *
+ * @fires {CustomEvent} context-menu-select - It was chosen. Cancelable:
+ * `preventDefault()` keeps the menu open. It does not stop a link.
+ * @fires select - Deprecated: use `context-menu-select`.
+ *
+ * @slot - Text, with an optional icon before it and a
+ * `shadcn-context-menu-shortcut` after it.
+ * @slot shortcut - Deprecated: use `shadcn-context-menu-shortcut`.
+ *
+ * @csspart item - The element with the role, which has the background.
+ */
+@customElement('shadcn-context-menu-item')
+export class ContextMenuItem extends MenuItem {}
+
+/**
+ * An item that is on or off. It keeps the menu open unless `close-on-click` is
+ * set.
+ *
+ * @element shadcn-context-menu-checkbox-item
+ *
+ * @fires {CustomEvent<CheckedChangeDetail>} context-menu-checked-change -
+ * Before a user action changes it. Cancelable. Detail `{ checked }`.
+ * @fires {CustomEvent} context-menu-select - It was chosen. Cancelable.
+ * @fires change - Deprecated: use `context-menu-checked-change`. Does not
+ * bubble. Detail `{ checked }`.
+ *
+ * @slot - Item text.
+ *
+ * @csspart item - The element with the role, which has the background.
+ */
+@customElement('shadcn-context-menu-checkbox-item')
+export class ContextMenuCheckboxItem extends MenuCheckboxItem {}
+
+/**
+ * Items of which one is chosen. `value` is the chosen item's.
+ *
+ * @element shadcn-context-menu-radio-group
+ *
+ * @fires {CustomEvent<ValueChangeDetail>} context-menu-value-change - Before a
+ * user action changes it. Cancelable. Detail `{ value }`.
+ *
+ * @slot - A label and radio items.
+ */
+@customElement('shadcn-context-menu-radio-group')
+export class ContextMenuRadioGroup extends MenuRadioGroup {}
+
+/**
+ * One choice of a radio group. It keeps the menu open unless `close-on-click` is
+ * set.
+ *
+ * @element shadcn-context-menu-radio-item
+ *
+ * @fires {CustomEvent} context-menu-select - It was chosen. Cancelable.
+ *
+ * @slot - Item text.
+ *
+ * @csspart item - The element with the role, which has the background.
+ */
+@customElement('shadcn-context-menu-radio-item')
+export class ContextMenuRadioItem extends MenuRadioItem {}
+
+/**
+ * A line between sets of items.
+ *
+ * @element shadcn-context-menu-separator
+ *
+ * @csspart separator - The line.
+ */
+@customElement('shadcn-context-menu-separator')
+export class ContextMenuSeparator extends MenuSeparator {}
+
+/**
+ * The keys that run an item's action, shown at its end. It binds nothing.
+ *
+ * @element shadcn-context-menu-shortcut
+ *
+ * @slot - The keys.
+ *
+ * @csspart shortcut - The text.
+ */
+@customElement('shadcn-context-menu-shortcut')
+export class ContextMenuShortcut extends MenuShortcut {}
+
+/**
+ * A submenu: put a `shadcn-context-menu-sub-trigger` and a
+ * `shadcn-context-menu-sub-content` in it.
+ *
+ * @element shadcn-context-menu-sub
+ *
+ * @fires {CustomEvent<OpenChangeDetail>} context-menu-sub-open-change - Before
+ * a user action opens or closes it. Cancelable unless the whole menu is closing.
+ * Detail `{ open, reason }`; `reason` can also be `trigger-hover` or
+ * `close-press` (the arrow key that goes back).
+ *
+ * @slot - The sub trigger and the sub content.
+ */
+@customElement('shadcn-context-menu-sub')
+export class ContextMenuSub extends MenuSubRoot {}
+
+/**
+ * The item that opens a submenu: on press, on Enter, Space or the arrow towards
+ * the submenu, and when the pointer rests on it.
+ *
+ * @element shadcn-context-menu-sub-trigger
+ *
+ * @slot - Item text, with an optional icon before it.
+ *
+ * @csspart item - The element with the role, which has the background.
+ */
+@customElement('shadcn-context-menu-sub-trigger')
+export class ContextMenuSubTrigger extends MenuSubTrigger {}
+
+/**
+ * The submenu's panel, named by the sub trigger. It opens towards inline end and
+ * flips where there is no room. `side`, `align`, `side-offset` (default 0) and
+ * `align-offset` (default -3) place it.
+ *
+ * @element shadcn-context-menu-sub-content
+ *
+ * @slot - Items, groups, labels, separators and submenus.
+ *
+ * @csspart content - The panel.
+ */
+@customElement('shadcn-context-menu-sub-content')
+export class ContextMenuSubContent extends MenuSubContent {
+  static override styles: CSSResultGroup = [
+    MenuSubContent.styles,
+    css`
+      .surface {
+        min-width: 9rem;
+      }
+    `,
+  ];
 }
 
 declare global {
   interface HTMLElementTagNameMap {
     'shadcn-context-menu': ContextMenu;
+    'shadcn-context-menu-trigger': ContextMenuTrigger;
     'shadcn-context-menu-content': ContextMenuContent;
-    'shadcn-context-menu-item': ContextMenuItem;
-    'shadcn-context-menu-separator': ContextMenuSeparator;
+    'shadcn-context-menu-group': ContextMenuGroup;
     'shadcn-context-menu-label': ContextMenuLabel;
+    'shadcn-context-menu-item': ContextMenuItem;
     'shadcn-context-menu-checkbox-item': ContextMenuCheckboxItem;
+    'shadcn-context-menu-radio-group': ContextMenuRadioGroup;
+    'shadcn-context-menu-radio-item': ContextMenuRadioItem;
+    'shadcn-context-menu-separator': ContextMenuSeparator;
+    'shadcn-context-menu-shortcut': ContextMenuShortcut;
+    'shadcn-context-menu-sub': ContextMenuSub;
+    'shadcn-context-menu-sub-trigger': ContextMenuSubTrigger;
+    'shadcn-context-menu-sub-content': ContextMenuSubContent;
   }
 }

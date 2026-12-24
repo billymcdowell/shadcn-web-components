@@ -24,6 +24,16 @@ import type { TriggerElement } from './overlay-root.js';
 
 export type MenuItemVariant = 'default' | 'destructive';
 
+/** The detail of `-checked-change`. Every menu shares these two declarations. */
+export interface CheckedChangeDetail {
+  checked: boolean;
+}
+
+/** The detail of `-value-change`. */
+export interface ValueChangeDetail {
+  value: string;
+}
+
 /** The text of `node` that type to find reads. */
 function searchableText(node: Node): string {
   if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';

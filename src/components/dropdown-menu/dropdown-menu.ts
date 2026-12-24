@@ -14,20 +14,14 @@ import {
   MenuSeparator,
   MenuShortcut,
   MenuSubTrigger,
+  type CheckedChangeDetail,
   type MenuItemVariant,
+  type ValueChangeDetail,
 } from '../_internal/menu-items.js';
 import { MenuContent, menuContentStyles, MenuRoot, MenuSubContent, MenuSubRoot, MenuTrigger } from '../_internal/menu.js';
 import type { OpenChangeDetail, OpenChangeReason } from '../_internal/overlay-root.js';
 
-export type { MenuItemVariant, OpenChangeDetail, OpenChangeReason };
-
-export interface CheckedChangeDetail {
-  checked: boolean;
-}
-
-export interface ValueChangeDetail {
-  value: string;
-}
+export type { CheckedChangeDetail, MenuItemVariant, OpenChangeDetail, OpenChangeReason, ValueChangeDetail };
 
 /**
  * Holds the open state of a menu of commands or choices. It has no box of its
