@@ -69,7 +69,7 @@ Then use the registered elements in your templates:
 ```
 
 You do not need an import map in this setup. The bundler resolves `lit`,
-`@floating-ui/dom`, `focus-trap`, and `@lit/context` from the package
+`@floating-ui/dom`, and `@lit/context` from the package
 dependencies automatically.
 
 ## Dependencies
@@ -80,7 +80,7 @@ deliver the library.
 ### npm and a bundler
 
 `npm install @billy_mcdowell/shadcn-web-components` installs `lit`,
-`@floating-ui/dom`, `focus-trap`, and `@lit/context`. Your bundler resolves them
+`@floating-ui/dom`, and `@lit/context`. Your bundler resolves them
 alongside component modules — no import map or extra install step is required for
 typical apps.
 
@@ -90,7 +90,7 @@ Chart is optional: install `chart.js` when importing
 | Components / subpaths | Required bare imports |
 |-----------------------|----------------------|
 | Most primitives (`button`, `input`, `badge`, etc.) | `lit` |
-| `dialog`, `sheet`, `drawer`, `alert-dialog` | `lit`, `focus-trap`, `@lit/context` |
+| `dialog`, `sheet`, `drawer`, `alert-dialog` | `lit`, `@lit/context` |
 | `popover` | `lit`, `@floating-ui/dom`, `@lit/context` |
 | `chart` | `lit`, `chart.js` |
 | Root `dist/index.js` (all components) | all of the above |
@@ -109,7 +109,7 @@ map entry (CDN) or have not installed the package with npm (bundler apps).
 
 For a page without a build step, use the exact published files shown below. The
 import map is required because the distributed modules intentionally retain bare
-imports for `lit`, `@floating-ui/dom`, `focus-trap`, `@lit/context`, and
+imports for `lit`, `@floating-ui/dom`, `@lit/context`, and
 optionally `chart.js`. It must appear before the module script.
 
 ```html
@@ -135,7 +135,6 @@ optionally `chart.js`. It must appear before the module script.
           "lit": "https://esm.sh/lit@3.3.3",
           "lit/decorators.js": "https://esm.sh/lit@3.3.3/decorators.js",
           "@floating-ui/dom": "https://esm.sh/@floating-ui/dom@1.8.1",
-          "focus-trap": "https://esm.sh/focus-trap@8.2.6",
           "@lit/context": "https://esm.sh/@lit/context@1.1.6",
           "chart.js": "https://esm.sh/chart.js@4.6.3",
           "chart.js/": "https://esm.sh/chart.js@4.6.3/"

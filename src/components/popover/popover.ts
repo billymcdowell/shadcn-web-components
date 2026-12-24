@@ -1,19 +1,25 @@
-import { LitElement, css, html, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { ContextProviderController, ContextConsumerController, createContext } from '../../context/index.js';
-import { PositioningController } from '../../controllers/positioning-controller.js';
-import { StateSyncController } from '../../controllers/state-sync-controller.js';
-import { tokensMotion } from '../../styles/index.js';
+import { ContextConsumer, ContextProvider, createContext } from '@lit/context';
+import { css, html, LitElement, type PropertyValues } from 'lit';
+import { customElement } from 'lit/decorators.js';
+import { FloatingContent } from '../_internal/floating-content.js';
+import { floatingStyles } from '../_internal/floating.js';
+import { NamingController, ownPart } from '../_internal/naming.js';
+import { OverlayRoot, type OpenChangeDetail, type OpenChangeReason } from '../_internal/overlay-root.js';
+import { OverlayTrigger } from '../_internal/overlay-trigger.js';
+
+export type { OpenChangeDetail, OpenChangeReason };
 
 /**
  * The shape of the popover context value.
- * Contains the open state and methods to control it.
+ * Contains the open state and methods to control it, as a user action would.
  */
 export interface PopoverContextValue {
   open: boolean;
   openPopover: () => void;
   close: () => void;
   toggle: () => void;
+  /** The element that holds the state, for the popover's own parts. */
+  root?: OverlayRoot;
 }
 
 /**
@@ -23,398 +29,237 @@ export interface PopoverContextValue {
 export const popoverContext = createContext<PopoverContextValue>('shadcn-popover');
 
 /**
- * The root popover component that manages the popover's open state.
- * Acts as a context provider for child components and handles positioning.
+ * Holds the open state of a popover. It has no box of its own.
  *
- * @example
- * ```html
- * <shadcn-popover>
- *   <shadcn-popover-trigger>
- *     <button>Open Popover</button>
- *   </shadcn-popover-trigger>
- *   <shadcn-popover-content>
- *     <p>Popover content</p>
- *   </shadcn-popover-content>
- * </shadcn-popover>
- * ```
+ * Setting `open` from a script fires nothing. A user action fires
+ * `popover-open-change` first, on this element; `preventDefault()` keeps the
+ * popover as it is. The event bubbles, so check `event.target` when popovers are
+ * nested.
+ *
+ * @element shadcn-popover
+ *
+ * @slot - The trigger and the content.
+ *
+ * @fires {CustomEvent<OpenChangeDetail>} popover-open-change - Before a user
+ * action opens or closes it. Cancelable. Detail `{ open, reason }`, where
+ * `reason` is `trigger-press`, `close-press`, `escape-key`, `outside-press` or
+ * `focus-out`.
+ * @fires close - Deprecated: use `popover-open-change`. Does not bubble.
  */
 @customElement('shadcn-popover')
-export class Popover extends LitElement {
-  /**
-   * Whether the popover is open.
-   * This property is reflected to the attribute.
-   * @prop {boolean} open - Controls the open/closed state of the popover
-   */
-  @property({ type: Boolean, reflect: true })
-  open = false;
+export class Popover extends OverlayRoot {
+  protected readonly openChangeEvent: string = 'popover-open-change';
 
-  private contextProvider: ContextProviderController<PopoverContextValue>;
-  private positioningController: PositioningController;
-  private triggerElement: HTMLElement | null = null;
-  private contentElement: HTMLElement | null = null;
-  private previouslyFocusedElement: HTMLElement | null = null;
+  private readonly provider = new ContextProvider(this, { context: popoverContext, initialValue: this.contextValue() });
 
-  constructor() {
-    super();
-    // Initialize context provider with current open state
-    this.contextProvider = new ContextProviderController(
-      this,
-      popoverContext,
-      {
-        open: this.open,
-        openPopover: () => this.openPopover(),
-        close: () => this.closePopover(),
-        toggle: () => this.togglePopoverOpen(),
-      }
-    );
-    this.positioningController = new PositioningController(this);
-  }
-
-  private openPopover(): void {
-    if (this.open) {
-      return;
-    }
-
-    this.previouslyFocusedElement = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
-    this.open = true;
-  }
-
-  private closePopover(): void {
-    if (!this.open) {
-      return;
-    }
-
-    this.open = false;
-    this.dispatchEvent(
-      new CustomEvent('close', {
-        bubbles: true,
-        composed: true,
-      })
-    );
-
-    const focusTarget = this.triggerElement ?? this.previouslyFocusedElement;
-    requestAnimationFrame(() => {
-      focusTarget?.focus();
-      this.previouslyFocusedElement = null;
-    });
-  }
-
-  private togglePopoverOpen(): void {
-    if (this.open) {
-      this.closePopover();
-    } else {
-      this.openPopover();
-    }
-  }
-
-  /**
-   * Gets references to the slotted trigger and content elements.
-   */
-  private getSlottedElements(): void {
-    const slot = this.shadowRoot?.querySelector('slot');
-    if (!slot) {
-      return;
-    }
-
-    const assignedElements = slot.assignedElements({ flatten: true });
-    
-    // Find shadcn-popover-trigger and shadcn-popover-content elements
-    this.triggerElement = assignedElements.find(
-      (el) => el.tagName?.toLowerCase() === 'shadcn-popover-trigger'
-    ) as HTMLElement | null;
-
-    this.contentElement = assignedElements.find(
-      (el) => el.tagName?.toLowerCase() === 'shadcn-popover-content'
-    ) as HTMLElement | null;
-  }
-
-  /**
-   * Sets up positioning when the popover opens.
-   */
-  private setupPositioning(): void {
-    if (!this.triggerElement || !this.contentElement) {
-      return;
-    }
-
-    this.positioningController.setElements(this.triggerElement, this.contentElement);
-    this.positioningController.start();
-  }
-
-  private updateTriggerAttributes(): void {
-    if (!this.triggerElement) {
-      return;
-    }
-
-    this.triggerElement.setAttribute('data-state', this.open ? 'open' : 'closed');
-    this.triggerElement.setAttribute('aria-haspopup', 'dialog');
-    this.triggerElement.setAttribute('aria-expanded', String(this.open));
-
-    const assignedControl = this.triggerElement.querySelector<HTMLElement>(
-      'button, [role="button"], a, input, select, textarea, [tabindex]'
-    );
-    assignedControl?.setAttribute('aria-expanded', String(this.open));
-    assignedControl?.setAttribute('aria-haspopup', 'dialog');
-  }
-
-  private handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.key === 'Escape' && this.open) {
-      event.preventDefault();
-      this.closePopover();
-    }
-  };
-
-  willUpdate(): void {
-    this.dataset.state = this.open ? 'open' : 'closed';
-  }
-
-  firstUpdated(): void {
-    // Get references to slotted elements after first render
-    this.getSlottedElements();
-    // Ensure context is synced with property value after initial render
-    // This handles cases where the component is created with the open attribute
-    // Safe to do in firstUpdated() as it's called after the first render completes
-    this.contextProvider.setValue({
+  private contextValue(): PopoverContextValue {
+    return {
       open: this.open,
-      openPopover: () => this.openPopover(),
-      close: () => this.closePopover(),
-      toggle: () => this.togglePopoverOpen(),
-    });
-    this.updateTriggerAttributes();
+      openPopover: () => void this.requestOpenChange(true, 'trigger-press'),
+      close: () => void this.requestOpenChange(false, 'close-press'),
+      toggle: () => void this.requestOpenChange(!this.open, 'trigger-press'),
+      root: this,
+    };
   }
 
-  /**
-   * Updates the context value when the open property changes.
-   * Also handles positioning when the popover opens.
-   */
-  updated(changedProperties: Map<PropertyKey, unknown>): void {
-    super.updated(changedProperties);
-    
-    if (changedProperties.has('open')) {
-      // Update context value when open property changes
-      this.contextProvider.setValue({
-        open: this.open,
-        openPopover: () => this.openPopover(),
-        close: () => this.closePopover(),
-        toggle: () => this.togglePopoverOpen(),
-      });
-      this.updateTriggerAttributes();
-
-      // Setup or cleanup positioning based on open state
-      if (this.open) {
-        document.addEventListener('keydown', this.handleKeyDown);
-        // Refresh element references in case they changed
-        this.getSlottedElements();
-        this.updateTriggerAttributes();
-        // Use requestAnimationFrame to ensure the DOM is fully updated
-        requestAnimationFrame(() => {
-          if (this.isConnected) {
-            this.setupPositioning();
-          }
-        });
-      } else {
-        document.removeEventListener('keydown', this.handleKeyDown);
-        this.positioningController.stop();
-      }
-    }
+  protected override openChangedByUser(open: boolean): void {
+    if (!open) this.dispatchEvent(new CustomEvent('close'));
   }
 
-  /**
-   * Cleanup: Stop positioning when component is disconnected.
-   */
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    document.removeEventListener('keydown', this.handleKeyDown);
-    this.positioningController.stop();
+  protected override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    // A new value each time, so the parts render again.
+    this.provider.setValue(this.contextValue());
   }
 
-  render() {
+  override render() {
     return html`<slot></slot>`;
   }
 }
 
-
 /**
- * The popover content component that conditionally renders its slotted content
- * based on the popover's open state. It also handles closing when clicking outside.
+ * Opens and closes its popover. Wrap your own control, such as a
+ * `shadcn-button`, or put text in it and it becomes the button itself.
  *
- * @example
- * ```html
- * <shadcn-popover-content>
- *   <p>This content only appears when the popover is open.</p>
- * </shadcn-popover-content>
- * ```
- */
-@customElement('shadcn-popover-content')
-export class PopoverContent extends LitElement {
-  static styles = [
-    tokensMotion, css`
-    :host { display: block; transform-origin: top; animation: shadcn-zoom-in var(--transition-fast); }
-    @media (prefers-reduced-motion: reduce) { :host { animation: none; } }
-  `];
-
-  private contextConsumer: ContextConsumerController<PopoverContextValue>;
-  private stateSync: StateSyncController<PopoverContextValue>;
-  private clickOutsideHandler: ((event: MouseEvent) => void) | null = null;
-  private triggerElement: HTMLElement | null = null;
-
-  constructor() {
-    super();
-    this.contextConsumer = new ContextConsumerController(this, popoverContext);
-    // StateSyncController is used for side effects (updates data-state attribute)
-    this.stateSync = new StateSyncController(this, () => this.contextConsumer.value);
-    void this.stateSync; // Mark as intentionally used for side effects
-  }
-
-  /**
-   * Finds the trigger element by looking for shadcn-popover-trigger in the parent's children.
-   */
-  private findTriggerElement(): HTMLElement | null {
-    const parent = this.parentElement;
-    if (!parent) {
-      return null;
-    }
-
-    // Look for shadcn-popover-trigger in the parent's children
-    const trigger = Array.from(parent.children).find(
-      (el) => el.tagName?.toLowerCase() === 'shadcn-popover-trigger'
-    ) as HTMLElement | null;
-
-    return trigger;
-  }
-
-  /**
-   * Handles clicks outside the popover content to close it.
-   */
-  private handleClickOutside = (event: MouseEvent): void => {
-    const contextValue = this.contextConsumer.value;
-    if (!contextValue || !contextValue.open) {
-      return;
-    }
-
-    // Check if the click target is outside the popover content
-    const path = event.composedPath();
-    const isClickInsideContent = path.includes(this);
-    const isClickInsideTrigger = this.triggerElement && path.includes(this.triggerElement);
-
-    // Close if click is outside both content and trigger
-    if (!isClickInsideContent && !isClickInsideTrigger) {
-      contextValue.close();
-    }
-  };
-
-  /**
-   * Sets up or removes the click outside listener based on open state.
-   */
-  private setupClickOutsideListener(isOpen: boolean): void {
-    if (isOpen) {
-      if (this.clickOutsideHandler) {
-        return;
-      }
-      // Add event listener when popover opens
-      // Use mousedown instead of click to catch the event earlier
-      this.clickOutsideHandler = this.handleClickOutside;
-      document.addEventListener('mousedown', this.clickOutsideHandler);
-    } else {
-      // Remove event listener when popover closes
-      if (this.clickOutsideHandler) {
-        document.removeEventListener('mousedown', this.clickOutsideHandler);
-        this.clickOutsideHandler = null;
-      }
-    }
-  }
-
-  firstUpdated(): void {
-    // Find the trigger element
-    this.triggerElement = this.findTriggerElement();
-  }
-
-  updated(): void {
-    const contextValue = this.contextConsumer.value;
-    
-    if (!contextValue) {
-      return;
-    }
-
-    // Setup or cleanup click outside listener
-    this.setupClickOutsideListener(contextValue.open);
-  }
-
-  /**
-   * Cleanup: Remove event listener when component is disconnected.
-   */
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    if (this.clickOutsideHandler) {
-      document.removeEventListener('mousedown', this.clickOutsideHandler);
-      this.clickOutsideHandler = null;
-    }
-  }
-
-  render() {
-    const contextValue = this.contextConsumer.value;
-    
-    // If context is not available, render nothing
-    if (!contextValue) {
-      return nothing;
-    }
-    
-    // Only render if popover is explicitly open (strict check for true)
-    if (contextValue.open !== true) {
-      return nothing;
-    }
-
-    return html`
-      <div role="region">
-        <slot></slot>
-      </div>
-    `;
-  }
-}
-
-
-
-/**
- * The popover trigger component that toggles the popover when clicked.
- * Wraps its slotted content and adds click handling to toggle the popover.
+ * @element shadcn-popover-trigger
  *
- * @example
- * ```html
- * <shadcn-popover-trigger>
- *   <button>Open Popover</button>
- * </shadcn-popover-trigger>
- * ```
+ * @slot - The control, or its label.
  */
 @customElement('shadcn-popover-trigger')
-export class PopoverTrigger extends LitElement {
-  private contextConsumer: ContextConsumerController<PopoverContextValue>;
+export class PopoverTrigger extends OverlayTrigger {
+  private readonly context = new ContextConsumer(this, { context: popoverContext, subscribe: true });
+
+  protected get root(): OverlayRoot | undefined {
+    return this.context.value?.root;
+  }
+}
+
+/**
+ * The floating panel, anchored to the trigger. It is in the browser's top layer,
+ * so no ancestor clips it. It has `role="dialog"`, is named by
+ * `shadcn-popover-title` (without one, by the trigger) and described by
+ * `shadcn-popover-description`; an `aria-label` on this element wins.
+ *
+ * Focus moves in when it opens. It is not modal: Tab can leave it, and leaving
+ * closes it.
+ *
+ * @element shadcn-popover-content
+ *
+ * @slot - Popover content.
+ *
+ * @csspart content - The panel. Style this, not the element.
+ *
+ * @cssprop --available-width - Set on the panel: room to the viewport's edge.
+ * @cssprop --available-height - Set on the panel: room to the viewport's edge.
+ * @cssprop --anchor-width - Set on the panel: width of the trigger.
+ * @cssprop --anchor-height - Set on the panel: height of the trigger.
+ * @cssprop --transform-origin - Set on the panel: the point nearest the trigger.
+ */
+@customElement('shadcn-popover-content')
+export class PopoverContent extends FloatingContent {
+  static override styles = [
+    floatingStyles,
+    css`
+      :host {
+        display: contents;
+      }
+
+      :host([hidden]) {
+        display: none;
+      }
+
+      .surface {
+        width: 18rem;
+        max-width: var(--available-width);
+        max-height: var(--available-height);
+        overflow: auto;
+        padding: var(--spacing-2-5);
+        border-radius: var(--radius-lg);
+        background: var(--popover);
+        color: var(--popover-foreground);
+        font-size: var(--font-size-sm);
+        line-height: 1.25rem;
+        box-shadow:
+          0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent),
+          var(--shadow-md);
+      }
+
+      /* Content taller than the room scrolls instead of being squashed. */
+      ::slotted(*) {
+        flex-shrink: 0;
+      }
+
+      /* A \`display\` without this would show it while closed. */
+      .surface:popover-open {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-2-5);
+      }
+    `,
+  ];
+
+  protected override readonly surfaceRole = 'dialog';
+
+  private readonly context = new ContextConsumer(this, { context: popoverContext, subscribe: true });
 
   constructor() {
     super();
-    this.contextConsumer = new ContextConsumerController(this, popoverContext);
+    new NamingController(this, {
+      target: () => this.surface,
+      labelledBy: () => [ownPart(this, 'shadcn-popover-title') ?? this.root?.triggers[0]?.control],
+      describedBy: () => [ownPart(this, 'shadcn-popover-description')],
+    });
   }
 
-  connectedCallback(): void {
-    super.connectedCallback();
-    // Attach click handler to the host element
-    // Clicks on slotted content will bubble up to the host
-    this.addEventListener('click', this.handleClick);
+  protected get root(): OverlayRoot | undefined {
+    return this.context.value?.root;
   }
 
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.removeEventListener('click', this.handleClick);
+  protected override get takesFocus(): boolean {
+    return true;
   }
 
-  private handleClick = (): void => {
-    const contextValue = this.contextConsumer.value;
-    if (contextValue) {
-      contextValue.toggle();
+  protected override get dismissOnFocusOut(): boolean {
+    return true;
+  }
+}
+
+/**
+ * Groups the title and the description.
+ *
+ * @element shadcn-popover-header
+ *
+ * @slot - Title and description.
+ */
+@customElement('shadcn-popover-header')
+export class PopoverHeader extends LitElement {
+  static override styles = css`
+    :host {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-0-5);
     }
-  };
+  `;
 
-  render() {
+  override render() {
     return html`<slot></slot>`;
+  }
+}
+
+/**
+ * The heading of a popover. It names the popover.
+ *
+ * @element shadcn-popover-title
+ *
+ * @slot - Heading text.
+ */
+@customElement('shadcn-popover-title')
+export class PopoverTitle extends LitElement {
+  static override styles = css`
+    :host {
+      display: block;
+      font-weight: var(--font-medium);
+    }
+
+    h2 {
+      margin: 0;
+      font: inherit;
+    }
+  `;
+
+  override render() {
+    return html`<h2><slot></slot></h2>`;
+  }
+}
+
+/**
+ * Supporting text. It describes the popover.
+ *
+ * @element shadcn-popover-description
+ *
+ * @slot - Description text.
+ */
+@customElement('shadcn-popover-description')
+export class PopoverDescription extends LitElement {
+  static override styles = css`
+    :host {
+      display: block;
+      color: var(--muted-foreground);
+    }
+  `;
+
+  override render() {
+    return html`<slot></slot>`;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'shadcn-popover': Popover;
+    'shadcn-popover-trigger': PopoverTrigger;
+    'shadcn-popover-content': PopoverContent;
+    'shadcn-popover-header': PopoverHeader;
+    'shadcn-popover-title': PopoverTitle;
+    'shadcn-popover-description': PopoverDescription;
   }
 }

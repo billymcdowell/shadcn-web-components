@@ -12,5 +12,5 @@ export default {
     <shadcn-sheet-footer><shadcn-sheet-close>Done</shadcn-sheet-close></shadcn-sheet-footer>
   </shadcn-sheet-content>
 </shadcn-sheet>`,
-  accessibility: 'Give every sheet a title, and normally a description. Focus is trapped while open and restored on close.',
+  accessibility: 'Give every sheet a title, and normally a description. Focus moves in on open, the page behind is inert, and focus returns to the trigger on close. Escape and a press outside close it.',
 };

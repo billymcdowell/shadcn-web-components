@@ -12,5 +12,5 @@ export default {
     <shadcn-drawer-footer><shadcn-drawer-close>Apply</shadcn-drawer-close></shadcn-drawer-footer>
   </shadcn-drawer-content>
 </shadcn-drawer>`,
-  accessibility: 'Give every drawer a title, and normally a description. Focus is trapped while open and restored on close.',
+  accessibility: 'Give every drawer a title, and normally a description. Focus moves in on open, the page behind is inert, and focus returns to the trigger on close. Escape and a press outside close it. Turn both off with `dismissible="false"`.',
 };

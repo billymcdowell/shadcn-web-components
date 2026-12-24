@@ -2,6 +2,8 @@ export {
     Dialog,
     dialogContext,
     type DialogContextValue,
+    type OpenChangeDetail,
+    type OpenChangeReason,
     DialogContent,
     DialogTrigger,
     DialogClose,

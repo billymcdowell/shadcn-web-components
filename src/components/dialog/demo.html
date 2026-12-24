@@ -1,8 +1,8 @@
 <section class="demo">
   <h3>Dialog</h3>
-  <shadcn-dialog><shadcn-dialog-trigger><shadcn-button variant="outline">Edit profile</shadcn-button></shadcn-dialog-trigger><shadcn-dialog-portal><shadcn-dialog-overlay></shadcn-dialog-overlay><shadcn-dialog-content><shadcn-dialog-header><shadcn-dialog-title>Edit profile</shadcn-dialog-title><shadcn-dialog-description>Make changes to your public details.</shadcn-dialog-description></shadcn-dialog-header><shadcn-field><shadcn-label>Name</shadcn-label><shadcn-input value="Ada Lovelace"></shadcn-input></shadcn-field><shadcn-dialog-footer><shadcn-dialog-close><shadcn-button variant="outline">Cancel</shadcn-button></shadcn-dialog-close><shadcn-button>Save</shadcn-button></shadcn-dialog-footer></shadcn-dialog-content></shadcn-dialog-portal></shadcn-dialog>
+  <shadcn-dialog><shadcn-dialog-trigger><shadcn-button variant="outline">Edit profile</shadcn-button></shadcn-dialog-trigger><shadcn-dialog-content><shadcn-dialog-header><shadcn-dialog-title>Edit profile</shadcn-dialog-title><shadcn-dialog-description>Make changes to your profile here. Click save when you are done.</shadcn-dialog-description></shadcn-dialog-header><shadcn-input aria-label="Name" value="Ada Lovelace"></shadcn-input><shadcn-input aria-label="Username" value="@ada"></shadcn-input><shadcn-dialog-footer><shadcn-dialog-close><shadcn-button variant="outline">Cancel</shadcn-button></shadcn-dialog-close><shadcn-button>Save changes</shadcn-button></shadcn-dialog-footer></shadcn-dialog-content></shadcn-dialog>
+  <shadcn-dialog><shadcn-dialog-trigger><shadcn-button variant="outline">Share link</shadcn-button></shadcn-dialog-trigger><shadcn-dialog-content show-close-button="false"><shadcn-dialog-header><shadcn-dialog-title>Share link</shadcn-dialog-title><shadcn-dialog-description>Anyone with the link can view this page.</shadcn-dialog-description></shadcn-dialog-header><shadcn-input aria-label="Link" value="https://example.com/share" readonly></shadcn-input><shadcn-dialog-footer show-close-button></shadcn-dialog-footer></shadcn-dialog-content></shadcn-dialog>
 </section>
 <style>
-  shadcn-dialog-content:not(:defined),
-  shadcn-dialog-portal:not(:defined) { display: none; }
+  shadcn-dialog-content:not(:defined) { display: none; }
 </style>

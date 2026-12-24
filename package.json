@@ -91,7 +91,6 @@
   "dependencies": {
     "@floating-ui/dom": "^1.8.1",
     "@lit/context": "^1.1.6",
-    "focus-trap": "^8.2.6",
     "lit": "^3.3.3"
   },
   "peerDependencies": {
@@ -143,12 +142,12 @@
     {
       "name": "dialog",
       "path": "scripts/size-limit/dialog.mjs",
-      "limit": "18 KB"
+      "limit": "17 KB"
     },
     {
       "name": "popover",
       "path": "scripts/size-limit/popover.mjs",
-      "limit": "16.6 KB"
+      "limit": "20.5 KB"
     },
     {
       "name": "chart",
@@ -158,7 +157,7 @@
     {
       "name": "root",
       "path": "scripts/size-limit/root.mjs",
-      "limit": "62.5 KB"
+      "limit": "60 KB"
     }
   ],
   "publishConfig": {

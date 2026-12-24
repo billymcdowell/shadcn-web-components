@@ -10,7 +10,6 @@ export default defineConfig(async () => ({
       'axe-core',
       'chart.js',
       'chart.js/auto',
-      'focus-trap',
       'lit',
       'lit/decorators.js',
       '@floating-ui/dom',

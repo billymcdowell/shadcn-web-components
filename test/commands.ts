@@ -34,16 +34,21 @@ interface DomNode {
   contentDocument?: DomNode;
 }
 
-function findMarked(node: DomNode, marker: string): DomNode | undefined {
+/** The marked node, and the document (the test's iframe's) that it is in. */
+function findMarked(node: DomNode, marker: string, document = node): { target: DomNode; document: DomNode } | undefined {
   const index = node.attributes?.indexOf('data-a11y-root') ?? -1;
-  if (index >= 0 && node.attributes?.[index + 1] === marker) return node;
-  const next = [...(node.children ?? []), ...(node.shadowRoots ?? [])];
-  if (node.contentDocument) next.push(node.contentDocument);
-  for (const child of next) {
-    const found = findMarked(child, marker);
+  if (index >= 0 && node.attributes?.[index + 1] === marker) return { target: node, document };
+  for (const child of [...(node.children ?? []), ...(node.shadowRoots ?? [])]) {
+    const found = findMarked(child, marker, document);
     if (found) return found;
   }
-  return undefined;
+  return node.contentDocument ? findMarked(node.contentDocument, marker) : undefined;
+}
+
+function backendIds(node: DomNode, ids = new Set<number>()): Set<number> {
+  ids.add(node.backendNodeId);
+  [...(node.children ?? []), ...(node.shadowRoots ?? [])].forEach((child) => backendIds(child, ids));
+  return ids;
 }
 
 /** The accessibility tree Chromium hands to assistive technology. */
@@ -55,9 +60,19 @@ async function chromiumNodes(page: Page, marker: string): Promise<AccessibleNode
   }
   const cdp = await session;
   const { root } = await cdp.send('DOM.getDocument', { depth: -1, pierce: true });
-  const target = findMarked(root, marker);
-  if (!target) throw new Error('The element is not in the document.');
-  const { nodes } = await cdp.send('Accessibility.queryAXTree', { backendNodeId: target.backendNodeId });
+  const marked = findMarked(root, marker);
+  if (!marked) throw new Error('The element is not in the document.');
+  const query = async (node: DomNode) =>
+    (await cdp.send('Accessibility.queryAXTree', { backendNodeId: node.backendNodeId })).nodes;
+  let nodes = await query(marked.target);
+  // An open modal dialog makes its own ancestors inert, and Chromium answers
+  // nothing for an inert node: ask the document and keep what is under `target`.
+  if (!nodes.length) {
+    const under = backendIds(marked.target);
+    nodes = (await query(marked.document)).filter(
+      (node) => node.backendDOMNodeId !== undefined && under.has(node.backendDOMNodeId),
+    );
+  }
 
   return nodes
     .filter((node) => !node.ignored && !silentRoles.has(String(node.role?.value)))
@@ -105,7 +120,7 @@ async function ariaNodes(frame: Frame, selector: string): Promise<AccessibleNode
     const result: AccessibleNode = {
       role: node.role,
       name: node.name ?? '',
-      description: (await matches.count()) > index ? await describe(matches.nth(index)) : '',
+      description: await describe(matches, index),
     };
     for (const state of stateNames) {
       if (node[state] !== undefined) Object.assign(result, { [state]: node[state] });
@@ -115,9 +130,15 @@ async function ariaNodes(frame: Frame, selector: string): Promise<AccessibleNode
   return results;
 }
 
-/** aria-describedby, then aria-description, as the accessible description rules order them. */
-function describe(locator: Locator): Promise<string> {
-  return locator.evaluate((element) => {
+/**
+ * The description of one of `matches`: aria-describedby, then aria-description,
+ * as the accessible description rules order them. Uses `evaluateAll` because
+ * `evaluate` waits for ever for an element that has just closed.
+ */
+function describe(matches: Locator, index: number): Promise<string> {
+  return matches.evaluateAll((elements, at) => {
+    const element = elements[at];
+    if (!element) return '';
     const textOf = (node: Node): string => {
       if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
       let children: Node[] = [...((node as Element).shadowRoot ?? node).childNodes];
@@ -134,5 +155,5 @@ function describe(locator: Locator): Promise<string> {
       ? referenced.map(textOf).join(' ')
       : (element.getAttribute('aria-description') ?? '');
     return text.replace(/\s+/g, ' ').trim();
-  });
+  }, index);
 }

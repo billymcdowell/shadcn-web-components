@@ -2,7 +2,14 @@ import { css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { Dialog } from '../dialog/dialog-core.js';
 import { DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../dialog/dialog-parts.js';
-import { ModalSurface } from '../_internal/modal-surface.js';
+import { onByDefault } from '../_internal/boolean-converter.js';
+import {
+  legacyDescriptionStyles,
+  legacyFooterStyles,
+  legacyHeaderStyles,
+  LegacyModalContent,
+  legacyTitleStyles,
+} from '../_internal/legacy-modal.js';
 import { tokensMotion } from '../../styles/index.js';
 
 export type DrawerDirection = 'top' | 'right' | 'bottom' | 'left';
@@ -11,35 +18,17 @@ export type DrawerDirection = 'top' | 'right' | 'bottom' | 'left';
  * Modal drawer rooted at a viewport edge.
  * @element shadcn-drawer
  * @slot - Drawer trigger and content.
- * @fires drawer-open-change - Fired when the open state changes.
+ * @fires drawer-open-change - Before a user action opens or closes it.
+ * Cancelable. Detail `{ open, reason }`.
+ * @fires open - Deprecated: use `drawer-open-change`. Does not bubble.
+ * @fires close - Deprecated: use `drawer-open-change`. Does not bubble.
  */
 @customElement('shadcn-drawer')
 export class Drawer extends Dialog {
-  /** Whether Escape and backdrop interaction may dismiss the drawer. */
-  @property({ type: Boolean, reflect: true }) dismissible = true;
+  protected override readonly openChangeEvent = 'drawer-open-change';
 
-  connectedCallback() {
-    super.connectedCallback();
-    window.addEventListener('keydown', this.guardEscape, true);
-  }
-
-  disconnectedCallback() {
-    window.removeEventListener('keydown', this.guardEscape, true);
-    super.disconnectedCallback();
-  }
-
-  updated(changed: Map<PropertyKey, unknown>) {
-    super.updated(changed);
-    this.querySelectorAll<DrawerContent>('shadcn-drawer-content').forEach((content) => { content.dismissible = this.dismissible; });
-    if (changed.has('open') && changed.get('open') !== undefined) this.dispatchEvent(new CustomEvent('drawer-open-change', { bubbles: true, composed: true, detail: { open: this.open } }));
-  }
-
-  private guardEscape = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && this.open && !this.dismissible) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-  };
+  /** Whether Escape and a press outside may close the drawer. Turn it off with `dismissible="false"`. */
+  @property({ reflect: true, converter: onByDefault }) dismissible = true;
 }
 
 /** @element shadcn-drawer-trigger @slot - Trigger control. */
@@ -56,35 +45,81 @@ export class Drawer extends Dialog {
  * @cssprop --drawer-size - Drawer width or maximum height.
  */
 @customElement('shadcn-drawer-content')
-export class DrawerContent extends ModalSurface {
-  static styles = [...ModalSurface.styles, tokensMotion, css`
-    .surface { position: absolute; gap: var(--spacing-4); padding: var(--spacing-4); transition: transform var(--transition-base); }
-    :host([direction='bottom']) .surface { inset: auto 0 0; max-height: var(--drawer-size, 85vh); border-radius: var(--radius-xl) var(--radius-xl) 0 0; border-width: 1px 0 0; }
-    :host([direction='top']) .surface { inset: 0 0 auto; max-height: var(--drawer-size, 85vh); border-radius: 0 0 var(--radius-xl) var(--radius-xl); border-width: 0 0 1px; }
-    :host([direction='left']) .surface { inset: 0 auto 0 0; width: min(var(--drawer-size, 24rem), 85vw); border-radius: 0 var(--radius-xl) var(--radius-xl) 0; border-width: 0 1px 0 0; }
-    :host([direction='right']) .surface { inset: 0 0 0 auto; width: min(var(--drawer-size, 24rem), 85vw); border-radius: var(--radius-xl) 0 0 var(--radius-xl); border-width: 0 0 0 1px; }
-    :host([direction='bottom']) .surface { animation-name: shadcn-slide-in-from-bottom; }
-    :host([direction='top']) .surface { animation-name: shadcn-slide-in-from-top; }
-    :host([direction='left']) .surface { animation-name: shadcn-slide-in-from-left; }
-    :host([direction='right']) .surface { animation-name: shadcn-slide-in-from-right; }
-    :host([direction='bottom']) .surface::before, :host([direction='top']) .surface::before { content: ''; align-self: center; width: 3rem; height: .25rem; border-radius: var(--radius-full); background: var(--muted); }
-  `];
+export class DrawerContent extends LegacyModalContent {
+  static override styles = [
+    LegacyModalContent.styles,
+    tokensMotion,
+    css`
+      /* Or focusing the panel while it is still off screen would scroll it into place. */
+      dialog,
+      dialog:modal {
+        overflow: clip;
+      }
+
+      .panel {
+        position: absolute;
+        overflow-y: auto;
+        gap: var(--spacing-4);
+        padding: var(--spacing-4);
+      }
+
+      :host([direction='bottom']) .panel { inset: auto 0 0; max-height: var(--drawer-size, 85vh); border-radius: var(--radius-xl) var(--radius-xl) 0 0; border-width: 1px 0 0; }
+      :host([direction='top']) .panel { inset: 0 0 auto; max-height: var(--drawer-size, 85vh); border-radius: 0 0 var(--radius-xl) var(--radius-xl); border-width: 0 0 1px; }
+      :host([direction='left']) .panel { inset: 0 auto 0 0; width: min(var(--drawer-size, 24rem), 85vw); border-radius: 0 var(--radius-xl) var(--radius-xl) 0; border-width: 0 1px 0 0; }
+      :host([direction='right']) .panel { inset: 0 0 0 auto; width: min(var(--drawer-size, 24rem), 85vw); border-radius: var(--radius-xl) 0 0 var(--radius-xl); border-width: 0 0 0 1px; }
+      :host([direction='bottom']) .panel::before, :host([direction='top']) .panel::before { content: ''; align-self: center; width: 3rem; height: .25rem; border-radius: var(--radius-full); background: var(--muted); }
+
+      @keyframes shadcn-drawer-out-right { to { transform: translateX(100%); } }
+      @keyframes shadcn-drawer-out-left { to { transform: translateX(-100%); } }
+      @keyframes shadcn-drawer-out-top { to { transform: translateY(-100%); } }
+      @keyframes shadcn-drawer-out-bottom { to { transform: translateY(100%); } }
+
+      :host([direction='right']) dialog[data-state='open'] .panel { animation: shadcn-slide-in-from-right var(--transition-base); }
+      :host([direction='left']) dialog[data-state='open'] .panel { animation: shadcn-slide-in-from-left var(--transition-base); }
+      :host([direction='top']) dialog[data-state='open'] .panel { animation: shadcn-slide-in-from-top var(--transition-base); }
+      :host([direction='bottom']) dialog[data-state='open'] .panel { animation: shadcn-slide-in-from-bottom var(--transition-base); }
+      :host([direction='right']) dialog[data-state='closed'] .panel { animation: shadcn-drawer-out-right var(--transition-base) forwards; }
+      :host([direction='left']) dialog[data-state='closed'] .panel { animation: shadcn-drawer-out-left var(--transition-base) forwards; }
+      :host([direction='top']) dialog[data-state='closed'] .panel { animation: shadcn-drawer-out-top var(--transition-base) forwards; }
+      :host([direction='bottom']) dialog[data-state='closed'] .panel { animation: shadcn-drawer-out-bottom var(--transition-base) forwards; }
+    `,
+  ];
   /** Viewport edge from which the drawer appears. */
   @property({ type: String, reflect: true }) direction: DrawerDirection = 'bottom';
-  /** Whether backdrop interaction may dismiss the drawer. */
-  @property({ type: Boolean }) dismissible = true;
-  protected readonly titleSelector = 'shadcn-drawer-title';
-  protected get dismissOnBackdrop() { return this.dismissible; }
+  /** Whether Escape and a press outside may close the drawer. Turn it off with `dismissible="false"`. */
+  @property({ converter: onByDefault }) dismissible = true;
+  protected readonly titleElement = 'shadcn-drawer-title';
+  protected readonly descriptionElement = 'shadcn-drawer-description';
+
+  private get canDismiss() {
+    return this.dismissible && (this.root as Drawer | undefined)?.dismissible !== false;
+  }
+
+  protected override get dismissOnOutsidePress() {
+    return this.canDismiss && super.dismissOnOutsidePress;
+  }
+
+  protected override get dismissOnEscape() {
+    return this.canDismiss;
+  }
 }
 
 /** @element shadcn-drawer-title @slot - Drawer heading. */
-@customElement('shadcn-drawer-title') export class DrawerTitle extends DialogTitle {}
+@customElement('shadcn-drawer-title') export class DrawerTitle extends DialogTitle {
+  static override styles = legacyTitleStyles;
+}
 /** @element shadcn-drawer-description @slot - Drawer description. */
-@customElement('shadcn-drawer-description') export class DrawerDescription extends DialogDescription {}
+@customElement('shadcn-drawer-description') export class DrawerDescription extends DialogDescription {
+  static override styles = legacyDescriptionStyles;
+}
 /** @element shadcn-drawer-header @slot - Drawer title and description. */
-@customElement('shadcn-drawer-header') export class DrawerHeader extends DialogHeader {}
+@customElement('shadcn-drawer-header') export class DrawerHeader extends DialogHeader {
+  static override styles = legacyHeaderStyles;
+}
 /** @element shadcn-drawer-footer @slot - Drawer actions. */
-@customElement('shadcn-drawer-footer') export class DrawerFooter extends DialogFooter {}
+@customElement('shadcn-drawer-footer') export class DrawerFooter extends DialogFooter {
+  static override styles = legacyFooterStyles;
+}
 
 declare global { interface HTMLElementTagNameMap {
   'shadcn-drawer': Drawer; 'shadcn-drawer-trigger': DrawerTrigger; 'shadcn-drawer-close': DrawerClose; 'shadcn-drawer-content': DrawerContent; 'shadcn-drawer-title': DrawerTitle; 'shadcn-drawer-description': DrawerDescription; 'shadcn-drawer-header': DrawerHeader; 'shadcn-drawer-footer': DrawerFooter;

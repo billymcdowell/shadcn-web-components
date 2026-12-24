@@ -273,3 +273,8 @@ export class NamingController implements ReactiveController {
     mirrorAttribute(target, attribute, (elements.length ? copied : text).replace(/\s+/g, ' ').trim() || null);
   }
 }
+
+/** The first `tag` that belongs to `host`, and not to another element like it nested inside. */
+export function ownPart(host: Element, tag: string): Element | undefined {
+  return [...host.querySelectorAll(tag)].find((element) => element.parentElement?.closest(host.localName) === host);
+}

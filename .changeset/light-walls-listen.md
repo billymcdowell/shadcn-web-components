@@ -52,7 +52,7 @@ Group, Input OTP, Menubar, Native Select, Pagination, Progress, Select, Sidebar,
 Switch, Table, Toggle Group and Typography. Positioned menus and overlays and
 the Slider are not mirrored yet.
 
-The library needs Chrome or Edge 123, Firefox 121 or Safari 17.5, or newer. The
+The library needs Chrome or Edge 123, Firefox 125 or Safari 17.5, or newer. The
 README listed older versions, which the components did not work fully in.
 
 Also fixed: Combobox text has its padding, and the coloured Sonner toasts are

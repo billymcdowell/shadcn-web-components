@@ -18,5 +18,5 @@ export default {
     </shadcn-alert-dialog-footer>
   </shadcn-alert-dialog-content>
 </shadcn-alert-dialog>`,
-  accessibility: 'Always include a title and description. Initial focus is trapped in the modal; Escape is intentionally not the primary dismissal path for consequential decisions.',
+  accessibility: 'Always include a title and description. Focus moves in on open, to the first control, and the page behind is inert. Escape closes it; a press outside does not.',
 };
