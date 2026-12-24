@@ -26,6 +26,9 @@ describe('every element', () => {
       const constructor = customElements.get(tag);
       expect(constructor).toBeDefined();
 
+      // A constructor that sets an attribute works in markup and fails here.
+      expect(document.createElement(tag)).toBeInstanceOf(constructor);
+
       const element = (await mount(`<${tag}></${tag}>`)).firstElementChild;
       expect(element).toBeInstanceOf(constructor);
       expect(element?.shadowRoot).not.toBeNull();

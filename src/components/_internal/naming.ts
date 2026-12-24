@@ -27,6 +27,8 @@ export interface NamingOptions {
   labelledBy?: Elements;
   /** Elements of the component that describe the target when the page does not. */
   describedBy?: Elements;
+  /** Elements that name the target when nothing else does, not even a label. */
+  fallbackLabelledBy?: Elements;
 }
 
 type ReferenceProperty = 'ariaLabelledByElements' | 'ariaDescribedByElements' | 'ariaControlsElements';
@@ -168,7 +170,7 @@ function mirrorReference(host: Element, target: Element, attribute: string, prop
 }
 
 /** The text of an element as a name would read it, leaving out `skip` and what is in it. */
-function textOf(node: Node, skip: Node, nested = false): string {
+export function textOf(node: Node, skip: Node, nested = false): string {
   if (node === skip) return '';
   if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
   if (!(node instanceof Element) || node.matches('style, script, template')) return '';
@@ -240,6 +242,7 @@ export class NamingController implements ReactiveController {
     let names = labelledBy;
     if (!names.length && !label) names = present(this.options.labelledBy);
     if (!names.length && !label) names = labelsOf(host);
+    if (!names.length && !label) names = present(this.options.fallbackLabelledBy);
 
     const describedBy = referenced(host, 'aria-describedby', 'ariaDescribedByElements');
     const description = describedBy.length ? '' : (host.getAttribute('aria-description')?.trim() ?? '');

@@ -46,14 +46,19 @@ function submitButtons(form: HTMLFormElement): HTMLElement[] {
 const isBlockingNative = (element: Element): boolean =>
   element instanceof HTMLInputElement && blockingTypes.has(element.type);
 
-/** Submits `form` for Enter in a field the browser does not see. */
-export function submitImplicitly(form: HTMLFormElement): void {
+/**
+ * Submits `form` for Enter in a field the browser does not see. With
+ * `buttonOnly`, only through a submit button: what browsers do for Enter on a
+ * checkbox or radio.
+ */
+export function submitImplicitly(form: HTMLFormElement, { buttonOnly = false } = {}): void {
   const [button] = submitButtons(form);
   if (button) {
     // A disabled button ignores this, which is what the standard asks for.
     button.click();
     return;
   }
+  if (buttonOnly) return;
   const blocking = ([...form.elements] as FormMember[]).filter(
     (element) => isBlockingNative(element) || element.blocksImplicitSubmission === true,
   );

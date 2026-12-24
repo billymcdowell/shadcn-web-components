@@ -48,7 +48,8 @@ export abstract class FormControl extends FormElement {
   /** Whether the form needs a value. */
   @property({ type: Boolean, reflect: true }) required = false;
 
-  abstract value: string;
+  /** A string, as on a native control, unless there can be several, as on a slider. */
+  abstract value: unknown;
 
   protected abstract formValue(): FormValue;
   protected abstract writeControl(): void;
@@ -59,6 +60,14 @@ export abstract class FormControl extends FormElement {
   /** What the browser keeps to restore the field. `null` keeps nothing. */
   protected formState(): FormValue {
     return this.formValue();
+  }
+
+  /**
+   * Where the browser points its message, and what it focuses for it. A group
+   * whose control takes no focus returns the element that does.
+   */
+  protected get validityAnchor(): HTMLElement | null {
+    return this.control;
   }
 
   /** Invalid because the page says so, whatever the value is. */
@@ -140,7 +149,7 @@ export abstract class FormControl extends FormElement {
       flags = { ...flags, customError: true };
       message = this._customMessage;
     }
-    this.internals.setValidity(flags, message, control);
+    this.internals.setValidity(flags, message, this.validityAnchor ?? control);
     this._showInvalid();
   }
 
@@ -149,11 +158,22 @@ export abstract class FormControl extends FormElement {
    * the properties. It fires `input` and `change`.
    */
   protected commitUserChange(): void {
+    this.commitUserInput();
+    this.commitUserCommit();
+  }
+
+  /** The first half of `commitUserChange()`, for a change still under way, such as a drag. Fires `input`. */
+  protected commitUserInput(): void {
     this._dirty = true;
-    this._touched = true;
     this.syncForm();
     this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     this.userInput();
+  }
+
+  /** The second half, when the user settles on the value. Fires `change`. */
+  protected commitUserCommit(): void {
+    this._touched = true;
+    this.syncForm();
     this.dispatchEvent(new Event('change', { bubbles: true }));
     this.userChange();
   }
