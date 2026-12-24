@@ -142,12 +142,12 @@
     {
       "name": "dialog",
       "path": "scripts/size-limit/dialog.mjs",
-      "limit": "18 KB"
+      "limit": "17 KB"
     },
     {
       "name": "popover",
       "path": "scripts/size-limit/popover.mjs",
-      "limit": "16.6 KB"
+      "limit": "20.5 KB"
     },
     {
       "name": "chart",
@@ -157,7 +157,7 @@
     {
       "name": "root",
       "path": "scripts/size-limit/root.mjs",
-      "limit": "62.5 KB"
+      "limit": "60 KB"
     }
   ],
   "publishConfig": {

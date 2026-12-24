@@ -75,6 +75,41 @@ new NamingController(this, {
 
 Put the role and the name on that real element, not on `ElementInternals`: the test helper cannot read internals in Firefox and WebKit. Call the controller's `update()` when the elements it returns change without the DOM changing.
 
+## Overlays
+
+Anything that opens uses the bases in `src/components/_internal/`, so Escape, outside presses and focus behave the same everywhere:
+
+| Base | For | Copy from |
+| --- | --- | --- |
+| `OverlayRoot` | The element that holds `open` | `popover/popover.ts` |
+| `TriggerController` | The element that wraps the user's control | `popover/popover.ts` |
+| `ModalContent` | Content that makes the page inert: dialogs, sheets, drawers | `dialog/dialog-content.ts` |
+| `FloatingContent` | Content beside its trigger: popovers, menus, tooltips, pickers | `popover/popover.ts` |
+
+**Root.** Extend `OverlayRoot`, set `openChangeEvent = '<name>-open-change'` and pass the element down with a context. Call `requestOpenChange(open, reason)` for everything a user does. It fires the cancelable event and returns `false` if refused. Set `open` only for a script's change, which fires nothing. The reasons are `trigger-press`, `close-press`, `escape-key`, `outside-press` and `focus-out`; add no others without need.
+
+**Trigger.** Use `triggerStyles` and `new TriggerController(this, { press, aria })`. `aria` returns attributes such as `aria-haspopup`; they go on the user's control, or on the wrapper when it holds only text. Register with `root.addTrigger(this)`, call `root.pressTrigger(this, open)` from `press`, and expose `get control()`, which focus returns to.
+
+**Modal.** Extend `ModalContent`. Set `titleElement` and `descriptionElement` to tag names, and for an alert set `dialogRole = 'alertdialog'`. Override `dismissOnOutsidePress` or `dismissOnEscape` to refuse, `renderPanel()` to add to the panel, and style `.overlay` and `.panel`. Provide `dialogContext`, or extend `Dialog` as `sheet/sheet.ts` does. A panel that slides in from an edge sets `overflow: clip` on `dialog, dialog:modal` and scrolls inside itself, or taking focus scrolls it into view mid-animation. Do not give an open dialog's overlay or panel an animation that holds its end state: a drag has to be able to move them.
+
+**Floating.** Extend `FloatingContent`, list `floatingStyles` first in `styles`, style `.surface`, and return the root from `get root()`. It has `side`, `align`, `sideOffset`, `alignOffset` and `collisionPadding`; set other defaults in the class. Override what differs:
+
+- `surfaceRole`: the surface's ARIA role.
+- `takesFocus`: a popover or menu `true`, a tooltip `false` (the default).
+- `dismissOnFocusOut`: `true` if focus leaving closes it.
+- `anchor`: an element, or a point `{ x, y }` for a context menu.
+- `renderSurface()`: add an element with class `arrow` for an arrow.
+
+The surface has `data-side`, `data-align` and `--available-height`, `--available-width`, `--anchor-width`, `--anchor-height` and `--transform-origin`. The host mirrors `data-state`, `data-side` and `data-align`. A closed `popover` element is hidden by the browser; set `display` only under `.surface:popover-open`.
+
+Something that floats without being a `FloatingContent` uses `FloatingController` and the layer stack itself: `openLayer(layer, opener)`, show it, `raiseAbove(layer)`; `closeLayer(layer, reason)` when it closes; `removeLayer(layer)` when it leaves the page. The stack only asks a layer to close, through `dismiss`.
+
+**Keys inside an overlay.** The stack closes the top layer on Escape unless something called `preventDefault()` first. Call it only when the key did something else.
+
+**Text and switches.** Text the library shows or announces can be overridden, such as `close-label`. A boolean that is on by default uses the `onByDefault` converter and is turned off with `="false"`.
+
+Test with real presses and keys: Escape and outside press with a second overlay open, keyboard only from trigger to close, focus return, `overflow: hidden`, and reduced motion in its own file, because WebKit does not apply a preference changed halfway through a file.
+
 ## meta.mjs and demo.html
 
 Copy both from a neighbouring component.
