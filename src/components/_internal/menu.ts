@@ -34,7 +34,7 @@ const hoverDelay = 100;
 /** How long a pointer heading for a submenu may rest on another item. */
 const graceTime = 300;
 
-const textInputs = ['text', 'search', 'email', 'url', 'tel', 'password', 'number', 'date', 'time', 'datetime-local', 'month', 'week'];
+const textInputs = ['text', 'search', 'email', 'url', 'tel', 'password', 'number'];
 
 function isTextField(element: unknown): element is HTMLElement {
   if (element instanceof HTMLInputElement) return textInputs.includes(element.type);
@@ -264,7 +264,8 @@ export abstract class MenuContent extends FloatingContent {
 
   private get focusedItem(): MenuItemElement | undefined {
     const active = deepActiveElement();
-    return this.items.find((item) => flatContains(item, active));
+    const item = active && closestOfType(active, MenuItemElement);
+    return item && closestOfType(item, MenuContent) === this ? item : undefined;
   }
 
   /** Whether someone is typing in a text field of this menu. */
@@ -372,20 +373,22 @@ export abstract class MenuContent extends FloatingContent {
     const target = event.composedPath()[0];
     const modified = event.ctrlKey || event.metaKey || event.altKey;
     const item = this.itemIn(event);
+    // Anything else in the menu, such as a text field or a slider, keeps its keys.
+    const onMenu = item !== undefined || target === this.surface;
 
-    // These leave a text field too, though Up and Down stay in one of several lines.
+    // Tab leaves from anywhere. Up and Down also leave a field of one line.
     if (event.key === 'Tab') {
       if (!modified && !root.closeAll('focus-out')) event.preventDefault();
       return;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      if (modified || (isTextField(target) && !(target instanceof HTMLInputElement))) return;
+      if (modified || !(onMenu || (target instanceof HTMLInputElement && isTextField(target)))) return;
       event.preventDefault();
       this.move(event.key === 'ArrowDown' ? 1 : -1);
       return;
     }
-    // Escape is the layer stack's. Anything else in a field is the field's.
-    if (event.key === 'Escape' || isTextField(target)) return;
+    // Escape is the layer stack's.
+    if (!onMenu || event.key === 'Escape') return;
 
     switch (event.key) {
       case 'Home':
@@ -411,8 +414,6 @@ export abstract class MenuContent extends FloatingContent {
     }
 
     if (modified && !event.getModifierState('AltGraph')) return;
-    // Other controls in the menu keep their keys.
-    if (!item && target !== this.surface) return;
     if (event.key === ' ' && !this.typeahead.typing) {
       // Space chooses on release, as on a native button.
       event.preventDefault();

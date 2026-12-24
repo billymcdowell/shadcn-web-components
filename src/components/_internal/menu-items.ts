@@ -142,6 +142,10 @@ export abstract class MenuItemElement extends LitElement {
     return undefined;
   }
 
+  protected get itemClass(): string {
+    return 'item';
+  }
+
   protected renderContent(): unknown {
     return html`<slot></slot>`;
   }
@@ -152,7 +156,7 @@ export abstract class MenuItemElement extends LitElement {
     // eslint-disable-next-line lit-a11y/click-events-have-key-events
     return html`<div
       part="item"
-      class="item"
+      class=${this.itemClass}
       role=${this.itemRole}
       tabindex="-1"
       aria-checked=${checked === undefined ? nothing : String(checked)}
@@ -203,6 +207,10 @@ export abstract class MenuItem extends MenuItemElement {
     slot.parentElement!.hidden = slot.assignedNodes().length === 0;
   }
 
+  protected override get itemClass(): string {
+    return this.variant === 'destructive' ? 'item destructive' : 'item';
+  }
+
   protected override renderContent(): unknown {
     return html`<slot></slot
       ><span class="shortcut" hidden><slot name="shortcut" @slotchange=${this.shortcutSlotChanged}></slot></span>`;
@@ -212,7 +220,7 @@ export abstract class MenuItem extends MenuItemElement {
     if (!this.isLink) return super.render();
     return html`<a
       part="item"
-      class="item ${this.variant}"
+      class=${this.itemClass}
       role="menuitem"
       tabindex="-1"
       href=${this.disabled ? nothing : this.href!}
@@ -223,11 +231,6 @@ export abstract class MenuItem extends MenuItemElement {
       @click=${this.handleClick}
       >${this.renderContent()}</a
     >`;
-  }
-
-  protected override updated(changed: PropertyValues): void {
-    super.updated(changed);
-    this.renderRoot.querySelector('.item')?.classList.toggle('destructive', this.variant === 'destructive');
   }
 }
 

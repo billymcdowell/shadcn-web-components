@@ -19,6 +19,7 @@ import {
 } from '../../../test/helpers.js';
 import '../button/index.js';
 import '../dialog/index.js';
+import '../input/index.js';
 import './index.js';
 import type { Dialog } from '../dialog/index.js';
 import type {
@@ -273,6 +274,31 @@ describe('opening from the trigger', () => {
     await press('{Enter}');
 
     await reads('Profile');
+  });
+
+  test('on a menu that is open already, Down and Up on the trigger move into it', async () => {
+    const page = await mount(menu(threeItems));
+    host(page).open = true;
+    await arrived(content(page));
+    trigger(page).focus();
+
+    await press('{ArrowUp}');
+
+    expect(focused()).toBe('Sign out');
+    expect(host(page).open).toBe(true);
+  });
+
+  test('closed again, the trigger says so', async () => {
+    const page = await mount(menu(threeItems));
+    await openByKey(page);
+
+    await press('{Escape}');
+
+    const button = part(trigger(page), 'button');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    // Firefox and WebKit leave a false state out.
+    const node = (await accessibleNodes(page)).find((each) => each.role === 'button');
+    expect(node!.expanded ?? false).toBe(false);
   });
 
   test('a disabled trigger does not open', async () => {
@@ -638,7 +664,7 @@ describe('leaving the menu', () => {
     expect(host(page).open).toBe(false);
     await vi.waitFor(() => expect(panel(submenu(page, 'Share')).matches(':popover-open')).toBe(false));
     expect(focused()).toBe(next);
-    expect(seen.at(-1)![1]).toEqual({ open: false, reason: 'focus-out' });
+    expect(seen[seen.length - 1][1]).toEqual({ open: false, reason: 'focus-out' });
   });
 
   test('Tab does not stop on a control inside the closing menu', async () => {
@@ -812,6 +838,36 @@ describe('a text field in the menu', () => {
     );
   });
 
+  test('other controls keep the keys they use', async () => {
+    const page = await mount(
+      menu(`<input type="range" aria-label="Volume" min="0" max="10" value="5" />${item('Apple')}`),
+    );
+    await openByKey(page);
+    const range = input(page);
+    range.focus();
+
+    await press('{ArrowUp}{ArrowRight}');
+    expect(range.value).toBe('7');
+    await press('{ArrowDown}');
+    expect(range.value).toBe('6');
+    await press('{End}');
+
+    expect(range.value).toBe('10');
+    expect(deepActiveElement()).toBe(range);
+  });
+
+  test('a shadcn-input keeps its keys and is reached by the arrows', async () => {
+    const page = await mount(menu('<shadcn-input aria-label="Filter"></shadcn-input>' + item('Apple')));
+    await openByKey(page, '{ArrowUp}', 'Apple');
+    const field = part<HTMLInputElement>(get(page, 'shadcn-input'), 'input');
+
+    await press('{ArrowUp}');
+    await press('a');
+
+    expect(deepActiveElement()).toBe(field);
+    expect(field.value).toBe('a');
+  });
+
   test('items it hides are passed over', async () => {
     const page = await inField();
     input(page).addEventListener('input', () => {
@@ -951,6 +1007,27 @@ describe('the pointer', () => {
 
     await vi.waitFor(() => expect(subShown(page, 'Share')).toBe(false));
     expect(focused()).toBe('Rename');
+  });
+
+  test('after it opened by hover, the arrow goes into the submenu and Escape closes only it', async () => {
+    const page = await hovered();
+
+    await press('{ArrowRight}');
+    await reads('Email');
+    await press('{Escape}');
+    await reads('Share');
+    await press('{Escape}');
+
+    expect(host(page).open).toBe(false);
+  });
+
+  test('after it opened by hover, moving on with the keys closes it', async () => {
+    const page = await hovered();
+
+    await press('{ArrowDown}');
+
+    expect(focused()).toBe('Rename');
+    await vi.waitFor(() => expect(subShown(page, 'Share')).toBe(false));
   });
 
   test('goes two levels deep', async () => {
