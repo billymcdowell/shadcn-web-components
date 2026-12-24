@@ -1,119 +1,185 @@
-import { LitElement, css, html } from 'lit';
+import { ContextConsumer, ContextProvider, createContext } from '@lit/context';
+import { css, html, type CSSResultGroup, type PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { tokensMotion } from '../../styles/index.js';
+import { floatingStyles, type Align, type Side } from '../_internal/floating.js';
+import { HoverContent, HoverRoot, hoverStyles, HoverTrigger } from '../_internal/hover-overlay.js';
+import type { OpenChangeDetail, OpenChangeReason } from '../_internal/overlay-root.js';
 
-export type HoverCardSide = 'top' | 'right' | 'bottom' | 'left';
-export type HoverCardAlign = 'start' | 'center' | 'end';
+export type { OpenChangeDetail, OpenChangeReason };
+export type HoverCardSide = Side;
+export type HoverCardAlign = Align;
+
+const hoverCardContext = createContext<{ root: HoverCard }>('shadcn-hover-card');
 
 /**
- * Displays rich preview content after its trigger is hovered or focused.
+ * A preview of what a link leads to, shown when the pointer rests on the trigger
+ * or keyboard focus reaches it. It has no box of its own.
+ *
+ * Setting `open` from a script fires nothing. A user action fires
+ * `hover-card-open-change` first, on this element; `preventDefault()` keeps it
+ * as it is.
+ *
  * @element shadcn-hover-card
- * @slot - Hover card trigger and content.
- * @fires hover-card-open-change - Fired when the open state changes.
+ *
+ * @slot - The trigger, then the content.
+ *
+ * @fires {CustomEvent<OpenChangeDetail>} hover-card-open-change - Before a user
+ * action opens or closes it. Cancelable. Detail `{ open, reason }`, where
+ * `reason` is `trigger-hover`, `trigger-focus`, `escape-key`, `outside-press` or
+ * `focus-out`.
  */
 @customElement('shadcn-hover-card')
-export class HoverCard extends LitElement {
-  static styles = [
-    tokensMotion, css`:host { position: relative; display: inline-block; }`];
-  /** Whether the card is open. */
-  @property({ type: Boolean, reflect: true }) open = false;
-  /** Delay before opening, in milliseconds. */
+export class HoverCard extends HoverRoot {
+  protected readonly openChangeEvent: string = 'hover-card-open-change';
+
+  /** How long the pointer rests on the trigger before it opens, in milliseconds. */
   @property({ type: Number, attribute: 'open-delay' }) openDelay = 300;
-  /** Delay before closing, in milliseconds. */
+
+  /** How long after the pointer left it closes, in milliseconds. */
   @property({ type: Number, attribute: 'close-delay' }) closeDelay = 200;
-  private openTimer?: ReturnType<typeof setTimeout>;
-  private closeTimer?: ReturnType<typeof setTimeout>;
 
-  connectedCallback() {
-    super.connectedCallback();
-    this.addEventListener('hover-card-enter', this.handleEnter as EventListener);
-    this.addEventListener('hover-card-leave', this.handleLeave as EventListener);
-    document.addEventListener('keydown', this.handleKeyDown);
-  }
-  disconnectedCallback() {
-    this.clearTimers();
-    this.removeEventListener('hover-card-enter', this.handleEnter as EventListener);
-    this.removeEventListener('hover-card-leave', this.handleLeave as EventListener);
-    document.removeEventListener('keydown', this.handleKeyDown);
-    super.disconnectedCallback();
-  }
-  protected render() { return html`<slot @slotchange=${this.syncChildren}></slot>`; }
-  protected updated() { this.syncChildren(); }
+  private readonly context = new ContextProvider(this, { context: hoverCardContext, initialValue: { root: this } });
 
-  private handleEnter = () => {
-    clearTimeout(this.closeTimer);
-    if (this.open) return;
-    this.openTimer = setTimeout(() => this.setOpen(true), Math.max(0, this.openDelay));
-  };
-  private handleLeave = () => {
-    clearTimeout(this.openTimer);
-    this.closeTimer = setTimeout(() => this.setOpen(false), Math.max(0, this.closeDelay));
-  };
-  private handleKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && this.open) this.setOpen(false); };
-  private setOpen(open: boolean) {
-    if (open === this.open) return;
-    this.open = open;
-    this.dispatchEvent(new CustomEvent('hover-card-open-change', { bubbles: true, composed: true, detail: { open } }));
+  protected get openWait(): number {
+    return this.openDelay;
   }
-  private clearTimers() { clearTimeout(this.openTimer); clearTimeout(this.closeTimer); }
-  private syncChildren = () => {
-    this.querySelectorAll<HoverCardTrigger>('shadcn-hover-card-trigger').forEach((trigger) => { trigger.open = this.open; });
-    this.querySelectorAll<HoverCardContent>('shadcn-hover-card-content').forEach((content) => { content.open = this.open; });
-  };
-}
 
-/** @element shadcn-hover-card-trigger @slot - Preview trigger. */
-@customElement('shadcn-hover-card-trigger')
-export class HoverCardTrigger extends LitElement {
-  static styles = css`:host { display: inline-block; }`;
-  @property({ type: Boolean }) open = false;
-  connectedCallback() {
-    super.connectedCallback();
-    this.addEventListener('pointerenter', this.enter);
-    this.addEventListener('pointerleave', this.leave);
-    this.addEventListener('focusin', this.enter);
-    this.addEventListener('focusout', this.leave);
+  protected get closeWait(): number {
+    return this.closeDelay;
   }
-  disconnectedCallback() {
-    this.removeEventListener('pointerenter', this.enter); this.removeEventListener('pointerleave', this.leave); this.removeEventListener('focusin', this.enter); this.removeEventListener('focusout', this.leave); super.disconnectedCallback();
+
+  /** Focus that was in the card goes to its trigger. */
+  override focusTargets(before: Element | null): (Element | null | undefined)[] {
+    return [this.triggers[0]?.control, before];
   }
-  protected render() { return html`<span part="trigger"><slot></slot></span>`; }
-  private enter = () => this.dispatchEvent(new CustomEvent('hover-card-enter', { bubbles: true, composed: true }));
-  private leave = () => this.dispatchEvent(new CustomEvent('hover-card-leave', { bubbles: true, composed: true }));
+
+  protected override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    // A new value each time, so the parts render again.
+    this.context.setValue({ root: this });
+  }
+
+  override render() {
+    return html`<slot></slot>`;
+  }
 }
 
 /**
- * Rich hover card preview.
- * @element shadcn-hover-card-content
- * @slot - Preview content.
- * @csspart content - Preview panel.
- * @cssprop --hover-card-width - Preview width.
+ * Shows its card on hover and keyboard focus. Wrap your own control, usually a
+ * link. Pressing it does what the control does.
+ *
+ * @element shadcn-hover-card-trigger
+ *
+ * @slot - The control, or its label.
  */
-@customElement('shadcn-hover-card-content')
-export class HoverCardContent extends LitElement {
-  static styles = [
-    tokensMotion, css`
-    :host { position: absolute; z-index: 50; display: block; }
-    :host([side='top']) { bottom: calc(100% + .5rem); }
-    :host([side='bottom']) { top: calc(100% + .5rem); }
-    :host([side='left']) { right: calc(100% + .5rem); top: 50%; transform: translateY(-50%); }
-    :host([side='right']) { left: calc(100% + .5rem); top: 50%; transform: translateY(-50%); }
-    :host([align='start']) { left: 0; }
-    :host([align='center']):not([side='left']):not([side='right']) { left: 50%; transform: translateX(-50%); }
-    :host([align='end']) { right: 0; }
-    [hidden] { display: none !important; }
-    .content { box-sizing: border-box; width: var(--hover-card-width, 20rem); padding: var(--spacing-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--popover); color: var(--popover-foreground); box-shadow: 0 10px 15px -3px oklch(0 0 0 / .15); transform-origin: top; }
-    :host([open]) .content { animation: shadcn-zoom-in var(--transition-fast); }
-    @media (prefers-reduced-motion: reduce) { .content { animation: none; } }
-  `];
-  @property({ type: Boolean, reflect: true }) open = false;
-  @property({ type: String, reflect: true }) side: HoverCardSide = 'bottom';
-  @property({ type: String, reflect: true }) align: HoverCardAlign = 'center';
-  connectedCallback() { super.connectedCallback(); this.addEventListener('pointerenter', this.enter); this.addEventListener('pointerleave', this.leave); }
-  disconnectedCallback() { this.removeEventListener('pointerenter', this.enter); this.removeEventListener('pointerleave', this.leave); super.disconnectedCallback(); }
-  protected render() { return html`<div part="content" class="content" ?hidden=${!this.open}><slot></slot></div>`; }
-  private enter = () => this.dispatchEvent(new CustomEvent('hover-card-enter', { bubbles: true, composed: true }));
-  private leave = () => this.dispatchEvent(new CustomEvent('hover-card-leave', { bubbles: true, composed: true }));
+@customElement('shadcn-hover-card-trigger')
+export class HoverCardTrigger extends HoverTrigger {
+  static override styles: CSSResultGroup = [
+    HoverTrigger.styles,
+    css`
+      /* A link in a sentence still wraps with it. */
+      :host {
+        display: inline;
+      }
+    `,
+  ];
+
+  private readonly consumer = new ContextConsumer(this, { context: hoverCardContext, subscribe: true });
+
+  protected get root(): HoverCard | undefined {
+    return this.consumer.value?.root;
+  }
+
+  /**
+   * Whether the card is open.
+   *
+   * @deprecated Read `open` on the `shadcn-hover-card`.
+   */
+  get open(): boolean {
+    return this.root?.open === true;
+  }
 }
 
-declare global { interface HTMLElementTagNameMap { 'shadcn-hover-card': HoverCard; 'shadcn-hover-card-trigger': HoverCardTrigger; 'shadcn-hover-card-content': HoverCardContent; } }
+/**
+ * The card. It is in the browser's top layer, so no ancestor clips it. It does
+ * not take focus when it opens; Tab goes into it from the trigger, so write it
+ * after the trigger. Escape closes it and puts focus back on the trigger.
+ *
+ * @element shadcn-hover-card-content
+ *
+ * @slot - Preview content.
+ *
+ * @csspart content - The card. Style this, not the element.
+ *
+ * @cssprop --hover-card-width - Width of the card, 16rem by default.
+ * @cssprop --available-width - Set on the card: room to the viewport's edge.
+ * @cssprop --available-height - Set on the card: room to the viewport's edge.
+ * @cssprop --transform-origin - Set on the card: the point nearest the trigger.
+ */
+@customElement('shadcn-hover-card-content')
+export class HoverCardContent extends HoverContent {
+  static override styles = [
+    floatingStyles,
+    hoverStyles,
+    css`
+      .surface {
+        width: var(--hover-card-width, 16rem);
+        max-width: var(--available-width);
+        padding: var(--spacing-2-5);
+        border-radius: var(--radius-lg);
+        background: var(--popover);
+        color: var(--popover-foreground);
+        font-size: var(--font-size-sm);
+        line-height: 1.25rem;
+        box-shadow:
+          0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent),
+          var(--shadow-md);
+      }
+
+      .surface:popover-open {
+        display: block;
+      }
+    `,
+  ];
+
+  private readonly consumer = new ContextConsumer(this, { context: hoverCardContext, subscribe: true });
+
+  constructor() {
+    super();
+    this.alignOffset = 4;
+  }
+
+  protected get root(): HoverCard | undefined {
+    return this.consumer.value?.root;
+  }
+
+  protected override get returnsFocus(): boolean {
+    return true;
+  }
+
+  /**
+   * Whether the card is open.
+   *
+   * @deprecated Set `open` on the `shadcn-hover-card`.
+   */
+  get open(): boolean {
+    return this.root?.open === true;
+  }
+
+  set open(value: boolean) {
+    const { root } = this;
+    if (root) root.open = value;
+  }
+
+  protected override renderSurface() {
+    return html`<slot></slot><span class="bridge" aria-hidden="true"></span>`;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'shadcn-hover-card': HoverCard;
+    'shadcn-hover-card-trigger': HoverCardTrigger;
+    'shadcn-hover-card-content': HoverCardContent;
+  }
+}
