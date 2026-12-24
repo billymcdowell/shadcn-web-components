@@ -1,5 +1,6 @@
-import { LitElement } from 'lit';
+import { LitElement, type CSSResultGroup, type CSSResultOrNative } from 'lit';
 import { property, state } from 'lit/decorators.js';
+import { isJoinTarget, joinStyles } from './join.js';
 import { mirrorAttribute, NamingController } from './naming.js';
 
 /**
@@ -34,6 +35,11 @@ export abstract class FormElement extends LitElement {
     'aria-roledescription',
   ];
 
+  // Every control can be joined to its neighbours; see `join.ts`.
+  protected static override finalizeStyles(styles?: CSSResultGroup): CSSResultOrNative[] {
+    return [...super.finalizeStyles(styles), joinStyles];
+  }
+
   static override get observedAttributes(): string[] {
     return [...super.observedAttributes, ...this.forwardedAttributes, 'aria-controls'];
   }
@@ -52,7 +58,7 @@ export abstract class FormElement extends LitElement {
     super();
     this.internals = this.attachInternals();
     this.addEventListener('click', this._interceptClick, true);
-    new NamingController(this, { target: () => this.control });
+    new NamingController(this, { target: () => this.control, fallbackLabelledBy: () => this.fallbackLabels() });
     this.addController({ hostUpdated: () => this.afterRender() });
     void this.updateComplete.then(() => this._autofocus());
   }
@@ -106,9 +112,16 @@ export abstract class FormElement extends LitElement {
     if (forwarded.includes(name) || name === 'aria-controls') this.requestUpdate();
   }
 
+  /** Elements that name the control when the page does not, not even with a label. */
+  protected fallbackLabels(): Element[] {
+    return [];
+  }
+
   /** Runs after every render, whatever a subclass does in `updated()`. */
   protected afterRender(): void {
     this.forwardAttributes();
+    const control = this.control;
+    if (control) control.toggleAttribute('data-join-target', isJoinTarget(control));
   }
 
   protected forwardAttributes(): void {

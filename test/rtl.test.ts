@@ -83,7 +83,7 @@ describe('right to left', () => {
     const page = await rtl('<shadcn-native-select><option>One</option></shadcn-native-select>');
     const root = get(page, 'shadcn-native-select').shadowRoot!;
 
-    expect(centre(get(root, '.select-icon'))).toBeLessThan(centre(get(root, 'select')));
+    expect(centre(get(root, '[part~="icon"]'))).toBeLessThan(centre(get(root, 'select')));
   });
 
   test('pagination arrows point the other way', async () => {

@@ -162,7 +162,7 @@
     {
       "name": "root",
       "path": "scripts/size-limit/root.mjs",
-      "limit": "63 KB"
+      "limit": "70 KB"
     }
   ],
   "publishConfig": {

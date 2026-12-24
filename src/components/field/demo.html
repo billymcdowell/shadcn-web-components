@@ -1,4 +1,46 @@
-<section class="demo stack">
+<section class="demo field-demo wide">
   <h3>Field</h3>
-  <shadcn-field><shadcn-label for="email">Email</shadcn-label><shadcn-input id="email" type="email" placeholder="you@example.com"></shadcn-input></shadcn-field>
+  <form>
+    <shadcn-field-group>
+      <shadcn-field-set>
+        <shadcn-field-legend>Payment method</shadcn-field-legend>
+        <shadcn-field-description>All transactions are secure and encrypted.</shadcn-field-description>
+        <shadcn-field-group>
+          <shadcn-field orientation="responsive">
+            <shadcn-field-content>
+              <shadcn-field-label>Name on card</shadcn-field-label>
+              <shadcn-field-description>As it is printed.</shadcn-field-description>
+            </shadcn-field-content>
+            <shadcn-input name="cardName" placeholder="Evil Rabbit" required></shadcn-input>
+          </shadcn-field>
+          <shadcn-field data-invalid="true">
+            <shadcn-field-label>Card number</shadcn-field-label>
+            <shadcn-input name="cardNumber" value="1234" aria-invalid="true"></shadcn-input>
+            <shadcn-field-error>Enter all 16 digits.</shadcn-field-error>
+          </shadcn-field>
+        </shadcn-field-group>
+      </shadcn-field-set>
+      <shadcn-field-separator>Or</shadcn-field-separator>
+      <shadcn-field orientation="horizontal">
+        <input type="checkbox" id="field-same">
+        <shadcn-field-label for="field-same">Same as shipping address</shadcn-field-label>
+      </shadcn-field>
+      <shadcn-field-label for="field-express">
+        <shadcn-field orientation="horizontal">
+          <shadcn-field-content>
+            <shadcn-field-title>Express delivery</shadcn-field-title>
+            <shadcn-field-description>Arrives the next working day.</shadcn-field-description>
+          </shadcn-field-content>
+          <input type="radio" name="delivery" id="field-express" checked>
+        </shadcn-field>
+      </shadcn-field-label>
+      <shadcn-field label="Comments" helper="Up to 200 characters." required>
+        <shadcn-textarea name="comments" maxlength="200"></shadcn-textarea>
+      </shadcn-field>
+    </shadcn-field-group>
+  </form>
 </section>
+<style>
+  .field-demo form { max-width: 36rem; }
+  .field-demo shadcn-field-separator { --field-separator-background: var(--card); }
+</style>

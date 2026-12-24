@@ -1,148 +1,86 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import './native-select.js';
 import '../label/label.js';
+import './native-select.js';
 
 const meta: Meta = {
-    title: 'Components/Native Select',
-    component: 'shadcn-native-select',
-    tags: ['autodocs'],
-    argTypes: {
-        disabled: {
-            control: 'boolean',
-            description: 'Whether the select is disabled',
-        },
+  title: 'Components/Native Select',
+  component: 'shadcn-native-select',
+  tags: ['autodocs'],
+  argTypes: {
+    size: { control: 'inline-radio', options: ['default', 'sm'], description: 'Size of the select' },
+    disabled: { control: 'boolean', description: 'Whether the select is disabled' },
+    required: { control: 'boolean', description: 'Whether the form needs a value' },
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: 'A native select with the library’s look. Its options are plain `<option>` and `<optgroup>` children.',
+      },
     },
-    parameters: {
-        docs: {
-            description: {
-                component: 'A styled native select element with custom dropdown icon.',
-            },
-        },
-    },
+  },
 };
 
 export default meta;
 type Story = StoryObj;
 
 export const Default: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); max-width: 400px;">
-      <shadcn-native-select>
-        <option value="">Select an option</option>
-        <option value="1">Option 1</option>
-        <option value="2">Option 2</option>
-        <option value="3">Option 3</option>
-      </shadcn-native-select>
-    </div>
+  args: { size: 'default' },
+  render: (args) => html`
+    <shadcn-native-select
+      aria-label="Option"
+      size=${args.size}
+      ?disabled=${args.disabled}
+      ?required=${args.required}
+    >
+      <option value="">Select an option</option>
+      <option value="1">Option 1</option>
+      <option value="2">Option 2</option>
+    </shadcn-native-select>
   `,
 };
 
-export const WithLabel: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); max-width: 400px; display: flex; flex-direction: column; gap: 0.5rem;">
-      <shadcn-label for="country">Country</shadcn-label>
-      <shadcn-native-select id="country">
-        <option value="">Select a country</option>
-        <option value="us">United States</option>
-        <option value="uk">United Kingdom</option>
-        <option value="ca">Canada</option>
-        <option value="au">Australia</option>
-        <option value="de">Germany</option>
-      </shadcn-native-select>
-    </div>
-  `,
-    parameters: {
-        docs: {
-            description: {
-                story: 'Select with a label component.',
-            },
-        },
-    },
-};
-
-export const Disabled: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); max-width: 400px;">
-      <shadcn-native-select disabled>
-        <option value="">Select an option</option>
-        <option value="1">Option 1</option>
-        <option value="2">Option 2</option>
-      </shadcn-native-select>
-    </div>
-  `,
-    parameters: {
-        docs: {
-            description: {
-                story: 'Disabled select.',
-            },
-        },
-    },
-};
-
-export const FormExample: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); max-width: 400px;">
-      <form style="display: flex; flex-direction: column; gap: 1rem;">
-        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-          <shadcn-label for="language">Language</shadcn-label>
-          <shadcn-native-select id="language" required>
-            <option value="">Choose a language</option>
-            <option value="en">English</option>
-            <option value="es">Spanish</option>
-            <option value="fr">French</option>
-            <option value="de">German</option>
-            <option value="ja">Japanese</option>
-          </shadcn-native-select>
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-          <shadcn-label for="timezone">Timezone</shadcn-label>
-          <shadcn-native-select id="timezone" required>
-            <option value="">Select timezone</option>
-            <option value="utc">UTC</option>
-            <option value="est">Eastern Time (ET)</option>
-            <option value="cst">Central Time (CT)</option>
-            <option value="mst">Mountain Time (MT)</option>
-            <option value="pst">Pacific Time (PT)</option>
-          </shadcn-native-select>
-        </div>
-      </form>
-    </div>
-  `,
-    parameters: {
-        docs: {
-            description: {
-                story: 'Example form with multiple select fields.',
-            },
-        },
-    },
-};
-
-export const WithOptGroups: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); max-width: 400px; display: flex; flex-direction: column; gap: 0.5rem;">
-      <shadcn-label for="food">Choose a food</shadcn-label>
-      <shadcn-native-select id="food">
+export const WithGroups: Story = {
+  render: () => html`
+    <div style="display: grid; gap: 0.5rem; justify-items: start;">
+      <shadcn-label for="story-food">Choose a food</shadcn-label>
+      <shadcn-native-select id="story-food">
         <option value="">Select a food</option>
-        <optgroup label="Fruits">
+        <optgroup label="Fruit">
           <option value="apple">Apple</option>
           <option value="banana">Banana</option>
-          <option value="orange">Orange</option>
         </optgroup>
         <optgroup label="Vegetables">
           <option value="carrot">Carrot</option>
-          <option value="broccoli">Broccoli</option>
           <option value="spinach">Spinach</option>
         </optgroup>
       </shadcn-native-select>
     </div>
   `,
-    parameters: {
-        docs: {
-            description: {
-                story: 'Select with option groups.',
-            },
-        },
-    },
+};
+
+export const Small: Story = {
+  render: () => html`
+    <shadcn-native-select aria-label="Rows per page" size="sm">
+      <option>10</option>
+      <option>25</option>
+    </shadcn-native-select>
+  `,
+};
+
+export const InAForm: Story = {
+  render: () => html`
+    <form
+      style="display: grid; gap: 0.5rem; justify-items: start;"
+      @submit=${(event: SubmitEvent) => event.preventDefault()}
+    >
+      <shadcn-label for="story-language">Language</shadcn-label>
+      <shadcn-native-select id="story-language" name="language" required>
+        <option value="">Choose a language</option>
+        <option value="en">English</option>
+        <option value="es">Spanish</option>
+      </shadcn-native-select>
+      <button type="submit">Save</button>
+    </form>
+  `,
 };
