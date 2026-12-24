@@ -120,7 +120,7 @@ async function ariaNodes(frame: Frame, selector: string): Promise<AccessibleNode
     const result: AccessibleNode = {
       role: node.role,
       name: node.name ?? '',
-      description: (await matches.count()) > index ? await describe(matches.nth(index)) : '',
+      description: await describe(matches, index),
     };
     for (const state of stateNames) {
       if (node[state] !== undefined) Object.assign(result, { [state]: node[state] });
@@ -130,9 +130,15 @@ async function ariaNodes(frame: Frame, selector: string): Promise<AccessibleNode
   return results;
 }
 
-/** aria-describedby, then aria-description, as the accessible description rules order them. */
-function describe(locator: Locator): Promise<string> {
-  return locator.evaluate((element) => {
+/**
+ * The description of one of `matches`: aria-describedby, then aria-description,
+ * as the accessible description rules order them. Uses `evaluateAll` because
+ * `evaluate` waits for ever for an element that has just closed.
+ */
+function describe(matches: Locator, index: number): Promise<string> {
+  return matches.evaluateAll((elements, at) => {
+    const element = elements[at];
+    if (!element) return '';
     const textOf = (node: Node): string => {
       if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
       let children: Node[] = [...((node as Element).shadowRoot ?? node).childNodes];
@@ -149,5 +155,5 @@ function describe(locator: Locator): Promise<string> {
       ? referenced.map(textOf).join(' ')
       : (element.getAttribute('aria-description') ?? '');
     return text.replace(/\s+/g, ' ').trim();
-  });
+  }, index);
 }
