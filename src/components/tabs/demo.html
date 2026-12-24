@@ -1,4 +1,36 @@
 <section class="demo wide">
   <h3>Tabs</h3>
-  <shadcn-tabs value="account"><shadcn-tabs-list><shadcn-tabs-trigger value="account">Account</shadcn-tabs-trigger><shadcn-tabs-trigger value="password">Password</shadcn-tabs-trigger></shadcn-tabs-list><shadcn-tabs-content value="account"><p>Manage your account details.</p></shadcn-tabs-content><shadcn-tabs-content value="password"><p>Update your password.</p></shadcn-tabs-content></shadcn-tabs>
+  <div class="tabs-demo">
+    <shadcn-tabs value="account">
+      <shadcn-tabs-list aria-label="Settings">
+        <shadcn-tabs-trigger value="account">Account</shadcn-tabs-trigger>
+        <shadcn-tabs-trigger value="password">Password</shadcn-tabs-trigger>
+        <shadcn-tabs-trigger value="billing" disabled>Billing</shadcn-tabs-trigger>
+      </shadcn-tabs-list>
+      <shadcn-tabs-content value="account">Manage your account details.</shadcn-tabs-content>
+      <shadcn-tabs-content value="password">Update your password.</shadcn-tabs-content>
+    </shadcn-tabs>
+    <shadcn-tabs value="overview">
+      <shadcn-tabs-list variant="line" aria-label="Report">
+        <shadcn-tabs-trigger value="overview">Overview</shadcn-tabs-trigger>
+        <shadcn-tabs-trigger value="analytics">Analytics</shadcn-tabs-trigger>
+        <shadcn-tabs-trigger value="reports">Reports</shadcn-tabs-trigger>
+      </shadcn-tabs-list>
+      <shadcn-tabs-content value="overview">Totals for the month.</shadcn-tabs-content>
+      <shadcn-tabs-content value="analytics">Traffic by source.</shadcn-tabs-content>
+      <shadcn-tabs-content value="reports">Exports and schedules.</shadcn-tabs-content>
+    </shadcn-tabs>
+    <shadcn-tabs orientation="vertical" value="general">
+      <shadcn-tabs-list variant="line" aria-label="Project">
+        <shadcn-tabs-trigger value="general">General</shadcn-tabs-trigger>
+        <shadcn-tabs-trigger value="members">Members</shadcn-tabs-trigger>
+      </shadcn-tabs-list>
+      <shadcn-tabs-content value="general">Name and description.</shadcn-tabs-content>
+      <shadcn-tabs-content value="members">Who can see the project.</shadcn-tabs-content>
+    </shadcn-tabs>
+  </div>
 </section>
+<style>
+  .tabs-demo { display: flex; flex-direction: column; gap: 1.5rem; }
+  .tabs-demo shadcn-tabs-content { color: var(--muted-foreground); }
+</style>

@@ -1,17 +1,70 @@
-import { LitElement, css, html } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
-/** @element shadcn-aspect-ratio @slot - Ratio-constrained content */
+/** `16 / 9`, `16/9` or `1.5` as a number; 1 for anything that is not a shape. */
+function parseRatio(value: unknown): number {
+  const [width, height = 1, ...rest] = String(value ?? '')
+    .split('/')
+    .map((side) => (side.trim() ? Number(side) : NaN));
+  const ratio = width / height;
+  return !rest.length && Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
+}
+
+/**
+ * A box that keeps its width-to-height ratio. It is as wide as its container,
+ * and what is put in it fills it.
+ *
+ * @element shadcn-aspect-ratio
+ *
+ * @slot - The content, such as an image or an iframe.
+ *
+ * @csspart container - The box. A `border-radius` set on the element applies to it.
+ */
 @customElement('shadcn-aspect-ratio')
 export class AspectRatio extends LitElement {
-  static styles = css`:host { display: block; width: 100%; } .ratio { position: relative; width: 100%; overflow: hidden; } ::slotted(*) { width: 100%; height: 100%; object-fit: cover; }`;
-  /** Width-to-height ratio. */
-  @property({ type: Number }) ratio = 1;
+  static override styles = css`
+    :host {
+      display: block;
+      width: 100%;
+    }
 
-  render() {
-    const ratio = Number.isFinite(this.ratio) && this.ratio > 0 ? this.ratio : 1;
-    return html`<div part="container" class="ratio" style="aspect-ratio: ${ratio}"><slot></slot></div>`;
+    :host([hidden]) {
+      display: none;
+    }
+
+    .ratio {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: inherit;
+    }
+
+    ::slotted(*) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  `;
+
+  private _ratio = 1;
+
+  /** Width divided by height, as a number or as text such as `16 / 9`. Read back, it is a number. */
+  @property()
+  get ratio(): number {
+    return this._ratio;
+  }
+
+  set ratio(value: number | string) {
+    this._ratio = parseRatio(value);
+  }
+
+  override render() {
+    return html`<div part="container" class="ratio" style="aspect-ratio: ${this._ratio}"><slot></slot></div>`;
   }
 }
 
-declare global { interface HTMLElementTagNameMap { 'shadcn-aspect-ratio': AspectRatio; } }
+declare global {
+  interface HTMLElementTagNameMap {
+    'shadcn-aspect-ratio': AspectRatio;
+  }
+}

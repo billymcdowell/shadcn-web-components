@@ -14,9 +14,11 @@ export default {
     <shadcn-pagination-item><shadcn-pagination-next href="?page=3"></shadcn-pagination-next></shadcn-pagination-item>
   </shadcn-pagination-content>
 </shadcn-pagination>`,
+  guide:
+    'The links look like buttons and are real anchors, so middle and modified clicks work. For a client-side router, call `preventDefault()` on a link’s `click` when no modifier key is held. Below 640px, previous and next show only their chevrons. `text` and `label` translate them.',
   accessibility: `Mark the current page with the \`current\` attribute on \`shadcn-pagination-link\`. Disable \`shadcn-pagination-previous\` on the first page.`,
   rules: {
-    do: `Use real \`href\` values or application routing for page links; mark the active page with \`current\`.`,
+    do: `Use real \`href\` values for page links; mark the active page with \`current\`.`,
     dont: 'Do not disable every control when only the previous link should be unavailable on page one.',
   },
 };

@@ -40,6 +40,11 @@ export const movePointer: BrowserCommand<[x: number, y: number]> = async (contex
   await context.page.mouse.move(point.x, point.y);
 };
 
+/** Presses the real pointer's button where it is, or lets it go. */
+export const holdPointer: BrowserCommand<[down: boolean]> = async (context, down) => {
+  await context.page.mouse[down ? 'down' : 'up']();
+};
+
 /** A real touch at a point. Chromium only: the others need a context made for touch. */
 export const tapAt: BrowserCommand<[x: number, y: number]> = async (context, x, y) => {
   const point = await pagePoint(await context.frame(), x, y);

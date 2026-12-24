@@ -1,63 +1,80 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { NamingController } from '../_internal/naming.js';
+
+export type SeparatorOrientation = 'horizontal' | 'vertical';
 
 /**
- * A separator component for visually dividing content.
- * 
+ * A line that divides content. A horizontal one is as wide as its container. A
+ * vertical one is as tall as the flex row or grid row it is in, so it needs no
+ * height there.
+ *
+ * It has `role="separator"`. Set `decorative` when it only looks like a
+ * division, so that screen readers pass over it. `aria-label` and
+ * `aria-labelledby` set on the element name the separator.
+ *
+ * The element has `data-orientation`.
+ *
  * @element shadcn-separator
- * 
- * @cssprop --separator-color - Separator color override
+ *
+ * @csspart separator - The line.
+ *
+ * @cssprop --separator-color - Color of the line.
  */
 @customElement('shadcn-separator')
 export class Separator extends LitElement {
-    static styles = [
-        css`
-      :host {
-        display: block;
-      }
-
-      .separator {
-        background-color: var(--separator-color, var(--border));
-        flex-shrink: 0;
-      }
-
-      .separator--horizontal {
-        height: 1px;
-        width: 100%;
-      }
-
-      .separator--vertical {
-        width: 1px;
-        height: 100%;
-        align-self: stretch;
-      }
-    `,
-    ];
-
-    /**
-     * Orientation of the separator
-     */
-    @property({ type: String }) orientation: 'horizontal' | 'vertical' = 'horizontal';
-
-    /**
-     * Whether the separator is decorative (no semantic meaning)
-     */
-    @property({ type: Boolean }) decorative = false;
-
-    render() {
-        return html`
-      <div
-        part="separator"
-        class="separator separator--${this.orientation}"
-        role=${this.decorative ? 'none' : 'separator'}
-        aria-orientation=${this.orientation}
-      ></div>
-    `;
+  static override styles = css`
+    :host {
+      display: flex;
+      flex-shrink: 0;
+      width: 100%;
+      height: 1px;
     }
+
+    :host([orientation='vertical']) {
+      align-self: stretch;
+      width: 1px;
+      height: auto;
+    }
+
+    :host([hidden]) {
+      display: none;
+    }
+
+    .separator {
+      flex: 1;
+      background-color: var(--separator-color, var(--border));
+    }
+  `;
+
+  /** Which way the line runs. */
+  @property({ type: String, reflect: true }) orientation: SeparatorOrientation = 'horizontal';
+
+  /** Only for looks: no role, and screen readers pass over it. */
+  @property({ type: Boolean }) decorative = false;
+
+  constructor() {
+    super();
+    new NamingController(this, { target: () => this.renderRoot.querySelector('[role="separator"]') });
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    this.dataset.orientation = this.orientation;
+  }
+
+  override render() {
+    return html`<div
+      part="separator"
+      class="separator"
+      role=${this.decorative ? 'none' : 'separator'}
+      aria-orientation=${this.decorative ? nothing : this.orientation}
+    ></div>`;
+  }
 }
 
 declare global {
-    interface HTMLElementTagNameMap {
-        'shadcn-separator': Separator;
-    }
+  interface HTMLElementTagNameMap {
+    'shadcn-separator': Separator;
+  }
 }

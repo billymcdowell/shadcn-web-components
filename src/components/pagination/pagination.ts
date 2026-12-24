@@ -1,101 +1,30 @@
-import { LitElement, css, html, nothing } from 'lit';
+import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import '../button/index.js';
+import type { ButtonSize } from '../button/index.js';
+import { chevronLeftIcon, chevronRightIcon, ellipsisIcon } from '../_internal/icons.js';
+import { NamingController } from '../_internal/naming.js';
 
-const linkStyles = css`
-  :host {
-    display: inline-flex;
-  }
-
-  a {
-    display: inline-flex;
-    min-width: 2.25rem;
-    height: 2.25rem;
-    box-sizing: border-box;
-    align-items: center;
-    justify-content: center;
-    gap: var(--spacing-1);
-    padding: 0 var(--spacing-3);
-    border: 1px solid transparent;
-    border-radius: var(--pagination-border-radius, var(--radius-md));
-    background: transparent;
-    color: var(--pagination-color, var(--foreground));
-    font-family: var(--font-sans);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-medium);
-    line-height: var(--leading-none);
-    text-decoration: none;
-    white-space: nowrap;
-    transition: color var(--transition-fast), background-color var(--transition-fast),
-      border-color var(--transition-fast), box-shadow var(--transition-fast);
-  }
-
-  a:hover:not([aria-disabled='true']) {
-    background: var(--pagination-hover-background, var(--accent));
-    color: var(--pagination-hover-color, var(--accent-foreground));
-  }
-
-  a:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-
-  a[aria-current='page'] {
-    border-color: var(--pagination-active-border, var(--input));
-    background: var(--pagination-active-background, var(--background));
-    color: var(--pagination-active-color, var(--foreground));
-  }
-
-  a[aria-disabled='true'] {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
-
-  svg,
-  ::slotted(svg) {
-    width: 1rem;
-    height: 1rem;
-    flex: none;
-  }
-
-  .direction {
-    min-width: 0;
-  }
-
-  /* On the HTML element: WebKit does not match :dir() on an SVG one. */
-  .direction:dir(rtl) svg {
-    transform: scaleX(-1);
-  }
-
-  @media (max-width: 39.999rem) {
-    .direction {
-      width: 2.25rem;
-      padding: 0;
-    }
-
-    .direction-text {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
+const hostStyles = css`
+  :host([hidden]) {
+    display: none;
   }
 `;
 
 /**
- * Centers page navigation within its available width.
+ * Links to the pages of a long list. It is a `nav` landmark named "Pagination";
+ * say otherwise with `aria-label` or `label`.
  *
  * @element shadcn-pagination
+ *
  * @slot - A `shadcn-pagination-content` element.
+ *
  * @csspart nav - The navigation landmark.
  */
 @customElement('shadcn-pagination')
 export class Pagination extends LitElement {
-  static styles = [
+  static override styles = [
+    hostStyles,
     css`
       :host {
         display: flex;
@@ -109,214 +38,326 @@ export class Pagination extends LitElement {
     `,
   ];
 
-  render() {
-    return html`<nav part="nav" aria-label="Pagination"><slot></slot></nav>`;
+  /** The name of the landmark, when it has no `aria-label`. */
+  @property({ type: String }) label = 'Pagination';
+
+  constructor() {
+    super();
+    new NamingController(this, {
+      target: () => this.renderRoot.querySelector('nav'),
+      labelledBy: () => [this.renderRoot.querySelector('.name')],
+    });
+  }
+
+  override render() {
+    return html`<nav part="nav"><slot></slot></nav
+      ><span class="name" hidden>${this.label}</span>`;
   }
 }
 
 /**
- * List containing pagination items.
+ * The list of pagination items.
  *
  * @element shadcn-pagination-content
+ *
  * @slot - `shadcn-pagination-item` elements.
- * @csspart list - The pagination list.
- * @cssprop --pagination-gap - Space between pagination items.
+ *
+ * @csspart list - The list.
+ *
+ * @cssprop --pagination-gap - Space between items.
  */
 @customElement('shadcn-pagination-content')
 export class PaginationContent extends LitElement {
-  static styles = [
+  static override styles = [
+    hostStyles,
     css`
       :host {
         display: block;
       }
 
-      ul {
+      .list {
         display: flex;
-        flex-direction: row;
+        flex-wrap: wrap;
         align-items: center;
-        gap: var(--pagination-gap, var(--spacing-1));
-        padding: 0;
-        margin: 0;
-        list-style: none;
+        justify-content: center;
+        gap: var(--pagination-gap, 0.125rem);
       }
     `,
   ];
 
-  render() {
-    return html`<ul part="list"><slot></slot></ul>`;
+  override render() {
+    return html`<div part="list" class="list" role="list"><slot></slot></div>`;
   }
 }
 
 /**
- * A single item in a pagination list.
+ * One item of the list.
  *
  * @element shadcn-pagination-item
- * @slot - A pagination link, direction link, or ellipsis.
+ *
+ * @slot - A link or an ellipsis.
+ *
  * @csspart item - The list item.
  */
 @customElement('shadcn-pagination-item')
 export class PaginationItem extends LitElement {
-  static styles = css`
-    :host {
-      display: contents;
-    }
-  `;
+  static override styles = [
+    hostStyles,
+    css`
+      :host {
+        display: contents;
+      }
+    `,
+  ];
 
-  render() {
-    return html`<li part="item"><slot></slot></li>`;
+  override render() {
+    return html`<div part="item" role="listitem"><slot></slot></div>`;
   }
 }
 
 /**
- * A page link with active and disabled states.
+ * A link to a page, looking like a button: ghost, or outlined for the current
+ * page. It is a real anchor, so middle and modified clicks work, and a
+ * client-side router can call `preventDefault()` on the element's `click`.
+ *
+ * `aria-label` set on the element names the link.
+ *
+ * The element has `data-active` for the current page.
  *
  * @element shadcn-pagination-link
- * @slot - The page label.
- * @csspart link - The native anchor.
- * @cssprop --pagination-border-radius - Link corner radius.
- * @cssprop --pagination-color - Link text color.
- * @cssprop --pagination-hover-background - Link hover background.
- * @cssprop --pagination-hover-color - Link hover text color.
- * @cssprop --pagination-active-background - Current-page background.
- * @cssprop --pagination-active-border - Current-page border color.
- * @cssprop --pagination-active-color - Current-page text color.
+ *
+ * @slot - The page number.
+ *
+ * @csspart link - The anchor.
+ *
+ * @cssprop --pagination-border-radius - Corner radius.
+ * @cssprop --pagination-color - Text color.
+ * @cssprop --pagination-hover-background - Background on hover.
+ * @cssprop --pagination-hover-color - Text color on hover.
+ * @cssprop --pagination-active-background - Background of the current page.
+ * @cssprop --pagination-active-border - Border color of the current page.
+ * @cssprop --pagination-active-color - Text color of the current page.
  */
 @customElement('shadcn-pagination-link')
 export class PaginationLink extends LitElement {
-  static styles = [linkStyles];
+  static override shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
-  /** Destination URL. Omitted from the anchor when disabled. */
+  static override styles = [
+    hostStyles,
+    css`
+      :host {
+        display: inline-flex;
+        vertical-align: middle;
+      }
+
+      /* An unset property leaves the button's own value in place. */
+      shadcn-button {
+        --button-border-radius: var(--pagination-border-radius);
+        --button-color: var(--pagination-color);
+        --button-bg: initial;
+        --button-border: initial;
+      }
+
+      :host([current]) shadcn-button {
+        --button-bg: var(--pagination-active-background);
+        --button-border: var(--pagination-active-border);
+        --button-color: var(--pagination-active-color, var(--pagination-color));
+      }
+
+      @media (hover: hover) {
+        shadcn-button:not([disabled]):hover {
+          --button-bg: var(--pagination-hover-background, var(--pagination-active-background));
+          --button-color: var(--pagination-hover-color, var(--pagination-color));
+        }
+      }
+    `,
+  ];
+
+  /** Where it leads. */
   @property({ type: String }) href = '#';
 
-  /** Browsing context in which to open the link. */
+  /** Where the link opens. */
   @property({ type: String }) target = '';
 
-  /** Relationship between the current document and the destination. */
+  /** Relationship of the link to its target. */
   @property({ type: String }) rel = '';
 
-  /** Accessible label when the visible page label is insufficient. */
+  /** The accessible name, when what is shown does not say enough. */
   @property({ type: String }) label = '';
 
-  /** Whether this link represents the current page. */
+  /** Whether it is the page being shown. */
   @property({ type: Boolean, reflect: true }) current = false;
 
-  /** Whether navigation is unavailable. */
+  /** Whether it leads nowhere, as "previous" on the first page. */
   @property({ type: Boolean, reflect: true }) disabled = false;
 
-  protected renderAnchor(content = html`<slot></slot>`, className = '') {
-    return html`
-      <a
-        part="link"
-        class=${className}
-        href=${this.disabled ? nothing : this.href}
-        target=${this.target || nothing}
-        rel=${this.rel || nothing}
-        aria-label=${this.label || nothing}
-        aria-current=${this.current ? 'page' : nothing}
-        aria-disabled=${this.disabled ? 'true' : nothing}
-        tabindex=${this.disabled ? '-1' : nothing}
-        @click=${this.handleClick}
-      >${content}</a>
-    `;
+  /** The button size. A number is `icon`; text needs `default`. */
+  @property({ type: String }) size: ButtonSize = 'icon';
+
+  constructor() {
+    super();
+    new NamingController(this, { target: () => this.renderRoot.querySelector('shadcn-button') });
   }
 
-  render() {
-    return this.renderAnchor();
+  /** Follows the link, as a click on it does. */
+  override click(): void {
+    this.renderRoot.querySelector('shadcn-button')?.click();
   }
 
-  private handleClick(event: MouseEvent) {
-    if (this.disabled) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
+  protected renderContent() {
+    return html`<slot></slot>`;
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    this.toggleAttribute('data-active', this.current);
+  }
+
+  override render() {
+    return html`<shadcn-button
+      exportparts="button: link"
+      variant=${this.current ? 'outline' : 'ghost'}
+      size=${this.size}
+      href=${this.href ?? nothing}
+      target=${this.target || nothing}
+      rel=${this.rel || nothing}
+      aria-label=${this.label || nothing}
+      aria-current=${this.current ? 'page' : nothing}
+      ?disabled=${this.disabled}
+      >${this.renderContent()}</shadcn-button
+    >`;
   }
 }
 
+const directionStyles = css`
+  .icon {
+    display: inline-flex;
+  }
+
+  .icon svg,
+  ::slotted(svg) {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+
+  /* On the HTML element: WebKit does not match :dir() on an SVG one. */
+  .icon:dir(rtl) slot > svg {
+    transform: scaleX(-1);
+  }
+
+  .previous::part(button) {
+    padding-inline-start: var(--spacing-1-5);
+  }
+
+  .next::part(button) {
+    padding-inline-end: var(--spacing-1-5);
+  }
+
+  @media (max-width: 39.999rem) {
+    .text {
+      display: none;
+    }
+
+    .previous::part(button) {
+      padding-inline-end: var(--spacing-1-5);
+    }
+
+    .next::part(button) {
+      padding-inline-start: var(--spacing-1-5);
+    }
+  }
+`;
+
 /**
- * Link to the previous page.
+ * The link to the previous page: a chevron and, on a wide enough screen, a word.
  *
  * @element shadcn-pagination-previous
- * @slot - Custom visible text.
- * @slot icon - Custom previous-page icon.
- * @csspart link - The native anchor.
+ *
+ * @slot - Your own text, in place of `text`.
+ * @slot icon - Your own icon.
+ *
+ * @csspart link - The anchor.
  */
 @customElement('shadcn-pagination-previous')
 export class PaginationPrevious extends PaginationLink {
-  /** Visible direction text. */
+  static override styles = [...PaginationLink.styles, directionStyles];
+
+  /** The word shown. */
   @property({ type: String }) text = 'Previous';
 
   constructor() {
     super();
     this.label = 'Go to previous page';
+    this.size = 'default';
   }
 
-  render() {
-    return this.renderAnchor(
-      html`
-        <slot name="icon">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m15 18-6-6 6-6"></path>
-          </svg>
-        </slot>
-        <span class="direction-text"><slot>${this.text}</slot></span>
-      `,
-      'direction'
-    );
+  protected override renderContent() {
+    return html`<span class="icon"><slot name="icon">${chevronLeftIcon()}</slot></span
+      ><span class="text"><slot>${this.text}</slot></span>`;
+  }
+
+  override firstUpdated(): void {
+    this.renderRoot.querySelector('shadcn-button')!.classList.add('previous');
   }
 }
 
 /**
- * Link to the next page.
+ * The link to the next page: a word, on a wide enough screen, and a chevron.
  *
  * @element shadcn-pagination-next
- * @slot - Custom visible text.
- * @slot icon - Custom next-page icon.
- * @csspart link - The native anchor.
+ *
+ * @slot - Your own text, in place of `text`.
+ * @slot icon - Your own icon.
+ *
+ * @csspart link - The anchor.
  */
 @customElement('shadcn-pagination-next')
 export class PaginationNext extends PaginationLink {
-  /** Visible direction text. */
+  static override styles = [...PaginationLink.styles, directionStyles];
+
+  /** The word shown. */
   @property({ type: String }) text = 'Next';
 
   constructor() {
     super();
     this.label = 'Go to next page';
+    this.size = 'default';
   }
 
-  render() {
-    return this.renderAnchor(
-      html`
-        <span class="direction-text"><slot>${this.text}</slot></span>
-        <slot name="icon">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m9 18 6-6-6-6"></path>
-          </svg>
-        </slot>
-      `,
-      'direction'
-    );
+  protected override renderContent() {
+    return html`<span class="text"><slot>${this.text}</slot></span
+      ><span class="icon"><slot name="icon">${chevronRightIcon()}</slot></span>`;
+  }
+
+  override firstUpdated(): void {
+    this.renderRoot.querySelector('shadcn-button')!.classList.add('next');
   }
 }
 
 /**
- * Indicates omitted pages in a pagination list.
+ * Stands for the page numbers left out.
  *
  * @element shadcn-pagination-ellipsis
- * @slot - A custom ellipsis icon.
- * @csspart ellipsis - The ellipsis container.
+ *
+ * @slot - Your own mark.
+ *
+ * @csspart ellipsis - The box around the mark.
  */
 @customElement('shadcn-pagination-ellipsis')
 export class PaginationEllipsis extends LitElement {
-  static styles = [
+  static override styles = [
+    hostStyles,
     css`
       :host {
         display: inline-flex;
+        vertical-align: middle;
       }
 
-      span {
+      .ellipsis {
         display: inline-flex;
-        width: 2.25rem;
-        height: 2.25rem;
+        width: var(--spacing-8);
+        height: var(--spacing-8);
         align-items: center;
         justify-content: center;
       }
@@ -331,32 +372,19 @@ export class PaginationEllipsis extends LitElement {
         position: absolute;
         width: 1px;
         height: 1px;
-        padding: 0;
-        margin: -1px;
         overflow: hidden;
-        clip: rect(0, 0, 0, 0);
+        clip-path: inset(50%);
         white-space: nowrap;
-        border: 0;
       }
     `,
   ];
 
-  /** Accessible text describing the omitted pages. */
+  /** Read by screen readers in place of the mark. */
   @property({ type: String }) label = 'More pages';
 
-  render() {
-    return html`
-      <span part="ellipsis" aria-hidden="true">
-        <slot>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="1"></circle>
-            <circle cx="19" cy="12" r="1"></circle>
-            <circle cx="5" cy="12" r="1"></circle>
-          </svg>
-        </slot>
-      </span>
-      <span class="sr-only">${this.label}</span>
-    `;
+  override render() {
+    return html`<span part="ellipsis" class="ellipsis" aria-hidden="true"><slot>${ellipsisIcon()}</slot></span
+      ><span class="sr-only">${this.label}</span>`;
   }
 }
 
