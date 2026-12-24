@@ -1,11 +1,26 @@
 export {
   Combobox,
   ComboboxInput,
+  ComboboxTrigger,
+  ComboboxValue,
+  ComboboxClear,
   ComboboxContent,
-  ComboboxEmpty,
+  ComboboxList,
+  ComboboxItem,
   ComboboxGroup,
   ComboboxLabel,
-  ComboboxItem,
   ComboboxSeparator,
+  ComboboxEmpty,
+  ComboboxChips,
+  ComboboxChip,
+  ComboboxChipsInput,
 } from './combobox.js';
-export type { ComboboxChangeDetail } from './combobox.js';
+export type {
+  ComboboxChangeDetail,
+  ComboboxFilter,
+  ComboboxFilterItem,
+  ComboboxInputValueChangeDetail,
+  ComboboxValueChangeDetail,
+  OpenChangeDetail,
+  OpenChangeReason,
+} from './combobox.js';

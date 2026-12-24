@@ -1,30 +1,6 @@
 {
-  "src/components/combobox/combobox.ts": {
-    "lit-a11y/accessible-name": {
-      "count": 2
-    },
-    "lit-a11y/click-events-have-key-events": {
-      "count": 1
-    }
-  },
-  "src/components/command/command.ts": {
-    "lit-a11y/accessible-name": {
-      "count": 1
-    },
-    "lit-a11y/click-events-have-key-events": {
-      "count": 1
-    },
-    "lit-a11y/role-has-required-aria-attrs": {
-      "count": 1
-    }
-  },
   "src/components/item/item.ts": {
     "lit-a11y/click-events-have-key-events": {
-      "count": 1
-    }
-  },
-  "src/components/select/select.ts": {
-    "lit-a11y/accessible-name": {
       "count": 1
     }
   },
