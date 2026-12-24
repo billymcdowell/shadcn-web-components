@@ -1,503 +1,271 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
-import { handleMenuKeyDown } from '../_internal/menu-keyboard.js';
-import { tokensMotion } from '../../styles/index.js';
+/**
+ * Dropdown Menu: the menu engine of `_internal/menu.ts` under its own tags.
+ * Behaviour and look live there; this file has the names and what they document.
+ */
+import { css, type CSSResultGroup } from 'lit';
+import { customElement } from 'lit/decorators.js';
+import {
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuItem,
+  MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuShortcut,
+  MenuSubTrigger,
+  type MenuItemVariant,
+} from '../_internal/menu-items.js';
+import { MenuContent, menuContentStyles, MenuRoot, MenuSubContent, MenuSubRoot, MenuTrigger } from '../_internal/menu.js';
+import type { OpenChangeDetail, OpenChangeReason } from '../_internal/overlay-root.js';
+
+export type { MenuItemVariant, OpenChangeDetail, OpenChangeReason };
+
+export interface CheckedChangeDetail {
+  checked: boolean;
+}
+
+export interface ValueChangeDetail {
+  value: string;
+}
 
 /**
- * Dropdown Menu container.
- * 
+ * Holds the open state of a menu of commands or choices. It has no box of its
+ * own.
+ *
+ * Setting `open` from a script fires nothing. A user action fires
+ * `dropdown-menu-open-change` first, on this element; `preventDefault()` keeps
+ * the menu as it is.
+ *
+ * The menu is not modal: the page still scrolls and the menu follows its
+ * trigger.
+ *
  * @element shadcn-dropdown-menu
- * 
- * @slot - Trigger and Content
+ *
+ * @slot - The trigger and the content.
+ *
+ * @fires {CustomEvent<OpenChangeDetail>} dropdown-menu-open-change - Before a
+ * user action opens or closes it. Cancelable. Detail `{ open, reason }`, where
+ * `reason` is `trigger-press`, `item-press`, `escape-key`, `outside-press` or
+ * `focus-out`.
  */
 @customElement('shadcn-dropdown-menu')
-export class DropdownMenu extends LitElement {
-  static styles = [
-    tokensMotion,
-    css`
-      :host {
-        display: inline-block;
-        position: relative;
-      }
-    `,
-  ];
-
-  @state() private _open = false;
-
-  connectedCallback() {
-    super.connectedCallback();
-    this.addEventListener('click', this._handleClick);
-    this.addEventListener('focusout', this._handleFocusOut);
-    this.addEventListener('select', this._handleItemSelect as EventListener);
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    this.removeEventListener('click', this._handleClick);
-    this.removeEventListener('focusout', this._handleFocusOut);
-    this.removeEventListener('select', this._handleItemSelect as EventListener);
-    this._removeDocumentListeners();
-  }
-
-  render() {
-    return html`<slot></slot>`;
-  }
-
-  private _handleClick(e: Event) {
-    const trigger = e.target as HTMLElement;
-    // Check if click was on or inside the trigger
-    const triggerEl = this.querySelector('shadcn-dropdown-menu-trigger');
-    if (triggerEl && (trigger === triggerEl || triggerEl.contains(trigger))) {
-      this._toggle();
-    }
-  }
-
-  private _handleFocusOut(e: FocusEvent) {
-    if (!this.contains(e.relatedTarget as Node)) {
-      this._open = false;
-      this._updateChildren();
-      this._removeDocumentListeners();
-    }
-  }
-
-  private _handleItemSelect = () => {
-    this._close();
-  };
-
-  private _handleDocumentPointerDown = (event: MouseEvent) => {
-    if (!this.contains(event.target as Node)) {
-      this._close();
-    }
-  };
-
-  private _handleDocumentKeyDown = (event: KeyboardEvent) => {
-    if (!this._open) {
-      return;
-    }
-
-    const content = this.querySelector('shadcn-dropdown-menu-content') as DropdownMenuContent | null;
-    handleMenuKeyDown(event, content, () => this._close());
-  };
-
-  private _toggle() {
-    if (this._open) {
-      this._close();
-    } else {
-      this._openMenu();
-    }
-  }
-
-  private _openMenu() {
-    this._open = true;
-    this._updateChildren();
-    document.addEventListener('mousedown', this._handleDocumentPointerDown);
-    document.addEventListener('keydown', this._handleDocumentKeyDown);
-
-    requestAnimationFrame(() => {
-      const content = this.querySelector('shadcn-dropdown-menu-content') as DropdownMenuContent | null;
-      content?.focusFirst();
-    });
-  }
-
-  private _close() {
-    if (!this._open) {
-      return;
-    }
-
-    this._open = false;
-    this._updateChildren();
-    this._removeDocumentListeners();
-    const trigger = this.querySelector<HTMLElement>('shadcn-dropdown-menu-trigger');
-    trigger?.focus();
-  }
-
-  private _removeDocumentListeners() {
-    document.removeEventListener('mousedown', this._handleDocumentPointerDown);
-    document.removeEventListener('keydown', this._handleDocumentKeyDown);
-  }
-
-  private _updateChildren() {
-    const content = this.querySelector('shadcn-dropdown-menu-content');
-    if (content) {
-      (content as DropdownMenuContent).open = this._open;
-    }
-
-    const trigger = this.querySelector('shadcn-dropdown-menu-trigger');
-    if (trigger) {
-      trigger.setAttribute('data-state', this._open ? 'open' : 'closed');
-      trigger.setAttribute('aria-haspopup', 'menu');
-      trigger.setAttribute('aria-expanded', String(this._open));
-    }
-  }
+export class DropdownMenu extends MenuRoot {
+  readonly menuName = 'dropdown-menu';
 }
 
 /**
- * Dropdown Menu trigger.
- * 
+ * Opens and closes its menu. Wrap your own control, such as a `shadcn-button`,
+ * or put text in it and it becomes the button itself. Down opens the menu at its
+ * first item and Up at its last.
+ *
  * @element shadcn-dropdown-menu-trigger
- * 
- * @slot - Trigger content
+ *
+ * @slot - The control, or its label.
  */
 @customElement('shadcn-dropdown-menu-trigger')
-export class DropdownMenuTrigger extends LitElement {
-  static styles = [
-    tokensMotion,
-    css`
-      :host {
-        display: inline-block;
-        cursor: pointer;
-      }
-    `,
-  ];
-
-  render() {
-    return html`<slot></slot>`;
-  }
-
-  connectedCallback() {
-    super.connectedCallback();
-    this.setAttribute('tabindex', '0');
-    this.setAttribute('aria-haspopup', 'menu');
-    this.setAttribute('aria-expanded', 'false');
-  }
-}
+export class DropdownMenuTrigger extends MenuTrigger {}
 
 /**
- * Dropdown Menu content.
- * 
+ * The floating menu, anchored to the trigger and named by it; an `aria-label`
+ * on this element wins. It is in the browser's top layer, so no ancestor clips
+ * it, and it scrolls when there is more than fits.
+ *
+ * `side` (default `bottom`), `align` (default `start`), `side-offset` (default
+ * 4), `align-offset` and `collision-padding` place it.
+ *
  * @element shadcn-dropdown-menu-content
- * 
- * @slot - Menu items
+ *
+ * @slot - Items, groups, labels, separators and submenus.
+ *
+ * @csspart content - The panel. Style this, not the element.
+ *
+ * @cssprop --available-width - Set on the panel: room to the viewport's edge.
+ * @cssprop --available-height - Set on the panel: room to the viewport's edge.
+ * @cssprop --anchor-width - Set on the panel: width of the trigger.
+ * @cssprop --anchor-height - Set on the panel: height of the trigger.
+ * @cssprop --transform-origin - Set on the panel: the point nearest the trigger.
  */
 @customElement('shadcn-dropdown-menu-content')
-export class DropdownMenuContent extends LitElement {
-  static styles = [
-    tokensMotion,
+export class DropdownMenuContent extends MenuContent {
+  static override styles: CSSResultGroup = [
+    ...menuContentStyles,
     css`
-      :host {
-        display: none;
-      }
-
-      :host([open]) {
-        display: contents;
-      }
-      
-      .content {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        z-index: 50;
-        min-width: 8rem;
-        margin-top: var(--spacing-1);
-        width: max-content;
-        padding: var(--spacing-1);
-        background-color: var(--popover);
-        color: var(--popover-foreground);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-md);
-        box-shadow: var(--shadow-md);
-        overflow: hidden;
-        transform-origin: top;
-      }
-
-      :host([open]) .content { animation: shadcn-zoom-in var(--transition-fast); }
-      @media (prefers-reduced-motion: reduce) { .content { animation: none; } }
-
-      :host([align="end"]) .content {
-        left: auto;
-        right: 0;
+      .surface {
+        width: var(--anchor-width);
       }
     `,
   ];
-
-  @property({ type: Boolean, reflect: true }) open = false;
-  @property({ type: String, reflect: true }) align: 'start' | 'end' = 'start';
-
-  render() {
-    return html`
-      <div class="content" role="menu">
-        <slot></slot>
-      </div>
-    `;
-  }
-
-  private _items(): Array<DropdownMenuItem | DropdownMenuCheckboxItem> {
-    return Array.from(this.querySelectorAll('shadcn-dropdown-menu-item, shadcn-dropdown-menu-checkbox-item'))
-      .filter((item): item is DropdownMenuItem | DropdownMenuCheckboxItem => {
-        return item instanceof DropdownMenuItem || item instanceof DropdownMenuCheckboxItem;
-      })
-      .filter((item) => !item.disabled);
-  }
-
-  private _focusedIndex(): number {
-    const items = this._items();
-    const activeElement = document.activeElement;
-    return items.findIndex((item) => item.contains(activeElement) || item.shadowRoot?.contains(activeElement));
-  }
-
-  focusFirst(): void {
-    this._items()[0]?.focusItem();
-  }
-
-  focusLast(): void {
-    const items = this._items();
-    items[items.length - 1]?.focusItem();
-  }
-
-  focusNext(): void {
-    const items = this._items();
-    if (items.length === 0) return;
-    const nextIndex = (this._focusedIndex() + 1) % items.length;
-    items[nextIndex]?.focusItem();
-  }
-
-  focusPrevious(): void {
-    const items = this._items();
-    if (items.length === 0) return;
-    const index = this._focusedIndex();
-    const nextIndex = index <= 0 ? items.length - 1 : index - 1;
-    items[nextIndex]?.focusItem();
-  }
-
-  activateFocused(): void {
-    const items = this._items();
-    const focusedItem = items[this._focusedIndex()];
-    focusedItem?.activate();
-  }
 }
 
 /**
- * Dropdown Menu item.
- * 
- * @element shadcn-dropdown-menu-item
- * 
- * @slot - Item content
- * @slot shortcut - Keyboard shortcut
+ * A set of related items, named by the `shadcn-dropdown-menu-label` in it.
+ *
+ * @element shadcn-dropdown-menu-group
+ *
+ * @slot - A label and items.
  */
-@customElement('shadcn-dropdown-menu-item')
-export class DropdownMenuItem extends LitElement {
-  static styles = [
-    tokensMotion,
-    css`
-      :host {
-        display: block;
-      }
-
-      .item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: var(--spacing-1-5) var(--spacing-2);
-        font-size: var(--font-size-sm);
-        border-radius: var(--radius-sm);
-        cursor: default;
-        user-select: none;
-        outline: none;
-        color: var(--foreground);
-      }
-
-      .item:hover {
-        background-color: var(--accent);
-        color: var(--accent-foreground);
-      }
-
-      .shortcut {
-        margin-inline-start: auto;
-        font-size: var(--font-size-xs);
-        letter-spacing: var(--tracking-widest);
-        color: var(--muted-foreground);
-      }
-      
-      :host([disabled]) .item {
-        opacity: 0.5;
-        pointer-events: none;
-      }
-      
-      :host([inset]) .item {
-        padding-inline-start: var(--spacing-8);
-      }
-    `,
-  ];
-
-  @property({ type: Boolean, reflect: true }) disabled = false;
-  @property({ type: Boolean, reflect: true }) inset = false;
-
-  render() {
-    return html`
-      <div class="item" role="menuitem" tabindex="-1" ?aria-disabled=${this.disabled} @click=${this.activate}>
-        <slot></slot>
-        <slot name="shortcut" class="shortcut"></slot>
-      </div>
-    `;
-  }
-
-  focusItem(): void {
-    this.shadowRoot?.querySelector<HTMLElement>('.item')?.focus();
-  }
-
-  activate(): void {
-    if (this.disabled) return;
-    this.dispatchEvent(new CustomEvent('select', { bubbles: true, composed: true }));
-  }
-}
+@customElement('shadcn-dropdown-menu-group')
+export class DropdownMenuGroup extends MenuGroup {}
 
 /**
- * Dropdown Menu separator.
- * 
- * @element shadcn-dropdown-menu-separator
- */
-@customElement('shadcn-dropdown-menu-separator')
-export class DropdownMenuSeparator extends LitElement {
-  static styles = [
-    tokensMotion,
-    css`
-      :host {
-        display: block;
-        height: 1px;
-        background-color: var(--muted);
-        margin: var(--spacing-1) 0;
-      }
-    `,
-  ];
-
-  render() {
-    return html``;
-  }
-}
-
-/**
- * Dropdown Menu label.
- * 
+ * A heading in the menu. Inside a group it names the group.
+ *
  * @element shadcn-dropdown-menu-label
- * 
- * @slot - Label text
+ *
+ * @slot - Label text.
+ *
+ * @csspart label - The box around the text.
  */
 @customElement('shadcn-dropdown-menu-label')
-export class DropdownMenuLabel extends LitElement {
-  static styles = [
-    tokensMotion,
-    css`
-      :host {
-        display: block;
-        padding: var(--spacing-1-5) var(--spacing-2);
-        font-size: var(--font-size-sm);
-        font-weight: var(--font-semibold);
-        color: var(--foreground);
-      }
-      
-      :host([inset]) {
-        padding-inline-start: var(--spacing-8);
-      }
-    `,
-  ];
-
-  @property({ type: Boolean, reflect: true }) inset = false;
-
-  render() {
-    return html`<slot></slot>`;
-  }
-}
+export class DropdownMenuLabel extends MenuLabel {}
 
 /**
- * Dropdown Menu checkbox item.
- * 
+ * A command, or with `href` a link. Choosing it fires `dropdown-menu-select` and
+ * closes the menu.
+ *
+ * @element shadcn-dropdown-menu-item
+ *
+ * @fires {CustomEvent} dropdown-menu-select - It was chosen. Cancelable:
+ * `preventDefault()` keeps the menu open. It does not stop a link.
+ * @fires select - Deprecated: use `dropdown-menu-select`.
+ *
+ * @slot - Text, with an optional icon before it and a
+ * `shadcn-dropdown-menu-shortcut` after it.
+ * @slot shortcut - Deprecated: use `shadcn-dropdown-menu-shortcut`.
+ *
+ * @csspart item - The element with the role, which has the background.
+ */
+@customElement('shadcn-dropdown-menu-item')
+export class DropdownMenuItem extends MenuItem {}
+
+/**
+ * An item that is on or off. It keeps the menu open unless `close-on-click` is
+ * set.
+ *
  * @element shadcn-dropdown-menu-checkbox-item
- * 
- * @slot - Item content
+ *
+ * @fires {CustomEvent<CheckedChangeDetail>} dropdown-menu-checked-change -
+ * Before a user action changes it. Cancelable. Detail `{ checked }`.
+ * @fires {CustomEvent} dropdown-menu-select - It was chosen. Cancelable.
+ * @fires change - Deprecated: use `dropdown-menu-checked-change`. Does not
+ * bubble. Detail `{ checked }`.
+ *
+ * @slot - Item text.
+ *
+ * @csspart item - The element with the role, which has the background.
  */
 @customElement('shadcn-dropdown-menu-checkbox-item')
-export class DropdownMenuCheckboxItem extends LitElement {
-  static styles = [
-    tokensMotion,
-    css`
-      :host {
-        display: block;
-      }
+export class DropdownMenuCheckboxItem extends MenuCheckboxItem {}
 
-      .item {
-        display: flex;
-        align-items: center;
-        padding: var(--spacing-1-5) var(--spacing-2);
-        padding-inline-start: var(--spacing-8);
-        font-size: var(--font-size-sm);
-        border-radius: var(--radius-sm);
-        cursor: default;
-        user-select: none;
-        outline: none;
-        color: var(--foreground);
-        position: relative;
-      }
+/**
+ * Items of which one is chosen. `value` is the chosen item's.
+ *
+ * @element shadcn-dropdown-menu-radio-group
+ *
+ * @fires {CustomEvent<ValueChangeDetail>} dropdown-menu-value-change - Before a
+ * user action changes it. Cancelable. Detail `{ value }`.
+ *
+ * @slot - A label and radio items.
+ */
+@customElement('shadcn-dropdown-menu-radio-group')
+export class DropdownMenuRadioGroup extends MenuRadioGroup {}
 
-      .item:hover {
-        background-color: var(--accent);
-        color: var(--accent-foreground);
-      }
-      
-      .check-wrapper {
-        position: absolute;
-        inset-inline-start: var(--spacing-2);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 1rem;
-        height: 1rem;
-      }
-      
-      :host([disabled]) .item {
-        opacity: 0.5;
-        pointer-events: none;
-      }
-    `,
-  ];
+/**
+ * One choice of a radio group. It keeps the menu open unless `close-on-click` is
+ * set.
+ *
+ * @element shadcn-dropdown-menu-radio-item
+ *
+ * @fires {CustomEvent} dropdown-menu-select - It was chosen. Cancelable.
+ *
+ * @slot - Item text.
+ *
+ * @csspart item - The element with the role, which has the background.
+ */
+@customElement('shadcn-dropdown-menu-radio-item')
+export class DropdownMenuRadioItem extends MenuRadioItem {}
 
-  @property({ type: Boolean, reflect: true }) checked = false;
-  @property({ type: Boolean, reflect: true }) disabled = false;
+/**
+ * A line between sets of items.
+ *
+ * @element shadcn-dropdown-menu-separator
+ *
+ * @csspart separator - The line.
+ */
+@customElement('shadcn-dropdown-menu-separator')
+export class DropdownMenuSeparator extends MenuSeparator {}
 
-  render() {
-    return html`
-      <div 
-        class="item" 
-        role="menuitemcheckbox" 
-        tabindex="-1"
-        aria-checked=${this.checked}
-        ?aria-disabled=${this.disabled}
-        @click=${this._toggle}
-      >
-        <div class="check-wrapper">
-          ${this.checked ? html`
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
-          ` : ''}
-        </div>
-        <slot></slot>
-      </div>
-    `;
-  }
+/**
+ * The keys that run an item's action, shown at its end. It binds nothing.
+ *
+ * @element shadcn-dropdown-menu-shortcut
+ *
+ * @slot - The keys.
+ *
+ * @csspart shortcut - The text.
+ */
+@customElement('shadcn-dropdown-menu-shortcut')
+export class DropdownMenuShortcut extends MenuShortcut {}
 
-  private _toggle() {
-    if (this.disabled) return;
-    this.checked = !this.checked;
-    this.dispatchEvent(new CustomEvent('change', { detail: { checked: this.checked } }));
-  }
+/**
+ * A submenu: put a `shadcn-dropdown-menu-sub-trigger` and a
+ * `shadcn-dropdown-menu-sub-content` in it.
+ *
+ * @element shadcn-dropdown-menu-sub
+ *
+ * @fires {CustomEvent<OpenChangeDetail>} dropdown-menu-sub-open-change - Before
+ * a user action opens or closes it. Cancelable unless the whole menu is closing.
+ * Detail `{ open, reason }`; `reason` can also be `trigger-hover` or
+ * `close-press` (the arrow key that goes back).
+ *
+ * @slot - The sub trigger and the sub content.
+ */
+@customElement('shadcn-dropdown-menu-sub')
+export class DropdownMenuSub extends MenuSubRoot {}
 
-  focusItem(): void {
-    this.shadowRoot?.querySelector<HTMLElement>('.item')?.focus();
-  }
+/**
+ * The item that opens a submenu: on press, on Enter, Space or the arrow towards
+ * the submenu, and when the pointer rests on it.
+ *
+ * @element shadcn-dropdown-menu-sub-trigger
+ *
+ * @slot - Item text, with an optional icon before it.
+ *
+ * @csspart item - The element with the role, which has the background.
+ */
+@customElement('shadcn-dropdown-menu-sub-trigger')
+export class DropdownMenuSubTrigger extends MenuSubTrigger {}
 
-  activate(): void {
-    this._toggle();
-  }
-}
+/**
+ * The submenu's panel, named by the sub trigger. It opens towards inline end and
+ * flips where there is no room. `side`, `align`, `side-offset` (default 0) and
+ * `align-offset` (default -3) place it.
+ *
+ * @element shadcn-dropdown-menu-sub-content
+ *
+ * @slot - Items, groups, labels, separators and submenus.
+ *
+ * @csspart content - The panel.
+ */
+@customElement('shadcn-dropdown-menu-sub-content')
+export class DropdownMenuSubContent extends MenuSubContent {}
 
 declare global {
   interface HTMLElementTagNameMap {
     'shadcn-dropdown-menu': DropdownMenu;
     'shadcn-dropdown-menu-trigger': DropdownMenuTrigger;
     'shadcn-dropdown-menu-content': DropdownMenuContent;
-    'shadcn-dropdown-menu-item': DropdownMenuItem;
-    'shadcn-dropdown-menu-separator': DropdownMenuSeparator;
+    'shadcn-dropdown-menu-group': DropdownMenuGroup;
     'shadcn-dropdown-menu-label': DropdownMenuLabel;
+    'shadcn-dropdown-menu-item': DropdownMenuItem;
     'shadcn-dropdown-menu-checkbox-item': DropdownMenuCheckboxItem;
+    'shadcn-dropdown-menu-radio-group': DropdownMenuRadioGroup;
+    'shadcn-dropdown-menu-radio-item': DropdownMenuRadioItem;
+    'shadcn-dropdown-menu-separator': DropdownMenuSeparator;
+    'shadcn-dropdown-menu-shortcut': DropdownMenuShortcut;
+    'shadcn-dropdown-menu-sub': DropdownMenuSub;
+    'shadcn-dropdown-menu-sub-trigger': DropdownMenuSubTrigger;
+    'shadcn-dropdown-menu-sub-content': DropdownMenuSubContent;
   }
 }

@@ -30,7 +30,7 @@ const trigger = (page: Element) => get(page, 'shadcn-dropdown-menu-trigger shadc
 const lastItem = (page: Element) => get(page, 'shadcn-dropdown-menu-item:last-of-type');
 
 describe('shadcn-dropdown-menu', () => {
-  test.fails('its trigger is a single Tab stop', async () => {
+  test('its trigger is a single Tab stop', async () => {
     const page = await mount(`<button>Before</button>${menu(threeItems)}<button>After</button>`);
     const [before, after] = page.querySelectorAll<HTMLButtonElement>(':scope > button');
     before.focus();
@@ -42,7 +42,7 @@ describe('shadcn-dropdown-menu', () => {
     expect(deepActiveElement()).toBe(after);
   });
 
-  test.fails('is not clipped by a parent with overflow: hidden', async () => {
+  test('is not clipped by a parent with overflow: hidden', async () => {
     const page = await mount(`<div style="overflow: hidden; height: 3rem">${menu(threeItems)}</div>`);
 
     await click(trigger(page));
@@ -50,7 +50,7 @@ describe('shadcn-dropdown-menu', () => {
     expect(isHittable(lastItem(page))).toBe(true);
   });
 
-  test.fails('stays on screen when opened at the bottom of the window', async () => {
+  test('stays on screen when opened at the bottom of the window', async () => {
     const page = await mount(`<div style="position: fixed; bottom: 0; left: 0">${menu(threeItems)}</div>`);
 
     await click(trigger(page));
@@ -58,7 +58,7 @@ describe('shadcn-dropdown-menu', () => {
     expect(lastItem(page).getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
   });
 
-  test.fails('stays open while text is selected in an input inside it', async () => {
+  test('stays open while text is selected in an input inside it', async () => {
     const page = await mount(menu('<input aria-label="Filter" value="billing address" />'));
     const input = get<HTMLInputElement>(page, 'input');
     await click(trigger(page));
@@ -70,7 +70,7 @@ describe('shadcn-dropdown-menu', () => {
     expect(input.checkVisibility()).toBe(true);
   });
 
-  test.fails('right to left, lines the menu up with the right edge of its trigger', async () => {
+  test('right to left, lines the menu up with the right edge of its trigger', async () => {
     const page = await mount(`<div dir="rtl">${menu(threeItems)}</div>`);
 
     await click(trigger(page));
