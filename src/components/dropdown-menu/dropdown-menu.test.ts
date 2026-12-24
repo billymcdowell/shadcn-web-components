@@ -571,6 +571,33 @@ describe('submenus from the keyboard', () => {
     await reads('Share');
   });
 
+  test('a script cannot open a submenu of a closed menu', async () => {
+    await wide();
+    const page = await mount(
+      `<shadcn-dialog open><shadcn-dialog-content>${menu(nested)}</shadcn-dialog-content></shadcn-dialog>`,
+    );
+    const submenuRoot = get<DropdownMenuSub>(page, 'shadcn-dropdown-menu-sub');
+
+    submenuRoot.open = true;
+    await settle();
+    await press('{Escape}');
+
+    expect(submenuRoot.open).toBe(false);
+    expect(get<Dialog>(page, 'shadcn-dialog').open).toBe(false);
+  });
+
+  test('markup that opens the menu and a submenu shows both', async () => {
+    await wide();
+    const page = await mount(
+      roomy(menu(nested.replace('<shadcn-dropdown-menu-sub>', '<shadcn-dropdown-menu-sub open>'), 'open')),
+    );
+
+    await arrived(content(page));
+    await arrived(submenu(page, 'Share'));
+
+    expect(isHittable(named(page, 'Email'))).toBe(true);
+  });
+
   test('Escape closes only the top menu', async () => {
     const page = await onShare();
     await press('{ArrowRight}');
@@ -612,6 +639,30 @@ describe('leaving the menu', () => {
     await vi.waitFor(() => expect(panel(submenu(page, 'Share')).matches(':popover-open')).toBe(false));
     expect(focused()).toBe(next);
     expect(seen.at(-1)![1]).toEqual({ open: false, reason: 'focus-out' });
+  });
+
+  test('Tab does not stop on a control inside the closing menu', async () => {
+    const page = await mount(between(menu(item('One') + '<input aria-label="Filter" /><button>Apply</button>')));
+    await openByKey(page, '{ArrowDown}', 'One');
+
+    await press('{Tab}');
+
+    expect(focused()).toBe('after');
+    expect(host(page).open).toBe(false);
+  });
+
+  test('a menu that is fading out takes no focus', async () => {
+    const page = await mount(menu(item('One') + '<input aria-label="Filter" />'));
+    await openByKey(page, '{ArrowDown}', 'One');
+    await arrived(content(page));
+
+    host(page).open = false;
+    await host(page).updateComplete;
+    await content(page).updateComplete;
+    expect(panel(content(page)).matches(':popover-open')).toBe(true);
+    get(page, 'input').focus();
+
+    expect(deepActiveElement()).not.toBe(get(page, 'input'));
   });
 
   test('a refused Tab keeps the menu and the focus', async () => {

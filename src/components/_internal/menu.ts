@@ -350,14 +350,9 @@ export abstract class MenuContent extends FloatingContent {
 
   /** Hands focus back after closing, without waiting for the next render. */
   leave(reason: OpenChangeReason): void {
-    if (reason !== 'focus-out') {
-      this.returnFocus(reason);
-      return;
-    }
-    // Tab goes on from the trigger, and must not find anything in the closing menu.
-    const targets = this.root?.focusTargets(null) ?? [];
-    if (this.surface) this.surface.inert = true;
-    focusFirstAvailable(targets, { preventScroll: true });
+    // Tab goes on from the trigger, however the menu was opened.
+    if (reason === 'focus-out') focusFirstAvailable(this.root?.focusTargets(null) ?? [], { preventScroll: true });
+    else this.returnFocus(reason);
   }
 
   // --- Keys ----------------------------------------------------------------
