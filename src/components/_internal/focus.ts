@@ -12,8 +12,17 @@ export function deepActiveElement(): Element | null {
   return active;
 }
 
-function flatParent(node: Node): Node | null {
+/** The node around this one as it is rendered: its slot, parent or shadow host. */
+export function flatParent(node: Node): Node | null {
   return (node as Element).assignedSlot ?? node.parentNode ?? (node as ShadowRoot).host ?? null;
+}
+
+/** The nearest element of `type` that `node` is rendered inside, itself left out. */
+export function closestOfType<T>(node: Node, type: abstract new (...args: never[]) => T): T | undefined {
+  for (let each = flatParent(node); each; each = flatParent(each)) {
+    if (each instanceof type) return each;
+  }
+  return undefined;
 }
 
 /** Whether `node` is `ancestor` or is rendered inside it. */
@@ -34,7 +43,7 @@ function flatChildren(element: Element): Iterable<Element> {
 }
 
 /** Every element rendered inside `container`, in the order Tab would meet them. */
-function flatDescendants(container: Element, skip: (element: Element) => boolean = () => false): Element[] {
+export function flatDescendants(container: Element, skip: (element: Element) => boolean = () => false): Element[] {
   const found: Element[] = [];
   const visit = (element: Element) => {
     for (const child of flatChildren(element)) {
