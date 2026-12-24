@@ -955,9 +955,11 @@ describe('the pointer', () => {
 
   test('passing over a sub trigger opens nothing', async () => {
     const page = await opened();
+    const [over, beyond] = [middle(named(page, 'Share')), middle(named(page, 'Rename'))];
 
-    await pointAt(named(page, 'Share'));
-    await pointAt(named(page, 'Rename'));
+    // Without a wait between them, which could outlast the hover delay.
+    await movePointer(over.x, over.y);
+    await movePointer(beyond.x, beyond.y);
     await new Promise((resolve) => setTimeout(resolve, 250));
 
     expect(subShown(page, 'Share')).toBe(false);
@@ -974,7 +976,12 @@ describe('the pointer', () => {
 
   test('keeps the submenu open while it heads for it across other items', async () => {
     const page = await hovered();
-    const seen = record(page, 'dropdown-menu-sub-open-change');
+    const share = named(page, 'Share').parentElement!;
+    const changes: Event[] = [];
+    // The way there also crosses More, which may open and close meanwhile.
+    share.addEventListener('dropdown-menu-sub-open-change', (event) => {
+      if (event.target === share) changes.push(event);
+    });
     const from = middle(named(page, 'Share'));
     const to = middle(named(page, 'Message'));
     let crossed = 0;
@@ -991,7 +998,7 @@ describe('the pointer', () => {
 
     expect(crossed).toBeGreaterThan(0);
     await reads('Message');
-    expect(seen).toEqual([]);
+    expect(changes).toEqual([]);
   });
 
   test('resting on another item on the way closes it after a moment', async () => {
