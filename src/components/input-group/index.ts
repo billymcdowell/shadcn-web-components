@@ -1,1 +1,9 @@
-export { InputGroup } from './input-group.js';
+export {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+  InputGroupTextarea,
+  type InputGroupAddonAlign,
+} from './input-group.js';

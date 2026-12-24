@@ -1,4 +1,14 @@
-<section class="demo">
+<section class="demo stack">
   <h3>Native Select</h3>
   <shadcn-native-select aria-label="Framework"><option>Lit</option><option>React</option><option>Vue</option><option>Svelte</option></shadcn-native-select>
+  <shadcn-native-select aria-label="Food" size="sm">
+    <option value="">Choose a food</option>
+    <optgroup label="Fruit"><option>Apple</option><option>Banana</option></optgroup>
+    <optgroup label="Vegetables"><option>Carrot</option><option>Spinach</option></optgroup>
+  </shadcn-native-select>
+  <shadcn-native-select aria-label="Invalid" aria-invalid="true"><option>Invalid</option></shadcn-native-select>
+  <shadcn-native-select aria-label="Disabled" disabled><option>Disabled</option></shadcn-native-select>
 </section>
+<style>
+  .demo shadcn-native-select { align-self: flex-start; }
+</style>

@@ -1,4 +1,22 @@
-<section class="demo">
+<section class="demo stack">
   <h3>Input OTP</h3>
-  <shadcn-input-otp length="6" mode="numeric" value="123"></shadcn-input-otp>
+  <shadcn-input-otp aria-label="Verification code" value="123"></shadcn-input-otp>
+  <shadcn-input-otp aria-label="Code in two groups">
+    <shadcn-input-otp-group>
+      <shadcn-input-otp-slot></shadcn-input-otp-slot>
+      <shadcn-input-otp-slot></shadcn-input-otp-slot>
+      <shadcn-input-otp-slot></shadcn-input-otp-slot>
+    </shadcn-input-otp-group>
+    <shadcn-input-otp-separator></shadcn-input-otp-separator>
+    <shadcn-input-otp-group>
+      <shadcn-input-otp-slot></shadcn-input-otp-slot>
+      <shadcn-input-otp-slot></shadcn-input-otp-slot>
+      <shadcn-input-otp-slot></shadcn-input-otp-slot>
+    </shadcn-input-otp-group>
+  </shadcn-input-otp>
+  <shadcn-input-otp aria-label="Invalid code" length="4" value="1234" aria-invalid="true"></shadcn-input-otp>
+  <shadcn-input-otp aria-label="Disabled code" length="4" value="12" disabled></shadcn-input-otp>
 </section>
+<style>
+  .demo shadcn-input-otp { align-self: flex-start; }
+</style>
