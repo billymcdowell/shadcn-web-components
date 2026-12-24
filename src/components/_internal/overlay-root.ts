@@ -5,21 +5,27 @@ import { property } from 'lit/decorators.js';
  * Why a user action opened or closed something.
  *
  * - `trigger-press`: its trigger was pressed.
- * - `trigger-hover`: the pointer rested on its trigger. Only for submenus.
+ * - `trigger-hover`: the pointer rested on its trigger, or left. For submenus,
+ *   menubars, navigation menus, tooltips and hover cards.
+ * - `trigger-focus`: keyboard focus reached its trigger. Only for tooltips and
+ *   hover cards.
  * - `close-press`: a control that closes it was pressed.
- * - `item-press`: an item of a menu was chosen.
+ * - `item-press`: an item of a menu, or a link of a navigation menu, was chosen.
  * - `escape-key`: Escape, or the system's back gesture.
  * - `outside-press`: a press outside it.
  * - `focus-out`: focus moved somewhere else. Only for non-modal content.
+ * - `swipe`: it was swiped away. Only for drawers.
  */
 export type OpenChangeReason =
   | 'trigger-press'
   | 'trigger-hover'
+  | 'trigger-focus'
   | 'close-press'
   | 'item-press'
   | 'escape-key'
   | 'outside-press'
-  | 'focus-out';
+  | 'focus-out'
+  | 'swipe';
 
 export interface OpenChangeDetail {
   open: boolean;

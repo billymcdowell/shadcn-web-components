@@ -78,6 +78,11 @@ export abstract class FloatingContent extends LitElement {
     return false;
   }
 
+  /** Whether focus that is still in the content goes back when it closes. */
+  protected get returnsFocus(): boolean {
+    return this.takesFocus;
+  }
+
   /** Whether focus moving elsewhere closes it. */
   protected get dismissOnFocusOut(): boolean {
     return false;
@@ -155,7 +160,7 @@ export abstract class FloatingContent extends LitElement {
     const reason = this.root?.changeReason;
     closeLayer(this.layer, reason);
     // Not modal, so focus can go back at once, while the content fades.
-    if (this.takesFocus) this.returnFocus(reason);
+    if (this.returnsFocus) this.returnFocus(reason);
     const hidden = this.floating.hide();
     this.mirrorState();
     await hidden;

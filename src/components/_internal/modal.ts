@@ -3,6 +3,8 @@
  * in the top layer and the rest of the page is inert. It adds what the browser
  * does not do the same way everywhere: the order of Escape and outside presses,
  * scroll lock, initial focus and focus return, the exit animation, and the name.
+ * A content that says it is not modal is shown with `showPopover()` instead: still
+ * in the top layer, with the page left usable.
  *
  * A subclass is a content element. It names its title and description elements
  * and styles `.overlay` and `.panel`. Drag gestures move `panel` and fade
@@ -11,7 +13,7 @@
  */
 import { ContextConsumer } from '@lit/context';
 import { css, html, LitElement, nothing, type CSSResultGroup, type PropertyValues } from 'lit';
-import { state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 import { dialogContext, type Dialog } from '../dialog/dialog-core.js';
 import { exitAnimation } from './exit-animation.js';
 import {
@@ -68,9 +70,20 @@ export const modalStyles = css`
     outline: none;
   }
 
-  dialog[open] {
+  dialog[open],
+  dialog:popover-open {
     display: flex;
     flex-direction: column;
+  }
+
+  /* Not modal: only the panel takes the pointer, so the page under it works. */
+  dialog[popover] {
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  dialog[popover] .panel {
+    pointer-events: auto;
   }
 
   dialog::backdrop {
@@ -119,6 +132,15 @@ export const modalStyles = css`
   }
 `;
 
+/** The dimmed, blurred overlay of current shadcn, for a content element's `styles`. */
+export const dimmedOverlayStyles = css`
+  .overlay {
+    background: rgb(0 0 0 / 0.1);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+`;
+
 export abstract class ModalContent extends LitElement {
   static override styles: CSSResultGroup = modalStyles;
 
@@ -137,12 +159,20 @@ export abstract class ModalContent extends LitElement {
   private unlock?: () => void;
   private opener: Element | null = null;
   private lastFocused: Element | null = null;
+  /** How it was last shown, which is how it has to be closed. */
+  private shownModal = true;
 
   constructor() {
     super();
+    const content = () => this;
     const layer: Layer = {
       element: this,
-      modal: true,
+      get modal() {
+        return content().shownModal;
+      },
+      get dismissOnFocusOut() {
+        return content().dismissOnFocusOut;
+      },
       surface: () => this.panel,
       triggers: () => this.root?.triggers ?? [],
       dismiss: (reason) => this.dismiss(reason),
@@ -181,7 +211,26 @@ export abstract class ModalContent extends LitElement {
     return true;
   }
 
-  private get dialog(): HTMLDialogElement | null {
+  /** Whether the rest of the page is inert while it is open. Read when it opens. */
+  protected get isModal(): boolean {
+    return true;
+  }
+
+  /** Whether focus moving elsewhere closes it, for one that is not modal. */
+  protected get dismissOnFocusOut(): boolean {
+    return false;
+  }
+
+  /** Called when it has opened, before focus moves in. */
+  protected opened(): void {}
+
+  /** Called when its exit starts. */
+  protected closing(): void {}
+
+  /** Called when it is gone. */
+  protected closed(): void {}
+
+  protected get dialog(): HTMLDialogElement | null {
     return this.renderRoot.querySelector('dialog');
   }
 
@@ -205,9 +254,10 @@ export abstract class ModalContent extends LitElement {
     const hadFocus = this.lastFocused !== null;
     this.phase = 'closed';
     removeLayer(this.layer);
-    this.dialog?.close();
+    this.takeDown();
     this.unlock?.();
     this.unlock = undefined;
+    this.closed();
     queueMicrotask(() => {
       if (this.isConnected) return;
       this.lastFocused = null;
@@ -229,6 +279,27 @@ export abstract class ModalContent extends LitElement {
     if (this.dialog) this.dialog.dataset.state = value;
   }
 
+  private isShowing(dialog: HTMLDialogElement): boolean {
+    return this.shownModal ? dialog.open : dialog.matches(':popover-open');
+  }
+
+  private putUp(dialog: HTMLDialogElement): void {
+    if (this.shownModal) {
+      dialog.removeAttribute('popover');
+      dialog.showModal();
+    } else {
+      dialog.setAttribute('popover', 'manual');
+      dialog.showPopover();
+    }
+  }
+
+  private takeDown(): void {
+    const dialog = this.dialog;
+    if (!dialog) return;
+    if (this.shownModal) dialog.close();
+    else if (dialog.isConnected && dialog.matches(':popover-open')) dialog.hidePopover();
+  }
+
   private show(): void {
     const dialog = this.dialog;
     if (!dialog || !this.isConnected) return;
@@ -237,17 +308,20 @@ export abstract class ModalContent extends LitElement {
     if (!reopened && this.lastFocused === null) this.opener = deepActiveElement();
     this.phase = 'open';
     this.setState('open');
-    this.unlock ??= lockScroll();
+    // Still up if it was closing, and then stays as it was shown.
+    if (!reopened) this.shownModal = this.isModal;
+    if (this.shownModal) this.unlock ??= lockScroll();
     // Read before showing, which moves focus itself.
     const remembered = this.lastFocused;
     openLayer(this.layer, this.opener);
     this.nested = hasModalBelow(this.layer);
-    if (!dialog.open) {
-      dialog.showModal();
+    if (!this.isShowing(dialog)) {
+      this.putUp(dialog);
       // The browsers choose differently; `moveFocusIn` chooses once the content is there.
       this.panel?.focus();
     }
     raiseAbove(this.layer);
+    this.opened();
     if (!reopened) void this.moveFocusIn(remembered);
   }
 
@@ -262,6 +336,11 @@ export abstract class ModalContent extends LitElement {
     if (remembered && remembered !== panel && flatContains(panel, remembered) && focusFirstAvailable([remembered])) {
       return;
     }
+    this.initialFocus(panel);
+  }
+
+  /** Moves focus in once it has opened: to `autofocus`, the first Tab stop or the panel. */
+  protected initialFocus(panel: HTMLElement): void {
     focusInitial(panel, panel);
   }
 
@@ -271,6 +350,7 @@ export abstract class ModalContent extends LitElement {
     this.phase = 'closing';
     closeLayer(this.layer, this.root?.changeReason);
     this.setState('closed');
+    this.closing();
     await exitAnimation(dialog);
     if (this.phase === 'closing') this.finishClose();
   }
@@ -281,9 +361,10 @@ export abstract class ModalContent extends LitElement {
     const hadFocus = active === null || active === document.body || flatContains(this, active);
     this.phase = 'closed';
     this.lastFocused = null;
-    this.dialog?.close();
+    this.takeDown();
     this.unlock?.();
     this.unlock = undefined;
+    this.closed();
     if (hadFocus) this.returnFocus();
   }
 
@@ -293,15 +374,15 @@ export abstract class ModalContent extends LitElement {
 
   private restack(): void {
     const dialog = this.dialog;
-    if (!dialog?.open) return;
+    if (!dialog || !this.isShowing(dialog)) return;
     const focused = deepActiveElement();
-    dialog.close();
-    dialog.showModal();
+    this.takeDown();
+    this.putUp(dialog);
     if (focused && flatContains(this, focused)) (focused as HTMLElement).focus();
   }
 
   private dismiss(reason: DismissReason): void {
-    if (reason === 'outside-press' && !this.dismissOnOutsidePress) return;
+    if (reason !== 'escape-key' && !this.dismissOnOutsidePress) return;
     if (reason === 'escape-key' && !this.dismissOnEscape) return;
     this.root?.requestOpenChange(false, reason);
   }
@@ -317,7 +398,7 @@ export abstract class ModalContent extends LitElement {
   /** The browser closed it anyway, as it may after a `cancel` that was refused once. */
   private onClose(event: Event): void {
     const dialog = this.dialog;
-    if (event.target !== dialog || !dialog || dialog.open || !this.isConnected) return;
+    if (event.target !== dialog || !dialog || !this.shownModal || dialog.open || !this.isConnected) return;
     if (this.phase === 'closing') return this.finishClose();
     if (this.phase !== 'open') return;
     const remembered = this.lastFocused;
@@ -330,7 +411,7 @@ export abstract class ModalContent extends LitElement {
   private onKeyDown(event: KeyboardEvent): void {
     const panel = this.panel;
     // A nested dialog sees its own Tab first and marks it handled.
-    if (panel) wrapTab(event, panel, panel);
+    if (panel && this.shownModal) wrapTab(event, panel, panel);
   }
 
   /** What goes in the panel. */
@@ -342,14 +423,32 @@ export abstract class ModalContent extends LitElement {
     return html`
       <dialog
         role=${this.dialogRole === 'alertdialog' ? 'alertdialog' : nothing}
-        aria-modal="true"
+        aria-modal=${this.isModal ? 'true' : 'false'}
         @cancel=${this.onCancel}
         @close=${this.onClose}
         @keydown=${this.onKeyDown}
       >
-        ${this.nested ? nothing : html`<div part="overlay" class="overlay"></div>`}
+        ${this.nested || !this.isModal ? nothing : html`<div part="overlay" class="overlay"></div>`}
         <div part="content" class="panel" tabindex="-1">${this.renderPanel()}</div>
       </dialog>
     `;
+  }
+}
+
+/** A modal content that had an `accessibleLabel` property in 0.2.1. */
+export abstract class LabelledModalContent extends ModalContent {
+  /**
+   * The accessible name.
+   *
+   * @deprecated Use the `aria-label` attribute or `ariaLabel`.
+   */
+  @property({ attribute: false })
+  get accessibleLabel(): string {
+    return this.getAttribute('aria-label') ?? '';
+  }
+
+  set accessibleLabel(value: string) {
+    if (value) this.setAttribute('aria-label', value);
+    else this.removeAttribute('aria-label');
   }
 }

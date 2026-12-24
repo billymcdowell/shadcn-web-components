@@ -123,11 +123,11 @@ export class Button extends FormElement {
     }
 
     .destructive {
-      /* Upstream's light red is under 4.5:1 on its own tint, so it is darkened. */
-      color: var(
-        --button-color,
-        light-dark(color-mix(in oklab, var(--destructive) 85%, var(--foreground)), var(--destructive))
-      );
+      /*
+       * Upstream's red is under 4.5:1 on its own tint, on the light page and on
+       * the dark popover, so it is moved towards the text colour.
+       */
+      color: var(--button-color, color-mix(in oklab, var(--destructive) 85%, var(--foreground)));
       background-color: var(
         --button-bg,
         light-dark(
