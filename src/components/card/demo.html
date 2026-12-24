@@ -1,6 +1,23 @@
 <section class="demo">
   <h3>Card</h3>
-  <shadcn-card><shadcn-card-header><shadcn-card-title>Deploy project</shadcn-card-title><shadcn-card-description>Ship the production build.</shadcn-card-description></shadcn-card-header><shadcn-card-content><p class="muted">The package is pinned to an exact npm version.</p></shadcn-card-content><shadcn-card-footer><shadcn-button>Deploy</shadcn-button></shadcn-card-footer></shadcn-card>
+  <div class="stack">
+    <shadcn-card>
+      <shadcn-card-header>
+        <shadcn-card-title>Deploy project</shadcn-card-title>
+        <shadcn-card-description>Ship the production build.</shadcn-card-description>
+        <shadcn-card-action><shadcn-button variant="link">Logs</shadcn-button></shadcn-card-action>
+      </shadcn-card-header>
+      <shadcn-card-content>The package is pinned to an exact npm version.</shadcn-card-content>
+      <shadcn-card-footer><shadcn-button>Deploy</shadcn-button></shadcn-card-footer>
+    </shadcn-card>
+    <shadcn-card size="sm">
+      <shadcn-card-header>
+        <shadcn-card-title>Small card</shadcn-card-title>
+        <shadcn-card-description>Less space, for dense layouts.</shadcn-card-description>
+      </shadcn-card-header>
+      <shadcn-card-content>Set size="sm" on the card.</shadcn-card-content>
+    </shadcn-card>
+  </div>
 </section>
 <style>
   shadcn-card { width: 100%; }

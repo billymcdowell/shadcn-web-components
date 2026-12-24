@@ -1,4 +1,28 @@
 <section class="demo">
   <h3>Avatar</h3>
-  <div class="row"><shadcn-avatar><shadcn-avatar-image src="https://github.com/shadcn.png" alt="shadcn avatar"></shadcn-avatar-image><shadcn-avatar-fallback>SC</shadcn-avatar-fallback></shadcn-avatar><shadcn-avatar><shadcn-avatar-fallback>WM</shadcn-avatar-fallback></shadcn-avatar></div>
+  <div class="stack">
+    <div class="row">
+      <shadcn-avatar size="sm">
+        <shadcn-avatar-image src="https://github.com/shadcn.png" alt="shadcn"></shadcn-avatar-image>
+        <shadcn-avatar-fallback>SC</shadcn-avatar-fallback>
+      </shadcn-avatar>
+      <shadcn-avatar>
+        <shadcn-avatar-image src="https://github.com/shadcn.png" alt="shadcn"></shadcn-avatar-image>
+        <shadcn-avatar-fallback>SC</shadcn-avatar-fallback>
+        <shadcn-avatar-badge aria-label="Online"></shadcn-avatar-badge>
+      </shadcn-avatar>
+      <shadcn-avatar size="lg">
+        <shadcn-avatar-fallback>WM</shadcn-avatar-fallback>
+        <shadcn-avatar-badge>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M12 5v14M5 12h14" /></svg>
+        </shadcn-avatar-badge>
+      </shadcn-avatar>
+    </div>
+    <shadcn-avatar-group aria-label="Reviewers">
+      <shadcn-avatar><shadcn-avatar-fallback>AL</shadcn-avatar-fallback></shadcn-avatar>
+      <shadcn-avatar><shadcn-avatar-fallback>GH</shadcn-avatar-fallback></shadcn-avatar>
+      <shadcn-avatar><shadcn-avatar-fallback>KT</shadcn-avatar-fallback></shadcn-avatar>
+      <shadcn-avatar-group-count>+3</shadcn-avatar-group-count>
+    </shadcn-avatar-group>
+  </div>
 </section>

@@ -1,1 +1,1 @@
-export { Progress } from './progress.js';
+export { Progress, ProgressLabel, ProgressValue } from './progress.js';

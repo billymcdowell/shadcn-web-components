@@ -1,4 +1,14 @@
 <section class="demo">
   <h3>Progress</h3>
-  <shadcn-progress value="64" aria-label="64 percent complete"></shadcn-progress>
+  <div class="stack">
+    <shadcn-progress value="64">
+      <shadcn-progress-label>Uploading</shadcn-progress-label>
+      <shadcn-progress-value></shadcn-progress-value>
+    </shadcn-progress>
+    <shadcn-progress value="3" max="10" value-text="3 of 10 files">
+      <shadcn-progress-label>Importing</shadcn-progress-label>
+      <shadcn-progress-value></shadcn-progress-value>
+    </shadcn-progress>
+    <shadcn-progress indeterminate aria-label="Connecting"></shadcn-progress>
+  </div>
 </section>

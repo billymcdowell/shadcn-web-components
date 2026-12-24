@@ -454,7 +454,8 @@ export class FieldDescription extends LitElement {
 
     ::slotted(a) {
       color: inherit;
-      text-decoration: underline;
+      /* Important: a page reset's a { text-decoration: none } would unmark the link. */
+      text-decoration-line: underline !important;
       text-underline-offset: 4px;
     }
 

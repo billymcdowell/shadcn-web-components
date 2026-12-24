@@ -1,4 +1,28 @@
 <section class="demo">
   <h3>Item</h3>
-  <div class="stack"><shadcn-item selected>Command palette <shadcn-kbd slot="suffix">Cmd</shadcn-kbd><shadcn-kbd slot="suffix">K</shadcn-kbd></shadcn-item><shadcn-item disabled>Unavailable item</shadcn-item></div>
+  <div class="stack">
+    <shadcn-item variant="outline">
+      <shadcn-item-content>
+        <shadcn-item-title>Two-factor authentication</shadcn-item-title>
+        <shadcn-item-description>Verify with a code as well as your password.</shadcn-item-description>
+      </shadcn-item-content>
+      <shadcn-item-actions><shadcn-button size="sm">Enable</shadcn-button></shadcn-item-actions>
+    </shadcn-item>
+    <shadcn-item-group aria-label="Team">
+      <shadcn-item variant="muted" size="sm" href="#item">
+        <shadcn-item-media><shadcn-avatar><shadcn-avatar-fallback>ER</shadcn-avatar-fallback></shadcn-avatar></shadcn-item-media>
+        <shadcn-item-content>
+          <shadcn-item-title>Evil Rabbit <shadcn-badge variant="secondary">Owner</shadcn-badge></shadcn-item-title>
+          <shadcn-item-description>Last seen 5 months ago</shadcn-item-description>
+        </shadcn-item-content>
+      </shadcn-item>
+      <shadcn-item-separator></shadcn-item-separator>
+      <shadcn-item size="sm">
+        <shadcn-item-media variant="icon">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg>
+        </shadcn-item-media>
+        <shadcn-item-content><shadcn-item-title>Your profile has been verified</shadcn-item-title></shadcn-item-content>
+      </shadcn-item>
+    </shadcn-item-group>
+  </div>
 </section>

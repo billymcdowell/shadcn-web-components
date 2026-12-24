@@ -531,7 +531,8 @@ export class AccordionContent extends DisclosurePanel {
       }
 
       ::slotted(a) {
-        text-decoration: underline;
+        /* Important: a page reset's a { text-decoration: none } would unmark the link. */
+        text-decoration-line: underline !important;
         text-underline-offset: 3px;
       }
 

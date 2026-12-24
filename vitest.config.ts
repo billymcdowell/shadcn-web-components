@@ -21,6 +21,7 @@ export default defineConfig(async () => ({
       'chart.js/auto',
       'lit',
       'lit/decorators.js',
+      'lit/directives/keyed.js',
       '@floating-ui/dom',
       '@lit/context',
     ],

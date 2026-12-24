@@ -1,4 +1,20 @@
-<section class="demo stack">
+<section class="demo">
   <h3>Alert</h3>
-  <shadcn-alert><shadcn-alert-title>Heads up</shadcn-alert-title><shadcn-alert-description>You are viewing the production npm build.</shadcn-alert-description></shadcn-alert><shadcn-alert variant="destructive"><shadcn-alert-title>Destructive</shadcn-alert-title><shadcn-alert-description>This variant highlights a dangerous condition.</shadcn-alert-description></shadcn-alert>
+  <div class="stack">
+    <shadcn-alert role="status">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg>
+      <shadcn-alert-title>Payment successful</shadcn-alert-title>
+      <shadcn-alert-description>A receipt has been sent to your <a href="#alert">email address</a>.</shadcn-alert-description>
+    </shadcn-alert>
+    <shadcn-alert role="status">
+      <shadcn-alert-title>Dark mode is now available</shadcn-alert-title>
+      <shadcn-alert-description>Enable it in your profile settings.</shadcn-alert-description>
+      <shadcn-alert-action><shadcn-button size="xs">Enable</shadcn-button></shadcn-alert-action>
+    </shadcn-alert>
+    <shadcn-alert variant="destructive" role="status">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+      <shadcn-alert-title>Payment failed</shadcn-alert-title>
+      <shadcn-alert-description>Check your payment method and try again.</shadcn-alert-description>
+    </shadcn-alert>
+  </div>
 </section>

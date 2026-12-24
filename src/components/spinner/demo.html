@@ -1,4 +1,14 @@
 <section class="demo">
   <h3>Spinner</h3>
-  <div class="row"><shadcn-spinner size="sm" aria-label="Loading"></shadcn-spinner><shadcn-spinner aria-label="Loading"></shadcn-spinner><shadcn-spinner size="lg" aria-label="Loading"></shadcn-spinner></div>
+  <div class="stack">
+    <div class="row">
+      <shadcn-spinner size="sm"></shadcn-spinner>
+      <shadcn-spinner></shadcn-spinner>
+      <shadcn-spinner size="lg"></shadcn-spinner>
+    </div>
+    <div class="row">
+      <shadcn-button disabled><shadcn-spinner decorative data-icon="inline-start"></shadcn-spinner>Saving</shadcn-button>
+      <shadcn-badge variant="secondary"><shadcn-spinner decorative data-icon="inline-start"></shadcn-spinner>Syncing</shadcn-badge>
+    </div>
+  </div>
 </section>

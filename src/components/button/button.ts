@@ -164,6 +164,8 @@ export class Button extends FormElement {
       }
 
       .destructive:hover {
+        /* The stronger tint needs darker text than the resting one. */
+        color: var(--button-color, color-mix(in oklab, var(--destructive) 75%, var(--foreground)));
         background-color: var(
           --button-bg,
           light-dark(
