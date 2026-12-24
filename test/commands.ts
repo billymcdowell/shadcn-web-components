@@ -180,3 +180,52 @@ function describe(matches: Locator, index: number): Promise<string> {
     return text.replace(/\s+/g, ' ').trim();
   }, index);
 }
+
+/** A blank page of the same origin as the test, with its clock set to `timeZone`. */
+async function inTimeZone<T>(context: Parameters<BrowserCommand<[]>>[0], timeZone: string, run: (page: Page) => Promise<T>) {
+  const browser = context.page.context().browser();
+  if (!browser) throw new Error('The browser cannot open another context.');
+  const other = await browser.newContext({ timezoneId: timeZone });
+  try {
+    const page = await other.newPage();
+    // Any answer from the server will do: only its origin is needed to import from it.
+    await page.goto(new URL('/favicon.ico', (await context.frame()).url()).href);
+    return await run(page);
+  } finally {
+    await other.close();
+  }
+}
+
+/** Calls exports of the module at `url` in a page in `timeZone`. */
+export const callInTimeZone: BrowserCommand<[timeZone: string, url: string, calls: [string, ...unknown[]][]]> = (
+  context,
+  timeZone,
+  url,
+  calls,
+) =>
+  inTimeZone(context, timeZone, (page) =>
+    page.evaluate(
+      async ({ url, calls }) => {
+        const module = (await import(/* @vite-ignore */ url)) as Record<string, (...args: unknown[]) => unknown>;
+        return calls.map(([name, ...args]) => module[name](...args));
+      },
+      { url, calls },
+    ),
+  );
+
+/** The day of the month and the hour a `Date` for each local midnight ends up at in `timeZone`. */
+export const midnightsInTimeZone: BrowserCommand<[timeZone: string, days: [number, number, number][]]> = (
+  context,
+  timeZone,
+  days,
+) =>
+  inTimeZone(context, timeZone, (page) =>
+    page.evaluate(
+      (days) =>
+        days.map(([year, month, day]) => {
+          const date = new Date(year, month, day);
+          return [date.getDate(), date.getHours()];
+        }),
+      days,
+    ),
+  );
