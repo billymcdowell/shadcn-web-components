@@ -9,7 +9,9 @@
  * - `anchor` on the content can be a point, for a context menu. Call
  *   `requestUpdate()` on the content after moving it.
  * - `openMenu()` opens a root from anywhere, and `arrowPast()` on the root gets
- *   the inline arrows a menu has no use for, for a menubar.
+ *   the inline arrows a menu has no use for, for a menubar. A menu opened by
+ *   hover returns focus to where it was, so a menubar also overrides
+ *   `focusTargets()` to return to its trigger.
  */
 import { html, type CSSResultGroup, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
