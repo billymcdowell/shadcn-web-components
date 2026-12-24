@@ -31,7 +31,6 @@ export default defineConfig({
                 'chart.js',
                 /^chart\.js\//,
                 '@floating-ui/dom',
-                'focus-trap',
                 '@lit/context',
             ],
             output: {

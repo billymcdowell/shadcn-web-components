@@ -34,16 +34,21 @@ interface DomNode {
   contentDocument?: DomNode;
 }
 
-function findMarked(node: DomNode, marker: string): DomNode | undefined {
+/** The marked node, and the document (the test's iframe's) that it is in. */
+function findMarked(node: DomNode, marker: string, document = node): { target: DomNode; document: DomNode } | undefined {
   const index = node.attributes?.indexOf('data-a11y-root') ?? -1;
-  if (index >= 0 && node.attributes?.[index + 1] === marker) return node;
-  const next = [...(node.children ?? []), ...(node.shadowRoots ?? [])];
-  if (node.contentDocument) next.push(node.contentDocument);
-  for (const child of next) {
-    const found = findMarked(child, marker);
+  if (index >= 0 && node.attributes?.[index + 1] === marker) return { target: node, document };
+  for (const child of [...(node.children ?? []), ...(node.shadowRoots ?? [])]) {
+    const found = findMarked(child, marker, document);
     if (found) return found;
   }
-  return undefined;
+  return node.contentDocument ? findMarked(node.contentDocument, marker) : undefined;
+}
+
+function backendIds(node: DomNode, ids = new Set<number>()): Set<number> {
+  ids.add(node.backendNodeId);
+  [...(node.children ?? []), ...(node.shadowRoots ?? [])].forEach((child) => backendIds(child, ids));
+  return ids;
 }
 
 /** The accessibility tree Chromium hands to assistive technology. */
@@ -55,9 +60,19 @@ async function chromiumNodes(page: Page, marker: string): Promise<AccessibleNode
   }
   const cdp = await session;
   const { root } = await cdp.send('DOM.getDocument', { depth: -1, pierce: true });
-  const target = findMarked(root, marker);
-  if (!target) throw new Error('The element is not in the document.');
-  const { nodes } = await cdp.send('Accessibility.queryAXTree', { backendNodeId: target.backendNodeId });
+  const marked = findMarked(root, marker);
+  if (!marked) throw new Error('The element is not in the document.');
+  const query = async (node: DomNode) =>
+    (await cdp.send('Accessibility.queryAXTree', { backendNodeId: node.backendNodeId })).nodes;
+  let nodes = await query(marked.target);
+  // An open modal dialog makes its own ancestors inert, and Chromium answers
+  // nothing for an inert node: ask the document and keep what is under `target`.
+  if (!nodes.length) {
+    const under = backendIds(marked.target);
+    nodes = (await query(marked.document)).filter(
+      (node) => node.backendDOMNodeId !== undefined && under.has(node.backendDOMNodeId),
+    );
+  }
 
   return nodes
     .filter((node) => !node.ignored && !silentRoles.has(String(node.role?.value)))

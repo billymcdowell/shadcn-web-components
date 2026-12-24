@@ -8,7 +8,6 @@ const motionFiles = new Set([
   'src/components/select/select.ts',
   'src/components/navigation-menu/navigation-menu.ts',
   'src/components/drawer/drawer.ts',
-  'src/components/_internal/modal-surface.ts',
   'src/components/date-picker/date-picker.ts',
   'src/components/sheet/sheet.ts',
   'src/components/command/command.ts',

@@ -43,7 +43,7 @@ the optional reset in your document `<head>`:
 ```
 
 Then register components from your application entry point. With npm and a bundler,
-`lit`, `@floating-ui/dom`, `focus-trap`, and `@lit/context` are installed
+`lit`, `@floating-ui/dom`, and `@lit/context` are installed
 automatically and resolved for you — no import map is required.
 
 Prefer **subpath imports** for the smallest bundle:
@@ -60,13 +60,13 @@ or the production gallery.
 | Components / subpaths | Required bare imports |
 |-----------------------|----------------------|
 | Most primitives (`button`, `input`, `badge`, etc.) | `lit` |
-| `dialog`, `sheet`, `drawer`, `alert-dialog` | `lit`, `focus-trap`, `@lit/context` |
+| `dialog`, `sheet`, `drawer`, `alert-dialog` | `lit`, `@lit/context` |
 | `popover` | `lit`, `@floating-ui/dom`, `@lit/context` |
 | `chart` | `lit`, `chart.js` |
 | Root `dist/index.js` (all components) | all of the above |
 
 **npm / bundler:** `npm install @billy_mcdowell/shadcn-web-components` pulls in
-`lit`, `@floating-ui/dom`, `focus-trap`, and `@lit/context`. Install `chart.js`
+`lit`, `@floating-ui/dom`, and `@lit/context`. Install `chart.js`
 separately when using `./chart`.
 
 **CDN / plain HTML:** add the matching entries to an import map before any module
@@ -84,7 +84,6 @@ map and the exact published module:
       "lit": "https://esm.sh/lit@3.3.3",
       "lit/decorators.js": "https://esm.sh/lit@3.3.3/decorators.js",
       "@floating-ui/dom": "https://esm.sh/@floating-ui/dom@1.8.1",
-      "focus-trap": "https://esm.sh/focus-trap@8.2.6",
       "@lit/context": "https://esm.sh/@lit/context@1.1.6",
       "chart.js": "https://esm.sh/chart.js@4.6.3",
       "chart.js/": "https://esm.sh/chart.js@4.6.3/"

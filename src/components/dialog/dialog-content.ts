@@ -1,298 +1,175 @@
-import { LitElement, html, nothing, css } from 'lit';
-import { customElement } from 'lit/decorators.js';
-import { ContextConsumerController } from '../../context/index.js';
-import { StateSyncController } from '../../controllers/state-sync-controller.js';
-import { FocusTrapController } from '../../controllers/focus-trap-controller.js';
-import { tokensMotion } from '../../styles/index.js';
-import { dialogContext, type DialogContextValue } from './dialog-core.js';
+import { css, html, LitElement, nothing } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
+import '../button/button.js';
+import { onByDefault } from '../_internal/boolean-converter.js';
+import { xIcon } from '../_internal/icons.js';
+import { ModalContent, modalStyles } from '../_internal/modal.js';
 
+/**
+ * The modal panel. It is a native `dialog` in the browser's top layer, named by
+ * `shadcn-dialog-title` and described by `shadcn-dialog-description`; an
+ * `aria-label` on this element wins over the title.
+ *
+ * When it opens, focus goes to the element with `autofocus`, else the first one
+ * Tab would stop on, else the panel. When it closes, focus returns to the
+ * trigger.
+ *
+ * @element shadcn-dialog-content
+ *
+ * @slot - Dialog content.
+ *
+ * @csspart overlay - The dimmed layer behind the panel. A nested dialog has none.
+ * @csspart content - The panel.
+ * @csspart close - The close button in the corner.
+ */
+@customElement('shadcn-dialog-content')
+export class DialogContent extends ModalContent {
+  static override styles = [
+    modalStyles,
+    css`
+      dialog {
+        padding-block: var(--spacing-4);
+      }
+
+      .overlay {
+        background: rgb(0 0 0 / 0.1);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+      }
+
+      .panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        flex-shrink: 0;
+        gap: var(--spacing-4);
+        width: 100%;
+        max-width: calc(100% - 2rem);
+        margin: auto;
+        padding: var(--spacing-4);
+        border-radius: var(--radius-xl);
+        background: var(--popover);
+        color: var(--popover-foreground);
+        font-size: var(--font-size-sm);
+        line-height: 1.25rem;
+        box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
+      }
+
+      @media (min-width: 640px) {
+        .panel {
+          max-width: 24rem;
+        }
+      }
+
+      .close {
+        position: absolute;
+        inset-block-start: var(--spacing-2);
+        inset-inline-end: var(--spacing-2);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      @keyframes shadcn-modal-zoom-in {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+      }
+
+      @keyframes shadcn-modal-zoom-out {
+        to {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+      }
+
+      dialog[data-state='open'] .panel {
+        animation: shadcn-modal-zoom-in 100ms ease;
+      }
+
+      dialog[data-state='closed'] .panel {
+        animation: shadcn-modal-zoom-out 100ms ease forwards;
+      }
+    `,
+  ];
+
+  protected readonly titleElement = 'shadcn-dialog-title';
+  protected readonly descriptionElement = 'shadcn-dialog-description';
+
+  /** Whether there is a close button in the corner. Turn it off with `show-close-button="false"`. */
+  @property({ attribute: 'show-close-button', converter: onByDefault }) showCloseButton = true;
+
+  /** What the close button is called. */
+  @property({ type: String, attribute: 'close-label' }) closeLabel = 'Close';
+
+  protected override renderPanel() {
+    return html`<slot></slot>${this.showCloseButton
+        ? html`<shadcn-button
+            class="close"
+            part="close"
+            variant="ghost"
+            size="icon-sm"
+            @click=${() => this.root?.requestOpenChange(false, 'close-press')}
+            >${xIcon()}<span class="sr-only">${this.closeLabel}</span></shadcn-button
+          >`
+        : nothing}`;
+  }
+}
+
+/**
+ * Deprecated: `shadcn-dialog-content` draws its own overlay and is already in
+ * the top layer. This passes its content through, so old markup keeps working.
+ *
+ * @element shadcn-dialog-portal
+ *
+ * @deprecated Remove it and keep its content.
+ * @slot - Dialog content.
+ */
 @customElement('shadcn-dialog-portal')
 export class DialogPortal extends LitElement {
-  static styles = [
-    css`
-      :host {
-        position: fixed;
-        inset: 0;
-        z-index: 50;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        pointer-events: none;
-      }
-    `,
-  ];
-
-  private contextConsumer: ContextConsumerController<DialogContextValue>;
-
-  constructor() {
-    super();
-    this.contextConsumer = new ContextConsumerController(this, dialogContext);
-  }
-
-  render() {
-    if (!this.contextConsumer.value?.open) {
-      return nothing;
+  static override styles = css`
+    :host {
+      display: contents;
     }
+  `;
+
+  override render() {
     return html`<slot></slot>`;
   }
 }
 
+/**
+ * Deprecated: `shadcn-dialog-content` draws its own overlay, styled with
+ * `::part(overlay)`. This draws nothing.
+ *
+ * @element shadcn-dialog-overlay
+ *
+ * @deprecated Remove it.
+ * @slot - Passed through.
+ */
 @customElement('shadcn-dialog-overlay')
 export class DialogOverlay extends LitElement {
-  static styles = [
-    css`
-      :host {
-        position: fixed;
-        inset: 0;
-        z-index: 49;
-        background-color: oklch(0 0 0 / 80%);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
-        transition: opacity var(--transition-base);
-        pointer-events: none;
-      }
-
-      :host([data-state='open']) {
-        opacity: 1;
-        pointer-events: auto;
-      }
-
-      :host([data-state='closed']) {
-        opacity: 0;
-        pointer-events: none;
-      }
-    `,
-  ];
-
-  private contextConsumer: ContextConsumerController<DialogContextValue>;
-  private _stateSync: StateSyncController<DialogContextValue>;
-
-  constructor() {
-    super();
-    this.contextConsumer = new ContextConsumerController(this, dialogContext);
-    this._stateSync = new StateSyncController(this, () => this.contextConsumer.value);
-    void this._stateSync;
-  }
-
-  willUpdate(): void {
-    const contextValue = this.contextConsumer.value;
-    if (contextValue) {
-      this.dataset.state = contextValue.open ? 'open' : 'closed';
+  static override styles = css`
+    :host {
+      display: contents;
     }
-  }
+  `;
 
-  connectedCallback(): void {
-    super.connectedCallback();
-    this.addEventListener('click', this.handleOverlayClick);
-  }
-
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.removeEventListener('click', this.handleOverlayClick);
-  }
-
-  private handleOverlayClick = (event: MouseEvent): void => {
-    if (event.target === this) {
-      this.contextConsumer.value?.setOpen(false);
-    }
-  };
-
-  render() {
+  override render() {
     return html`<slot></slot>`;
   }
 }
 
-@customElement('shadcn-dialog-content')
-export class DialogContent extends LitElement {
-  static styles = [
-    tokensMotion,
-    css`
-      :host {
-        position: fixed;
-        inset: 0;
-        z-index: 50;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        pointer-events: none;
-      }
-
-      .backdrop {
-        position: fixed;
-        inset: 0;
-        z-index: 49;
-        background-color: oklch(0 0 0 / 80%);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
-        transition: opacity var(--transition-base);
-        pointer-events: auto;
-        animation: shadcn-fade-in var(--transition-base);
-      }
-
-      :host([data-state='open']) .backdrop { opacity: 1; }
-      :host([data-state='closed']) .backdrop { opacity: 0; }
-
-      .dialog-container {
-        position: relative;
-        z-index: 50;
-        display: flex;
-        width: 100%;
-        max-width: 32rem;
-        flex-direction: column;
-        gap: var(--spacing-4);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        background-color: var(--background);
-        padding: var(--spacing-6);
-        color: var(--foreground);
-        box-shadow: 0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1);
-        transition: opacity var(--transition-base), transform var(--transition-base);
-        transform-origin: center;
-        pointer-events: auto;
-        animation: shadcn-zoom-in var(--transition-base);
-      }
-
-      :host([data-state='open']) .dialog-container { opacity: 1; transform: scale(1); }
-      :host([data-state='closed']) .dialog-container { opacity: 0; transform: scale(0.95); }
-
-      @media (prefers-reduced-motion: reduce) {
-        .backdrop, .dialog-container { animation: none; transition-duration: 0ms; }
-      }
-
-      @media (max-width: 640px) {
-        .dialog-container {
-          margin: var(--spacing-4);
-          max-width: calc(100% - var(--spacing-8));
-        }
-      }
-
-      [role='dialog'] {
-        display: flex;
-        flex-direction: column;
-        gap: var(--spacing-4);
-        width: 100%;
-      }
-    `,
-  ];
-
-  private contextConsumer: ContextConsumerController<DialogContextValue>;
-  private _stateSync: StateSyncController<DialogContextValue>;
-  private focusTrap: FocusTrapController;
-  private dialogContainer: HTMLElement | null = null;
-  private originalBodyOverflow: string | null = null;
-  private backdropElement: HTMLElement | null = null;
-
-  constructor() {
-    super();
-    this.contextConsumer = new ContextConsumerController(this, dialogContext);
-    this._stateSync = new StateSyncController(this, () => this.contextConsumer.value);
-    void this._stateSync;
-    this.focusTrap = new FocusTrapController(this);
-  }
-
-  private ensureElementId(element: HTMLElement, prefix: string): string {
-    if (!element.id) {
-      element.id = `${prefix}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-    }
-    return element.id;
-  }
-
-  private linkAriaAttributes(): void {
-    if (!this.dialogContainer) return;
-
-    const titleElement = this.querySelector<HTMLElement>('shadcn-dialog-title');
-    const descriptionElement = this.querySelector<HTMLElement>('shadcn-dialog-description');
-
-    if (titleElement) {
-      this.dialogContainer.setAttribute('aria-labelledby', this.ensureElementId(titleElement, 'shadcn-dialog-title'));
-    } else {
-      this.dialogContainer.removeAttribute('aria-labelledby');
-    }
-
-    if (descriptionElement) {
-      this.dialogContainer.setAttribute('aria-describedby', this.ensureElementId(descriptionElement, 'shadcn-dialog-description'));
-    } else {
-      this.dialogContainer.removeAttribute('aria-describedby');
-    }
-  }
-
-  firstUpdated(): void {
-    this.dialogContainer = this.shadowRoot?.querySelector('[role="dialog"]') as HTMLElement | null;
-    this.backdropElement = this.shadowRoot?.querySelector('.backdrop') as HTMLElement | null;
-    this.linkAriaAttributes();
-  }
-
-  willUpdate(): void {
-    const contextValue = this.contextConsumer.value;
-    if (contextValue) {
-      this.dataset.state = contextValue.open ? 'open' : 'closed';
-    }
-  }
-
-  updated(): void {
-    const contextValue = this.contextConsumer.value;
-    this.dialogContainer = this.shadowRoot?.querySelector('[role="dialog"]') as HTMLElement | null;
-    this.backdropElement = this.shadowRoot?.querySelector('.backdrop') as HTMLElement | null;
-
-    if (contextValue?.open) {
-      this.linkAriaAttributes();
-    }
-
-    if (contextValue?.open) {
-      this.lockBodyScroll();
-      requestAnimationFrame(() => {
-        if (this.dialogContainer && this.isConnected) {
-          try {
-            this.focusTrap.activate();
-          } catch (error) {
-            console.debug('Focus trap activation deferred:', error);
-          }
-        }
-      });
-    } else {
-      this.unlockBodyScroll();
-      this.focusTrap.deactivate();
-    }
-  }
-
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.unlockBodyScroll();
-  }
-
-  private lockBodyScroll(): void {
-    if (typeof document !== 'undefined' && this.originalBodyOverflow === null) {
-      this.originalBodyOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-    }
-  }
-
-  private unlockBodyScroll(): void {
-    if (typeof document !== 'undefined' && this.originalBodyOverflow !== null) {
-      document.body.style.overflow = this.originalBodyOverflow;
-      this.originalBodyOverflow = null;
-    }
-  }
-
-  private handleBackdropClick = (event: MouseEvent): void => {
-    if (event.target === this.backdropElement) {
-      this.contextConsumer.value?.setOpen(false);
-    }
-  };
-
-  render() {
-    const contextValue = this.contextConsumer.value;
-    if (!contextValue?.open) {
-      return nothing;
-    }
-
-    return html`
-      <div class="backdrop" @click=${this.handleBackdropClick}></div>
-      <div class="dialog-container">
-        <div role="dialog" aria-modal="true">
-          <slot></slot>
-        </div>
-      </div>
-    `;
+declare global {
+  interface HTMLElementTagNameMap {
+    'shadcn-dialog-content': DialogContent;
+    'shadcn-dialog-portal': DialogPortal;
+    'shadcn-dialog-overlay': DialogOverlay;
   }
 }

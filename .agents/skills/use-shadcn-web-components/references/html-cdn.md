@@ -12,7 +12,6 @@ Use npm imports in browser JavaScript only when a bundler resolves bare specifie
       "lit": "https://esm.sh/lit@3.3.3",
       "lit/decorators.js": "https://esm.sh/lit@3.3.3/decorators.js",
       "@floating-ui/dom": "https://esm.sh/@floating-ui/dom@1.8.1",
-      "focus-trap": "https://esm.sh/focus-trap@8.2.6",
       "@lit/context": "https://esm.sh/@lit/context@1.1.6",
       "chart.js": "https://esm.sh/chart.js@4.6.3",
       "chart.js/": "https://esm.sh/chart.js@4.6.3/"
@@ -29,7 +28,7 @@ Include only the import map entries required by the components you load:
 | Components / subpaths | Required bare imports |
 |-----------------------|----------------------|
 | Most primitives (`button`, `input`, `badge`, etc.) | `lit` |
-| `dialog`, `sheet`, `drawer`, `alert-dialog` | `lit`, `focus-trap`, `@lit/context` |
+| `dialog`, `sheet`, `drawer`, `alert-dialog` | `lit`, `@lit/context` |
 | `popover` | `lit`, `@floating-ui/dom`, `@lit/context` |
 | `chart` | `lit`, `chart.js` |
 | Root `dist/index.js` (all components) | all of the above |

@@ -35,7 +35,7 @@ for (const subpath of ['', ...subpaths]) {
   }
 }
 
-for (const blocked of ['_internal/menu-keyboard', '_internal/modal-surface']) {
+for (const blocked of ['_internal/menu-keyboard', '_internal/modal']) {
   try {
     resolve(blocked);
     failures.push(`"${blocked}" must not be importable`);
@@ -55,7 +55,7 @@ async function bundle(specifier) {
     bundle: true,
     format: 'esm',
     write: false,
-    external: ['lit', 'lit/*', 'chart.js', 'chart.js/*', '@floating-ui/dom', 'focus-trap', '@lit/context'],
+    external: ['lit', 'lit/*', 'chart.js', 'chart.js/*', '@floating-ui/dom', '@lit/context'],
     logLevel: 'silent',
   });
   return result.outputFiles[0].text;

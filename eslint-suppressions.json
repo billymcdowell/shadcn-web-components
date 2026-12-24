@@ -1,9 +1,4 @@
 {
-  "src/components/_internal/modal-surface.ts": {
-    "lit-a11y/click-events-have-key-events": {
-      "count": 1
-    }
-  },
   "src/components/breadcrumb/breadcrumb.ts": {
     "lit-a11y/list": {
       "count": 1
@@ -31,14 +26,6 @@
   "src/components/context-menu/context-menu.ts": {
     "lit-a11y/click-events-have-key-events": {
       "count": 2
-    }
-  },
-  "src/components/dialog/dialog-content.ts": {
-    "lit-a11y/accessible-name": {
-      "count": 1
-    },
-    "lit-a11y/click-events-have-key-events": {
-      "count": 1
     }
   },
   "src/components/dropdown-menu/dropdown-menu.ts": {
