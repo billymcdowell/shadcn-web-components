@@ -23,23 +23,8 @@
       "count": 1
     }
   },
-  "src/components/context-menu/context-menu.ts": {
-    "lit-a11y/click-events-have-key-events": {
-      "count": 2
-    }
-  },
   "src/components/item/item.ts": {
     "lit-a11y/click-events-have-key-events": {
-      "count": 1
-    }
-  },
-  "src/components/menubar/menubar.ts": {
-    "lit-a11y/click-events-have-key-events": {
-      "count": 3
-    }
-  },
-  "src/components/navigation-menu/navigation-menu.ts": {
-    "lit-a11y/list": {
       "count": 1
     }
   },

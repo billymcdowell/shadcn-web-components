@@ -1,8 +1,38 @@
 <section class="demo wide">
   <h3>Navigation Menu</h3>
-  <shadcn-navigation-menu><shadcn-navigation-menu-list><shadcn-navigation-menu-item><shadcn-navigation-menu-trigger>Getting started</shadcn-navigation-menu-trigger><shadcn-navigation-menu-content><div class="menu-panel"><shadcn-navigation-menu-link href="#installation"><strong>Installation</strong><br><span class="muted">Add the package to your project.</span></shadcn-navigation-menu-link><shadcn-navigation-menu-link href="#components"><strong>Components</strong><br><span class="muted">Browse the complete library.</span></shadcn-navigation-menu-link></div></shadcn-navigation-menu-content></shadcn-navigation-menu-item><shadcn-navigation-menu-item><shadcn-navigation-menu-link href="#docs">Documentation</shadcn-navigation-menu-link></shadcn-navigation-menu-item></shadcn-navigation-menu-list></shadcn-navigation-menu>
+  <shadcn-navigation-menu>
+    <shadcn-navigation-menu-list>
+      <shadcn-navigation-menu-item value="start">
+        <shadcn-navigation-menu-trigger>Getting started</shadcn-navigation-menu-trigger>
+        <shadcn-navigation-menu-content>
+          <div class="navigation-panel">
+            <shadcn-navigation-menu-link href="#introduction"><div><strong>Introduction</strong><span class="muted">What the library is.</span></div></shadcn-navigation-menu-link>
+            <shadcn-navigation-menu-link href="#installation"><div><strong>Installation</strong><span class="muted">Add the package to your project.</span></div></shadcn-navigation-menu-link>
+          </div>
+        </shadcn-navigation-menu-content>
+      </shadcn-navigation-menu-item>
+      <shadcn-navigation-menu-item value="components">
+        <shadcn-navigation-menu-trigger>Components</shadcn-navigation-menu-trigger>
+        <shadcn-navigation-menu-content>
+          <div class="navigation-panel wide-panel">
+            <shadcn-navigation-menu-link href="#alert-dialog"><div><strong>Alert Dialog</strong><span class="muted">Interrupts with a decision.</span></div></shadcn-navigation-menu-link>
+            <shadcn-navigation-menu-link href="#hover-card"><div><strong>Hover Card</strong><span class="muted">A preview behind a link.</span></div></shadcn-navigation-menu-link>
+            <shadcn-navigation-menu-link href="#progress"><div><strong>Progress</strong><span class="muted">How far a task has got.</span></div></shadcn-navigation-menu-link>
+            <shadcn-navigation-menu-link href="#tabs"><div><strong>Tabs</strong><span class="muted">Panels shown one at a time.</span></div></shadcn-navigation-menu-link>
+          </div>
+        </shadcn-navigation-menu-content>
+      </shadcn-navigation-menu-item>
+      <shadcn-navigation-menu-item>
+        <shadcn-navigation-menu-link href="#documentation">Documentation</shadcn-navigation-menu-link>
+      </shadcn-navigation-menu-item>
+    </shadcn-navigation-menu-list>
+    <shadcn-navigation-menu-indicator></shadcn-navigation-menu-indicator>
+  </shadcn-navigation-menu>
 </section>
 <style>
-  shadcn-navigation-menu-content { z-index: 20; }
+  .navigation-panel { display: grid; width: 16rem; }
+  .navigation-panel.wide-panel { width: 26rem; grid-template-columns: 1fr 1fr; }
+  .navigation-panel strong { display: block; font-weight: var(--font-medium); }
+  .navigation-panel .muted { color: var(--muted-foreground); }
   shadcn-navigation-menu-content:not(:defined) { display: none; }
 </style>

@@ -1,98 +1,65 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import './navigation-menu.js';
+import './index.js';
 
 const meta: Meta = {
-    title: 'Components/Navigation Menu',
-    component: 'shadcn-navigation-menu',
-    tags: ['autodocs'],
-    parameters: {
-        docs: {
-            description: {
-                component: 'A collection of links for navigating websites.',
-            },
-        },
+  title: 'Components/Navigation Menu',
+  component: 'shadcn-navigation-menu',
+  tags: ['autodocs'],
+  argTypes: {
+    align: { control: 'inline-radio', options: ['start', 'center', 'end'] },
+  },
+  args: { align: 'start' },
+  parameters: {
+    docs: {
+      description: {
+        component: 'Site navigation: links, and buttons that show panels of links.',
+      },
     },
+  },
 };
 
 export default meta;
 type Story = StoryObj;
 
+const entry = (title: string, text: string) =>
+  html`<shadcn-navigation-menu-link href="#${title.toLowerCase()}">
+    <div>
+      <div style="font-weight: var(--font-medium)">${title}</div>
+      <div style="color: var(--muted-foreground)">${text}</div>
+    </div>
+  </shadcn-navigation-menu-link>`;
+
 export const Default: Story = {
-    render: () => html`
-    <div style="padding: 2rem; background: var(--background); height: 300px;">
-      <shadcn-navigation-menu>
+  render: (args) => html`
+    <div style="min-height: 18rem; padding: 2rem;">
+      <shadcn-navigation-menu align=${args.align}>
         <shadcn-navigation-menu-list>
-          <shadcn-navigation-menu-item>
-            <shadcn-navigation-menu-trigger>Getting Started</shadcn-navigation-menu-trigger>
+          <shadcn-navigation-menu-item value="start">
+            <shadcn-navigation-menu-trigger>Getting started</shadcn-navigation-menu-trigger>
             <shadcn-navigation-menu-content>
-              <div style="display: grid; gap: 0.5rem; width: 400px; grid-template-columns: .75fr 1fr;">
-                <div style="grid-row: span 3; background: linear-gradient(to bottom right, var(--primary), var(--secondary)); border-radius: var(--radius-md); padding: 1rem; display: flex; flex-direction: column; justify-content: flex-end;">
-                  <div style="font-weight: bold; color: white; margin-bottom: 0.5rem;">shadcn/ui</div>
-                  <p style="font-size: var(--font-size-sm); color: rgba(255,255,255,0.9); margin: 0;">
-                    Beautifully designed components built with Radix UI and Tailwind CSS.
-                  </p>
-                </div>
-                <shadcn-navigation-menu-link href="/docs">
-                  <div style="font-weight: var(--font-medium); margin-bottom: 0.25rem;">Introduction</div>
-                  <p style="font-size: var(--font-size-xs); color: var(--muted-foreground); margin: 0;">
-                    Re-usable components built using Radix UI and Tailwind CSS.
-                  </p>
-                </shadcn-navigation-menu-link>
-                <shadcn-navigation-menu-link href="/docs/installation">
-                  <div style="font-weight: var(--font-medium); margin-bottom: 0.25rem;">Installation</div>
-                  <p style="font-size: var(--font-size-xs); color: var(--muted-foreground); margin: 0;">
-                    How to install dependencies and structure your app.
-                  </p>
-                </shadcn-navigation-menu-link>
-                <shadcn-navigation-menu-link href="/docs/typography">
-                  <div style="font-weight: var(--font-medium); margin-bottom: 0.25rem;">Typography</div>
-                  <p style="font-size: var(--font-size-xs); color: var(--muted-foreground); margin: 0;">
-                    Styles for headings, paragraphs, lists...etc
-                  </p>
-                </shadcn-navigation-menu-link>
+              <div style="width: 18rem">
+                ${entry('Introduction', 'What the library is.')}
+                ${entry('Installation', 'Add the package to your project.')}
               </div>
             </shadcn-navigation-menu-content>
           </shadcn-navigation-menu-item>
-          
-          <shadcn-navigation-menu-item>
+          <shadcn-navigation-menu-item value="components">
             <shadcn-navigation-menu-trigger>Components</shadcn-navigation-menu-trigger>
             <shadcn-navigation-menu-content>
-              <div style="display: grid; width: 400px; gap: 0.5rem; grid-template-columns: 1fr 1fr;">
-                <shadcn-navigation-menu-link href="/docs/primitives/alert-dialog">
-                  <div style="font-weight: var(--font-medium);">Alert Dialog</div>
-                  <p style="font-size: var(--font-size-xs); color: var(--muted-foreground); margin: 0;">
-                    A modal dialog that interrupts the user.
-                  </p>
-                </shadcn-navigation-menu-link>
-                <shadcn-navigation-menu-link href="/docs/primitives/hover-card">
-                  <div style="font-weight: var(--font-medium);">Hover Card</div>
-                  <p style="font-size: var(--font-size-xs); color: var(--muted-foreground); margin: 0;">
-                    For sighted users to preview content.
-                  </p>
-                </shadcn-navigation-menu-link>
-                <shadcn-navigation-menu-link href="/docs/primitives/progress">
-                  <div style="font-weight: var(--font-medium);">Progress</div>
-                  <p style="font-size: var(--font-size-xs); color: var(--muted-foreground); margin: 0;">
-                    Displays an indicator showing completion progress.
-                  </p>
-                </shadcn-navigation-menu-link>
-                <shadcn-navigation-menu-link href="/docs/primitives/scroll-area">
-                  <div style="font-weight: var(--font-medium);">Scroll-area</div>
-                  <p style="font-size: var(--font-size-xs); color: var(--muted-foreground); margin: 0;">
-                    Visually or semantically separates content.
-                  </p>
-                </shadcn-navigation-menu-link>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; width: 28rem">
+                ${entry('Alert Dialog', 'Interrupts with a decision.')}
+                ${entry('Hover Card', 'A preview behind a link.')}
+                ${entry('Progress', 'How far a task has got.')}
+                ${entry('Tabs', 'Panels shown one at a time.')}
               </div>
             </shadcn-navigation-menu-content>
           </shadcn-navigation-menu-item>
-
           <shadcn-navigation-menu-item>
-            <shadcn-navigation-menu-link href="/docs">
-              Documentation
-            </shadcn-navigation-menu-link>
+            <shadcn-navigation-menu-link href="#documentation" active>Documentation</shadcn-navigation-menu-link>
           </shadcn-navigation-menu-item>
         </shadcn-navigation-menu-list>
+        <shadcn-navigation-menu-indicator></shadcn-navigation-menu-indicator>
       </shadcn-navigation-menu>
     </div>
   `,

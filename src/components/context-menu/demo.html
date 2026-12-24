@@ -1,8 +1,33 @@
 <section class="demo">
   <h3>Context Menu</h3>
-  <shadcn-context-menu><div class="context-target">Right-click here</div><shadcn-context-menu-content slot="menu"><shadcn-context-menu-label>Actions</shadcn-context-menu-label><shadcn-context-menu-item>Back</shadcn-context-menu-item><shadcn-context-menu-separator></shadcn-context-menu-separator><shadcn-context-menu-checkbox-item checked>Show toolbar</shadcn-context-menu-checkbox-item></shadcn-context-menu-content></shadcn-context-menu>
+  <shadcn-context-menu>
+    <shadcn-context-menu-trigger class="context-target" tabindex="0">Right-click here</shadcn-context-menu-trigger>
+    <shadcn-context-menu-content>
+      <shadcn-context-menu-item inset>Back<shadcn-context-menu-shortcut>⌘[</shadcn-context-menu-shortcut></shadcn-context-menu-item>
+      <shadcn-context-menu-item inset disabled>Forward<shadcn-context-menu-shortcut>⌘]</shadcn-context-menu-shortcut></shadcn-context-menu-item>
+      <shadcn-context-menu-item inset>Reload<shadcn-context-menu-shortcut>⌘R</shadcn-context-menu-shortcut></shadcn-context-menu-item>
+      <shadcn-context-menu-sub>
+        <shadcn-context-menu-sub-trigger inset>More tools</shadcn-context-menu-sub-trigger>
+        <shadcn-context-menu-sub-content>
+          <shadcn-context-menu-item>Save page</shadcn-context-menu-item>
+          <shadcn-context-menu-item>Developer tools</shadcn-context-menu-item>
+          <shadcn-context-menu-separator></shadcn-context-menu-separator>
+          <shadcn-context-menu-item variant="destructive">Delete</shadcn-context-menu-item>
+        </shadcn-context-menu-sub-content>
+      </shadcn-context-menu-sub>
+      <shadcn-context-menu-separator></shadcn-context-menu-separator>
+      <shadcn-context-menu-checkbox-item checked>Show bookmarks</shadcn-context-menu-checkbox-item>
+      <shadcn-context-menu-separator></shadcn-context-menu-separator>
+      <shadcn-context-menu-radio-group value="pedro">
+        <shadcn-context-menu-label>People</shadcn-context-menu-label>
+        <shadcn-context-menu-radio-item value="pedro">Pedro Duarte</shadcn-context-menu-radio-item>
+        <shadcn-context-menu-radio-item value="colm">Colm Tuite</shadcn-context-menu-radio-item>
+      </shadcn-context-menu-radio-group>
+    </shadcn-context-menu-content>
+  </shadcn-context-menu>
 </section>
 <style>
   .context-target { display: grid; min-height: 110px; place-items: center; border: 1px dashed var(--border); border-radius: var(--radius-md); }
   shadcn-context-menu-content:not(:defined) { display: none; }
+  shadcn-context-menu-content::part(content) { width: 14rem; }
 </style>

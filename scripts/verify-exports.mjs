@@ -35,7 +35,7 @@ for (const subpath of ['', ...subpaths]) {
   }
 }
 
-for (const blocked of ['_internal/menu-keyboard', '_internal/modal']) {
+for (const blocked of ['_internal/modal']) {
   try {
     resolve(blocked);
     failures.push(`"${blocked}" must not be importable`);
