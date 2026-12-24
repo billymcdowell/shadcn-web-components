@@ -1,4 +1,14 @@
-<section class="demo stack">
+<section class="demo">
   <h3>Calendar</h3>
-  <shadcn-calendar month="2026-06" show-outside-days></shadcn-calendar><shadcn-calendar value="2026-06-21" month="2026-06" show-outside-days></shadcn-calendar>
+  <shadcn-calendar value="2026-06-21" month="2026-06" caption-layout="dropdown" show-week-number aria-label="Delivery date"></shadcn-calendar>
+  <shadcn-calendar mode="range" value="2026-06-08/2026-06-12" month="2026-06" number-of-months="2" aria-label="Stay"></shadcn-calendar>
+  <shadcn-calendar id="gallery-calendar-prices" month="2026-06" disabled-days-of-week="0" aria-label="Fare"></shadcn-calendar>
 </section>
+<style>
+  #gallery-calendar-prices { --calendar-cell-size: 2.75rem; }
+</style>
+<script>
+  const fares = document.querySelector('#gallery-calendar-prices');
+  // A string is enough here; a template from Lit works too.
+  fares.dayContent = ({ day, outside }) => (outside ? '' : `£${40 + (day % 7) * 5}`);
+</script>

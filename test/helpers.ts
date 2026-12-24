@@ -12,6 +12,8 @@ declare module 'vitest/browser' {
     resetPointer: () => Promise<void>;
     movePointer: (x: number, y: number) => Promise<void>;
     tapAt: (x: number, y: number) => Promise<void>;
+    callInTimeZone: (timeZone: string, url: string, calls: [string, ...unknown[]][]) => Promise<unknown[]>;
+    midnightsInTimeZone: (timeZone: string, days: [number, number, number][]) => Promise<[number, number][]>;
   }
 }
 

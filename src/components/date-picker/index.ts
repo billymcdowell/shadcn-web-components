@@ -1,2 +1,1 @@
-export { DatePicker } from './date-picker.js';
-export type { DatePickerChangeDetail } from './date-picker.js';
+export { DatePicker, type DatePickerChangeDetail, type DatePickerMode } from './date-picker.js';
