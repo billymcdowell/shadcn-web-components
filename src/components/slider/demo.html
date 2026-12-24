@@ -1,7 +1,15 @@
 <section class="demo">
   <h3>Slider</h3>
-  <shadcn-slider value="55" min="0" max="100" aria-label="Volume"></shadcn-slider>
+  <div class="stack">
+    <shadcn-slider name="volume" value="55" aria-label="Volume"></shadcn-slider>
+    <shadcn-slider name="price" value="25,75" step="5" thumb-labels="Lowest price, Highest price" aria-label="Price range"></shadcn-slider>
+    <shadcn-slider value="40" disabled aria-label="Disabled"></shadcn-slider>
+    <div class="row">
+      <shadcn-slider orientation="vertical" value="60" aria-label="Bass"></shadcn-slider>
+      <shadcn-slider orientation="vertical" value="30" aria-label="Treble"></shadcn-slider>
+    </div>
+  </div>
 </section>
 <style>
-  shadcn-slider { width: 100%; }
+  shadcn-slider:not([orientation='vertical']) { width: 100%; }
 </style>

@@ -1,199 +1,260 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement, type PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import type { Toggle } from '../toggle/toggle.js';
+import { isRtl } from '../_internal/direction.js';
+import { closestOfType, flatDescendants } from '../_internal/focus.js';
+import { mirrorAttribute, NamingController } from '../_internal/naming.js';
+import { Toggle, type ToggleParent, type ToggleSize, type ToggleVariant } from '../toggle/toggle.js';
+
+export type ToggleGroupType = 'single' | 'multiple';
+export type ToggleGroupOrientation = 'horizontal' | 'vertical';
+
+export interface ToggleGroupValueDetail {
+  /** The values, separated by commas. */
+  value: string;
+  values: string[];
+}
+
+const split = (value: string): string[] => value.split(',').filter(Boolean);
 
 /**
- * A container for grouping toggle buttons with support for single or multiple selection.
- * 
+ * One item of a `shadcn-toggle-group`: a toggle whose `value` stands for it in
+ * the group. The group gives it its variant, size and place.
+ *
+ * @element shadcn-toggle-group-item
+ *
+ * @slot - Content. Mark an icon beside text with `data-icon="inline-start"` or `"inline-end"`.
+ *
+ * @fires {CustomEvent<PressedChangeDetail>} toggle-pressed-change - Before a
+ * press by the user. Cancelable.
+ * @fires {CustomEvent<ToggleChangeDetail>} toggle-change - Deprecated: use
+ * `toggle-group-value-change` on the group.
+ *
+ * @csspart toggle - The native button.
+ */
+@customElement('shadcn-toggle-group-item')
+export class ToggleGroupItem extends Toggle {}
+
+/**
+ * A row or column of toggles of which one or several can be pressed. It is one
+ * Tab stop, and the arrow keys, Home and End move within it, following the text
+ * direction. Name it with `aria-label` or `aria-labelledby`.
+ *
+ * Give each item a `value`. Setting `value` from a script fires nothing; a
+ * user's press fires `toggle-group-value-change` first, and `preventDefault()`
+ * keeps the selection.
+ *
  * @element shadcn-toggle-group
- * 
- * @fires toggle-group-change - Fired when the selection changes
- * 
- * @slot - Toggle buttons
+ *
+ * @slot - `shadcn-toggle-group-item` elements.
+ *
+ * @fires {CustomEvent<ToggleGroupValueDetail>} toggle-group-value-change -
+ * Before a press by the user changes the value. Cancelable.
+ * @fires {CustomEvent<ToggleGroupValueDetail>} toggle-group-change - Deprecated:
+ * use `toggle-group-value-change`. After the change.
+ *
+ * @csspart toggle-group - The element with the `group` role that lays out the items.
  */
 @customElement('shadcn-toggle-group')
-export class ToggleGroup extends LitElement {
-    static styles = [
-        css`
-      :host {
-        display: inline-flex;
-      }
-
-      .toggle-group {
-        display: inline-flex;
-        gap: 0;
-        position: relative;
-      }
-
-      .toggle-group--vertical {
-        flex-direction: column;
-      }
-
-      /* Merge adjacent borders */
-      .toggle-group--horizontal ::slotted(:not(:first-child)) {
-        margin-inline-start: -1px;
-      }
-
-      .toggle-group--vertical ::slotted(:not(:first-child)) {
-        margin-top: -1px;
-      }
-
-      /* Set border radius via CSS custom properties for horizontal groups */
-      .toggle-group--horizontal ::slotted(*:first-child) {
-        --toggle-border-radius: var(--radius-md) 0 0 var(--radius-md);
-      }
-
-      .toggle-group--horizontal ::slotted(*:last-child) {
-        --toggle-border-radius: 0 var(--radius-md) var(--radius-md) 0;
-      }
-
-      /* Right to left, the first item is on the right. Custom properties holding
-         a radius cannot be logical, so the two ends are swapped. */
-      .toggle-group--horizontal:where(:dir(rtl)) ::slotted(*:first-child) {
-        --toggle-border-radius: 0 var(--radius-md) var(--radius-md) 0;
-      }
-
-      .toggle-group--horizontal:where(:dir(rtl)) ::slotted(*:last-child) {
-        --toggle-border-radius: var(--radius-md) 0 0 var(--radius-md);
-      }
-
-      .toggle-group--horizontal ::slotted(*:only-child) {
-        --toggle-border-radius: var(--radius-md);
-      }
-
-      .toggle-group--horizontal ::slotted(*:not(:first-child):not(:last-child)) {
-        --toggle-border-radius: 0;
-      }
-
-      /* Set border radius via CSS custom properties for vertical groups */
-      .toggle-group--vertical ::slotted(*:first-child) {
-        --toggle-border-radius: var(--radius-md) var(--radius-md) 0 0;
-      }
-
-      .toggle-group--vertical ::slotted(*:last-child) {
-        --toggle-border-radius: 0 0 var(--radius-md) var(--radius-md);
-      }
-
-      .toggle-group--vertical ::slotted(*:only-child) {
-        --toggle-border-radius: var(--radius-md);
-      }
-
-      .toggle-group--vertical ::slotted(*:not(:first-child):not(:last-child)) {
-        --toggle-border-radius: 0;
-      }
-
-      /* Ensure pressed/focused toggles appear on top */
-      ::slotted(*:hover),
-      ::slotted(*:focus-within) {
-        position: relative;
-        z-index: 1;
-      }
-    `,
-    ];
-
-    /**
-     * Selection type: single or multiple
-     */
-    @property({ type: String }) type: 'single' | 'multiple' = 'single';
-
-    /**
-     * Currently selected value(s) - comma-separated for multiple
-     */
-    @property({ type: String }) value = '';
-
-    /**
-     * Orientation of the toggle group
-     */
-    @property({ type: String }) orientation: 'horizontal' | 'vertical' = 'horizontal';
-
-    /**
-     * Whether the toggle group is disabled
-     */
-    @property({ type: Boolean }) disabled = false;
-
-    render() {
-        return html`
-      <div
-        part="toggle-group"
-        class="toggle-group toggle-group--${this.orientation}"
-        role="group"
-        @toggle-change=${this._handleToggleChange}
-      >
-        <slot></slot>
-      </div>
-    `;
+export class ToggleGroup extends LitElement implements ToggleParent {
+  static styles = css`
+    :host {
+      display: inline-flex;
+      vertical-align: middle;
     }
 
-    private _handleToggleChange(e: Event) {
-        const toggle = e.target as Toggle;
-        const toggleValue = toggle.value;
-
-        if (this.type === 'single') {
-            // Single selection: only one toggle can be pressed
-            this.value = toggle.pressed ? toggleValue : '';
-        } else {
-            // Multiple selection: maintain array of pressed values
-            const values = this.value ? this.value.split(',') : [];
-            const index = values.indexOf(toggleValue);
-
-            if (toggle.pressed && index === -1) {
-                values.push(toggleValue);
-            } else if (!toggle.pressed && index !== -1) {
-                values.splice(index, 1);
-            }
-
-            this.value = values.join(',');
-        }
-
-        this._updateToggles();
-
-        this.dispatchEvent(
-            new CustomEvent('toggle-group-change', {
-                bubbles: true,
-                composed: true,
-                detail: {
-                    value: this.value,
-                    values: this.value ? this.value.split(',') : [],
-                },
-            })
-        );
+    :host([hidden]) {
+      display: none;
     }
 
-    private _updateToggles() {
-        const toggles = this._getToggles();
-        const values = this.value ? this.value.split(',') : [];
-
-        toggles.forEach(toggle => {
-            if (this.type === 'single') {
-                toggle.pressed = toggle.value === this.value;
-            } else {
-                toggle.pressed = values.includes(toggle.value);
-            }
-            toggle.disabled = this.disabled || toggle.disabled;
-        });
+    .group {
+      display: flex;
+      align-items: center;
     }
 
-    private _getToggles(): Toggle[] {
-        const slot = this.shadowRoot?.querySelector('slot');
-        if (!slot) return [];
-
-        const nodes = slot.assignedElements({ flatten: true });
-        return nodes.filter((node): node is Toggle => node.tagName.toLowerCase() === 'shadcn-toggle');
+    .vertical {
+      flex-direction: column;
+      align-items: stretch;
     }
+  `;
 
-    updated(changedProperties: Map<string, unknown>) {
-        if (changedProperties.has('value') || changedProperties.has('disabled') || changedProperties.has('type')) {
-            this._updateToggles();
-        }
-    }
+  private _value = '';
+  private _hasValue = false;
+  private _focused?: Element;
+  private _observer?: MutationObserver;
 
-    firstUpdated() {
-        this._updateToggles();
+  /** Whether one item can be pressed, or several */
+  @property({ type: String }) type: ToggleGroupType = 'single';
+
+  /** The pressed values, separated by commas */
+  @property({ type: String })
+  get value(): string {
+    return this._hasValue ? this._value : this.marked.join(',');
+  }
+
+  set value(value: string | readonly string[]) {
+    this._value = Array.isArray(value) ? value.join(',') : String(value ?? '');
+    this._hasValue = true;
+    this.requestUpdate('value');
+    this.showItems();
+  }
+
+  /** The pressed values as a list */
+  get values(): string[] {
+    return split(this.value);
+  }
+
+  set values(values: readonly string[]) {
+    this.value = values;
+  }
+
+  /** Which way the items run, and which arrow keys move between them */
+  @property({ type: String, reflect: true }) orientation: ToggleGroupOrientation = 'horizontal';
+
+  /** The gap between items in steps of 0.25rem. `0` joins them into one control. */
+  @property({ type: Number }) spacing = 2;
+
+  /** Visual style of every item. Without it each item keeps its own. */
+  @property({ type: String, reflect: true }) variant?: ToggleVariant;
+
+  /** Size of every item. Without it each item keeps its own. */
+  @property({ type: String, reflect: true }) size?: ToggleSize;
+
+  /** Disables every item */
+  @property({ type: Boolean, reflect: true }) disabled = false;
+
+  constructor() {
+    super();
+    new NamingController(this, { target: () => this.renderRoot.querySelector('.group') });
+    this.addEventListener('keydown', this.handleKeydown);
+    this.addEventListener('focusin', this.handleFocusin);
+  }
+
+  private get items(): Toggle[] {
+    return flatDescendants(this).filter(
+      (element): element is Toggle => element instanceof Toggle && closestOfType(element, ToggleGroup) === this,
+    );
+  }
+
+  /** The values of items that were marked `pressed` before the group had one. */
+  private get marked(): string[] {
+    const values = this.items.filter((item) => item.pressed && item.value).map((item) => item.value);
+    return this.type === 'multiple' ? values : values.slice(0, 1);
+  }
+
+  private next(value: string, pressed: boolean): string[] {
+    const others = this.values.filter((each) => each !== value);
+    if (this.type === 'multiple') return pressed ? [...others, value] : others;
+    return pressed ? [value] : others;
+  }
+
+  press(item: Toggle, pressed: boolean): boolean {
+    // An item without a value cannot be part of the group's, so it stands alone.
+    if (!item.value) {
+      item.showPressed(pressed);
+      return true;
     }
+    const values = this.next(item.value, pressed);
+    const detail: ToggleGroupValueDetail = { value: values.join(','), values };
+    const allowed = this.dispatchEvent(
+      new CustomEvent('toggle-group-value-change', { bubbles: true, composed: true, cancelable: true, detail }),
+    );
+    if (allowed) this.value = values;
+    return allowed;
+  }
+
+  set(item: Toggle, pressed: boolean): void {
+    if (item.value) this.value = this.next(item.value, pressed);
+    else item.showPressed(pressed);
+  }
+
+  pressedByUser(): void {
+    const detail: ToggleGroupValueDetail = { value: this.value, values: this.values };
+    this.dispatchEvent(new CustomEvent('toggle-group-change', { bubbles: true, composed: true, detail }));
+  }
+
+  private showItems(): void {
+    const items = this.items;
+    const values = this.values;
+    const enabled = items.filter((item) => !this.disabled && !item.inactive);
+    const tabStop = enabled.find((item) => item === this._focused) ?? enabled.find((item) => item.pressed) ?? enabled[0];
+    const shown = items.filter((item) => !item.hidden);
+    const [before, after] = this.orientation === 'vertical' ? ['top', 'bottom'] : ['start', 'end'];
+
+    for (const item of items) {
+      if (item.value) item.showPressed(values.includes(item.value));
+      item.setParent(this, item === tabStop);
+      const index = shown.indexOf(item);
+      const sides = [index > 0 ? before : '', index < shown.length - 1 ? after : ''].join(' ').trim();
+      mirrorAttribute(item, 'data-join', this.spacing === 0 && index >= 0 && sides ? sides : null);
+    }
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this._observer = new MutationObserver(() => this.requestUpdate());
+    this._observer.observe(this, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled', 'hidden'],
+    });
+    this.requestUpdate();
+  }
+
+  override disconnectedCallback(): void {
+    this._observer?.disconnect();
+    super.disconnectedCallback();
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    this.showItems();
+  }
+
+  override render() {
+    return html`<div
+      part="toggle-group"
+      class="group ${this.orientation}"
+      role="group"
+      style="gap: calc(${Math.max(0, this.spacing)} * var(--spacing-1))"
+    >
+      <slot @slotchange=${() => this.requestUpdate()}></slot>
+    </div>`;
+  }
+
+  private handleFocusin = (event: FocusEvent): void => {
+    const path = event.composedPath();
+    const item = this.items.find((each) => path.includes(each));
+    if (!item || item === this._focused) return;
+    this._focused = item;
+    this.showItems();
+  };
+
+  private handleKeydown = (event: KeyboardEvent): void => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const path = event.composedPath();
+    const enabled = this.items.filter((item) => !item.inactive);
+    const from = enabled.findIndex((item) => path.includes(item));
+    if (from < 0) return;
+
+    let [forward, back] = ['ArrowRight', 'ArrowLeft'];
+    if (this.orientation === 'vertical') [forward, back] = ['ArrowDown', 'ArrowUp'];
+    else if (isRtl(this)) [forward, back] = [back, forward];
+
+    let to: number;
+    if (event.key === forward) to = (from + 1) % enabled.length;
+    else if (event.key === back) to = (from - 1 + enabled.length) % enabled.length;
+    else if (event.key === 'Home') to = 0;
+    else if (event.key === 'End') to = enabled.length - 1;
+    else return;
+    event.preventDefault();
+    enabled[to].focus();
+  };
 }
 
 declare global {
-    interface HTMLElementTagNameMap {
-        'shadcn-toggle-group': ToggleGroup;
-    }
+  interface HTMLElementTagNameMap {
+    'shadcn-toggle-group': ToggleGroup;
+    'shadcn-toggle-group-item': ToggleGroupItem;
+  }
 }

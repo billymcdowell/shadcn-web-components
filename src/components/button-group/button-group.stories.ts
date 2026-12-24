@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import './button-group.js';
 import '../button/button.js';
+import '../input/input.js';
 
 const meta: Meta = {
     title: 'Components/Button Group',
@@ -17,7 +18,7 @@ const meta: Meta = {
     parameters: {
         docs: {
             description: {
-                component: 'A container for grouping related buttons together with merged borders.',
+                component: 'Buttons and fields joined into one control, with text and separators.',
             },
         },
     },
@@ -180,4 +181,38 @@ export const ToolBar: Story = {
             },
         },
     },
+};
+
+export const SeparatorAndText: Story = {
+    render: () => html`
+    <div style="padding: 1rem; background: var(--background); display: flex; flex-direction: column; gap: 1rem;">
+      <shadcn-button-group aria-label="Clipboard">
+        <shadcn-button variant="secondary">Copy</shadcn-button>
+        <shadcn-button-group-separator></shadcn-button-group-separator>
+        <shadcn-button variant="secondary">Paste</shadcn-button>
+      </shadcn-button-group>
+      <shadcn-button-group aria-label="Website">
+        <shadcn-button-group-text><label for="story-domain">https://</label></shadcn-button-group-text>
+        <shadcn-input id="story-domain"></shadcn-input>
+        <shadcn-button variant="outline">Go</shadcn-button>
+      </shadcn-button-group>
+    </div>
+  `,
+};
+
+export const Nested: Story = {
+    render: () => html`
+    <div style="padding: 1rem; background: var(--background);">
+      <shadcn-button-group aria-label="Pages">
+        <shadcn-button-group aria-label="Page numbers">
+          <shadcn-button variant="outline">1</shadcn-button>
+          <shadcn-button variant="outline">2</shadcn-button>
+        </shadcn-button-group>
+        <shadcn-button-group aria-label="Previous and next">
+          <shadcn-button variant="outline">Previous</shadcn-button>
+          <shadcn-button variant="outline">Next</shadcn-button>
+        </shadcn-button-group>
+      </shadcn-button-group>
+    </div>
+  `,
 };

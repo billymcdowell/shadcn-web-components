@@ -1,4 +1,36 @@
 <section class="demo">
   <h3>Button Group</h3>
-  <shadcn-button-group><shadcn-button variant="outline">Left</shadcn-button><shadcn-button variant="outline">Center</shadcn-button><shadcn-button variant="outline">Right</shadcn-button></shadcn-button-group>
+  <div class="stack">
+    <shadcn-button-group aria-label="Text alignment">
+      <shadcn-button variant="outline">Left</shadcn-button>
+      <shadcn-button variant="outline">Center</shadcn-button>
+      <shadcn-button variant="outline">Right</shadcn-button>
+    </shadcn-button-group>
+    <shadcn-button-group aria-label="Clipboard">
+      <shadcn-button variant="secondary">Copy</shadcn-button>
+      <shadcn-button-group-separator></shadcn-button-group-separator>
+      <shadcn-button variant="secondary">Paste</shadcn-button>
+    </shadcn-button-group>
+    <shadcn-button-group aria-label="Website">
+      <shadcn-button-group-text><label for="demo-domain">https://</label></shadcn-button-group-text>
+      <shadcn-input id="demo-domain" placeholder="example.com"></shadcn-input>
+      <shadcn-button variant="outline">Go</shadcn-button>
+    </shadcn-button-group>
+    <shadcn-button-group aria-label="Actions">
+      <shadcn-button variant="outline">Follow</shadcn-button>
+      <shadcn-dropdown-menu>
+        <shadcn-dropdown-menu-trigger>
+          <shadcn-button variant="outline" size="icon" aria-label="More actions">⋯</shadcn-button>
+        </shadcn-dropdown-menu-trigger>
+        <shadcn-dropdown-menu-content align="end">
+          <shadcn-dropdown-menu-item>Mute</shadcn-dropdown-menu-item>
+          <shadcn-dropdown-menu-item>Report</shadcn-dropdown-menu-item>
+        </shadcn-dropdown-menu-content>
+      </shadcn-dropdown-menu>
+    </shadcn-button-group>
+    <shadcn-button-group orientation="vertical" aria-label="Zoom">
+      <shadcn-button variant="outline" size="icon" aria-label="Zoom in">+</shadcn-button>
+      <shadcn-button variant="outline" size="icon" aria-label="Zoom out">−</shadcn-button>
+    </shadcn-button-group>
+  </div>
 </section>

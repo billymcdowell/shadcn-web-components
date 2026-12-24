@@ -1,172 +1,147 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { CheckedControl, choiceStyles } from '../_internal/choice.js';
+import { focusStyle, invalidStyle } from '../_internal/state-styles.js';
+
+export type SwitchSize = 'default' | 'sm';
+
+export interface SwitchChangeDetail {
+  checked: boolean;
+  value: string;
+}
 
 /**
- * A switch toggle component.
- * 
+ * An on/off switch around a native checkbox. It takes part in forms: it is
+ * submitted under `name` with `value` (default `on`) while on, validates
+ * `required`, and resets to its `checked` attribute.
+ *
+ * Name it with the text inside it, a `<label>`, a `shadcn-label`, `aria-label`
+ * or `aria-labelledby`. Space and Enter toggle it.
+ *
  * @element shadcn-switch
- * 
- * @fires switch-change - Fired when the switch state changes
- * 
- * @cssprop --switch-bg - Background color override
+ *
+ * @slot - Label text. A click on it toggles the switch.
+ *
+ * @fires input - The native event, when the user toggles it.
+ * @fires change - The native event, after `input`.
+ * @fires {CustomEvent<SwitchChangeDetail>} switch-change - Deprecated: use `change`.
+ *
+ * @csspart switch - The native checkbox, drawn as the track.
+ * @csspart thumb - The knob on the track.
+ * @csspart label - What holds the slotted text.
+ *
+ * @cssprop --switch-bg - Background color of the track while off
  */
 @customElement('shadcn-switch')
-export class Switch extends LitElement {
-    static styles = [
-        css`
-      :host {
-        display: inline-block;
-      }
-
-      .switch {
-        position: relative;
-        width: 2.75rem;
-        height: 1.5rem;
-        background-color: var(--switch-bg, var(--input));
+export class Switch extends CheckedControl {
+  static styles = [
+    choiceStyles,
+    css`
+      .box,
+      input {
         border-radius: var(--radius-full);
-        cursor: pointer;
-        transition: background-color var(--transition-fast);
-        border: 2px solid transparent;
       }
 
-      .switch:hover:not(.switch--disabled) {
-        opacity: 0.9;
+      input {
+        width: 32px;
+        height: 18.4px;
+        border: 1px solid transparent;
+        background-color: var(--switch-bg, light-dark(var(--input), color-mix(in oklab, var(--input) 80%, transparent)));
       }
 
-      .switch:focus-visible {
-        outline: 2px solid var(--ring);
-        outline-offset: 2px;
-      }
-
-      .switch--checked {
+      input:checked {
         background-color: var(--primary);
       }
 
-      .switch--disabled {
-        cursor: not-allowed;
-        opacity: 0.5;
+      input:focus-visible {
+        ${focusStyle}
+      }
+
+      input[aria-invalid='true'] {
+        ${invalidStyle}
       }
 
       .switch__thumb {
+        --_size: 16px;
         position: absolute;
-        top: 0.125rem;
-        inset-inline-start: 0.125rem;
-        width: 1.25rem;
-        height: 1.25rem;
-        background-color: var(--background);
+        z-index: 1;
+        top: calc(50% - var(--_size) / 2);
+        inset-inline-start: 1px;
+        width: var(--_size);
+        height: var(--_size);
         border-radius: var(--radius-full);
-        transition: transform var(--transition-fast);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-      }
-
-      .switch--checked .switch__thumb {
-        transform: translateX(1.25rem);
-      }
-
-      .switch--checked .switch__thumb:dir(rtl) {
-        transform: translateX(-1.25rem);
-      }
-
-      .switch__input {
-        position: absolute;
-        opacity: 0;
+        background-color: light-dark(var(--background), var(--foreground));
         pointer-events: none;
+        transition: transform var(--transition-fast);
+      }
+
+      input:checked ~ .switch__thumb {
+        background-color: light-dark(var(--background), var(--primary-foreground));
+        transform: translateX(calc(100% - 2px));
+      }
+
+      input:checked ~ .switch__thumb:dir(rtl) {
+        transform: translateX(calc(2px - 100%));
+      }
+
+      :host([size='sm']) input {
+        width: 24px;
+        height: 14px;
+      }
+
+      :host([size='sm']) .switch__thumb {
+        --_size: 12px;
+      }
+
+      @media (forced-colors: active) {
+        input:checked {
+          background-color: Highlight;
+        }
+
+        .switch__thumb,
+        input:checked ~ .switch__thumb {
+          forced-color-adjust: none;
+          background-color: CanvasText;
+        }
       }
     `,
-    ];
+  ];
 
-    /**
-     * Whether the switch is checked
-     */
-    @property({ type: Boolean }) checked = false;
+  /** Size of the switch */
+  @property({ type: String, reflect: true }) size: SwitchSize = 'default';
 
-    /**
-     * Whether the switch is disabled
-     */
-    @property({ type: Boolean }) disabled = false;
+  protected override userChange(): void {
+    const detail: SwitchChangeDetail = { checked: this.checked, value: this.value };
+    this.dispatchEvent(new CustomEvent('switch-change', { bubbles: true, composed: true, detail }));
+  }
 
-    /**
-     * Whether the switch is required
-     */
-    @property({ type: Boolean }) required = false;
+  // A switch is pressed by Enter as well, unlike a checkbox.
+  protected override handleKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Enter' || event.isComposing || event.defaultPrevented) return;
+    event.preventDefault();
+    this.control?.click();
+  }
 
-    /**
-     * Name attribute
-     */
-    @property({ type: String }) name = '';
-
-    /**
-     * Value attribute
-     */
-    @property({ type: String }) value = '';
-
-    render() {
-        return html`
-      <div
+  // The native checkbox gives the checked state; ARIA in HTML forbids `aria-checked` on it.
+  /* eslint-disable lit-a11y/role-has-required-aria-attrs */
+  protected renderControl() {
+    return html`<input
         part="switch"
-        class="switch ${this.checked ? 'switch--checked' : ''} ${this.disabled ? 'switch--disabled' : ''}"
+        class="switch"
+        type="checkbox"
         role="switch"
-        aria-checked=${this.checked}
-        aria-disabled=${this.disabled}
-        tabindex=${this.disabled ? '-1' : '0'}
-        @click=${this._handleClick}
-        @keydown=${this._handleKeyDown}
-      >
-        <div class="switch__thumb"></div>
-        <input
-          class="switch__input"
-          type="checkbox"
-          .checked=${this.checked}
-          ?disabled=${this.disabled}
-          ?required=${this.required}
-          name=${this.name}
-          value=${this.value}
-          aria-hidden="true"
-          tabindex="-1"
-        />
-      </div>
-    `;
-    }
-
-    private _handleClick(e: MouseEvent) {
-        if (this.disabled) {
-            e.preventDefault();
-            return;
-        }
-        this._toggle();
-    }
-
-    private _handleKeyDown(e: KeyboardEvent) {
-        if (this.disabled) return;
-
-        if (e.key === ' ' || e.key === 'Enter') {
-            e.preventDefault();
-            this._toggle();
-        }
-    }
-
-    private _toggle() {
-        this.checked = !this.checked;
-
-        this.dispatchEvent(
-            new CustomEvent('switch-change', {
-                bubbles: true,
-                composed: true,
-                detail: { checked: this.checked, value: this.value },
-            })
-        );
-    }
-
-    /**
-     * Focus the switch
-     */
-    focus() {
-        this.shadowRoot?.querySelector<HTMLElement>('.switch')?.focus();
-    }
+        name=${this.name || nothing}
+        ?disabled=${this.isDisabled}
+        ?required=${this.required}
+        @keydown=${this.handleKeydown}
+      />
+      <span part="thumb" class="switch__thumb" aria-hidden="true"></span>`;
+  }
+  /* eslint-enable lit-a11y/role-has-required-aria-attrs */
 }
 
 declare global {
-    interface HTMLElementTagNameMap {
-        'shadcn-switch': Switch;
-    }
+  interface HTMLElementTagNameMap {
+    'shadcn-switch': Switch;
+  }
 }

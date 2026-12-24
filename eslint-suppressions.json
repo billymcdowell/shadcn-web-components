@@ -53,16 +53,6 @@
       "count": 1
     }
   },
-  "src/components/slider/slider.ts": {
-    "lit-a11y/accessible-name": {
-      "count": 1
-    }
-  },
-  "src/components/toggle/toggle.ts": {
-    "lit-a11y/no-redundant-role": {
-      "count": 1
-    }
-  },
   "src/components/tooltip/tooltip.ts": {
     "lit-a11y/accessible-name": {
       "count": 1

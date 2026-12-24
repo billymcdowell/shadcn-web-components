@@ -1,4 +1,19 @@
 <section class="demo">
   <h3>Toggle Group</h3>
-  <shadcn-toggle-group type="single" value="center"><shadcn-toggle value="left">Left</shadcn-toggle><shadcn-toggle value="center">Center</shadcn-toggle><shadcn-toggle value="right">Right</shadcn-toggle></shadcn-toggle-group>
+  <div class="stack">
+    <shadcn-toggle-group value="center" aria-label="Alignment">
+      <shadcn-toggle-group-item value="left">Left</shadcn-toggle-group-item>
+      <shadcn-toggle-group-item value="center">Center</shadcn-toggle-group-item>
+      <shadcn-toggle-group-item value="right">Right</shadcn-toggle-group-item>
+    </shadcn-toggle-group>
+    <shadcn-toggle-group type="multiple" value="bold" variant="outline" spacing="0" aria-label="Text style">
+      <shadcn-toggle-group-item value="bold" aria-label="Bold"><strong>B</strong></shadcn-toggle-group-item>
+      <shadcn-toggle-group-item value="italic" aria-label="Italic"><em>I</em></shadcn-toggle-group-item>
+      <shadcn-toggle-group-item value="underline" aria-label="Underline"><u>U</u></shadcn-toggle-group-item>
+    </shadcn-toggle-group>
+    <shadcn-toggle-group orientation="vertical" variant="outline" size="sm" spacing="1" aria-label="View">
+      <shadcn-toggle-group-item value="list">List</shadcn-toggle-group-item>
+      <shadcn-toggle-group-item value="grid">Grid</shadcn-toggle-group-item>
+    </shadcn-toggle-group>
+  </div>
 </section>
