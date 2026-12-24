@@ -40,6 +40,7 @@ content is in the browser's top layer, so no ancestor clips it.
 
 - Current shadcn look. `shadcn-dialog-footer` can show a close button with
   `show-close-button`.
+- Its title uses the `--font-heading` font if you set one.
 - `disable-pointer-dismissal` on `shadcn-dialog` keeps a press outside from
   closing it.
 

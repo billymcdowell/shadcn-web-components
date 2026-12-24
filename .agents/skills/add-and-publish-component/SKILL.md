@@ -82,13 +82,13 @@ Anything that opens uses the bases in `src/components/_internal/`, so Escape, ou
 | Base | For | Copy from |
 | --- | --- | --- |
 | `OverlayRoot` | The element that holds `open` | `popover/popover.ts` |
-| `TriggerController` | The element that wraps the user's control | `popover/popover.ts` |
+| `OverlayTrigger` | The element that wraps the user's control | `popover/popover.ts` |
 | `ModalContent` | Content that makes the page inert: dialogs, sheets, drawers | `dialog/dialog-content.ts` |
 | `FloatingContent` | Content beside its trigger: popovers, menus, tooltips, pickers | `popover/popover.ts` |
 
 **Root.** Extend `OverlayRoot`, set `openChangeEvent = '<name>-open-change'` and pass the element down with a context. Call `requestOpenChange(open, reason)` for everything a user does. It fires the cancelable event and returns `false` if refused. Set `open` only for a script's change, which fires nothing. The reasons are `trigger-press`, `close-press`, `escape-key`, `outside-press` and `focus-out`; add no others without need.
 
-**Trigger.** Use `triggerStyles` and `new TriggerController(this, { press, aria })`. `aria` returns attributes such as `aria-haspopup`; they go on the user's control, or on the wrapper when it holds only text. Register with `root.addTrigger(this)`, call `root.pressTrigger(this, open)` from `press`, and expose `get control()`, which focus returns to.
+**Trigger.** Extend `OverlayTrigger` and return the root from `get root()`. Set `popupRole` if it does not open a dialog, and override `press()` if it does not toggle. The ARIA goes on the user's control, or on the wrapper when it holds only text. An element that wraps a control but opens nothing, such as a close element, uses `TriggerController` and `triggerStyles` itself.
 
 **Modal.** Extend `ModalContent`. Set `titleElement` and `descriptionElement` to tag names, and for an alert set `dialogRole = 'alertdialog'`. Override `dismissOnOutsidePress` or `dismissOnEscape` to refuse, `renderPanel()` to add to the panel, and style `.overlay` and `.panel`. Provide `dialogContext`, or extend `Dialog` as `sheet/sheet.ts` does. A panel that slides in from an edge sets `overflow: clip` on `dialog, dialog:modal` and scrolls inside itself, or taking focus scrolls it into view mid-animation. Do not give an open dialog's overlay or panel an animation that holds its end state: a drag has to be able to move them.
 

@@ -124,7 +124,6 @@ describe('shadcn-dialog', () => {
     elsewhere.focus();
     get<Dialog>(page, 'shadcn-dialog').open = true;
     await settle();
-    page.querySelector('shadcn-dialog-trigger')!.remove();
 
     await press('{Escape}');
 

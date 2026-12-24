@@ -254,6 +254,18 @@ describe('shadcn-popover', () => {
     expect(hasFocusWithin(trigger(page))).toBe(true);
   });
 
+  test('opened by a script, returns focus to what had it', async () => {
+    const page = await mount(around(popover()));
+    const before = get(page, '#before');
+    before.focus();
+    get<Popover>(page, 'shadcn-popover').open = true;
+    await arrived(page);
+
+    await press('{Escape}');
+
+    expect(deepActiveElement()).toBe(before);
+  });
+
   test('text alone makes the trigger the button', async () => {
     const page = await mount(popover().replace('<shadcn-button>Settings</shadcn-button>', 'Settings'));
     const element = get(page, 'shadcn-popover-trigger');

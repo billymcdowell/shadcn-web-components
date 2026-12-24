@@ -33,7 +33,7 @@ import {
   type DismissReason,
   type Layer,
 } from './layers.js';
-import { NamingController } from './naming.js';
+import { NamingController, ownPart } from './naming.js';
 import type { OverlayRoot } from './overlay-root.js';
 import { lockScroll } from './scroll-lock.js';
 
@@ -159,8 +159,8 @@ export abstract class ModalContent extends LitElement {
 
     new NamingController(this, {
       target: () => this.dialog,
-      labelledBy: () => [this.ownPart(this.titleElement)],
-      describedBy: () => [this.ownPart(this.descriptionElement)],
+      labelledBy: () => [ownPart(this, this.titleElement)],
+      describedBy: () => [ownPart(this, this.descriptionElement)],
     });
 
     this.addEventListener('focusin', (event) => (this.lastFocused = event.composedPath()[0] as Element));
@@ -191,11 +191,6 @@ export abstract class ModalContent extends LitElement {
 
   protected get overlay(): HTMLElement | null {
     return this.renderRoot.querySelector('.overlay');
-  }
-
-  /** The first title or description that belongs to this content and not to one nested in it. */
-  private ownPart(tag: string): Element | undefined {
-    return [...this.querySelectorAll(tag)].find((element) => element.parentElement?.closest(this.localName) === this);
   }
 
   override connectedCallback(): void {
@@ -292,13 +287,8 @@ export abstract class ModalContent extends LitElement {
     if (hadFocus) this.returnFocus();
   }
 
-  /** To the trigger, else to what had focus before. Safari does not focus a button on click. */
   private returnFocus(): void {
-    const triggers = (this.root?.triggers ?? []).map(
-      (trigger) => (trigger as { control?: Element }).control ?? trigger,
-    );
-    const before = this.opener === document.body ? null : this.opener;
-    focusFirstAvailable([triggers[0], before]);
+    focusFirstAvailable(this.root?.focusTargets(this.opener) ?? [this.opener]);
   }
 
   private restack(): void {

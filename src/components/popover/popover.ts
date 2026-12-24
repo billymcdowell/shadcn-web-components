@@ -1,11 +1,11 @@
 import { ContextConsumer, ContextProvider, createContext } from '@lit/context';
 import { css, html, LitElement, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement } from 'lit/decorators.js';
 import { FloatingContent } from '../_internal/floating-content.js';
 import { floatingStyles } from '../_internal/floating.js';
-import { NamingController } from '../_internal/naming.js';
+import { NamingController, ownPart } from '../_internal/naming.js';
 import { OverlayRoot, type OpenChangeDetail, type OpenChangeReason } from '../_internal/overlay-root.js';
-import { TriggerController, triggerStyles } from '../_internal/trigger.js';
+import { OverlayTrigger } from '../_internal/overlay-trigger.js';
 
 export type { OpenChangeDetail, OpenChangeReason };
 
@@ -77,8 +77,6 @@ export class Popover extends OverlayRoot {
   }
 }
 
-let contentIds = 0;
-
 /**
  * Opens and closes its popover. Wrap your own control, such as a
  * `shadcn-button`, or put text in it and it becomes the button itself.
@@ -88,57 +86,11 @@ let contentIds = 0;
  * @slot - The control, or its label.
  */
 @customElement('shadcn-popover-trigger')
-export class PopoverTrigger extends LitElement {
-  static override styles = triggerStyles;
+export class PopoverTrigger extends OverlayTrigger {
+  private readonly context = new ContextConsumer(this, { context: popoverContext, subscribe: true });
 
-  /** Disables a trigger that holds only text. A control is disabled itself. */
-  @property({ type: Boolean, reflect: true }) disabled = false;
-
-  private readonly context = new ContextConsumer(this, {
-    context: popoverContext,
-    subscribe: true,
-    callback: (value) => value.root?.addTrigger(this),
-  });
-
-  private readonly trigger = new TriggerController(this, {
-    press: () => {
-      const root = this.context.value?.root;
-      root?.pressTrigger(this, !root.open);
-    },
-    aria: () => {
-      const root = this.context.value?.root;
-      const content = root?.contentElement;
-      if (content && !content.id) content.id = `shadcn-popover-content-${(contentIds += 1)}`;
-      return {
-        'aria-haspopup': 'dialog',
-        'aria-expanded': String(root?.open === true),
-        'aria-controls': root?.open && content ? content.id : null,
-      };
-    },
-  });
-
-  /** The control the trigger wraps, or the trigger itself. */
-  get control(): HTMLElement {
-    return this.trigger.control;
-  }
-
-  override connectedCallback(): void {
-    super.connectedCallback();
-    this.context.value?.root?.addTrigger(this);
-  }
-
-  override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.context.value?.root?.removeTrigger(this);
-  }
-
-  protected override updated(changed: PropertyValues): void {
-    super.updated(changed);
-    this.dataset.state = this.context.value?.open ? 'open' : 'closed';
-  }
-
-  override render() {
-    return html`<slot></slot>`;
+  protected get root(): OverlayRoot | undefined {
+    return this.context.value?.root;
   }
 }
 
@@ -214,11 +166,8 @@ export class PopoverContent extends FloatingContent {
     super();
     new NamingController(this, {
       target: () => this.surface,
-      labelledBy: () => {
-        const trigger = this.context.value?.root?.triggers[0] as PopoverTrigger | undefined;
-        return [this.ownPart('shadcn-popover-title') ?? trigger?.control];
-      },
-      describedBy: () => [this.ownPart('shadcn-popover-description')],
+      labelledBy: () => [ownPart(this, 'shadcn-popover-title') ?? this.root?.triggers[0]?.control],
+      describedBy: () => [ownPart(this, 'shadcn-popover-description')],
     });
   }
 
@@ -232,10 +181,6 @@ export class PopoverContent extends FloatingContent {
 
   protected override get dismissOnFocusOut(): boolean {
     return true;
-  }
-
-  private ownPart(tag: string): Element | undefined {
-    return [...this.querySelectorAll(tag)].find((element) => element.parentElement?.closest(this.localName) === this);
   }
 }
 

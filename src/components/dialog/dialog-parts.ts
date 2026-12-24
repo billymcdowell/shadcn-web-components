@@ -1,11 +1,11 @@
 import { ContextConsumer } from '@lit/context';
-import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import '../button/button.js';
+import type { OverlayRoot } from '../_internal/overlay-root.js';
+import { OverlayTrigger } from '../_internal/overlay-trigger.js';
 import { TriggerController, triggerStyles } from '../_internal/trigger.js';
 import { dialogContext } from './dialog-core.js';
-
-let contentIds = 0;
 
 /**
  * Opens its dialog. Wrap your own control, such as a `shadcn-button`, or put
@@ -16,54 +16,15 @@ let contentIds = 0;
  * @slot - The control, or its label.
  */
 @customElement('shadcn-dialog-trigger')
-export class DialogTrigger extends LitElement {
-  static override styles = triggerStyles;
+export class DialogTrigger extends OverlayTrigger {
+  private readonly context = new ContextConsumer(this, { context: dialogContext, subscribe: true });
 
-  /** Disables a trigger that holds only text. A control is disabled itself. */
-  @property({ type: Boolean, reflect: true }) disabled = false;
-
-  private readonly context = new ContextConsumer(this, {
-    context: dialogContext,
-    subscribe: true,
-    callback: (value) => value.root?.addTrigger(this),
-  });
-
-  private readonly trigger = new TriggerController(this, {
-    press: () => this.context.value?.root?.pressTrigger(this, true),
-    aria: () => {
-      const root = this.context.value?.root;
-      const content = root?.contentElement;
-      if (content && !content.id) content.id = `shadcn-dialog-content-${(contentIds += 1)}`;
-      return {
-        'aria-haspopup': 'dialog',
-        'aria-expanded': String(root?.open === true),
-        'aria-controls': root?.open && content ? content.id : null,
-      };
-    },
-  });
-
-  /** The control the trigger wraps, or the trigger itself. */
-  get control(): HTMLElement {
-    return this.trigger.control;
+  protected get root(): OverlayRoot | undefined {
+    return this.context.value?.root;
   }
 
-  override connectedCallback(): void {
-    super.connectedCallback();
-    this.context.value?.root?.addTrigger(this);
-  }
-
-  override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.context.value?.root?.removeTrigger(this);
-  }
-
-  protected override updated(changed: PropertyValues): void {
-    super.updated(changed);
-    this.dataset.state = this.context.value?.open ? 'open' : 'closed';
-  }
-
-  override render() {
-    return html`<slot></slot>`;
+  protected override press(): void {
+    this.root?.pressTrigger(this, true);
   }
 }
 
@@ -110,6 +71,7 @@ export class DialogTitle extends LitElement {
   static override styles = css`
     :host {
       display: block;
+      font-family: var(--font-heading, inherit);
       font-size: var(--font-size-base);
       font-weight: var(--font-medium);
       line-height: 1;

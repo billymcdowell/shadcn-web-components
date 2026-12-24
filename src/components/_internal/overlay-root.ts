@@ -17,6 +17,11 @@ export interface OpenChangeDetail {
   reason: OpenChangeReason;
 }
 
+/** The element that opens it. `control` is what the user presses, and what focus returns to. */
+export interface TriggerElement extends HTMLElement {
+  readonly control: HTMLElement;
+}
+
 /**
  * The element that holds the open state of an overlay. Its trigger and content
  * find it and register themselves. A user action goes through
@@ -34,8 +39,9 @@ export abstract class OverlayRoot extends LitElement {
   protected abstract readonly openChangeEvent: string;
 
   private _open = false;
-  private readonly _triggers = new Set<HTMLElement>();
-  private _activeTrigger?: HTMLElement;
+  private readonly _triggers = new Set<TriggerElement>();
+  private _activeTrigger?: TriggerElement;
+  private _openedByTrigger = false;
   private _content?: HTMLElement;
 
   /** Why the last change happened. Absent when a script made it. */
@@ -48,6 +54,7 @@ export abstract class OverlayRoot extends LitElement {
   }
 
   set open(value: boolean) {
+    if (value && !this._open) this._openedByTrigger = false;
     this._open = Boolean(value);
     this.changeReason = undefined;
   }
@@ -64,6 +71,7 @@ export abstract class OverlayRoot extends LitElement {
     if (!this.dispatchEvent(event)) return false;
     this.open = open;
     this.changeReason = reason;
+    if (open) this._openedByTrigger = reason === 'trigger-press';
     this.openChangedByUser(open);
     return true;
   }
@@ -72,24 +80,35 @@ export abstract class OverlayRoot extends LitElement {
   protected openChangedByUser(_open: boolean): void {}
 
   /** The triggers, the one last pressed first. */
-  get triggers(): HTMLElement[] {
+  get triggers(): TriggerElement[] {
     const active = this._activeTrigger;
     const rest = [...this._triggers].filter((trigger) => trigger !== active);
     return active && this._triggers.has(active) ? [active, ...rest] : rest;
   }
 
-  addTrigger(trigger: HTMLElement): void {
+  addTrigger(trigger: TriggerElement): void {
     this._triggers.add(trigger);
   }
 
-  removeTrigger(trigger: HTMLElement): void {
+  removeTrigger(trigger: TriggerElement): void {
     this._triggers.delete(trigger);
   }
 
   /** A trigger was pressed: it is the one to anchor to and return focus to. */
-  pressTrigger(trigger: HTMLElement, open: boolean): void {
+  pressTrigger(trigger: TriggerElement, open: boolean): void {
     this._activeTrigger = trigger;
     this.requestOpenChange(open, 'trigger-press');
+  }
+
+  /**
+   * Where focus goes when it closes, best first. The trigger comes first if it
+   * was pressed, because Safari does not focus a button on click; after a script
+   * opened it, `before`, what had focus then.
+   */
+  focusTargets(before: Element | null): (Element | null | undefined)[] {
+    const trigger = this.triggers[0]?.control;
+    const previous = before === document.body ? null : before;
+    return this._openedByTrigger ? [trigger, previous] : [previous, trigger];
   }
 
   /** The content element, which triggers point `aria-controls` at. */

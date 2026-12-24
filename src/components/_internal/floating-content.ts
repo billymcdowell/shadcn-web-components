@@ -89,7 +89,7 @@ export abstract class FloatingContent extends LitElement {
    */
   protected get anchor(): Element | Point | null {
     const trigger = this.root?.triggers[0];
-    if (trigger) return (trigger as { control?: Element }).control ?? trigger;
+    if (trigger) return trigger.control;
     let element = flatParent(this);
     while (element && element.getClientRects().length === 0) element = flatParent(element);
     return element;
@@ -162,11 +162,7 @@ export abstract class FloatingContent extends LitElement {
     // A press or a focus move elsewhere has already chosen where focus goes.
     const asked = reason === 'escape-key' || reason === 'close-press' || reason === 'trigger-press';
     if (!inside && !(asked && (active === null || active === document.body))) return;
-    const trigger = this.root?.triggers[0];
-    const before = this.opener === document.body ? null : this.opener;
-    focusFirstAvailable([(trigger as { control?: Element } | undefined)?.control ?? trigger, before], {
-      preventScroll: true,
-    });
+    focusFirstAvailable(this.root?.focusTargets(this.opener) ?? [this.opener], { preventScroll: true });
   }
 
   /** The user asked for it to close. */
