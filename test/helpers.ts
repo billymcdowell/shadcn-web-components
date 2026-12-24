@@ -10,6 +10,8 @@ declare module 'vitest/browser' {
     accessibleNodes: (marker: string) => Promise<AccessibleNode[]>;
     emulateMedia: (options: { reducedMotion?: 'reduce' | 'no-preference' | null }) => Promise<void>;
     resetPointer: () => Promise<void>;
+    movePointer: (x: number, y: number) => Promise<void>;
+    tapAt: (x: number, y: number) => Promise<void>;
   }
 }
 
@@ -96,6 +98,18 @@ export async function press(keys: string): Promise<void> {
 /** A real pointer click. */
 export async function click(element: Element): Promise<void> {
   await userEvent.click(element);
+  await settle();
+}
+
+/** Moves the real pointer to a viewport point. */
+export async function movePointer(x: number, y: number): Promise<void> {
+  await commands.movePointer(Math.round(x), Math.round(y));
+}
+
+/** Taps the middle of `element` with a finger. Chromium only. */
+export async function tap(element: Element): Promise<void> {
+  const box = element.getBoundingClientRect();
+  await commands.tapAt(box.x + box.width / 2, box.y + box.height / 2);
   await settle();
 }
 
