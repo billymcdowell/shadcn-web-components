@@ -11,6 +11,7 @@ declare module 'vitest/browser' {
     emulateMedia: (options: { reducedMotion?: 'reduce' | 'no-preference' | null }) => Promise<void>;
     resetPointer: () => Promise<void>;
     movePointer: (x: number, y: number) => Promise<void>;
+    holdPointer: (down: boolean) => Promise<void>;
     tapAt: (x: number, y: number) => Promise<void>;
     callInTimeZone: (timeZone: string, url: string, calls: [string, ...unknown[]][]) => Promise<unknown[]>;
     midnightsInTimeZone: (timeZone: string, days: [number, number, number][]) => Promise<[number, number][]>;
@@ -28,6 +29,11 @@ export async function mount(markup: string): Promise<HTMLDivElement> {
   mounted.add(container);
   await settle();
   return container;
+}
+
+/** Presses the pointer's button where it is, or lets it go. */
+export async function holdPointer(down: boolean): Promise<void> {
+  await commands.holdPointer(down);
 }
 
 export async function cleanup(): Promise<void> {

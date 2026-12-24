@@ -1,8 +1,18 @@
 <section class="demo wide">
   <h3>Resizable</h3>
-  <shadcn-resizable-panel-group><shadcn-resizable-panel default-size="30" min-size="20"><div class="resizable-panel">Sidebar</div></shadcn-resizable-panel><shadcn-resizable-handle with-handle></shadcn-resizable-handle><shadcn-resizable-panel default-size="70" min-size="30"><div class="resizable-panel">Content</div></shadcn-resizable-panel></shadcn-resizable-panel-group>
+  <shadcn-resizable-panel-group>
+    <shadcn-resizable-panel default-size="30" min-size="20" collapsible><div class="resizable-panel">Sidebar</div></shadcn-resizable-panel>
+    <shadcn-resizable-handle with-handle></shadcn-resizable-handle>
+    <shadcn-resizable-panel default-size="70" min-size="30">
+      <shadcn-resizable-panel-group orientation="vertical">
+        <shadcn-resizable-panel default-size="40"><div class="resizable-panel">Header</div></shadcn-resizable-panel>
+        <shadcn-resizable-handle></shadcn-resizable-handle>
+        <shadcn-resizable-panel default-size="60"><div class="resizable-panel">Content</div></shadcn-resizable-panel>
+      </shadcn-resizable-panel-group>
+    </shadcn-resizable-panel>
+  </shadcn-resizable-panel-group>
 </section>
 <style>
   .resizable-panel { display: flex; height: 100%; align-items: center; justify-content: center; padding: 1rem; }
-  shadcn-resizable-panel-group { height: 200px; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+  .demo > shadcn-resizable-panel-group { height: 200px; border: 1px solid var(--border); border-radius: var(--radius-lg); }
 </style>

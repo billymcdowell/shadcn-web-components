@@ -1,4 +1,17 @@
 <section class="demo">
   <h3>Accordion</h3>
-  <shadcn-accordion type="single" collapsible><shadcn-accordion-item value="one"><span slot="trigger">What is this?</span>A framework-agnostic component library built with Lit.</shadcn-accordion-item><shadcn-accordion-item value="two"><span slot="trigger">Is it accessible?</span>The interactive components include keyboard and ARIA behavior.</shadcn-accordion-item></shadcn-accordion>
+  <shadcn-accordion collapsible heading-level="4" value="shipping">
+    <shadcn-accordion-item value="shipping">
+      <shadcn-accordion-trigger>Shipping</shadcn-accordion-trigger>
+      <shadcn-accordion-content>Orders ship in 2 to 3 business days. <a href="#">Read the terms</a>.</shadcn-accordion-content>
+    </shadcn-accordion-item>
+    <shadcn-accordion-item value="returns">
+      <shadcn-accordion-trigger>Returns</shadcn-accordion-trigger>
+      <shadcn-accordion-content>Unused items can be returned within 30 days.</shadcn-accordion-content>
+    </shadcn-accordion-item>
+    <shadcn-accordion-item value="warranty" disabled>
+      <shadcn-accordion-trigger>Warranty (unavailable)</shadcn-accordion-trigger>
+      <shadcn-accordion-content>Not offered.</shadcn-accordion-content>
+    </shadcn-accordion-item>
+  </shadcn-accordion>
 </section>

@@ -78,3 +78,39 @@ export const DisabledHandle: Story = {
         </shadcn-resizable-panel-group>
     `,
 };
+
+export const Collapsible: Story = {
+    render: () => html`
+        <shadcn-resizable-panel-group style="height: 200px; max-width: 48rem; border: 1px solid var(--border); border-radius: var(--radius-lg);">
+            <shadcn-resizable-panel default-size="30" min-size="120px" collapsible collapsed-size="48px"><div style=${panelStyle}>Files</div></shadcn-resizable-panel>
+            <shadcn-resizable-handle with-handle aria-label="Resize the file list"></shadcn-resizable-handle>
+            <shadcn-resizable-panel default-size="70"><div style=${panelStyle}>Editor</div></shadcn-resizable-panel>
+        </shadcn-resizable-panel-group>
+    `,
+};
+
+export const Nested: Story = {
+    render: () => html`
+        <shadcn-resizable-panel-group style="height: 240px; max-width: 48rem; border: 1px solid var(--border); border-radius: var(--radius-lg);">
+            <shadcn-resizable-panel default-size="50"><div style=${panelStyle}>One</div></shadcn-resizable-panel>
+            <shadcn-resizable-handle></shadcn-resizable-handle>
+            <shadcn-resizable-panel default-size="50">
+                <shadcn-resizable-panel-group orientation="vertical">
+                    <shadcn-resizable-panel default-size="25"><div style=${panelStyle}>Two</div></shadcn-resizable-panel>
+                    <shadcn-resizable-handle></shadcn-resizable-handle>
+                    <shadcn-resizable-panel default-size="75"><div style=${panelStyle}>Three</div></shadcn-resizable-panel>
+                </shadcn-resizable-panel-group>
+            </shadcn-resizable-panel>
+        </shadcn-resizable-panel-group>
+    `,
+};
+
+export const SavedLayout: Story = {
+    render: () => html`
+        <shadcn-resizable-panel-group auto-save-id="storybook" style="height: 200px; max-width: 48rem; border: 1px solid var(--border); border-radius: var(--radius-lg);">
+            <shadcn-resizable-panel><div style=${panelStyle}>Kept</div></shadcn-resizable-panel>
+            <shadcn-resizable-handle with-handle></shadcn-resizable-handle>
+            <shadcn-resizable-panel><div style=${panelStyle}>across reloads</div></shadcn-resizable-panel>
+        </shadcn-resizable-panel-group>
+    `,
+};

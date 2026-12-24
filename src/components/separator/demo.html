@@ -1,4 +1,18 @@
 <section class="demo">
   <h3>Separator</h3>
-  <p>Above</p><shadcn-separator></shadcn-separator><p>Below</p>
+  <div class="separator-demo">
+    <p>Settings</p>
+    <shadcn-separator></shadcn-separator>
+    <div class="separator-demo-row">
+      <span>Blog</span>
+      <shadcn-separator orientation="vertical"></shadcn-separator>
+      <span>Docs</span>
+      <shadcn-separator orientation="vertical"></shadcn-separator>
+      <span>Source</span>
+    </div>
+  </div>
 </section>
+<style>
+  .separator-demo { display: flex; flex-direction: column; gap: 1rem; font-size: var(--font-size-sm); }
+  .separator-demo-row { display: flex; height: 1.25rem; align-items: center; gap: 1rem; }
+</style>
