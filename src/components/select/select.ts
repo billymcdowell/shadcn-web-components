@@ -683,6 +683,9 @@ export class SelectValue extends LitElement {
   }
 }
 
+/** How fast the arrows scroll the list, in pixels per millisecond. */
+const scrollSpeed = 0.3;
+
 /**
  * The list of options, below the trigger or wherever there is room. It is as
  * wide as the trigger or wider, scrolls when it is long, and is in the browser's
@@ -784,12 +787,22 @@ export class SelectContent extends ListPopup {
     down.hidden = rest < 1;
   }
 
-  private startScrolling(step: number): void {
+  /** Scrolls while the pointer rests on an arrow, as far per second on a fast screen as on a slow one. */
+  private startScrolling(direction: 1 | -1): void {
     this.stopScrolling();
-    const tick = () => {
+    let last: number | undefined;
+    let top = this.viewport?.scrollTop ?? 0;
+    const tick = (now: number) => {
       const viewport = this.viewport;
       if (!viewport || !this.open) return;
-      viewport.scrollTop += step;
+      // The wheel and the keys scroll it too.
+      if (Math.abs(viewport.scrollTop - top) > 1) top = viewport.scrollTop;
+      // After a pause (a busy page, a hidden tab) it goes on from where it was.
+      top += direction * scrollSpeed * Math.min(now - (last ?? now), 100);
+      last = now;
+      // The browser rounds and limits what it is given, so the exact place is kept here.
+      top = Math.max(0, Math.min(top, viewport.scrollHeight - viewport.clientHeight));
+      viewport.scrollTop = top;
       this.scrolling = requestAnimationFrame(tick);
     };
     this.scrolling = requestAnimationFrame(tick);
@@ -829,21 +842,21 @@ export class SelectContent extends ListPopup {
   }
 
   protected override renderSurface() {
-    const scroller = (name: 'up' | 'down', step: number) =>
+    const scroller = (name: 'up' | 'down', direction: 1 | -1) =>
       html`<div
         part="scroll-${name}-button"
         class="scroller ${name}"
         aria-hidden="true"
         hidden
-        @pointerenter=${() => this.startScrolling(step)}
-        @pointerdown=${() => this.startScrolling(step)}
+        @pointerenter=${() => this.startScrolling(direction)}
+        @pointerdown=${() => this.startScrolling(direction)}
         @pointerleave=${this.stopScrolling}
       >
         ${name === 'up' ? chevronUpIcon() : chevronDownIcon()}
       </div>`;
-    return html`${scroller('up', -5)}
+    return html`${scroller('up', -1)}
       <div part="viewport" class="viewport" @scroll=${this.updateScrollers}><slot></slot></div>
-      ${scroller('down', 5)}`;
+      ${scroller('down', 1)}`;
   }
 }
 

@@ -444,7 +444,7 @@ describe('shadcn-select pointer', () => {
     const box = down.getBoundingClientRect();
     await movePointer(box.x + box.width / 2, box.y + box.height / 2);
 
-    // It scrolls a step a frame, and frames are slow on a busy machine.
+    // Frames are slow on a busy machine.
     await expect.poll(() => down.hidden, { timeout: 10000 }).toBe(true);
     expect(up.hidden).toBe(false);
     expect(viewport.scrollTop).toBeGreaterThan(0);
