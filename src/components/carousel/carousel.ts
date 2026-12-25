@@ -454,7 +454,10 @@ export class Carousel extends LitElement {
       this.orientation === 'vertical' ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
     if (this.orientation !== 'vertical' && isRtl(this)) [back, forward] = [forward, back];
     if (event.key !== back && event.key !== forward) return;
-    if (inside(event, this).some((element) => element.matches(usesArrows))) return;
+    if (inside(event, this).some((element) => element.matches(usesArrows))) {
+      this.content?.holdStill();
+      return;
+    }
     event.preventDefault();
     this.userStep(event.key === forward ? 1 : -1);
     this.content?.keepFocus();
@@ -683,9 +686,21 @@ export class CarouselContent extends LitElement {
     this.viewport.scrollTo({ ...this.scrollOptions(offset), behavior: 'instant' });
   }
 
+  /**
+   * @internal Until the key being pressed has done its work. WebKit scrolls with
+   * an arrow key that a text field has no use for, its caret being at the end.
+   */
+  holdStill(): void {
+    const { style } = this.viewport;
+    style.overflow = 'hidden';
+    setTimeout(() => (style.overflow = ''));
+  }
+
   /** @internal */
   scrollToOffset(offset: number, behavior: ScrollBehavior): void {
     if (Math.abs(this.position - offset) < 2) {
+      // A smooth scroll that has yet to leave here would go on to its own target.
+      this.viewport.scrollTo({ ...this.scrollOptions(offset), behavior: 'instant' });
       this.target = undefined;
       this.dragging = false;
       return;

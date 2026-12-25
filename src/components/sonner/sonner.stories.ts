@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import { toast } from './sonner.js';
-import './sonner.js';
+import './index.js';
+import { toast } from './index.js';
 
 const meta: Meta = {
   title: 'Components/Sonner',
@@ -20,7 +20,7 @@ const meta: Meta = {
     closeButton: { control: 'boolean', description: 'Shows a dismiss button on every notification.' },
   },
   parameters: {
-    docs: { description: { component: 'An accessible notification host with an imperative, framework-independent toast API.' } },
+    docs: { description: { component: 'Deprecated: the 0.2.1 form of Toast. Use `shadcn-toaster`.' } },
   },
 };
 

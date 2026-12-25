@@ -50,9 +50,37 @@ export function topLayer(): Layer | undefined {
   return stack[stack.length - 1];
 }
 
+const watchers = new Set<() => void>();
+
+/** Calls `listener` whenever a layer opens or closes, for what is not a layer. Returns how to stop. */
+export function watchLayers(listener: () => void): () => void {
+  watchers.add(listener);
+  return () => watchers.delete(listener);
+}
+
+/** The content element of the topmost modal, which everything else is inert behind. */
+export function topModalElement(): HTMLElement | undefined {
+  return [...stack].reverse().find((layer) => layer.modal)?.element;
+}
+
 function notify(): void {
   [...stack].forEach((layer) => layer.stackChanged?.());
+  watchers.forEach((listener) => listener());
 }
+
+/** What belongs to the page as a whole, such as toasts. */
+const bystanders = new Set<Element>();
+
+/**
+ * A press or a focus move on `element` closes nothing: it is neither in any
+ * layer nor outside one. Returns how to stop.
+ */
+export function keepLayersOpenFor(element: Element): () => void {
+  bystanders.add(element);
+  return () => bystanders.delete(element);
+}
+
+const isBystander = (path: EventTarget[]) => path.some((node) => bystanders.has(node as Element));
 
 /** Whether `node` is in the layer, on one of its triggers, or in a layer opened from it. */
 function isWithin(layer: Layer, node: Node): boolean {
@@ -193,6 +221,10 @@ function onPointerDown(event: PointerEvent): void {
     const start = target.getBoundingClientRect().left + target.clientLeft;
     if (event.clientX < start || event.clientX >= start + target.clientWidth) return;
   }
+  if (isBystander(path)) {
+    press = null;
+    return;
+  }
   press = { path, open: [...stack], primary: event.button === 0 };
   // A secondary press often has no release: the context menu takes it.
   if (!press.primary) dismissOutside(press, path);
@@ -233,7 +265,7 @@ function onFocusIn(event: FocusEvent): void {
   // While the pointer is down, the press decides.
   if (press) return;
   const target = event.composedPath()[0];
-  if (!(target instanceof Node)) return;
+  if (!(target instanceof Node) || isBystander(event.composedPath())) return;
   for (const layer of [...stack].reverse()) {
     const index = stack.indexOf(layer);
     if (index < 0 || layer.modal || !layer.dismissOnFocusOut || isBelowModal(index)) continue;

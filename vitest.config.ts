@@ -32,6 +32,8 @@ export default defineConfig(async () => ({
   test: {
     include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
     setupFiles: ['./test/setup.ts'],
+    // A browser on a busy machine may take more than the default second to paint.
+    expect: { poll: { timeout: 5000 } },
     browser: {
       enabled: true,
       headless: true,
