@@ -1,0 +1,32 @@
+<section class="demo">
+  <h3>Task</h3>
+  <div class="task-demo">
+    <shadcn-trace>
+      <shadcn-ai-task open>
+        <span slot="title">Found the project files</span>
+        <shadcn-trace>
+          <shadcn-trace-line><shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg></shadcn-trace-icon><shadcn-trace-title>Searched for generateMetadata</shadcn-trace-title></shadcn-trace-line>
+          <a href="#task"><shadcn-trace-line><shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></svg></shadcn-trace-icon><shadcn-trace-title>Read app/layout.tsx</shadcn-trace-title></shadcn-trace-line></a>
+          <a href="#task"><shadcn-trace-line><shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></svg></shadcn-trace-icon><shadcn-trace-title>Read app/page.tsx</shadcn-trace-title></shadcn-trace-line></a>
+        </shadcn-trace>
+      </shadcn-ai-task>
+      <shadcn-ai-task status="error">
+        <span slot="title">Failed to run the type checker</span>
+        <shadcn-trace>
+          <shadcn-trace-line status="error"><shadcn-trace-title>Failed to run pnpm tsc</shadcn-trace-title></shadcn-trace-line>
+        </shadcn-trace>
+      </shadcn-ai-task>
+      <shadcn-ai-task status="running">
+        <span slot="title">Updating the page metadata</span>
+        <shadcn-trace>
+          <shadcn-trace-line><shadcn-trace-title>Edited app/layout.tsx</shadcn-trace-title></shadcn-trace-line>
+          <shadcn-trace-line status="running"><shadcn-trace-title>Editing app/page.tsx</shadcn-trace-title></shadcn-trace-line>
+        </shadcn-trace>
+      </shadcn-ai-task>
+    </shadcn-trace>
+  </div>
+</section>
+<style>
+  .task-demo { max-width: 24rem; }
+  shadcn-ai-task:not(:defined) { display: none; }
+</style>

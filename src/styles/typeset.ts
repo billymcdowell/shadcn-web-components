@@ -51,6 +51,17 @@ import { css, unsafeCSS } from 'lit';
  */
 const elements = [
   'accordion',
+  'ai-chain-of-thought',
+  'ai-plan',
+  'ai-queue',
+  'ai-reasoning',
+  'ai-sources',
+  'ai-stack-trace',
+  'ai-subagent',
+  'ai-task',
+  'ai-terminal',
+  'ai-test-results',
+  'ai-tool',
   'alert',
   'alert-dialog',
   'aspect-ratio',

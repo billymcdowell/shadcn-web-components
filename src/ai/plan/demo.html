@@ -1,0 +1,18 @@
+<section class="demo">
+  <h3>Plan</h3>
+  <div class="plan-demo">
+    <shadcn-trace>
+      <shadcn-ai-plan open status="running" steps='[{"title":"Read the failing tests","status":"done"},{"title":"Fix the date parser","status":"running"},{"title":"Run the test suite"}]'>
+        <span slot="title">Plan: fix the date tests</span>
+        <p>Two tests fail in time zones east of UTC, so the parser is the place to start.</p>
+      </shadcn-ai-plan>
+      <shadcn-ai-plan steps='[{"title":"Add the column","status":"done"},{"title":"Backfill the rows","status":"error"}]'>
+        <span slot="title">Plan: add a created_at column</span>
+      </shadcn-ai-plan>
+    </shadcn-trace>
+  </div>
+</section>
+<style>
+  .plan-demo { max-width: 24rem; }
+  shadcn-ai-plan:not(:defined) { display: none; }
+</style>

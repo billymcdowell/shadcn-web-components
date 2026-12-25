@@ -202,6 +202,20 @@ See [Component Status](https://billymcdowell.github.io/shadcn-web-components/?pa
 - **Tooltip**
 - **Trace**
 - **Typography**
+
+#### AI elements
+
+- **Chain of Thought**
+- **Plan**
+- **Queue**
+- **Reasoning**
+- **Sources**
+- **Stack Trace**
+- **Subagent**
+- **Task**
+- **Terminal**
+- **Test Results**
+- **Tool**
 <!-- components:end -->
 
 ### Implementation Status

@@ -1,0 +1,18 @@
+<section class="demo">
+  <h3>Terminal</h3>
+  <div class="terminal-demo">
+    <shadcn-trace>
+      <shadcn-ai-terminal command="pnpm install" output="Done in 2.1s"></shadcn-ai-terminal>
+      <shadcn-ai-terminal open command="pnpm lint" exit-code="1" output="app/api/chat/route.ts
+  &#27;[4m14:7&#27;[0m  &#27;[31merror&#27;[0m  'model' is assigned a value but never used  &#27;[2mno-unused-vars&#27;[0m
+
+&#27;[1;31m✖ 1 problem (1 error, 0 warnings)&#27;[0m"></shadcn-ai-terminal>
+      <shadcn-ai-terminal open status="running" command="pnpm test" output=" &#27;[32m✓&#27;[0m lib/ai.test.ts &#27;[2m(6 tests)&#27;[0m &#27;[33m41ms&#27;[0m
+ &#27;[36m❯&#27;[0m components/chat.test.tsx"></shadcn-ai-terminal>
+    </shadcn-trace>
+  </div>
+</section>
+<style>
+  .terminal-demo { max-width: 24rem; }
+  shadcn-ai-terminal:not(:defined) { display: none; }
+</style>
