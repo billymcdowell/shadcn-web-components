@@ -133,7 +133,7 @@ export class NativeSelect extends FormControl {
   static override forwardedAttributes: readonly string[] = [...FormControl.forwardedAttributes, 'autocomplete'];
 
   /** The native select. */
-  @query('select') selectElement!: HTMLSelectElement;
+  @query('select') readonly selectElement!: HTMLSelectElement;
 
   /** The value asked for, by the attribute, a script or the user. `null` leaves it to the options. */
   private _wanted: string | null = null;

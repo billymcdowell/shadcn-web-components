@@ -114,7 +114,7 @@ export abstract class ListItem extends LitElement {
     return (this.label || [...this.childNodes].map(textIn).join('')).replace(/\s+/g, ' ').trim();
   }
 
-  /** Whether the keys or the pointer are on it. */
+  /** @internal Whether the keys or the pointer are on it. */
   get highlighted(): boolean {
     return this.hasAttribute('data-highlighted');
   }
@@ -123,7 +123,7 @@ export abstract class ListItem extends LitElement {
     this.toggleAttribute('data-highlighted', value);
   }
 
-  /** Whether a search has left it out. */
+  /** @internal Whether a search has left it out. */
   get filtered(): boolean {
     return this.hasAttribute('filtered');
   }

@@ -17,5 +17,15 @@ export default {
                 customElementsManifest.modules.sort((a, b) => a.path.localeCompare(b.path));
             },
         },
+        {
+            // A base class that builds an event's name is listed as firing an event
+            // without one. The elements built on it document theirs with `@fires`.
+            name: 'named-events',
+            packageLinkPhase({ customElementsManifest }) {
+                for (const declaration of customElementsManifest.modules.flatMap((module) => module.declarations ?? [])) {
+                    if (declaration.events) declaration.events = declaration.events.filter((event) => event.name);
+                }
+            },
+        },
     ],
 };

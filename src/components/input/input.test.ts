@@ -130,6 +130,20 @@ describe('shadcn-input reset and restore', () => {
     expect(native(page, '[name=b]').value).toBe('');
   });
 
+  test('defaultValue is the value a form reset goes back to, as on a native input', async () => {
+    const page = await mount('<form><shadcn-input name="a" value="start"></shadcn-input></form>');
+    const input = get<Input>(page, 'shadcn-input');
+    expect(input.defaultValue).toBe('start');
+
+    input.defaultValue = 'new';
+    await settle();
+    await type(page, '!', '[name=a]');
+    expect(input.value).toBe('new!');
+    formOf(page).reset();
+
+    expect(data(page)).toEqual([['a', 'new']]);
+  });
+
   test('a form reset clears text a number input cannot hold', async () => {
     const page = await mount('<form><shadcn-input type="number" name="n"></shadcn-input></form>');
     await type(page, 'e');

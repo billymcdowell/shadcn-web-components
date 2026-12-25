@@ -35,6 +35,9 @@ jobs:
       - name: Type check
         run: npm run type-check
 
+      - name: Check the examples in the docs
+        run: npm run check:docs
+
       - name: Build
         run: npm run build
 

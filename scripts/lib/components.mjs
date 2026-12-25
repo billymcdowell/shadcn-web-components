@@ -10,6 +10,9 @@ const families = [
   { family: 'ai', subpathPrefix: 'ai/', tagPrefix: 'shadcn-ai-' },
 ];
 
+/** Files Git ignores, so they are all that is left of a component of another branch. */
+const generated = new Set(['llms.md', 'guide.mdx']);
+
 /** Every public component folder under src/components and src/ai. */
 export function listComponents() {
   return families.flatMap(({ family, subpathPrefix, tagPrefix }) => {
@@ -17,6 +20,7 @@ export function listComponents() {
     if (!existsSync(familyDir)) return [];
     return readdirSync(familyDir, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && !entry.name.startsWith('_'))
+      .filter((entry) => readdirSync(join(familyDir, entry.name)).some((file) => !generated.has(file)))
       .map((entry) => {
         const dir = join(familyDir, entry.name);
         return {

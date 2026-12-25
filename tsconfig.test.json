@@ -4,7 +4,12 @@
         "noEmit": true,
         "allowImportingTsExtensions": true,
         "rootDir": ".",
-        "types": ["vite/client", "node"]
+        "types": ["vite/client", "node"],
+        "jsx": "react-jsx",
+        "paths": {
+            "@billy_mcdowell/shadcn-web-components": ["./src/index.ts"],
+            "@billy_mcdowell/shadcn-web-components/*": ["./src/frameworks/*.ts"]
+        }
     },
     "include": ["src/**/*", "test/**/*", "vitest.config.ts"],
     "exclude": ["node_modules", "dist", "**/*.stories.ts"]

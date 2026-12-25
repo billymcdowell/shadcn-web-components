@@ -68,7 +68,7 @@ export const Presets: Story = {
 };
 export const InAField: Story = {
   render: () => html`
-    <shadcn-field label="Start date" description="The first day of the contract." required>
+    <shadcn-field label="Start date" helper="The first day of the contract." required>
       <shadcn-date-picker name="start" required></shadcn-date-picker>
     </shadcn-field>
   `,

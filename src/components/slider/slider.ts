@@ -3,6 +3,7 @@ import { property } from 'lit/decorators.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { isRtl } from '../_internal/direction.js';
 import { FormControl, type FormValue } from '../_internal/form-control.js';
+import { inlineStyle } from '../_internal/inline-style.js';
 import { mirrorAttribute, NamingController } from '../_internal/naming.js';
 
 export type SliderOrientation = 'horizontal' | 'vertical';
@@ -387,14 +388,14 @@ export class Slider extends FormControl {
       @click=${this.handleClick}
     >
       <div part="track" class="track">
-        <div part="range" class="range" style="${start}: ${from}; ${size}: calc(${to} - ${from})"></div>
+        <div part="range" class="range" style=${inlineStyle({ [start]: from, [size]: `calc(${to} - ${from})` })}></div>
       </div>
       ${values.map(
         (value, index) => html`<span
           part="thumb"
           class="thumb"
           data-thumb=${index}
-          style="${start}: calc((100% - var(--_thumb)) * ${fraction(value)})"
+          style=${inlineStyle({ [start]: `calc((100% - var(--_thumb)) * ${fraction(value)})` })}
           ><input
             type="range"
             aria-orientation=${vertical ? 'vertical' : 'horizontal'}

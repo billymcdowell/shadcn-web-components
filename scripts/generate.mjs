@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { listComponents, rootDir } from './lib/components.mjs';
 import { categories, renderGuide, renderIndex, renderStorybookGuide } from './lib/docs.mjs';
+import { renderElementTypes } from './lib/frameworks.mjs';
 import { galleryGroups, renderGallery } from './lib/gallery.mjs';
 import { catalog, reviewed } from './shadcn-catalog.mjs';
 
@@ -132,6 +133,7 @@ function builtFiles(entries) {
     files[`${component.path}/llms.md`] = renderGuide(component, meta, declared);
     files[`${component.path}/guide.mdx`] = renderStorybookGuide(component, meta);
   }
+  files['src/frameworks/elements.ts'] = renderElementTypes(entries, elements);
   return files;
 }
 

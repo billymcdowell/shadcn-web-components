@@ -136,7 +136,7 @@ export class Input extends FormControl {
   ];
 
   /** The native input. */
-  @query('input') inputElement!: HTMLInputElement;
+  @query('input') readonly inputElement!: HTMLInputElement;
 
   private _value = '';
   private _stopWatchingList?: () => void;
@@ -196,6 +196,15 @@ export class Input extends FormControl {
   set value(value: string) {
     this._value = value ?? '';
     this.syncForm();
+  }
+
+  /** The value a form reset goes back to: the `value` attribute, as a property. */
+  get defaultValue(): string {
+    return this.getAttribute('value') ?? '';
+  }
+
+  set defaultValue(value: string) {
+    this.setAttribute('value', value ?? '');
   }
 
   /** The chosen files of a file input. */

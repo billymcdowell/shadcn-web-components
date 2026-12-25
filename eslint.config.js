@@ -19,6 +19,20 @@ const noExtensionlessImports = [
 
 const noAny = { selector: 'TSAnyKeyword', message: 'Do not use any.' };
 
+// A strict Content Security Policy blocks every style attribute a template writes.
+const styleAttributes = {
+  create: (context) => ({
+    TemplateLiteral({ quasis, expressions }) {
+      quasis.forEach((quasi, index) => {
+        const [, value] = /\sstyle=(["']?[^\s>]*)/.exec(quasi.value.raw) ?? [];
+        if (value === undefined) return;
+        const isDirective = value === '' && expressions[index]?.callee?.name === 'inlineStyle';
+        if (!isDirective) context.report({ node: quasi, message: 'Use style=${inlineStyle({ … })}, or a class.' });
+      });
+    },
+  }),
+};
+
 export default [
   { ignores: ['dist/', 'storybook-static/', 'coverage/', 'node_modules/'] },
   js.configs.recommended,
@@ -62,6 +76,12 @@ export default [
         },
       ],
     },
+  },
+  {
+    files: ['src/**/*.ts'],
+    ignores: ['**/*.{test,stories,demo}.ts'],
+    plugins: { local: { rules: { 'style-attributes': styleAttributes } } },
+    rules: { 'local/style-attributes': 'error' },
   },
   { ...lit.configs['flat/recommended'], files: ['src/**/*.ts'] },
   { ...litA11y.configs.recommended, files: ['src/**/*.ts'] },
