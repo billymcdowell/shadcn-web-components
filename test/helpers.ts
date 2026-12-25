@@ -13,6 +13,8 @@ declare module 'vitest/browser' {
     movePointer: (x: number, y: number) => Promise<void>;
     holdPointer: (down: boolean) => Promise<void>;
     tapAt: (x: number, y: number) => Promise<void>;
+    takeClipboard: () => Promise<void>;
+    leaveClipboard: () => Promise<void>;
     callInTimeZone: (timeZone: string, url: string, calls: [string, ...unknown[]][]) => Promise<unknown[]>;
     midnightsInTimeZone: (timeZone: string, days: [number, number, number][]) => Promise<[number, number][]>;
   }
@@ -112,6 +114,18 @@ export async function click(element: Element): Promise<void> {
 /** Moves the real pointer to a viewport point. */
 export async function movePointer(x: number, y: number): Promise<void> {
   await commands.movePointer(Math.round(x), Math.round(y));
+}
+
+/** Copies what is selected and pastes it into `target`, while no other test uses the clipboard. */
+export async function copyInto(target: HTMLElement): Promise<void> {
+  await commands.takeClipboard();
+  try {
+    await userEvent.copy();
+    target.focus();
+    await userEvent.paste();
+  } finally {
+    await commands.leaveClipboard();
+  }
 }
 
 /** Taps the middle of `element` with a finger. Chromium only. */

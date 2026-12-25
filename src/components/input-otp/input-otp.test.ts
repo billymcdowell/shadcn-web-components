@@ -3,6 +3,7 @@ import {
   accessibleNames,
   axeViolations,
   click,
+  copyInto,
   deepActiveElement,
   get,
   mount,
@@ -48,10 +49,8 @@ async function paste(page: Element, text: string): Promise<void> {
   source.value = text;
   document.body.append(source);
   source.select();
-  await userEvent.copy();
+  await copyInto(input(page));
   source.remove();
-  input(page).focus();
-  await userEvent.paste();
   await settle();
 }
 

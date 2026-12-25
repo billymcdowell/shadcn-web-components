@@ -151,6 +151,7 @@ See [Component Status](https://billymcdowell.github.io/shadcn-web-components/?pa
 - **Carousel**
 - **Chart**
 - **Checkbox**
+- **Code Block**
 - **Collapsible**
 - **Combobox**
 - **Command**
@@ -199,6 +200,7 @@ See [Component Status](https://billymcdowell.github.io/shadcn-web-components/?pa
 - **Toggle**
 - **Toggle Group**
 - **Tooltip**
+- **Trace**
 - **Typography**
 <!-- components:end -->
 

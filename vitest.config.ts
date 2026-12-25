@@ -6,12 +6,37 @@ import {
   callInTimeZone,
   emulateMedia,
   holdPointer,
+  leaveClipboard,
   midnightsInTimeZone,
   movePointer,
   resetPointer,
+  takeClipboard,
   tapAt,
 } from './test/commands.ts';
 import { separateFirefoxes } from './test/provider.ts';
+
+// What `src/components/code-block/shiki.ts` imports.
+const shiki = [
+  'core',
+  'engine/javascript',
+  'themes/github-light-default.mjs',
+  'themes/github-dark-default.mjs',
+  ...[
+    'css',
+    'diff',
+    'html',
+    'javascript',
+    'json',
+    'jsx',
+    'markdown',
+    'python',
+    'shellscript',
+    'sql',
+    'tsx',
+    'typescript',
+    'yaml',
+  ].map((language) => `langs/${language}.mjs`),
+].map((path) => `shiki/${path}`);
 
 export default defineConfig(async () => ({
   // Listed so Vite bundles them up front; finding one mid-run reloads the page.
@@ -27,6 +52,7 @@ export default defineConfig(async () => ({
       'lit/directives/repeat.js',
       '@floating-ui/dom',
       '@lit/context',
+      ...shiki,
     ],
   },
   test: {
@@ -48,9 +74,11 @@ export default defineConfig(async () => ({
         callInTimeZone,
         emulateMedia,
         holdPointer,
+        leaveClipboard,
         midnightsInTimeZone,
         movePointer,
         resetPointer,
+        takeClipboard,
         tapAt,
       },
     },
