@@ -291,10 +291,15 @@ describe('shadcn-carousel', () => {
     });
     for (const element of [get(carousel, 'input'), get(carousel, 'shadcn-input'), get(carousel, 'shadcn-slider')]) {
       element.focus();
+      await press('{End}');
       await press('{ArrowRight}');
-      expect(carousel.index).toBe(0);
     }
-    expect(get<HTMLElement & { value: number }>(carousel, 'shadcn-slider').value).toBe(51);
+    // A scroll that the browser makes of the key would show by now.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(carousel.index).toBe(0);
+    expect(viewport(carousel).scrollLeft).toBe(0);
+    expect(getComputedStyle(viewport(carousel)).overflowX).toBe('auto');
+    expect(get<HTMLElement & { value: number }>(carousel, 'shadcn-slider').value).toBe(100);
   });
 
   test('follows the text direction', async () => {
@@ -499,6 +504,20 @@ describe('shadcn-carousel', () => {
   test('has no axe violations', async () => {
     const { page } = await setup({ slides: 3 });
     expect(await axeViolations(page)).toEqual([]);
+  });
+});
+
+describe('shadcn-carousel two changes in a row', () => {
+  test('the last of two quick changes wins, however little the first has scrolled', async () => {
+    const { carousel } = await setup({ slides: 3 });
+    const userChanges = record(carousel, 'carousel-value-change');
+    carousel.index = 2;
+    await carousel.updateComplete;
+    carousel.index = 0;
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    expect(carousel.index).toBe(0);
+    expect(Math.round(viewport(carousel).scrollLeft)).toBe(0);
+    expect(userChanges).toEqual([]);
   });
 });
 
