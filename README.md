@@ -175,6 +175,7 @@ See [Component Status](https://billymcdowell.github.io/shadcn-web-components/?pa
 - **Pagination**
 - **Popover**
 - **Progress**
+- **Questionnaire**
 - **Radio Group**
 - **Resizable**
 - **Scroll Area**
@@ -190,6 +191,7 @@ See [Component Status](https://billymcdowell.github.io/shadcn-web-components/?pa
 - **Table**
 - **Tabs**
 - **Textarea**
+- **Toast**
 - **Toggle**
 - **Toggle Group**
 - **Tooltip**

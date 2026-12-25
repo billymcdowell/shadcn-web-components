@@ -430,6 +430,8 @@ export abstract class ModalContent extends LitElement {
       >
         ${this.nested || !this.isModal ? nothing : html`<div part="overlay" class="overlay"></div>`}
         <div part="content" class="panel" tabindex="-1">${this.renderPanel()}</div>
+        <!-- For toasts: outside the dialog, the page is inert. -->
+        <slot name="shadcn-toaster"></slot>
       </dialog>
     `;
   }
