@@ -1,0 +1,16 @@
+<section class="demo">
+  <h3>AI Confirmation</h3>
+  <div class="ai-confirmation-demo">
+    <shadcn-ai-confirmation value="approval-1">
+      <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg>
+      <span slot="title">Run <code dir="ltr">rm -rf dist</code>?</span>
+      The command runs in this project.
+    </shadcn-ai-confirmation>
+    <shadcn-ai-confirmation approval="approved">
+      <span slot="title">Run <code dir="ltr">npm test</code>?</span>
+    </shadcn-ai-confirmation>
+  </div>
+</section>
+<style>
+  .ai-confirmation-demo { display: flex; flex-direction: column; gap: 0.75rem; max-width: 24rem; }
+</style>

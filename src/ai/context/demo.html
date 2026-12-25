@@ -1,0 +1,15 @@
+<section class="demo">
+  <h3>AI Context</h3>
+  <div style="display: flex; justify-content: center; align-items: center; gap: 0.5rem; padding-block: 1rem">
+    <shadcn-button variant="ghost" size="sm">New thread</shadcn-button>
+    <shadcn-ai-context id="gallery-ai-context"></shadcn-ai-context>
+  </div>
+</section>
+<script>
+  document.querySelector('#gallery-ai-context').usage = {
+    input: 8420,
+    output: 1260,
+    reasoning: 980,
+    limit: 128000,
+  };
+</script>
