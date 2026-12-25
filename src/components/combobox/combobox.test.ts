@@ -23,6 +23,10 @@ import './index.js';
 import type { Dialog } from '../dialog/index.js';
 import type { Combobox, ComboboxFilter } from './index.js';
 
+/** Resolves when the popup has opened and stopped moving, so that a place measured in it stays right. */
+const still = (content: Element) =>
+  Promise.all(content.shadowRoot!.getAnimations().map((animation) => animation.finished));
+
 const item = (value: string, text: string, attributes = '') =>
   `<shadcn-combobox-item value="${value}" ${attributes}>${text}</shadcn-combobox-item>`;
 
@@ -856,6 +860,7 @@ test('the pointer resting on the list does not take the highlight from the keys'
   const page = await mount(combobox());
   await focusInput(page);
   await press('{ArrowDown}');
+  await still(get(page, 'shadcn-combobox-content'));
   const box = get(page, 'shadcn-combobox-item[value="banana"]').getBoundingClientRect();
   await movePointer(box.x + box.width / 2, box.y + box.height / 2);
   await settle();
