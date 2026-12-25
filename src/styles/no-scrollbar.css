@@ -1,0 +1,13 @@
+/* Written from no-scrollbar.ts. Do not edit: change that file. */
+/*! Adapted from shadcn/ui, MIT License, Copyright (c) 2023 shadcn. See THIRD-PARTY-NOTICES.md. */
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Safari before 18.2 has no scrollbar-width. */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+

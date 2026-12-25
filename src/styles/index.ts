@@ -4,6 +4,10 @@ import { tokensMotion } from './tokens-motion.js';
 
 export { tokensBase } from './tokens-base.js';
 export { tokensMotion } from './tokens-motion.js';
+export { noScrollbar } from './no-scrollbar.js';
+export { registerScrollFadeProperties, scrollFade } from './scroll-fade.js';
+export { shimmer } from './shimmer.js';
+export { typeset } from './typeset.js';
 
 export const focusRing = css`
   outline: 2px solid transparent;

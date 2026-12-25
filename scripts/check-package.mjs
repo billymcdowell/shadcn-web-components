@@ -12,7 +12,7 @@ const [packed] = JSON.parse(
   execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: rootDir, encoding: 'utf8' }),
 );
 const files = new Set(packed.files.map((file) => file.path));
-const missing = ['LICENSE', 'README.md', 'custom-elements.json', 'llms.txt'].filter((file) => !files.has(file));
+const missing = ['LICENSE', 'THIRD-PARTY-NOTICES.md', 'README.md', 'custom-elements.json', 'llms.txt'].filter((file) => !files.has(file));
 const strays = [...files].filter((file) => /\.(stories|test)\.|(^|\/)(test|demo\.html|meta\.mjs)($|\/)/.test(file));
 if (missing.length || strays.length) {
   console.error(`Package contents are wrong. Missing: ${missing.join(', ') || 'none'}. Should not ship: ${strays.join(', ') || 'none'}.`);
