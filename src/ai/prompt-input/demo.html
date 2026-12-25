@@ -1,0 +1,42 @@
+<section class="demo">
+  <h3>AI Prompt Input</h3>
+  <form id="gallery-ai-prompt-input" style="max-width: 32rem; margin-inline: auto">
+    <shadcn-ai-prompt-input name="message" placeholder="Ask the agent to change your code...">
+      <shadcn-ai-model-selector slot="tools" id="gallery-ai-prompt-model" name="model"></shadcn-ai-model-selector>
+      <shadcn-ai-model-selector
+        slot="tools"
+        id="gallery-ai-prompt-effort"
+        name="effort"
+        label="Effort"
+        show-label
+        search="false"
+        value="medium"
+        style="--ai-model-selector-width: 9rem"
+      ></shadcn-ai-model-selector>
+    </shadcn-ai-prompt-input>
+  </form>
+</section>
+<script>
+  document.querySelector('#gallery-ai-prompt-input').addEventListener('submit', (event) => event.preventDefault());
+  document.querySelector('#gallery-ai-prompt-model').models = [
+    {
+      name: 'OpenAI',
+      models: [
+        { id: 'gpt-5', name: 'GPT-5' },
+        { id: 'gpt-5-mini', name: 'GPT-5 mini' },
+      ],
+    },
+    {
+      name: 'Anthropic',
+      models: [
+        { id: 'claude-sonnet-4-5', name: 'Claude Sonnet 4.5' },
+        { id: 'claude-haiku-4-5', name: 'Claude Haiku 4.5' },
+      ],
+    },
+  ];
+  document.querySelector('#gallery-ai-prompt-effort').models = [
+    { id: 'low', name: 'Low' },
+    { id: 'medium', name: 'Medium' },
+    { id: 'high', name: 'High' },
+  ];
+</script>

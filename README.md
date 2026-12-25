@@ -206,12 +206,22 @@ See [Component Status](https://billymcdowell.github.io/shadcn-web-components/?pa
 #### AI elements
 
 - **Chain of Thought**
+- **AI Chat**
+- **AI Checkpoint**
+- **AI Confirmation**
+- **AI Context**
+- **AI File Tree**
+- **AI Inline Citation**
+- **AI Message**
+- **AI Model Selector**
 - **Plan**
+- **AI Prompt Input**
 - **Queue**
 - **Reasoning**
 - **Sources**
 - **Stack Trace**
 - **Subagent**
+- **AI Suggestion**
 - **Task**
 - **Terminal**
 - **Test Results**

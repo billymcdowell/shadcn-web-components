@@ -1,0 +1,36 @@
+<section class="demo">
+  <h3>AI File Tree</h3>
+  <shadcn-ai-file-tree
+    id="gallery-ai-file-tree"
+    label="Changed files"
+    selected="components/ui/button.tsx"
+    style="max-width: 20rem; padding-block: 0.5rem"
+  ></shadcn-ai-file-tree>
+</section>
+<script>
+  document.querySelector('#gallery-ai-file-tree').files = [
+    {
+      type: 'folder',
+      name: 'app',
+      path: 'app',
+      children: [
+        { type: 'file', name: 'layout.tsx', path: 'app/layout.tsx' },
+        { type: 'file', name: 'page.tsx', path: 'app/page.tsx' },
+      ],
+    },
+    {
+      type: 'folder',
+      name: 'components',
+      path: 'components',
+      children: [
+        {
+          type: 'folder',
+          name: 'ui',
+          path: 'components/ui',
+          children: [{ type: 'file', name: 'button.tsx', path: 'components/ui/button.tsx' }],
+        },
+        { type: 'file', name: 'login-form.tsx', path: 'components/login-form.tsx' },
+      ],
+    },
+  ];
+</script>
