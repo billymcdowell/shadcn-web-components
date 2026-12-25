@@ -1,5 +1,6 @@
 import { css, html, LitElement } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 
 export type SkeletonVariant = 'default' | 'circle' | 'text' | 'heading' | 'avatar' | 'button' | 'card';
 
@@ -105,6 +106,8 @@ export class Skeleton extends LitElement {
     return html`<div part="skeleton" class="skeleton ${this.variant}" style=${styles.join('; ')} aria-hidden="true"></div>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

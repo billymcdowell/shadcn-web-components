@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import '../input-group/input-group.js';
 import { onByDefault } from '../_internal/boolean-converter.js';
 import { isRtl } from '../_internal/direction.js';
@@ -1965,6 +1966,8 @@ export class ComboboxChipsInput extends LitElement {
   }
   /* eslint-enable lit-a11y/role-has-required-aria-attrs, lit-a11y/accessible-name */
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

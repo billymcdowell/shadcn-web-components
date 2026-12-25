@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { NamingController } from '../_internal/naming.js';
 
 export type SeparatorOrientation = 'horizontal' | 'vertical';
@@ -72,6 +73,8 @@ export class Separator extends LitElement {
     ></div>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

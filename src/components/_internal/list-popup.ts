@@ -4,7 +4,8 @@
  * `ListOverlay` for its open state and registers it with the floating base.
  */
 import type { CSSResultGroup, PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from './define.js';
 import { FloatingContent } from './floating-content.js';
 import { floatingStyles, type Align } from './floating.js';
 import { OverlayRoot } from './overlay-root.js';
@@ -79,6 +80,8 @@ export abstract class ListPopup extends FloatingContent {
   /** The list has been placed and can be scrolled. */
   protected opened(): void {}
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

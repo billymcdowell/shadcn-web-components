@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing } from 'lit';
-import { customElement, property, query, state } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { onByDefault } from '../_internal/boolean-converter.js';
 import { isRtl } from '../_internal/direction.js';
 import { NamingController } from '../_internal/naming.js';
@@ -1115,6 +1116,8 @@ export class Calendar extends LitElement {
     this._hasFooter = (event.target as HTMLSlotElement).assignedNodes().length > 0;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

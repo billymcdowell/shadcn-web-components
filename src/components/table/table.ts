@@ -12,7 +12,8 @@
  * laid out as a grid instead, with the rows as subgrids of it.
  */
 import { css, html, LitElement, nothing, unsafeCSS, type PropertyValues } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { mirrorAttribute, NamingController, ownPart } from '../_internal/naming.js';
 
 /** How many columns a cell may span. */
@@ -517,6 +518,8 @@ export class TableCaption extends LitElement {
     return html`<div part="caption" class="caption"><slot></slot></div>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

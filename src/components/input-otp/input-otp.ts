@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
-import { customElement, property, query, state } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { FormControl, type FormValue, type Validity } from '../_internal/form-control.js';
 import { submitImplicitly } from '../_internal/implicit-submission.js';
 
@@ -690,6 +691,8 @@ export class InputOTP extends FormControl {
     }
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

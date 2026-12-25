@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import '../separator/separator.js';
 import { mirrorAttribute, NamingController } from '../_internal/naming.js';
 import { focusStyle } from '../_internal/state-styles.js';
@@ -716,6 +717,8 @@ export class ItemFooter extends LitElement {
     return html`<slot></slot>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

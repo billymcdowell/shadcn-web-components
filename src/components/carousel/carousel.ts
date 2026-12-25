@@ -1,6 +1,7 @@
 import { LitElement, css, html } from 'lit';
-import { customElement, property, query, state } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
 import type { PropertyValues } from 'lit';
+import { customElement, defineElements } from '../_internal/define.js';
 
 export type CarouselOrientation = 'horizontal' | 'vertical';
 
@@ -480,6 +481,8 @@ export class CarouselNext extends CarouselControl {
   `];
   protected get direction() { return 'next' as const; }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

@@ -1,5 +1,6 @@
 import { css, html, LitElement } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 
 export type TypographyVariant =
   | 'h1'
@@ -201,6 +202,8 @@ export class Typography extends LitElement {
     }
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

@@ -6,7 +6,8 @@
  * An item is the overlay root of its panel; the panel is floating content.
  */
 import { css, html, LitElement, nothing, type CSSResultGroup, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { offByDefault } from '../_internal/boolean-converter.js';
 import { isRtl } from '../_internal/direction.js';
 import { FloatingContent } from '../_internal/floating-content.js';
@@ -1104,6 +1105,8 @@ export class NavigationMenuIndicator extends LitElement {
     </div>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

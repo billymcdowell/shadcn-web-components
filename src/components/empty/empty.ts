@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 
 export type EmptyMediaVariant = 'default' | 'icon';
 
@@ -418,6 +419,8 @@ export class EmptyContent extends LitElement {
     return html`<div part="content" class="content"><slot></slot></div>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

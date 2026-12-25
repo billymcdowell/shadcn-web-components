@@ -1,6 +1,6 @@
 import { ContextConsumer, ContextProvider, createContext } from '@lit/context';
 import { css, html, LitElement, type PropertyValues } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { FloatingContent } from '../_internal/floating-content.js';
 import { floatingStyles } from '../_internal/floating.js';
 import { NamingController, ownPart } from '../_internal/naming.js';
@@ -252,6 +252,8 @@ export class PopoverDescription extends LitElement {
     return html`<slot></slot>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

@@ -1,5 +1,6 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
+import { property, query } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { FormControl, type FormValue } from '../_internal/form-control.js';
 import { blocksImplicitSubmission, submitImplicitly } from '../_internal/implicit-submission.js';
 import { observeRoot } from '../_internal/naming.js';
@@ -368,6 +369,8 @@ export class Input extends FormControl {
     this.dispatchEvent(new CustomEvent('input-blur', { bubbles: true, composed: true, detail }));
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

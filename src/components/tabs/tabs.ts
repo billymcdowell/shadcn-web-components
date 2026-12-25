@@ -1,5 +1,6 @@
 import { css, html, LitElement, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { isRtl } from '../_internal/direction.js';
 import { closestOfType, flatDescendants, rendered, tabbableElements } from '../_internal/focus.js';
 import { mirrorAttribute, NamingController } from '../_internal/naming.js';
@@ -649,6 +650,8 @@ export class TabsContent extends LitElement {
     return html`<div part="content" class="content" role="tabpanel"><slot></slot></div>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

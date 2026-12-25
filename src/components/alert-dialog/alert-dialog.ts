@@ -1,6 +1,7 @@
 import { ContextConsumer, ContextProvider, createContext } from '@lit/context';
 import { css, html, LitElement, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import '../button/button.js';
 import type { ButtonSize, ButtonVariant } from '../button/button.js';
 import { dimmedOverlayStyles, LabelledModalContent, modalStyles } from '../_internal/modal.js';
@@ -404,6 +405,8 @@ export class AlertDialogCancel extends AlertDialogAnswer {
  */
 @customElement('shadcn-alert-dialog-action')
 export class AlertDialogAction extends AlertDialogAnswer {}
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

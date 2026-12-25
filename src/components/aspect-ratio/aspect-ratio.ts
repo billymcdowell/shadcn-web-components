@@ -1,5 +1,6 @@
 import { css, html, LitElement } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 
 /** `16 / 9`, `16/9` or `1.5` as a number; 1 for anything that is not a shape. */
 function parseRatio(value: unknown): number {
@@ -62,6 +63,8 @@ export class AspectRatio extends LitElement {
     return html`<div part="container" class="ratio" style="aspect-ratio: ${this._ratio}"><slot></slot></div>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

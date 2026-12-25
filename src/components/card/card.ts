@@ -1,5 +1,6 @@
 import { css, html, LitElement, type PropertyValues } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 
 export type CardSize = 'default' | 'sm';
 
@@ -416,6 +417,8 @@ export class CardFooter extends LitElement {
     return html`<div part="footer" class="footer"><slot></slot></div>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

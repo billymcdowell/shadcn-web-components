@@ -1,5 +1,6 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { CheckedControl, choiceBoxStyles, choiceStyles } from '../_internal/choice.js';
 import { checkIcon, minusIcon } from '../_internal/icons.js';
 
@@ -107,6 +108,8 @@ export class Checkbox extends CheckedControl {
       >`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

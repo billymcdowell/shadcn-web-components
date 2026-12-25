@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { NamingController } from '../_internal/naming.js';
 
 export type AlertVariant = 'default' | 'destructive';
@@ -275,6 +276,8 @@ export class AlertAction extends LitElement {
     return html`<slot></slot>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

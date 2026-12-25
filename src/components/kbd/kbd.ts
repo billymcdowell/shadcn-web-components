@@ -1,5 +1,5 @@
 import { css, html, LitElement } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 
 /**
  * A key or a key combination, as text.
@@ -109,6 +109,8 @@ export class KbdGroup extends LitElement {
     return html`<kbd part="group" class="group"><slot></slot></kbd>`;
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

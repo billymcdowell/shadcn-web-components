@@ -34,7 +34,7 @@ Write the failing test, watch it fail for the right reason, then write the code.
 
 - Import local modules with `.js` extensions. No browser globals at module load.
 - Name events `<name>-<what>`, bubbling and composed, with documented detail.
-- Register each element with `@customElement` and add it to `HTMLElementTagNameMap`.
+- Mark each element with `@customElement` from `_internal/define.js`, not from Lit, and add it to `HTMLElementTagNameMap`. Call `defineElements()` once, after the last class of the file. `_internal/define.ts` says why.
 - Document elements, properties, events, slots, parts and CSS custom properties in JSDoc. The API tables are generated from it.
 - Use native semantics first. Clean up listeners when the element disconnects.
 - No TODOs, commented-out code or `any`.

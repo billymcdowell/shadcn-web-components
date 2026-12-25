@@ -42,12 +42,12 @@ export abstract class OverlayTrigger extends LitElement {
   /** The ARIA of whatever is pressed. `null` removes an attribute. */
   protected ariaFor(): Record<string, string | null> {
     const { root } = this;
-    const content = root?.contentElement;
+    const content = root?.open ? root.contentElement : undefined;
     if (content && !content.id) content.id = `${content.localName}-${(contentIds += 1)}`;
     return {
       'aria-haspopup': this.popupRole,
       'aria-expanded': String(root?.open === true),
-      'aria-controls': root?.open && content ? content.id : null,
+      'aria-controls': content?.id ?? null,
     };
   }
 

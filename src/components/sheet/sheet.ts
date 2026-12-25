@@ -1,5 +1,6 @@
 import { css, html, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import '../button/button.js';
 import { onByDefault } from '../_internal/boolean-converter.js';
 import { xIcon } from '../_internal/icons.js';
@@ -317,6 +318,8 @@ export class SheetFooter extends DialogFooter {
     }
   `;
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

@@ -1,5 +1,6 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { ChoiceLabel, choiceBoxStyles, choiceStyles, submitOnEnter } from '../_internal/choice.js';
 import { isRtl } from '../_internal/direction.js';
 import { closestOfType, flatDescendants } from '../_internal/focus.js';
@@ -428,6 +429,8 @@ export class RadioGroup extends FormControl {
     next?.click();
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

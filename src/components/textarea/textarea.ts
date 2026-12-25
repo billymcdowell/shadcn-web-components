@@ -1,5 +1,6 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
+import { property, query } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { FormControl, type FormValue } from '../_internal/form-control.js';
 import { focusStyle, invalidStyle } from '../_internal/state-styles.js';
 
@@ -265,6 +266,8 @@ export class Textarea extends FormControl {
     this._announce('textarea-blur', { originalEvent });
   }
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {

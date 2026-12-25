@@ -5,7 +5,8 @@
  * engine.
  */
 import { css, html, LitElement, nothing, type CSSResultGroup, type PropertyValues } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
 import { isRtl } from '../_internal/direction.js';
 import type { Align } from '../_internal/floating.js';
 import { closestOfType, deepActiveElement, flatContains, flatDescendants } from '../_internal/focus.js';
@@ -668,6 +669,8 @@ export class MenubarSubContent extends MenuSubContent {
     `,
   ];
 }
+
+defineElements();
 
 declare global {
   interface HTMLElementTagNameMap {
