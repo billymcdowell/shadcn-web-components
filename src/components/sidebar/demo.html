@@ -1,8 +1,225 @@
 <section class="demo wide">
   <h3>Sidebar</h3>
-  <div class="sidebar-shell"><shadcn-sidebar><div class="stack" style="padding: 1rem"><strong>Workspace</strong><shadcn-separator></shadcn-separator><shadcn-button variant="ghost">Dashboard</shadcn-button><shadcn-button variant="ghost">Settings</shadcn-button></div></shadcn-sidebar><div style="padding: 1.5rem"><strong>Main content</strong><p class="muted">A flexible shell beside the sidebar.</p></div></div>
+  <p class="muted">Press the button, the edge of the sidebar, or Ctrl+B (Cmd+B). It collapses to icons here, and is a sheet on a narrow screen.</p>
+  <div class="sidebar-demo">
+    <shadcn-sidebar-provider contained>
+      <shadcn-sidebar collapsible="icon" landmark="navigation" label="Demo navigation">
+        <shadcn-sidebar-header>
+          <shadcn-sidebar-menu>
+            <shadcn-sidebar-menu-item>
+              <shadcn-dropdown-menu>
+                <shadcn-dropdown-menu-trigger>
+                  <shadcn-sidebar-menu-button size="lg">
+                    <span class="sidebar-demo-logo" aria-hidden="true">A</span>
+                    <span class="sidebar-demo-team"><strong>Acme Inc</strong><small>Enterprise</small></span>
+                  </shadcn-sidebar-menu-button>
+                </shadcn-dropdown-menu-trigger>
+                <shadcn-dropdown-menu-content>
+                  <shadcn-dropdown-menu-item>Acme Inc</shadcn-dropdown-menu-item>
+                  <shadcn-dropdown-menu-item>Globex</shadcn-dropdown-menu-item>
+                </shadcn-dropdown-menu-content>
+              </shadcn-dropdown-menu>
+            </shadcn-sidebar-menu-item>
+          </shadcn-sidebar-menu>
+          <shadcn-sidebar-input type="search" placeholder="Search" aria-label="Search"></shadcn-sidebar-input>
+        </shadcn-sidebar-header>
+        <shadcn-sidebar-content>
+          <shadcn-sidebar-group>
+            <shadcn-sidebar-group-label>Platform</shadcn-sidebar-group-label>
+            <shadcn-sidebar-group-content>
+              <shadcn-sidebar-menu>
+                <shadcn-sidebar-menu-item>
+                  <shadcn-sidebar-menu-button active tooltip="Dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                    <span>Dashboard</span>
+                  </shadcn-sidebar-menu-button>
+                </shadcn-sidebar-menu-item>
+                <shadcn-sidebar-menu-item>
+                  <shadcn-sidebar-menu-button tooltip="Inbox">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                    <span>Inbox</span>
+                  </shadcn-sidebar-menu-button>
+                  <shadcn-sidebar-menu-badge>12</shadcn-sidebar-menu-badge>
+                </shadcn-sidebar-menu-item>
+                <shadcn-sidebar-menu-item>
+                  <shadcn-collapsible open>
+                    <shadcn-collapsible-trigger>
+                      <shadcn-sidebar-menu-button tooltip="Settings">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="3"/></svg>
+                        <span>Settings</span>
+                        <svg class="sidebar-demo-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                      </shadcn-sidebar-menu-button>
+                    </shadcn-collapsible-trigger>
+                    <shadcn-collapsible-content>
+                      <shadcn-sidebar-menu-sub>
+                        <shadcn-sidebar-menu-sub-item><shadcn-sidebar-menu-sub-button>General</shadcn-sidebar-menu-sub-button></shadcn-sidebar-menu-sub-item>
+                        <shadcn-sidebar-menu-sub-item><shadcn-sidebar-menu-sub-button>Billing</shadcn-sidebar-menu-sub-button></shadcn-sidebar-menu-sub-item>
+                      </shadcn-sidebar-menu-sub>
+                    </shadcn-collapsible-content>
+                  </shadcn-collapsible>
+                </shadcn-sidebar-menu-item>
+              </shadcn-sidebar-menu>
+            </shadcn-sidebar-group-content>
+          </shadcn-sidebar-group>
+          <shadcn-sidebar-separator></shadcn-sidebar-separator>
+          <shadcn-sidebar-group>
+            <shadcn-sidebar-group-label>Projects</shadcn-sidebar-group-label>
+            <shadcn-sidebar-group-action aria-label="Add project">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+            </shadcn-sidebar-group-action>
+            <shadcn-sidebar-group-content>
+              <shadcn-sidebar-menu>
+                <shadcn-sidebar-menu-item>
+                  <shadcn-sidebar-menu-button size="sm" tooltip="Design system">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
+                    <span>Design system</span>
+                  </shadcn-sidebar-menu-button>
+                  <shadcn-dropdown-menu>
+                    <shadcn-dropdown-menu-trigger>
+                      <shadcn-sidebar-menu-action show-on-hover aria-label="Design system options">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+                      </shadcn-sidebar-menu-action>
+                    </shadcn-dropdown-menu-trigger>
+                    <shadcn-dropdown-menu-content>
+                      <shadcn-dropdown-menu-item>Rename</shadcn-dropdown-menu-item>
+                      <shadcn-dropdown-menu-item variant="destructive">Delete</shadcn-dropdown-menu-item>
+                    </shadcn-dropdown-menu-content>
+                  </shadcn-dropdown-menu>
+                </shadcn-sidebar-menu-item>
+                <shadcn-sidebar-menu-item><shadcn-sidebar-menu-skeleton show-icon></shadcn-sidebar-menu-skeleton></shadcn-sidebar-menu-item>
+              </shadcn-sidebar-menu>
+            </shadcn-sidebar-group-content>
+          </shadcn-sidebar-group>
+        </shadcn-sidebar-content>
+        <shadcn-sidebar-footer>
+          <shadcn-sidebar-menu>
+            <shadcn-sidebar-menu-item>
+              <shadcn-sidebar-menu-button variant="outline" tooltip="Invite people">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M19 8v6M22 11h-6"/></svg>
+                <span>Invite people</span>
+              </shadcn-sidebar-menu-button>
+            </shadcn-sidebar-menu-item>
+          </shadcn-sidebar-menu>
+        </shadcn-sidebar-footer>
+        <shadcn-sidebar-rail></shadcn-sidebar-rail>
+      </shadcn-sidebar>
+      <shadcn-sidebar-inset>
+        <header class="sidebar-demo-bar">
+          <shadcn-sidebar-trigger></shadcn-sidebar-trigger>
+          <strong>Dashboard</strong>
+        </header>
+        <p class="sidebar-demo-page muted">The page sits beside the sidebar.</p>
+      </shadcn-sidebar-inset>
+    </shadcn-sidebar-provider>
+  </div>
+  <div class="sidebar-demo-pair">
+    <div class="sidebar-demo sidebar-demo-small">
+      <shadcn-sidebar-provider contained mobile-breakpoint="0" shortcut="" style="--sidebar-width: 11rem">
+        <shadcn-sidebar variant="floating" label="Floating example">
+          <shadcn-sidebar-content>
+            <shadcn-sidebar-group>
+              <shadcn-sidebar-group-label>Floating</shadcn-sidebar-group-label>
+              <shadcn-sidebar-menu>
+                <shadcn-sidebar-menu-item><shadcn-sidebar-menu-button active><span>Overview</span></shadcn-sidebar-menu-button></shadcn-sidebar-menu-item>
+                <shadcn-sidebar-menu-item><shadcn-sidebar-menu-button><span>Reports</span></shadcn-sidebar-menu-button></shadcn-sidebar-menu-item>
+              </shadcn-sidebar-menu>
+            </shadcn-sidebar-group>
+          </shadcn-sidebar-content>
+        </shadcn-sidebar>
+        <shadcn-sidebar-inset>
+          <div class="sidebar-demo-bar"><shadcn-sidebar-trigger label="Toggle floating sidebar"></shadcn-sidebar-trigger></div>
+        </shadcn-sidebar-inset>
+      </shadcn-sidebar-provider>
+    </div>
+    <div class="sidebar-demo sidebar-demo-small">
+      <shadcn-sidebar-provider contained mobile-breakpoint="0" shortcut="" style="--sidebar-width: 11rem">
+        <shadcn-sidebar variant="inset" side="inline-end" label="Inset example">
+          <shadcn-sidebar-content>
+            <shadcn-sidebar-group>
+              <shadcn-sidebar-group-label>Inset, at the end</shadcn-sidebar-group-label>
+              <shadcn-sidebar-menu>
+                <shadcn-sidebar-menu-item><shadcn-sidebar-menu-button><span>Comments</span></shadcn-sidebar-menu-button></shadcn-sidebar-menu-item>
+                <shadcn-sidebar-menu-item><shadcn-sidebar-menu-button><span>History</span></shadcn-sidebar-menu-button></shadcn-sidebar-menu-item>
+              </shadcn-sidebar-menu>
+            </shadcn-sidebar-group>
+          </shadcn-sidebar-content>
+        </shadcn-sidebar>
+        <shadcn-sidebar-inset>
+          <div class="sidebar-demo-bar"><shadcn-sidebar-trigger label="Toggle inset sidebar"></shadcn-sidebar-trigger></div>
+        </shadcn-sidebar-inset>
+      </shadcn-sidebar-provider>
+    </div>
+  </div>
 </section>
 <style>
-  .sidebar-shell { display: flex; min-height: 260px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); }
-  shadcn-sidebar { min-height: 260px; }
+  .sidebar-demo {
+    height: 36rem;
+    margin-block-start: 1rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  .sidebar-demo-small {
+    height: 14rem;
+  }
+
+  .sidebar-demo-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+  }
+
+  .sidebar-demo-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .sidebar-demo-page {
+    padding-inline: 1rem;
+  }
+
+  .sidebar-demo-logo {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-md);
+    background: var(--sidebar-primary);
+    color: var(--sidebar-primary-foreground);
+    font-weight: 600;
+  }
+
+  .sidebar-demo-team {
+    display: grid;
+    line-height: 1.25;
+  }
+
+  .sidebar-demo-team small {
+    font-size: 0.75rem;
+  }
+
+  .sidebar-demo-chevron {
+    margin-inline-start: auto;
+    transition: rotate 200ms;
+  }
+
+  .sidebar-demo-chevron:dir(rtl) {
+    scale: -1 1;
+  }
+
+  shadcn-collapsible[data-state='open'] .sidebar-demo-chevron {
+    rotate: 90deg;
+  }
+
+  shadcn-collapsible[data-state='open'] .sidebar-demo-chevron:dir(rtl) {
+    rotate: -90deg;
+  }
+
+  shadcn-sidebar-provider:not(:defined) {
+    visibility: hidden;
+  }
 </style>

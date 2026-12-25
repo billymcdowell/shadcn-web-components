@@ -1,3 +1,5 @@
+import { ReactiveElement } from 'lit';
+
 /**
  * Registers the elements of a file once all its classes exist.
  *
@@ -21,7 +23,36 @@ export const customElement =
 
 /** Registers the classes marked since the last call. */
 export function defineElements(): void {
-  for (const [tag, element] of noted.splice(0)) customElements.define(tag, element);
+  for (const [tag, element] of noted.splice(0)) {
+    if (element.prototype instanceof ReactiveElement) keepUpWithWindow(element as unknown as typeof ReactiveElement);
+    customElements.define(tag, element);
+  }
+}
+
+/** The size of the window when a stylesheet that depends on it was last used. */
+const sizes = new WeakMap<CSSStyleSheet, string>();
+
+/**
+ * WebKit works out the media queries of a stylesheet again only while an element
+ * uses it. One added after the window was resized or turned would get the layout
+ * of the old size. Changing the rules makes it look again.
+ */
+function keepUpWithWindow(element: typeof ReactiveElement): void {
+  let sheets: CSSStyleSheet[] | undefined;
+  const hostConnected = () => {
+    sheets ??= element.elementStyles.flatMap((style) =>
+      'styleSheet' in style && style.styleSheet && /@media[^{]*(width|height)/.test(style.cssText)
+        ? [style.styleSheet]
+        : [],
+    );
+    const size = `${globalThis.innerWidth} ${globalThis.innerHeight}`;
+    for (const sheet of sheets) {
+      const before = sizes.get(sheet) ?? size;
+      sizes.set(sheet, size);
+      if (before !== size) sheet.deleteRule(sheet.insertRule('x{}', sheet.cssRules.length));
+    }
+  };
+  element.addInitializer((instance) => instance.addController({ hostConnected }));
 }
 
 /**

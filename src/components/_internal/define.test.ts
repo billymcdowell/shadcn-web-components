@@ -1,8 +1,11 @@
-import { expect, test } from 'vitest';
+import { css, html, LitElement } from 'lit';
+import { afterEach, expect, test } from 'vitest';
+import { page as screen } from 'vitest/browser';
 import { get, mount, settle } from '../../../test/helpers.js';
 import '../field/index.js';
 import '../input-group/index.js';
 import '../label/index.js';
+import { customElement, defineElements } from './define.js';
 
 test.each([
   ['Label', '<shadcn-label for="broken">Name</shadcn-label><x-broken id="broken"></x-broken>'],
@@ -34,4 +37,44 @@ test.each([
   window.removeEventListener('error', onError, { capture: true });
   expect(reported).not.toEqual([]);
   expect(get(page, 'x-broken').matches(':defined')).toBe(false);
+});
+
+class Responsive extends LitElement {
+  static override styles = css`
+    :host {
+      display: block;
+      width: 100px;
+    }
+
+    @media (max-width: 500px) {
+      :host {
+        width: 50px;
+      }
+    }
+  `;
+
+  override render() {
+    return html`<slot></slot>`;
+  }
+}
+
+customElement('x-responsive')(Responsive);
+defineElements();
+
+const { innerWidth, innerHeight } = window;
+
+afterEach(() => screen.viewport(innerWidth, innerHeight));
+
+test('an element added after the window was resized has the layout of its new size', async () => {
+  const widthAt = async (size: number) => {
+    // Nothing uses the stylesheet while the window changes.
+    await screen.viewport(size, 600);
+    const page = await mount('<x-responsive></x-responsive>');
+    const { width } = getComputedStyle(get(page, 'x-responsive'));
+    page.remove();
+    return width;
+  };
+  const widths: string[] = [];
+  for (const size of [800, 400, 800, 400]) widths.push(await widthAt(size));
+  expect(widths).toEqual(['100px', '50px', '100px', '50px']);
 });
