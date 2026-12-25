@@ -8,6 +8,7 @@ import '../../components/spinner/spinner.js';
 import { onByDefault } from '../../components/_internal/boolean-converter.js';
 import { customElement, defineElements } from '../../components/_internal/define.js';
 import { FormControl, type FormValue, type Validity } from '../../components/_internal/form-control.js';
+import { requestSubmit } from '../../components/_internal/form-methods.js';
 import { xIcon } from '../../components/_internal/icons.js';
 import { arrowUpIcon, fileTextIcon, plusIcon, squareIcon } from './icons.js';
 
@@ -331,7 +332,7 @@ export class AiPromptInput extends FormControl {
       let sent = false;
       const note = () => (sent = true);
       form.addEventListener('submit', note, { capture: true, once: true });
-      form.requestSubmit();
+      requestSubmit(form);
       form.removeEventListener('submit', note, { capture: true });
       if (!sent) return false;
     }

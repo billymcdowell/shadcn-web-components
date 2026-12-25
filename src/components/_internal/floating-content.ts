@@ -120,6 +120,8 @@ export abstract class FloatingContent extends LitElement {
     super.updated(changed);
     const root = this.root;
     if (root) root.contentElement = this;
+    // An update that was pending when it was removed: it must not go back on the stack of layers.
+    if (!this.isConnected) return;
     const open = root?.open === true;
     if (open && this.floating.state !== 'open') void this.show();
     else if (!open && this.floating.state === 'open') void this.hide();
@@ -164,6 +166,11 @@ export abstract class FloatingContent extends LitElement {
     const hidden = this.floating.hide();
     this.mirrorState();
     await hidden;
+  }
+
+  /** @internal Where neither its side nor the opposite one has room for it. */
+  get mayGoBeside(): boolean {
+    return true;
   }
 
   /** Puts focus back where it came from, if it is still in here. */

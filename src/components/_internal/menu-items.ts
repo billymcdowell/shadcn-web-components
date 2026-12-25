@@ -213,8 +213,8 @@ export abstract class MenuItem extends MenuItemElement {
   }
 
   private shortcutSlotChanged(event: Event): void {
-    const slot = event.target as HTMLSlotElement;
-    slot.parentElement!.hidden = slot.assignedNodes().length === 0;
+    const slot = event.currentTarget as HTMLSlotElement;
+    slot.parentElement!.hidden = slot.assignedNodes({ flatten: true }).length === 0;
   }
 
   protected override get itemClass(): string {

@@ -387,8 +387,8 @@ abstract class TableCellBase extends LitElement {
   }
 
   protected findCheckbox(event: Event): void {
-    this.checkbox = (event.target as HTMLSlotElement)
-      .assignedElements()
+    this.checkbox = (event.currentTarget as HTMLSlotElement)
+      .assignedElements({ flatten: true })
       .some((element) => element.matches('shadcn-checkbox, [role="checkbox"], input[type="checkbox"]'));
   }
 }

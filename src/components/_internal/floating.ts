@@ -47,6 +47,11 @@ export interface Position {
   alignOffset: number;
   /** Room kept between the surface and the edges of the viewport. */
   collisionPadding: number;
+  /**
+   * Where there is room on neither its side nor the opposite one, it goes beside
+   * the anchor. Without this it takes the roomier of the two, and has to scroll.
+   */
+  mayGoBeside?: boolean;
 }
 
 export interface FloatingOptions {
@@ -255,7 +260,8 @@ export class FloatingController implements ReactiveController {
     if (!anchor || !surface) return;
     const run = (this.run += 1);
 
-    const { side, align, sideOffset, alignOffset, collisionPadding: padding } = this.options.position();
+    const { side, align, sideOffset, alignOffset, collisionPadding: padding, mayGoBeside } =
+      this.options.position();
     const rtl = isRtl(surface);
     const physical = physicalSide(side, rtl);
     const arrowElement = this.options.arrow?.();
@@ -268,7 +274,7 @@ export class FloatingController implements ReactiveController {
         alignmentAxis: align === 'center' ? null : alignOffset,
       }),
       // Overflow along the side is for `shift`, not a reason to swap sides.
-      flip({ padding, crossAxis: 'alignment', fallbackAxisSideDirection: 'end' }),
+      flip({ padding, crossAxis: 'alignment', fallbackAxisSideDirection: mayGoBeside ? 'end' : 'none' }),
       shift({ padding }),
       size({
         padding,

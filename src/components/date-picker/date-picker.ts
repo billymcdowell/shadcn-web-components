@@ -178,6 +178,11 @@ export class DatePicker extends FormControl {
         text-overflow: ellipsis;
       }
 
+      input::placeholder {
+        color: var(--muted-foreground);
+        opacity: 1;
+      }
+
       shadcn-popover-content::part(content) {
         width: auto;
         padding: 0;

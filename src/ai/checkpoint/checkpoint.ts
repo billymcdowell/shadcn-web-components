@@ -52,6 +52,17 @@ export class AiCheckpoint extends LitElement {
       align-items: center;
       gap: var(--spacing-2);
     }
+
+    /* As quiet as the text beside it. */
+    shadcn-button::part(button) {
+      color: var(--button-color, var(--muted-foreground));
+    }
+
+    @media (hover: hover) {
+      shadcn-button::part(button):hover {
+        color: var(--button-color, var(--foreground));
+      }
+    }
   `;
 
   /** Says which point it is, in events. */

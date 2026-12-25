@@ -1,4 +1,4 @@
-import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
+import { css, html, LitElement, nothing, type CSSResultGroup, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { closestOfType } from '../_internal/focus.js';
@@ -15,6 +15,7 @@ import {
   ListSeparator,
   pointControls,
 } from '../_internal/list.js';
+import { joinStyles } from '../_internal/join.js';
 import { visuallyHiddenStyles } from '../_internal/list-styles.js';
 import { ListOverlay, ListPopup } from '../_internal/list-popup.js';
 import { asList, missingMessage, pageStep, sameList } from '../_internal/list-values.js';
@@ -290,7 +291,8 @@ export class Select extends FormControl {
 
   private openChanged(): void {
     // A list that is fading out takes no focus: Tab moves on past it at once.
-    this.content?.setInert(!this.overlay.open);
+    // With `open` in the markup this can run before the content is upgraded.
+    this.content?.setInert?.(!this.overlay.open);
     if (!this.overlay.open) {
       this.highlight.set(null);
       this.typeahead.reset();
@@ -490,7 +492,9 @@ export class Select extends FormControl {
  */
 @customElement('shadcn-select-trigger')
 export class SelectTrigger extends LitElement {
-  static override styles = css`
+  static joinable = true;
+
+  static override styles: CSSResultGroup = [css`
     :host {
       display: flex;
       min-width: 0;
@@ -514,7 +518,7 @@ export class SelectTrigger extends LitElement {
       border: 1px solid var(--input);
       border-radius: var(--radius-lg);
       background: light-dark(transparent, color-mix(in oklab, var(--input) 30%, transparent));
-      color: var(--foreground);
+      color: var(--_field-text, var(--foreground));
       font: inherit;
       font-family: var(--font-sans);
       font-size: var(--font-size-sm);
@@ -582,7 +586,7 @@ export class SelectTrigger extends LitElement {
         transition: none;
       }
     }
-  `;
+  `, joinStyles];
 
   /** The height of the button. */
   @property({ type: String, reflect: true }) size: SelectTriggerSize = 'default';
@@ -631,6 +635,7 @@ export class SelectTrigger extends LitElement {
     const authored = [...this.childNodes].some((node) => node instanceof Element || (node.textContent ?? '').trim() !== '');
     return html`<button
       part="trigger"
+      data-join-target
       type="button"
       role="combobox"
       aria-haspopup="listbox"
@@ -865,6 +870,8 @@ export class SelectContent extends ListPopup {
  *
  * @element shadcn-select-item
  *
+ * @attr {string} value - What is chosen or submitted. Without it, the text.
+ *
  * @slot - The option's text, and an icon.
  *
  * @fires select-item-select - Deprecated: use `select-value-change`. When the item is pressed.
@@ -947,16 +954,7 @@ export class SelectLabel extends ListLabel {}
  * @csspart separator - The line.
  */
 @customElement('shadcn-select-separator')
-export class SelectSeparator extends ListSeparator {
-  static override styles = [
-    ListSeparator.styles,
-    css`
-      .separator {
-        margin-block: var(--spacing-2);
-      }
-    `,
-  ];
-}
+export class SelectSeparator extends ListSeparator {}
 
 defineElements();
 

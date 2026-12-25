@@ -34,8 +34,8 @@ export interface ChartTooltipItem {
   color: string;
 }
 
-type Formatter = (value: unknown, name: string, item: ChartTooltipItem) => unknown;
-type LabelFormatter = (label: string, items: ChartTooltipItem[]) => unknown;
+export type ChartTooltipFormatter = (value: unknown, name: string, item: ChartTooltipItem) => unknown;
+export type ChartTooltipLabelFormatter = (label: string, items: ChartTooltipItem[]) => unknown;
 
 interface Tooltip {
   title: string;
@@ -46,9 +46,23 @@ interface Tooltip {
 
 let library: Promise<typeof ChartJS> | undefined;
 
+const missing = (error: unknown): never => {
+  throw error;
+};
+
+// The `try` is how webpack and esbuild know that the package may be missing.
+// Without it, an app that only imports the library fails to build without Chart.js.
+async function importChartJs() {
+  try {
+    return await import('chart.js');
+  } catch (error) {
+    return missing(error);
+  }
+}
+
 /** Chart.js is an optional peer, so it is asked for only once there is a chart to draw. */
 function loadChartJs(): Promise<typeof ChartJS> {
-  library ??= import('chart.js').then((chartJs) => {
+  library ??= importChartJs().then((chartJs) => {
     chartJs.Chart.register(
       chartJs.ArcElement,
       chartJs.BarController,
@@ -1001,10 +1015,10 @@ export class ChartTooltip extends ChartPart {
   @property({ type: String, attribute: 'name-key' }) nameKey?: string;
 
   /** Returns what a row shows instead: text, a Lit template or a node. */
-  @property({ attribute: false }) formatter?: Formatter;
+  @property({ attribute: false }) formatter?: ChartTooltipFormatter;
 
   /** Returns what the heading shows instead. */
-  @property({ attribute: false }) labelFormatter?: LabelFormatter;
+  @property({ attribute: false }) labelFormatter?: ChartTooltipLabelFormatter;
 
   /** Turns the tooltip off. */
   @property({ type: Boolean, reflect: true }) override hidden = false;

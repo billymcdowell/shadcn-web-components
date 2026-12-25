@@ -50,7 +50,8 @@ export class SheetClose extends DialogClose {}
 
 /**
  * The modal panel along one edge of the viewport, with a close button in its
- * corner. Content taller than the viewport scrolls inside it.
+ * corner. Content taller than the viewport scrolls inside it. The header and
+ * footer have padding; the panel has none, so give your own content some.
  *
  * @element shadcn-sheet-content
  *

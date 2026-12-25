@@ -34,6 +34,9 @@ corners. Its `--button-group-gap` now does what it says.
 **Parts changed.** `::part(checkbox)`, `::part(switch)` and `::part(radio)` are
 now the native inputs. Recheck overrides.
 
+**Removed.** `inputElement` of a checkbox, and `trackElement` and `thumbElement`
+of a slider, which were there for the components themselves.
+
 New:
 
 - `indeterminate` on a checkbox.

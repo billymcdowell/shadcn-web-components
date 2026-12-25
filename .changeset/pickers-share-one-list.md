@@ -65,3 +65,8 @@ which names the highlighted option.
   `label` on `shadcn-select-trigger` and `-value`; `displayValue`,
   `activeDescendant`, `controls` and `listboxId`; `expanded` on
   `shadcn-command-input`; `active` on command items.
+
+**Removed**
+
+- The event `combobox-item-pointermove`, and `syncVisibility()` on the groups of
+  Combobox and Command, which were there for the components themselves.

@@ -71,13 +71,16 @@ interface Drag {
 @customElement('shadcn-slider')
 export class Slider extends FormControl {
   static styles = css`
+    /* A width of its own, or a row that fits its content would leave it none. */
     :host {
       display: block;
+      width: 100%;
     }
 
     :host([orientation='vertical']) {
       display: inline-flex;
       flex-direction: column;
+      width: auto;
       height: 100%;
       min-height: 10rem;
       vertical-align: middle;

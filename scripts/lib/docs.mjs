@@ -142,7 +142,7 @@ Each has a guide in the [Storybook](https://billymcdowell.github.io/shadcn-web-c
 
 ## Full API
 
-\`custom-elements.json\`, in the package, is the Custom Elements Manifest: every tag, attribute, property, event, slot, CSS part and CSS custom property. In a checkout of the repository, \`npm run generate\` also writes a full guide for each component, at \`src/components/<name>/llms.md\` or \`src/ai/<name>/llms.md\`.
+\`custom-elements.json\`, in the package, is the Custom Elements Manifest: every tag, attribute, property, event, slot, CSS part and CSS custom property. \`dist/components/<name>/llms.md\` and \`dist/ai/<name>/llms.md\`, also in the package, are the guide of each component, with examples.
 `;
 }
 

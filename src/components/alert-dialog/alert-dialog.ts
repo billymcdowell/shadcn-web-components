@@ -246,8 +246,8 @@ export class AlertDialogHeader extends DialogHeader {
   }
 
   private onSlotChange(event: Event): void {
-    const slot = event.target as HTMLSlotElement;
-    const media = slot.assignedElements().some((each) => each.matches('[data-slot="media"]'));
+    const slot = event.currentTarget as HTMLSlotElement;
+    const media = slot.assignedElements({ flatten: true }).some((each) => each.matches('[data-slot="media"]'));
     slot.parentElement?.classList.toggle('has-media', media);
   }
 

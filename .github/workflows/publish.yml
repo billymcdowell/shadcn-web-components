@@ -19,8 +19,11 @@ permissions:
   contents: write
   pull-requests: write
 
-# TEMPORARILY REMOVE THIS LINE:
-# concurrency: ${{ github.workflow }}-${{ github.ref }}
+# One release at a time, and none cut off halfway: several pull requests merged
+# in a row would otherwise work on the same version pull request at once.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   changes:

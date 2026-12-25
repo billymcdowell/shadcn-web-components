@@ -56,6 +56,11 @@ function heard(target: EventTarget) {
   return events;
 }
 
+test('fills a row that gives its items only the width they ask for', async () => {
+  const page = await mount('<div style="display: flex; width: 320px"><shadcn-slider aria-label="Volume"></shadcn-slider></div>');
+  expect(host(page).getBoundingClientRect().width).toBe(320);
+});
+
 describe('shadcn-slider in a form', () => {
   test('its value is part of the form data', async () => {
     const page = await mount('<form><shadcn-slider name="volume" value="30"></shadcn-slider></form>');

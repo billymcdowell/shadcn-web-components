@@ -40,6 +40,11 @@ export abstract class ListPopup extends FloatingContent {
   /** How the list lines up along its side. `start` and `end` follow the text direction. */
   @property({ type: String }) override align: Align = 'center';
 
+  /** @internal A long list stays with its field, and scrolls. */
+  override get mayGoBeside(): boolean {
+    return false;
+  }
+
   constructor() {
     super();
     this.addEventListener('mousedown', (event) => {

@@ -9,3 +9,4 @@ export {
     type OpenChangeDetail,
     type OpenChangeReason,
 } from './popover.js';
+export type { Align, Side } from '../_internal/floating.js';

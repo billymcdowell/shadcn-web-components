@@ -3,6 +3,7 @@ import { property } from 'lit/decorators.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { isRtl } from '../_internal/direction.js';
 import { closestOfType, deepActiveElement, flatContains, flatDescendants } from '../_internal/focus.js';
+import { requestSubmit } from '../_internal/form-methods.js';
 import { isSubmitAttempt } from '../_internal/submit-attempt.js';
 import {
   QuestionnaireButton,
@@ -186,7 +187,8 @@ export class Questionnaire extends LitElement implements ActionOwner, ItemOwner 
       detail,
     });
     if (!this.dispatchEvent(event)) return;
-    (items[0]?.form ?? this.closest('form'))?.requestSubmit();
+    const form = items[0]?.form ?? this.closest('form');
+    if (form) requestSubmit(form);
   }
 
   /** A step the user takes. */

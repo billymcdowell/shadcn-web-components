@@ -143,7 +143,7 @@ replies with plain text, a piece at a time.
         message.append(text);
         item.append(message);
         content.append(item);
-        return { message, text };
+        return { item, message, text };
       }
 
       function addCopy(message) {
@@ -154,12 +154,17 @@ replies with plain text, a piece at a time.
         message.append(copy);
       }
 
-      chat.addEventListener('ai-prompt-input-submit', async ({ detail }) => {
-        refused.hidden = true;
-        const names = detail.files.map((file) => file.name);
-        add('user').text.textContent = [detail.text, ...names].filter(Boolean).join('\n');
+      function addRetry(message, again) {
+        const retry = document.createElement('shadcn-ai-message-action');
+        retry.slot = 'actions';
+        retry.label = 'Try again'; // its name and tooltip; it shows what is inside
+        retry.textContent = '↻';
+        retry.addEventListener('click', again, { once: true });
+        message.append(retry);
+      }
 
-        const { message, text } = add('assistant');
+      async function ask(detail) {
+        const { item, message, text } = add('assistant');
         message.status = 'running';
         chat.status = 'pending';
         abort = new AbortController();
@@ -184,12 +189,23 @@ replies with plain text, a piece at a time.
           if (abort.signal.aborted) {
             chat.status = '';
           } else {
-            text.textContent ||= 'The reply failed. Try again.';
+            text.textContent ||= 'The reply failed.';
             chat.status = 'error';
+            addRetry(message, () => {
+              item.remove();
+              ask(detail);
+            });
           }
         }
         message.status = null;
         addCopy(message);
+      }
+
+      chat.addEventListener('ai-prompt-input-submit', ({ detail }) => {
+        refused.hidden = true;
+        const names = detail.files.map((file) => file.name);
+        add('user').text.textContent = [detail.text, ...names].filter(Boolean).join('\n');
+        ask(detail);
       });
 
       chat.addEventListener('ai-prompt-input-stop', () => abort.abort());
@@ -328,6 +344,7 @@ Other parts, such as `step-start` and `file`, are left out here.
             break;
           case 'approval-requested': {
             tool.approval = 'requested';
+            tool.approvalDescription = typeof part.input === 'string' ? part.input : JSON.stringify(part.input);
             tool.status = null;
             // A question is not a step, so it leaves the trace.
             const trace = tool.parentElement;
@@ -412,7 +429,7 @@ Other parts, such as `step-start` and `file`, are left out here.
           chat.status = stopped ? '' : 'error';
           // Nothing is still running.
           for (const element of rows.get(latest?.id)?.parts ?? []) {
-            if (element?.status === 'running') element.status = 'error';
+            if (element?.status === 'running') element.status = stopped ? null : 'error';
           }
           if (!latest && !stopped) {
             const text = 'The reply failed. Try again.';

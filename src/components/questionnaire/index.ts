@@ -18,7 +18,7 @@ export type {
   QuestionnaireValueChangeDetail,
 } from './item.js';
 export { QuestionnaireChoice, QuestionnaireChoiceDescription, QuestionnaireInput } from './answers.js';
-export type { QuestionnaireInputType } from './answers.js';
+export type { QuestionnaireAnswer, QuestionnaireInputType } from './answers.js';
 export {
   QuestionnaireActions,
   QuestionnaireNext,

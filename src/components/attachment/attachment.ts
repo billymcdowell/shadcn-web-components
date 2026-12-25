@@ -205,13 +205,13 @@ export class Attachment extends LitElement {
 
   // The padding and width follow which parts there are.
   private findParts(event: Event): void {
-    const parts = (event.target as HTMLSlotElement).assignedElements();
+    const parts = (event.currentTarget as HTMLSlotElement).assignedElements({ flatten: true });
     this.toggleAttribute('data-media', parts.some((each) => each instanceof AttachmentMedia));
     this.toggleAttribute('data-content', parts.some((each) => each instanceof AttachmentContent));
   }
 
   private findTrigger(event: Event): void {
-    this.toggleAttribute('data-trigger', (event.target as HTMLSlotElement).assignedElements().length > 0);
+    this.toggleAttribute('data-trigger', (event.currentTarget as HTMLSlotElement).assignedElements({ flatten: true }).length > 0);
   }
 
   override render() {
@@ -439,7 +439,7 @@ export class AttachmentDescription extends AttachmentPart {
 
       /* Upstream's red at 80% is under 4.5:1 on the card. */
       :host([data-state='error']) .line {
-        color: color-mix(in oklab, var(--destructive) 85%, var(--foreground));
+        color: light-dark(color-mix(in oklab, var(--destructive) 85%, var(--foreground)), var(--destructive));
       }
     `,
   ];

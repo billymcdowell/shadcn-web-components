@@ -6,8 +6,8 @@ export type CardSize = 'default' | 'sm';
 
 /** The nodes of a slot that show something. */
 const content = (event: Event): Node[] =>
-  (event.target as HTMLSlotElement)
-    .assignedNodes()
+  (event.currentTarget as HTMLSlotElement)
+    .assignedNodes({ flatten: true })
     .filter((node) => node instanceof Element || (node.nodeType === Node.TEXT_NODE && node.textContent!.trim() !== ''));
 
 const isPart = (node: Node): boolean => node instanceof HTMLElement && Boolean(node.dataset.slot?.startsWith('card-'));
@@ -240,8 +240,8 @@ export class CardHeader extends LitElement {
   }
 
   private _findAction(event: Event): void {
-    this._action = (event.target as HTMLSlotElement)
-      .assignedElements()
+    this._action = (event.currentTarget as HTMLSlotElement)
+      .assignedElements({ flatten: true })
       .some((element) => element.localName === 'shadcn-card-action');
   }
 }

@@ -178,4 +178,20 @@ describe('shadcn-textarea size', () => {
 
     expect(height(page)).toBeCloseTo(200, 0);
   });
+
+  test('with rows, the taller of the two counts', async () => {
+    const page = await mount('<shadcn-textarea rows="2" style="--textarea-min-height: 200px"></shadcn-textarea>');
+    expect(height(page)).toBeCloseTo(200, 0);
+
+    get<Textarea>(page, 'shadcn-textarea').rows = 20;
+    await settle();
+    expect(height(page)).toBeGreaterThan(300);
+  });
+
+  test('fills a flex row, whatever is typed in it', async () => {
+    const page = await mount(
+      '<div style="display: flex; width: 400px"><shadcn-textarea></shadcn-textarea><button style="flex: none; width: 100px">Send</button></div>',
+    );
+    expect(get(page, 'shadcn-textarea').getBoundingClientRect().width).toBeCloseTo(300, 0);
+  });
 });

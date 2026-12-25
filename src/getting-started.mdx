@@ -160,6 +160,17 @@ dialog.addEventListener('dialog-open-change', (event) => {
 });
 ```
 
+In TypeScript, `addEventListener` takes these for a plain `Event`. Cast the event
+to read its `detail`:
+
+```ts
+import type { OpenChangeDetail } from '@billy_mcdowell/shadcn-web-components/dialog';
+
+dialog.addEventListener('dialog-open-change', (event) => {
+  const { open, reason } = (event as CustomEvent<OpenChangeDetail>).detail;
+});
+```
+
 **A script's change fires nothing.** Setting `dialog.open = false` or
 `select.value = 'a'` changes the element and fires no event, as with a native
 control. Some AI elements open and close with their `status`; they then fire
@@ -203,6 +214,30 @@ document.querySelector('#signup').addEventListener('submit', (event) => {
 - A field shows as invalid, with `aria-invalid="true"`, after the person changes
   it or tries to submit. A script's `form.reportValidity()` shows the browser's
   message without that style.
+
+The browser shows its own message. To show it in the field instead, stop that
+one and fill the `shadcn-field-error`:
+
+```html
+<shadcn-field>
+  <shadcn-field-label>Email</shadcn-field-label>
+  <shadcn-input id="email" name="email" type="email" required></shadcn-input>
+  <shadcn-field-error id="email-error"></shadcn-field-error>
+</shadcn-field>
+```
+
+```js
+const email = document.querySelector('#email');
+const error = document.querySelector('#email-error');
+
+email.addEventListener('invalid', (event) => {
+  event.preventDefault();
+  error.textContent = email.validationMessage;
+});
+email.addEventListener('input', () => {
+  if (email.validity.valid) error.textContent = '';
+});
+```
 
 ## Waiting for elements
 

@@ -16,6 +16,7 @@ import '../input-group/index.js';
 import '../input/index.js';
 import '../native-select/index.js';
 import '../popover/index.js';
+import '../select/index.js';
 import './index.js';
 import type { ButtonGroupSeparator } from './button-group.js';
 
@@ -159,6 +160,23 @@ describe('shadcn-button-group', () => {
     const input = part(get(page, 'shadcn-input'), 'input');
     expect(corners(select)).toEqual(leftEnd);
     expect(corners(input)).toEqual(rightEnd);
+    expect(rect(input).left).toBeCloseTo(rect(select).right, 1);
+  });
+
+  test('a select is joined', async () => {
+    const page = await mount(`
+      <shadcn-button-group aria-label="Price">
+        <shadcn-select aria-label="Currency" value="eur">
+          <shadcn-select-trigger></shadcn-select-trigger>
+          <shadcn-select-content><shadcn-select-item value="eur">EUR</shadcn-select-item></shadcn-select-content>
+        </shadcn-select>
+        <shadcn-input aria-label="Amount"></shadcn-input>
+      </shadcn-button-group>`);
+    const select = part(get(page, 'shadcn-select-trigger'), 'trigger');
+    const input = part(get(page, 'shadcn-input'), 'input');
+    await expect.poll(() => corners(select)).toEqual(leftEnd);
+    expect(corners(input)).toEqual(rightEnd);
+    expect(getComputedStyle(input).borderLeftWidth).toBe('0px');
     expect(rect(input).left).toBeCloseTo(rect(select).right, 1);
   });
 

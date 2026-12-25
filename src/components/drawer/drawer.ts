@@ -3,7 +3,7 @@ import { property } from 'lit/decorators.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { onByDefault } from '../_internal/boolean-converter.js';
 import { closestOfType, flatContains, focusInitial, tabbableElements } from '../_internal/focus.js';
-import { dimmedOverlayStyles, ModalContent, modalStyles } from '../_internal/modal.js';
+import { dimmedOverlayStyles, LabelledModalContent, modalStyles } from '../_internal/modal.js';
 import { Dialog } from '../dialog/dialog-core.js';
 import { DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../dialog/dialog-parts.js';
 import { Swipe, type SwipeDirection } from './swipe.js';
@@ -185,7 +185,7 @@ export class DrawerClose extends DialogClose {}
  * has snap points.
  */
 @customElement('shadcn-drawer-content')
-export class DrawerContent extends ModalContent {
+export class DrawerContent extends LabelledModalContent {
   static override styles = [
     modalStyles,
     dimmedOverlayStyles,
@@ -995,7 +995,7 @@ export class DrawerFooter extends DialogFooter {
       display: flex;
       flex-direction: column;
       gap: var(--spacing-2);
-      padding: var(--spacing-4);
+      padding: 0 var(--spacing-4) var(--spacing-4);
     }
   `;
 }

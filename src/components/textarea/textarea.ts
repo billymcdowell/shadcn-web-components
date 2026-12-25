@@ -37,6 +37,9 @@ export class Textarea extends FormControl {
   static styles = css`
     :host {
       display: block;
+      box-sizing: border-box;
+      /* As wide as its text otherwise, where the layout does not stretch it. */
+      width: 100%;
       min-width: 0;
     }
 
@@ -56,7 +59,7 @@ export class Textarea extends FormControl {
       font-family: var(--font-sans);
       font-size: var(--font-size-base);
       line-height: 1.5rem;
-      color: var(--textarea-color, var(--foreground));
+      color: var(--textarea-color, var(--_field-text, var(--foreground)));
       background-color: var(
         --textarea-bg,
         light-dark(transparent, color-mix(in oklab, var(--input) 30%, transparent))
@@ -239,7 +242,8 @@ export class Textarea extends FormControl {
     // Growing with the content ignores `rows`, so it becomes the smallest height.
     // Set through the style object, which a content security policy allows.
     if (changed.has('rows')) {
-      this.textareaElement.style.minHeight = this.rows ? `calc(${Number(this.rows)}lh + 1rem + 2px)` : '';
+      const lines = `calc(${Number(this.rows)}lh + 1rem + 2px)`;
+      this.textareaElement.style.minHeight = this.rows ? `max(var(--textarea-min-height, 0px), ${lines})` : '';
     }
   }
 

@@ -95,6 +95,13 @@ export default {
 };
 ```
 
+SvelteKit 3 has no `svelte.config.js`. Give it the same `warningFilter` in
+`vite.config.ts`:
+
+```ts
+sveltekit({ compilerOptions: { warningFilter }, adapter: adapter() });
+```
+
 ## Server rendering
 
 Importing the library on a server is safe. The library's tests do not cover

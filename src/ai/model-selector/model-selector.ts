@@ -110,6 +110,11 @@ export class AiModelSelector extends FormControl {
     }
   `;
 
+  // The popover's trigger says these about the button.
+  static override forwardedAttributes: readonly string[] = FormControl.forwardedAttributes.filter(
+    (name) => name !== 'aria-haspopup' && name !== 'aria-expanded',
+  );
+
   /** The models, loose or in named groups. */
   @property({ attribute: false }) models: (AiModelSelectorModel | AiModelSelectorGroup)[] = [];
 

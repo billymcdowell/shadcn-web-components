@@ -3,7 +3,9 @@
  * a file of it, which is downloaded only when it is used.
  *
  * The `@ts-ignore` lines are there because the types are also checked where this
- * optional package is not installed.
+ * optional package is not installed. Each import has its own `try` because that is
+ * how webpack and esbuild know that it may be missing: without it, an app that
+ * only imports the library would fail to build until it installed Shiki.
  */
 
 /** Imports one Shiki grammar or theme, such as `() => import('shiki/langs/rust.mjs')`. */
@@ -19,47 +21,51 @@ export interface ShikiEngineModule {
   createJavaScriptRegexEngine(options: { forgiving: boolean }): unknown;
 }
 
-// @ts-ignore
-export const importCore = (): Promise<ShikiCoreModule> => import('shiki/core');
+const missing = (error: unknown): never => {
+  throw error;
+};
 
 // @ts-ignore
-export const importEngine = (): Promise<ShikiEngineModule> => import('shiki/engine/javascript');
+export const importCore = async (): Promise<ShikiCoreModule> => { try { return await import('shiki/core'); } catch (error) { return missing(error); } };
+
+// @ts-ignore
+export const importEngine = async (): Promise<ShikiEngineModule> => { try { return await import('shiki/engine/javascript'); } catch (error) { return missing(error); } };
 
 /** The languages the default highlighter knows. Each is downloaded when first used. */
 export const shikiLanguages: Record<string, ShikiLoader> = {
   // @ts-ignore
-  bash: () => import('shiki/langs/shellscript.mjs'),
+  bash: async () => { try { return await import('shiki/langs/shellscript.mjs'); } catch (error) { return missing(error); } },
   // @ts-ignore
-  css: () => import('shiki/langs/css.mjs'),
+  css: async () => { try { return await import('shiki/langs/css.mjs'); } catch (error) { return missing(error); } },
   // @ts-ignore
-  diff: () => import('shiki/langs/diff.mjs'),
+  diff: async () => { try { return await import('shiki/langs/diff.mjs'); } catch (error) { return missing(error); } },
   // @ts-ignore
-  html: () => import('shiki/langs/html.mjs'),
+  html: async () => { try { return await import('shiki/langs/html.mjs'); } catch (error) { return missing(error); } },
   // @ts-ignore
-  javascript: () => import('shiki/langs/javascript.mjs'),
+  javascript: async () => { try { return await import('shiki/langs/javascript.mjs'); } catch (error) { return missing(error); } },
   // @ts-ignore
-  json: () => import('shiki/langs/json.mjs'),
+  json: async () => { try { return await import('shiki/langs/json.mjs'); } catch (error) { return missing(error); } },
   // @ts-ignore
-  jsx: () => import('shiki/langs/jsx.mjs'),
+  jsx: async () => { try { return await import('shiki/langs/jsx.mjs'); } catch (error) { return missing(error); } },
   // @ts-ignore
-  markdown: () => import('shiki/langs/markdown.mjs'),
+  markdown: async () => { try { return await import('shiki/langs/markdown.mjs'); } catch (error) { return missing(error); } },
   // @ts-ignore
-  python: () => import('shiki/langs/python.mjs'),
+  python: async () => { try { return await import('shiki/langs/python.mjs'); } catch (error) { return missing(error); } },
   // @ts-ignore
-  sql: () => import('shiki/langs/sql.mjs'),
+  sql: async () => { try { return await import('shiki/langs/sql.mjs'); } catch (error) { return missing(error); } },
   // @ts-ignore
-  tsx: () => import('shiki/langs/tsx.mjs'),
+  tsx: async () => { try { return await import('shiki/langs/tsx.mjs'); } catch (error) { return missing(error); } },
   // @ts-ignore
-  typescript: () => import('shiki/langs/typescript.mjs'),
+  typescript: async () => { try { return await import('shiki/langs/typescript.mjs'); } catch (error) { return missing(error); } },
   // @ts-ignore
-  yaml: () => import('shiki/langs/yaml.mjs'),
+  yaml: async () => { try { return await import('shiki/langs/yaml.mjs'); } catch (error) { return missing(error); } },
 };
 
 // Upstream uses `github-light` and `github-dark`, some of whose colours are
 // under 4.5:1. These two keep all of theirs above it.
 export const shikiThemes: { light: ShikiLoader; dark: ShikiLoader } = {
   // @ts-ignore
-  light: () => import('shiki/themes/github-light-default.mjs'),
+  light: async () => { try { return await import('shiki/themes/github-light-default.mjs'); } catch (error) { return missing(error); } },
   // @ts-ignore
-  dark: () => import('shiki/themes/github-dark-default.mjs'),
+  dark: async () => { try { return await import('shiki/themes/github-dark-default.mjs'); } catch (error) { return missing(error); } },
 };

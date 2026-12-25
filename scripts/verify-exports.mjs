@@ -1,13 +1,15 @@
 /**
  * Checks the built package the way a consumer meets it: every component folder
  * and every path published in 0.2.1 resolves through `exports`, the root still
- * exports every name 0.2.1 did, and a bundler that honours `sideEffects` still
- * registers the elements, and the types for each framework work.
+ * exports every name 0.2.1 did, each path exports what its types say, a bundler
+ * that honours `sideEffects` still registers the elements, and the types for each
+ * framework work.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import ts from '@typescript/typescript6';
 import { build } from 'esbuild';
 import { listComponents, rootDir } from './lib/components.mjs';
 
@@ -35,6 +37,35 @@ for (const subpath of ['', ...subpaths]) {
   }
 }
 
+/** The values a file of types declares, by name. */
+function declaredValues(files) {
+  const options = { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, skipLibCheck: true };
+  const program = ts.createProgram(files, options);
+  const checker = program.getTypeChecker();
+  const isValue = (symbol) => {
+    if (symbol.declarations?.some((each) => each.isTypeOnly || each.parent?.parent?.isTypeOnly)) return false;
+    const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+    return Boolean(target.flags & ts.SymbolFlags.Value);
+  };
+  return files.map((file) =>
+    checker
+      .getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(file)))
+      .filter(isValue)
+      .map((symbol) => symbol.name),
+  );
+}
+
+const modules = ['', 'styles', ...components.map((component) => component.subpath)].map((subpath) => ({
+  subpath,
+  file: resolve(subpath),
+}));
+const declared = declaredValues(modules.map(({ file }) => file.replace(/\.js$/, '.d.ts')));
+for (const [index, { subpath, file }] of modules.entries()) {
+  const exported = Object.keys(await import(pathToFileURL(file)));
+  const missing = declared[index].filter((name) => !exported.includes(name));
+  if (missing.length) failures.push(`"${subpath || '.'}" has types for ${missing.join(', ')} but does not export it`);
+}
+
 for (const blocked of ['_internal/modal']) {
   try {
     resolve(blocked);
@@ -48,6 +79,17 @@ const strays = readdirSync(join(rootDir, 'dist'), { recursive: true }).filter((f
   /\.(stories|test)\.|(^|\/)test\//.test(file),
 );
 if (strays.length) failures.push(`dist contains tests or stories: ${strays.join(', ')}`);
+
+// Webpack and esbuild stop at a package that is not installed, unless its import
+// is in a `try` of its own. Only then can an app leave the optional ones out.
+const optional = Object.keys(read('package.json').peerDependenciesMeta).map((name) => name.replaceAll('.', String.raw`\.`));
+const importOf = String.raw`import\(["'](?:${optional.join('|')})[/"']`;
+for (const file of readdirSync(join(rootDir, 'dist'), { recursive: true }).filter((path) => path.endsWith('.js'))) {
+  const code = readFileSync(join(rootDir, 'dist', file), 'utf8');
+  const all = code.match(new RegExp(importOf, 'g'))?.length ?? 0;
+  const guarded = code.match(new RegExp(String.raw`try\s*\{\s*return await ${importOf}`, 'g'))?.length ?? 0;
+  if (all !== guarded) failures.push(`${file} imports an optional package outside a \`try\``);
+}
 
 async function bundle(specifier) {
   const result = await build({

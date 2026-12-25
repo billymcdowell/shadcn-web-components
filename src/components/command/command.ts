@@ -701,6 +701,8 @@ export class CommandGroup extends Arranged {
  *
  * @element shadcn-command-item
  *
+ * @attr {string} value - What is chosen or submitted. Without it, the text.
+ *
  * @slot - An icon, the text and a `shadcn-command-shortcut`.
  *
  * @fires command-item-select - Deprecated: use `command-select`. When it is chosen.
@@ -898,7 +900,8 @@ export class CommandDialog extends Dialog {
     }
 
     shadcn-dialog-content::part(content) {
-      margin-block: min(20vh, 10rem) auto;
+      /* A third of the way down, or higher where the list would not fit under it. */
+      margin-block: clamp(1rem, 100dvh - 24rem, 33.3333vh) auto;
       padding: 0;
       overflow: hidden;
       border-radius: var(--radius-xl);

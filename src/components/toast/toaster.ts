@@ -4,7 +4,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { onByDefault } from '../_internal/boolean-converter.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { exitAnimation } from '../_internal/exit-animation.js';
-import { deepActiveElement, flatContains, tabbableElements } from '../_internal/focus.js';
+import { deepActiveElement, flatContains, flatParent, tabbableElements } from '../_internal/focus.js';
 import { inlineStyle } from '../_internal/inline-style.js';
 import { keepLayersOpenFor, topLayer, topModalElement, watchLayers } from '../_internal/layers.js';
 import { storeOf, toast, type ToastAction, type ToastFunction, type ToastPosition, type ToastRecord, type ToastStore } from './toast-store.js';
@@ -47,13 +47,43 @@ interface SwipeEnd {
 
 /** Whether the last thing the user did was with a key. */
 let usingKeyboard = true;
-let watchingModality = false;
+/** What had the focus last. The `relatedTarget` of an event is only the host of it, if it is in a shadow root. */
+let left: WeakRef<Element> | undefined;
+let watching = false;
 
-function watchModality(): void {
-  if (watchingModality) return;
-  watchingModality = true;
+function watchUser(): void {
+  if (watching) return;
+  watching = true;
   window.addEventListener('keydown', () => (usingKeyboard = true), true);
   window.addEventListener('pointerdown', () => (usingKeyboard = false), true);
+  window.addEventListener('focusout', (event) => (left = new WeakRef(event.composedPath()[0] as Element)), true);
+}
+
+/** The element at the middle of the window, followed through shadow roots. */
+function deepElementInMiddle(): Element | null {
+  const at = [window.innerWidth / 2, window.innerHeight / 2] as const;
+  let element = document.elementFromPoint(...at);
+  for (;;) {
+    const inner = element?.shadowRoot?.elementFromPoint(...at);
+    if (!inner || !element!.shadowRoot!.contains(inner)) return element;
+    element = inner;
+  }
+}
+
+/**
+ * The modal `<dialog>` of the page's own that is on top. A selector does not see
+ * into shadow roots, but the focus is in the dialog, or on nothing. Then what is
+ * hit is the dialog or its backdrop, because everything else is inert.
+ */
+function nativeModal(): Element | undefined {
+  for (const start of [deepActiveElement(), deepElementInMiddle()]) {
+    for (let node: Node | null = start; node; node = flatParent(node)) {
+      if (!(node instanceof Element) || !node.matches('dialog:modal')) continue;
+      // One of the library's that is on its way out, which `topModalElement()` leaves out.
+      if (!node.querySelector('slot[name="shadcn-toaster"]')) return node;
+    }
+  }
+  return [...document.querySelectorAll('dialog:modal')].pop();
 }
 
 /**
@@ -254,7 +284,7 @@ export class Toaster extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    watchModality();
+    watchUser();
     this.resizes = new ResizeObserver((entries) => entries.forEach((entry) => this.measure(entry.target)));
     if (this.primary) return this.requestUpdate();
     this.stop.push(watchLayers(() => queueMicrotask(() => this.place())));
@@ -304,7 +334,7 @@ export class Toaster extends LitElement {
     let target: Element | null | undefined = active ? topModalElement() : undefined;
     if (active && !target) {
       // A native dialog of the page's own, which tells us only when it closes.
-      target = [...document.querySelectorAll('dialog:modal')].pop();
+      target = nativeModal();
       target?.addEventListener('close', this.placeAgain, { once: true });
     }
     if (target && flatContains(target, this)) target = undefined;
@@ -582,8 +612,6 @@ export class Toaster extends LitElement {
     this.origin = null;
     if (target?.isConnected && target !== document.body) {
       target.focus({ preventScroll: true });
-      // An element that only holds the focused one in its shadow root cannot take focus itself.
-      if (!flatContains(target, deepActiveElement())) tabbableElements(target).pop()?.focus({ preventScroll: true });
       if (flatContains(target, deepActiveElement())) return true;
     }
     const active = deepActiveElement() as HTMLElement | null;
@@ -743,8 +771,8 @@ export class Toaster extends LitElement {
 
   private onFocusIn(event: FocusEvent): void {
     const viewport = this.viewport!;
-    const from = event.relatedTarget as Node | null;
-    if (from && from instanceof Element && !flatContains(viewport, from)) this.origin = from;
+    const from = event.relatedTarget && left?.deref();
+    if (from && !flatContains(viewport, from)) this.origin = from;
     if (usingKeyboard) this.focused = true;
   }
 

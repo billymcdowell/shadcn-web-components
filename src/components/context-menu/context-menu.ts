@@ -499,7 +499,7 @@ export class ContextMenuSubTrigger extends MenuSubTrigger {}
 /**
  * The submenu's panel, named by the sub trigger. It opens towards inline end and
  * flips where there is no room. `side`, `align`, `side-offset` (default 0) and
- * `align-offset` (default -3) place it.
+ * `align-offset` (default 4) place it.
  *
  * @element shadcn-context-menu-sub-content
  *
@@ -517,6 +517,9 @@ export class ContextMenuSubContent extends MenuSubContent {
       }
     `,
   ];
+
+  /** Shift along the side in pixels. */
+  @property({ type: Number, attribute: 'align-offset' }) override alignOffset = 4;
 }
 
 defineElements();

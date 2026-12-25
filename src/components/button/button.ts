@@ -2,6 +2,7 @@ import { css, html, nothing } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { FormElement } from '../_internal/form-element.js';
+import { requestSubmit, reset } from '../_internal/form-methods.js';
 import { isDefaultButtonForNativeFields } from '../_internal/implicit-submission.js';
 import { focusStyle, invalidStyle } from '../_internal/state-styles.js';
 
@@ -350,7 +351,7 @@ export class Button extends FormElement {
   }
 
   private _findIcons(event: Event): void {
-    const marked = (event.target as HTMLSlotElement).assignedElements().map((each) => each.getAttribute('data-icon'));
+    const marked = (event.currentTarget as HTMLSlotElement).assignedElements({ flatten: true }).map((each) => each.getAttribute('data-icon'));
     this._iconStart = marked.includes('inline-start');
     this._iconEnd = marked.includes('inline-end');
   }
@@ -380,7 +381,7 @@ export class Button extends FormElement {
     if (form.contains(this)) this.after(submitter);
     else form.append(submitter);
     try {
-      form.requestSubmit(submitter);
+      requestSubmit(form, submitter);
     } finally {
       submitter.remove();
     }
@@ -388,7 +389,7 @@ export class Button extends FormElement {
 
   private _handleReset(event: Event): void {
     event.preventDefault();
-    this.form?.reset();
+    if (this.form) reset(this.form);
   }
 
   private _handleFieldKeydown = (event: KeyboardEvent): void => {

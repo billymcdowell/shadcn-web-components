@@ -67,7 +67,7 @@ export class Input extends FormControl {
       font-family: var(--font-sans);
       font-size: var(--font-size-base);
       line-height: 1.5rem;
-      color: var(--input-color, var(--foreground));
+      color: var(--input-color, var(--_field-text, var(--foreground)));
       background-color: var(--input-bg, light-dark(transparent, color-mix(in oklab, var(--input) 30%, transparent)));
       border: 1px solid var(--input-border, var(--input));
       border-radius: var(--input-border-radius, var(--radius-lg));
