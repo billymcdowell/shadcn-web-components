@@ -18,6 +18,10 @@
     },
     "./styles/tokens.css": "./dist/styles/tokens.css",
     "./styles/reset.css": "./dist/styles/reset.css",
+    "./styles/scroll-fade.css": "./dist/styles/scroll-fade.css",
+    "./styles/shimmer.css": "./dist/styles/shimmer.css",
+    "./styles/typeset.css": "./dist/styles/typeset.css",
+    "./styles/no-scrollbar.css": "./dist/styles/no-scrollbar.css",
     "./_internal/*": null,
     "./ai/*": {
       "types": "./dist/ai/*/index.d.ts",
@@ -32,7 +36,8 @@
     "dist",
     "custom-elements.json",
     "llms.txt",
-    "LICENSE"
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md"
   ],
   "sideEffects": [
     "**/*.css",
@@ -162,7 +167,7 @@
     {
       "name": "root",
       "path": "scripts/size-limit/root.mjs",
-      "limit": "124 KB"
+      "limit": "129 KB"
     }
   ],
   "publishConfig": {

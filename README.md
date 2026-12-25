@@ -156,6 +156,7 @@ See [Component Status](https://billymcdowell.github.io/shadcn-web-components/?pa
 - **Data Table**
 - **Date Picker**
 - **Dialog**
+- **Direction**
 - **Drawer**
 - **Dropdown Menu**
 - **Empty**
@@ -167,6 +168,7 @@ See [Component Status](https://billymcdowell.github.io/shadcn-web-components/?pa
 - **Item**
 - **Kbd**
 - **Label**
+- **Marker**
 - **Menubar**
 - **Native Select**
 - **Navigation Menu**
@@ -175,6 +177,7 @@ See [Component Status](https://billymcdowell.github.io/shadcn-web-components/?pa
 - **Progress**
 - **Radio Group**
 - **Resizable**
+- **Scroll Area**
 - **Select**
 - **Separator**
 - **Sheet**

@@ -24,6 +24,10 @@ import './index.js';
 import type { Dialog } from '../dialog/index.js';
 import type { Select, SelectValueChangeDetail } from './index.js';
 
+/** Resolves when the popup has opened and stopped moving, so that a place measured in it stays right. */
+const still = (content: Element) =>
+  Promise.all(content.shadowRoot!.getAnimations().map((animation) => animation.finished));
+
 const item = (value: string, text: string, attributes = '') =>
   `<shadcn-select-item value="${value}" ${attributes}>${text}</shadcn-select-item>`;
 
@@ -379,6 +383,7 @@ describe('shadcn-select pointer', () => {
   test('the pointer highlights, and a click chooses', async () => {
     const page = await mount(select());
     await click(button(page));
+    await still(get(page, 'shadcn-select-content'));
     const banana = get(page, 'shadcn-select-item[value="banana"]');
 
     const box = banana.getBoundingClientRect();
@@ -441,10 +446,11 @@ describe('shadcn-select pointer', () => {
     const viewport = part(content, 'viewport');
     expect([up.hidden, down.hidden]).toEqual([true, false]);
 
+    await still(content);
     const box = down.getBoundingClientRect();
     await movePointer(box.x + box.width / 2, box.y + box.height / 2);
 
-    // It scrolls a step a frame, and frames are slow on a busy machine.
+    // Frames are slow on a busy machine.
     await expect.poll(() => down.hidden, { timeout: 10000 }).toBe(true);
     expect(up.hidden).toBe(false);
     expect(viewport.scrollTop).toBeGreaterThan(0);
