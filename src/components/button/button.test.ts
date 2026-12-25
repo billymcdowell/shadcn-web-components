@@ -202,6 +202,21 @@ describe('shadcn-button clicks', () => {
 });
 
 describe('shadcn-button accessibility', () => {
+  test('gives its text to the name of a heading or a table header around it', async () => {
+    const page = await mount(`
+      <h2><shadcn-button>Orders</shadcn-button></h2>
+      <div role="table" aria-label="Orders">
+        <div role="row"><div role="columnheader"><shadcn-button variant="ghost">Email</shadcn-button></div></div>
+      </div>
+    `);
+    const nodes = await accessibleNodes(page);
+
+    expect(nodes.find((node) => node.role === 'heading')?.name).toBe('Orders');
+    expect(nodes.find((node) => node.role === 'columnheader')?.name).toBe('Email');
+    expect(nodes.filter((node) => node.role === 'form')).toEqual([]);
+    expect(await axeViolations(page)).toEqual([]);
+  });
+
   test('an aria-label on an icon button names the button', async () => {
     const page = await mount('<shadcn-button size="icon" aria-label="Add item">+</shadcn-button>');
 

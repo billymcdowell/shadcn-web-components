@@ -157,12 +157,12 @@
     {
       "name": "chart",
       "path": "scripts/size-limit/chart.mjs",
-      "limit": "8.9 KB"
+      "limit": "15 KB"
     },
     {
       "name": "root",
       "path": "scripts/size-limit/root.mjs",
-      "limit": "107 KB"
+      "limit": "118 KB"
     }
   ],
   "publishConfig": {

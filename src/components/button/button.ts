@@ -339,9 +339,10 @@ export class Button extends FormElement {
     }
 
     // The shadow form gives the button its native behaviour: it submits or
-    // resets once every click listener has had the chance to cancel.
+    // resets once every click listener has had the chance to cancel. It has no
+    // role, or a heading or table header around the button would lose its name.
     const type = this.type === 'submit' || this.type === 'reset' ? this.type : 'button';
-    return html`<form novalidate @submit=${this._handleSubmit} @reset=${this._handleReset}>
+    return html`<form role="none" novalidate @submit=${this._handleSubmit} @reset=${this._handleReset}>
       <button part="button" class=${classes} type=${type} ?disabled=${this.isDisabled} @click=${this._handleClick}>
         ${content}
       </button>

@@ -9,9 +9,12 @@ const demos = import.meta.glob<string>(['../src/components/*/demo.html', '../src
 
 const entries = Object.keys(demos).map((path) => path.replace('demo.html', 'index.ts'));
 
-/** The demo without what differs from one load to the next: scripts, and pictures from elsewhere. */
+/** The demo without what differs from one load to the next: scripts, pictures from elsewhere and what plays by itself. */
 const still = (demo: string) =>
-  demo.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/ src="https?:[^"]*"/g, '');
+  demo
+    .replace(/<(script|style)[\s\S]*?<\/\1>/g, '')
+    .replace(/ src="https?:[^"]*"/g, '')
+    .replace(/ autoplay(?=[\s>])/g, '');
 
 const nameOf = (path: string) => path.split('/').slice(-2)[0];
 const names = Object.keys(demos).map(nameOf);
