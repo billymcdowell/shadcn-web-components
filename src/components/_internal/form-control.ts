@@ -149,7 +149,7 @@ export abstract class FormControl extends FormElement {
       flags = { ...flags, customError: true };
       message = this._customMessage;
     }
-    this.internals.setValidity(flags, message, this.validityAnchor ?? control);
+    this.elementInternals.setValidity(flags, message, this.validityAnchor ?? control);
     this._showInvalid();
   }
 
@@ -180,24 +180,24 @@ export abstract class FormControl extends FormElement {
 
   get validity(): ValidityState {
     this._flush();
-    return this.internals.validity;
+    return this.elementInternals.validity;
   }
 
   get validationMessage(): string {
     this._flush();
-    return this.internals.validationMessage;
+    return this.elementInternals.validationMessage;
   }
 
   get willValidate(): boolean {
     this._flush();
-    return this.internals.willValidate;
+    return this.elementInternals.willValidate;
   }
 
   checkValidity(): boolean {
     this._flush();
     this._checking = true;
     try {
-      return this.internals.checkValidity();
+      return this.elementInternals.checkValidity();
     } finally {
       this._checking = false;
     }
@@ -207,7 +207,7 @@ export abstract class FormControl extends FormElement {
     this._flush();
     this._touched = true;
     this._showInvalid();
-    return this.internals.reportValidity();
+    return this.elementInternals.reportValidity();
   }
 
   /** Marks the control invalid with `message`, or clears that with an empty string. */
@@ -224,11 +224,11 @@ export abstract class FormControl extends FormElement {
 
   private _setFormValue(): void {
     const state = this.formState();
-    this.internals.setFormValue(this.formValue(), state);
+    this.elementInternals.setFormValue(this.formValue(), state);
   }
 
   private _showInvalid(): void {
-    const failed = this._touched && this.internals.willValidate && !this.internals.validity.valid;
+    const failed = this._touched && this.elementInternals.willValidate && !this.elementInternals.validity.valid;
     const show = this._pageInvalid !== null ? this._pageInvalid !== 'false' : this.forcedInvalid || failed;
     this.toggleAttribute('data-invalid', show);
     if (this._pageInvalid === null && show !== this.hasAttribute('aria-invalid')) {

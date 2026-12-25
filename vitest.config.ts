@@ -11,6 +11,7 @@ import {
   resetPointer,
   tapAt,
 } from './test/commands.ts';
+import { separateFirefoxes } from './test/provider.ts';
 
 export default defineConfig(async () => ({
   // Listed so Vite bundles them up front; finding one mid-run reloads the page.
@@ -18,10 +19,12 @@ export default defineConfig(async () => ({
     include: [
       'axe-core',
       'chart.js',
-      'chart.js/auto',
       'lit',
       'lit/decorators.js',
+      'lit/directives/if-defined.js',
       'lit/directives/keyed.js',
+      'lit/directives/live.js',
+      'lit/directives/repeat.js',
       '@floating-ui/dom',
       '@lit/context',
     ],
@@ -34,7 +37,10 @@ export default defineConfig(async () => ({
       headless: true,
       provider: playwright(),
       screenshotFailures: false,
-      instances: (await browsersToRun()).map((browser) => ({ browser })),
+      instances: (await browsersToRun()).map((browser) => ({
+        browser,
+        ...(browser === 'firefox' && { provider: separateFirefoxes() }),
+      })),
       commands: {
         accessibleNodes,
         callInTimeZone,

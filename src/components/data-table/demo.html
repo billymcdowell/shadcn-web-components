@@ -1,30 +1,33 @@
 <section class="demo wide">
   <h3>Data Table</h3>
-  <shadcn-data-table id="gallery-data-table"></shadcn-data-table>
+  <shadcn-data-table id="gallery-data-table" aria-label="Payments"></shadcn-data-table>
 </section>
 <script>
   const dataTable = document.querySelector('#gallery-data-table');
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
   dataTable.columns = [
-    { accessorKey: 'status', header: 'Status', sortable: true, hideable: true },
-    { accessorKey: 'email', header: 'Email', sortable: true, filterable: true, hideable: false },
-    {
-      accessorKey: 'amount',
-      header: 'Amount',
-      sortable: true,
-      hideable: true,
-      align: 'right',
-      cell: (value) => `$${Number(value).toFixed(2)}`,
-    },
+    { accessorKey: 'status', header: 'Status' },
+    { accessorKey: 'email', header: 'Email', sortable: true, hideable: false },
+    { accessorKey: 'amount', header: 'Amount', sortable: true, align: 'end', cell: (value) => money.format(value) },
   ];
   dataTable.data = [
-    { id: 'm5gr84i9', status: 'success', email: 'ken99@example.com', amount: 316 },
-    { id: '3u1reuv4', status: 'success', email: 'abe45@example.com', amount: 242 },
-    { id: 'derv1ws0', status: 'processing', email: 'monserrat44@example.com', amount: 837 },
-    { id: '5kma53ae', status: 'success', email: 'silas22@example.com', amount: 874 },
-    { id: 'bhqecj4p', status: 'failed', email: 'carmella@example.com', amount: 721 },
-    { id: '2h13fe8r', status: 'processing', email: 'marc@example.com', amount: 428 },
+    { id: 'm5gr84i9', status: 'Success', email: 'ken99@example.com', amount: 316 },
+    { id: '3u1reuv4', status: 'Success', email: 'abe45@example.com', amount: 242 },
+    { id: 'derv1ws0', status: 'Processing', email: 'monserrat44@example.com', amount: 837 },
+    { id: '5kma53ae', status: 'Success', email: 'silas22@example.com', amount: 874 },
+    { id: 'bhqecj4p', status: 'Failed', email: 'carmella@example.com', amount: 721 },
+    { id: '2h13fe8r', status: 'Processing', email: 'marc@example.com', amount: 428 },
   ];
+  dataTable.rowActions = [
+    { id: 'copy', label: 'Copy payment ID' },
+    { id: 'customer', label: 'View customer', separator: true },
+    { id: 'payment', label: 'View payment details' },
+  ];
+  dataTable.addEventListener('data-table-row-action', (event) => {
+    if (event.detail.action === 'copy') void navigator.clipboard.writeText(event.detail.rowId);
+  });
   dataTable.pageSize = 5;
   dataTable.selectable = true;
-  dataTable.filterPlaceholder = 'Filter emails...';
+  dataTable.filterPlaceholder = 'Filter rows...';
+  dataTable.selectedRowIds = ['3u1reuv4'];
 </script>

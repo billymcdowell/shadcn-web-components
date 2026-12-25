@@ -1,21 +1,44 @@
 <section class="demo wide">
   <h3>Chart</h3>
-  <shadcn-chart id="gallery-chart" aria-label="Monthly visitors by device"></shadcn-chart>
+  <div class="chart-grid">
+    <shadcn-chart class="chart-demo" data-chart="bar" aria-label="Visitors by device, bars"></shadcn-chart>
+    <shadcn-chart class="chart-demo" data-chart="line" type="line" aria-label="Visitors by device, lines">
+      <shadcn-chart-tooltip indicator="line"></shadcn-chart-tooltip>
+    </shadcn-chart>
+    <shadcn-chart class="chart-demo" data-chart="area" type="area" grid="dashed" aria-label="Visitors by device, areas">
+      <shadcn-chart-tooltip indicator="dashed"></shadcn-chart-tooltip>
+      <shadcn-chart-legend vertical-align="top"></shadcn-chart-legend>
+    </shadcn-chart>
+    <shadcn-chart class="chart-demo" data-chart="radar" type="radar" aria-label="Visitors by device, radar"></shadcn-chart>
+    <shadcn-chart class="chart-demo" data-chart="pie" type="pie" aria-label="Visitors by browser, pie"></shadcn-chart>
+    <shadcn-chart class="chart-demo" data-chart="doughnut" type="doughnut" aria-label="Visitors by browser, doughnut"></shadcn-chart>
+    <shadcn-chart class="chart-demo" data-chart="radial" type="radial" aria-label="Visitors by browser, radial"></shadcn-chart>
+  </div>
 </section>
 <style>
-  shadcn-chart { --chart-height: 16rem; }
+  .chart-grid { display: grid; width: 100%; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.5rem; align-items: center; }
 </style>
 <script>
-  const chart = document.querySelector('#gallery-chart');
-  chart.data = {
-    labels: ['January', 'February', 'March', 'April', 'May', 'June'],
+  const months = ['January', 'February', 'March', 'April', 'May', 'June'];
+  const devices = () => ({
+    labels: months,
     datasets: [
-      { label: 'Desktop', data: [186, 305, 237, 73, 209, 214], borderRadius: 6 },
-      { label: 'Mobile', data: [80, 200, 120, 190, 130, 140], borderRadius: 6 },
+      { key: 'desktop', data: [186, 305, 237, 73, 209, 214] },
+      { key: 'mobile', data: [80, 200, 120, 190, 130, 140] },
     ],
+  });
+  const deviceConfig = { desktop: { label: 'Desktop', color: 'var(--chart-1)' }, mobile: { label: 'Mobile', color: 'var(--chart-2)' } };
+  const browsers = () => ({
+    labels: ['chrome', 'safari', 'firefox', 'edge', 'other'],
+    datasets: [{ label: 'Visitors', data: [275, 200, 187, 173, 90] }],
+  });
+  const browserConfig = {
+    chrome: { label: 'Chrome' }, safari: { label: 'Safari' }, firefox: { label: 'Firefox' }, edge: { label: 'Edge' }, other: { label: 'Other' },
   };
-  chart.options = {
-    plugins: { legend: { position: 'bottom' } },
-    scales: { y: { beginAtZero: true } },
-  };
+  for (const chart of document.querySelectorAll('.chart-demo')) {
+    const pie = ['pie', 'doughnut', 'radial'].includes(chart.dataset.chart);
+    chart.config = pie ? browserConfig : deviceConfig;
+    chart.data = pie ? browsers() : devices();
+    if (chart.dataset.chart === 'area') chart.options = { scales: { y: { stacked: true } } };
+  }
 </script>

@@ -10,6 +10,8 @@ const meta: Meta = {
     index: { control: { type: 'number', min: 0 }, description: 'Active slide index.' },
     orientation: { control: 'select', options: ['horizontal', 'vertical'], description: 'Scrolling axis.' },
     loop: { control: 'boolean', description: 'Wrap navigation between the first and last slides.' },
+    align: { control: 'select', options: ['start', 'center', 'end'], description: 'Where the current slide sits.' },
+    autoplay: { control: 'boolean', description: 'Move on by itself.' },
     label: { control: 'text', description: 'Accessible name for the carousel region.' },
   },
 };
@@ -24,14 +26,24 @@ const cards = (count = 5) => Array.from({ length: count }, (_, index) => html`
   </shadcn-carousel-item>
 `);
 
-const render = (args: { index?: number; orientation?: string; loop?: boolean; label?: string }) => html`
+const render = (args: {
+  index?: number;
+  orientation?: string;
+  align?: string;
+  loop?: boolean;
+  autoplay?: boolean;
+  label?: string;
+}) => html`
   <div style="width:min(80vw, 20rem); margin:4rem auto;">
     <shadcn-carousel
       .index=${args.index ?? 0}
+      align=${args.align ?? 'start'}
+      ?autoplay=${args.autoplay}
       orientation=${args.orientation ?? 'horizontal'}
       ?loop=${args.loop}
       label=${args.label ?? 'Featured items'}
     >
+      <shadcn-carousel-autoplay></shadcn-carousel-autoplay>
       <shadcn-carousel-content>${cards()}</shadcn-carousel-content>
       <shadcn-carousel-previous></shadcn-carousel-previous>
       <shadcn-carousel-next></shadcn-carousel-next>
@@ -45,6 +57,7 @@ export const Vertical: Story = {
   args: { index: 0, orientation: 'vertical', loop: false, label: 'Vertical gallery' },
   render: (args) => html`<div style="width:20rem; margin:5rem auto;">${render(args)}</div>`,
 };
+export const Autoplay: Story = { args: { loop: true, autoplay: true, label: 'News' }, render };
 export const MultipleItems: Story = {
   render: () => html`
     <div style="width:min(80vw, 42rem); margin:4rem auto;">

@@ -1,50 +1,82 @@
 export default {
   title: 'Data Table',
-  summary: 'A sortable, filterable, paginated table for structured row data.',
-  useWhen: 'interactive tabular data with sorting, filtering, pagination, or row selection',
-  avoidWhen: 'static semantic tables without built-in data behavior; use Table',
+  summary: 'A table that sorts, filters, pages, chooses rows, hides columns and has a menu for each row.',
+  useWhen: 'rows of data the user sorts, filters, pages through or chooses from, in the browser or on a server',
+  avoidWhen: 'a table the user only reads; use Table',
   category: 'Data and content',
   gallery: 'Layout and data',
-  example: '<shadcn-data-table page-size="5" selectable filter-placeholder="Filter emails..."></shadcn-data-table>',
-  accessibility: 'Column headers must describe the data. Loading and empty states should be understandable from surrounding text or the configured empty message.',
-  rules: {
-    do: `Assign typed \`columns\` and \`data\` arrays through JavaScript properties. Listen for the documented \`data-table-*\` events instead of reimplementing sort or pagination externally unless necessary.`,
-    dont: 'Do not serialize complex column definitions into HTML attributes.',
-  },
-  guide: `## Configure columns and row data
-
-Assign typed \`columns\` and \`data\` arrays as JavaScript properties. Use attributes such as \`page-size\`, \`selectable\`, \`filter-placeholder\`, \`loading\`, and \`empty-message\` for declarative configuration.
-
-### Plain HTML or JavaScript
-
-\`\`\`html
-<shadcn-data-table page-size="5" selectable filter-placeholder="Filter emails..."></shadcn-data-table>
-
+  example: `<shadcn-data-table aria-label="Payments" page-size="10" selectable></shadcn-data-table>
 <script type="module">
-  import '@billy_mcdowell/shadcn-web-components/data-table';
-
   const table = document.querySelector('shadcn-data-table');
   table.columns = [
-    { accessorKey: 'status', header: 'Status', sortable: true },
-    { accessorKey: 'email', header: 'Email', sortable: true, filterable: true },
-    { accessorKey: 'amount', header: 'Amount', sortable: true, align: 'right', cell: (value) => \`$\${Number(value).toFixed(2)}\` },
+    { accessorKey: 'email', header: 'Email', sortable: true },
+    { accessorKey: 'amount', header: 'Amount', sortable: true, align: 'end' },
   ];
-  table.data = [
-    { id: '1', status: 'success', email: 'ada@example.com', amount: 316 },
-    { id: '2', status: 'processing', email: 'grace@example.com', amount: 837 },
-  ];
+  table.data = [{ id: '1', email: 'ada@example.com', amount: 316 }];
+</script>`,
+  accessibility:
+    'Name the table with `aria-label` or `aria-labelledby`. The column that is sorted has `aria-sort`, sortable headers are buttons, and the number of results is announced after a filter. Give `row-actions-label`, `select-row-label` and the other labels in the language of the page.',
+  rules: {
+    do: 'Set `columns` and `data` from a script, give every row an `id`, and set new arrays when they change.',
+    dont: 'Do not change `data` or a row in place and expect the table to notice: set a new array, or call `refresh()`.',
+  },
+  guide: `## Columns
 
-  table.addEventListener('data-table-sort-change', (event) => {
-    console.log(event.detail);
-  });
-</script>
+\`\`\`js
+table.columns = [
+  { accessorKey: 'status', header: 'Status' },
+  { accessorKey: 'email', header: 'Email', sortable: true, hideable: false },
+  { id: 'name', header: 'Name', accessorFn: (row) => \`\${row.first} \${row.last}\` },
+  { accessorKey: 'amount', header: 'Amount', sortable: true, align: 'end', cell: (value) => money.format(value) },
+];
 \`\`\`
 
-### Events to observe
+\`cell(value, row)\` returns text, an element or a Lit template. A string is always text. The table draws cells in its shadow root, so a stylesheet of the page does not reach them: use this library's elements, a \`style\` attribute or your own custom elements. An element that \`cell\` returns is kept until that row object or value changes. \`headerContent()\` does the same for a header; \`header\` stays the column's name.
 
-- \`data-table-sort-change\` — active sort key and direction
-- \`data-table-filter-change\` — current filter query
-- \`data-table-page-change\` — page, page size, and page count
-- \`data-table-selection-change\` — selected row ids and rows
-- \`data-table-column-visibility-change\` — column visibility toggles`,
+Give every row an \`id\`, or name another property with \`row-id-key\`. Choices are held by it through sorting, filtering and new data.
+
+## Filters
+
+The input searches every column that is not \`filterable: false\`, or only \`filter-column\`. For controls of your own, put them in the \`toolbar\` slot and set \`columnFilters\`, such as \`{ status: 'failed' }\`.
+
+## Row actions
+
+\`\`\`js
+table.rowActions = [
+  { id: 'copy', label: 'Copy ID' },
+  { id: 'delete', label: 'Delete', variant: 'destructive', separator: true },
+];
+table.addEventListener('data-table-row-action', ({ detail }) => {
+  console.log(detail.action, detail.rowId, detail.row);
+});
+\`\`\`
+
+## Server side
+
+With \`manual\`, \`data\` is the rows of one page and \`rowCount\` the number of all of them. The sort, filter and page events fire before the change and have the query as it will be. Set \`loading\` while you fetch, and \`errorMessage\` if it fails.
+
+\`\`\`js
+async function load(query) {
+  table.loading = true;
+  table.errorMessage = '';
+  try {
+    const { rows, total } = await fetchRows(query);
+    table.data = rows;
+    table.rowCount = total;
+  } catch {
+    table.errorMessage = 'Could not load the rows.';
+  }
+  table.loading = false;
+}
+for (const name of ['data-table-sort-change', 'data-table-filter-change', 'data-table-page-change']) {
+  table.addEventListener(name, (event) => load(event.detail.query));
+}
+load(table.query);
+\`\`\`
+
+The filter event fires on every keystroke, so wait for a pause before fetching, and ignore an answer that arrives after a newer one was asked for.
+
+## Events
+
+Every event fires before the change and is cancelable: read its \`detail\`, not the element. A script that sets a property, or calls \`nextPage()\`, fires nothing.`,
 };

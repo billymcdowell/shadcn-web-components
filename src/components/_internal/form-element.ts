@@ -44,7 +44,11 @@ export abstract class FormElement extends LitElement {
     return [...super.observedAttributes, ...this.forwardedAttributes, 'aria-controls'];
   }
 
-  protected readonly internals: ElementInternals;
+  /**
+   * Not called `internals`: axe-core finds it by that name, and version 4.14 then
+   * takes the element for one without text, so a heading around it seems empty.
+   */
+  protected readonly elementInternals: ElementInternals;
 
   /** The element in the shadow root that is focused, clicked, named and validated. */
   protected abstract get control(): HTMLElement | null;
@@ -56,7 +60,7 @@ export abstract class FormElement extends LitElement {
 
   constructor() {
     super();
-    this.internals = this.attachInternals();
+    this.elementInternals = this.attachInternals();
     this.addEventListener('click', this._interceptClick, true);
     new NamingController(this, { target: () => this.control, fallbackLabelledBy: () => this.fallbackLabels() });
     this.addController({ hostUpdated: () => this.afterRender() });
@@ -94,12 +98,12 @@ export abstract class FormElement extends LitElement {
 
   /** The form the element belongs to. */
   get form(): HTMLFormElement | null {
-    return this.internals.form;
+    return this.elementInternals.form;
   }
 
   /** The `<label>` elements that name the element. */
   get labels(): NodeList {
-    return this.internals.labels;
+    return this.elementInternals.labels;
   }
 
   formDisabledCallback(disabled: boolean): void {
