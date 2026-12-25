@@ -148,7 +148,7 @@ export class InputOTPSlot extends LitElement {
   /** Which character it shows, from 0. Left out, slots count in the order of the page. */
   @property({ type: Number }) index?: number;
 
-  /** Set by the code input. */
+  /** @internal Set by the code input. */
   @property({ attribute: false }) cell: InputOTPSlotState = emptySlot;
 
   render() {
@@ -343,7 +343,7 @@ export class InputOTP extends FormControl {
   ];
 
   /** The native input. */
-  @query('input') inputElement!: HTMLInputElement;
+  @query('input') readonly inputElement!: HTMLInputElement;
 
   private _value = '';
   private _length?: number;

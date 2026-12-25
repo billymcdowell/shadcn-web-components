@@ -47,7 +47,7 @@ export abstract class MenuRoot extends OverlayRoot {
   /** What its events are named after, such as `dropdown-menu`. */
   abstract readonly menuName: string;
 
-  /** What takes focus when the content next opens. */
+  /** @internal What takes focus when the content next opens. */
   focusIntent: MenuFocus = 'menu';
 
   /** What `focusIntent` goes back to once closed. */
@@ -116,6 +116,7 @@ export abstract class MenuRoot extends OverlayRoot {
 
 /** A submenu. It hangs from an item of the menu around it. */
 export abstract class MenuSubRoot extends MenuRoot {
+  /** @internal */
   override focusIntent: MenuFocus = 'none';
 
   protected override get restingFocus(): MenuFocus {

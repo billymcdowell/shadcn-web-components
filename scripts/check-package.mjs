@@ -40,5 +40,8 @@ run('attw', [
   '--entrypoints',
   '.',
   'styles',
+  'react',
+  'vue',
+  'svelte',
   ...listComponents().map((component) => component.subpath),
 ]);

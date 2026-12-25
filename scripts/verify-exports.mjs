@@ -2,7 +2,7 @@
  * Checks the built package the way a consumer meets it: every component folder
  * and every path published in 0.2.1 resolves through `exports`, the root still
  * exports every name 0.2.1 did, and a bundler that honours `sideEffects` still
- * registers the elements.
+ * registers the elements, and the types for each framework work.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -67,29 +67,66 @@ async function expectRegistration(specifier, tags) {
   if (dropped.length) failures.push(`bundling ${specifier} drops ${dropped.join(', ')}; check "sideEffects"`);
 }
 
-/** Compiles a consumer of the root entry that uses every name 0.2.1 exported. */
-function checkRootNames() {
+/** Compiles a file of a consumer against the built package. */
+function compile(name, contents, problem) {
   const dir = join(rootDir, 'node_modules', '.cache', 'verify-exports');
   mkdirSync(dir, { recursive: true });
-  const file = join(dir, 'root-names.ts');
-  writeFileSync(
-    file,
-    `import { ${baseline.values.join(', ')} } from '${packageName}';\n` +
-      `export const values = [${baseline.values.join(', ')}];\n` +
-      `export type { ${baseline.types.join(', ')} } from '${packageName}';\n`,
-  );
+  const file = join(dir, name);
+  writeFileSync(file, contents);
+  const options = ['--strict', '--skipLibCheck', '--module', 'nodenext', '--target', 'es2022', '--jsx', 'react-jsx'];
   try {
-    execFileSync(
-      'npx',
-      ['tsc', '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', '--module', 'nodenext', '--target', 'es2022', file],
-      { cwd: rootDir, encoding: 'utf8', stdio: 'pipe' },
-    );
+    execFileSync('npx', ['tsc', '--ignoreConfig', '--noEmit', ...options, file], {
+      cwd: rootDir,
+      encoding: 'utf8',
+      stdio: 'pipe',
+    });
   } catch (error) {
-    failures.push(`the root entry no longer exports every 0.2.1 name:\n${error.stdout}`);
+    failures.push(`${problem}:\n${error.stdout}`);
   }
 }
 
-checkRootNames();
+compile(
+  'root-names.ts',
+  `import { ${baseline.values.join(', ')} } from '${packageName}';
+export const values = [${baseline.values.join(', ')}];
+export type { ${baseline.types.join(', ')} } from '${packageName}';
+`,
+  'the root entry no longer exports every 0.2.1 name',
+);
+
+compile(
+  'react.tsx',
+  `import type {} from '${packageName}/react';
+export const right = <shadcn-button variant="outline" onClick={() => {}}>Save</shadcn-button>;
+// @ts-expect-error -- no such variant
+export const wrong = <shadcn-button variant="huge" />;
+`,
+  'the types for React do not work',
+);
+
+compile(
+  'vue.ts',
+  `import type {} from '${packageName}/vue';
+import type { GlobalComponents } from 'vue';
+type Button = InstanceType<GlobalComponents['shadcn-button']>['$props'];
+export const right: Button = { variant: 'outline' };
+// @ts-expect-error -- no such variant
+export const wrong: Button = { variant: 'huge' };
+`,
+  'the types for Vue do not work',
+);
+
+compile(
+  'svelte.ts',
+  `import type {} from '${packageName}/svelte';
+import type { SvelteHTMLElements } from 'svelte/elements';
+type Button = SvelteHTMLElements['shadcn-button'];
+export const right: Button = { variant: 'outline' };
+// @ts-expect-error -- no such variant
+export const wrong: Button = { variant: 'huge' };
+`,
+  'the types for Svelte do not work',
+);
 
 await expectRegistration(packageName, components.flatMap((component) => component.tags));
 for (const component of components) {

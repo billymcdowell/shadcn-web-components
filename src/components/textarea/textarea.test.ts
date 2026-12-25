@@ -58,6 +58,9 @@ describe('shadcn-textarea in a form', () => {
     await settle();
     expect(data(page)).toEqual(['Hello']);
     expect(inner(page).value).toBe('Hello');
+
+    host(page).defaultValue = 'Hi';
+    expect([host(page).defaultValue, host(page).value]).toEqual(['Hi', 'Hi']);
   });
 
   test('required and minlength block the form, and show only after the user acts', async () => {

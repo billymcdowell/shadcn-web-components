@@ -21,6 +21,7 @@ coverage/
 /llms.txt
 /examples/example.html
 /src/component-status.mdx
+/src/frameworks/elements.ts
 /src/components/*/llms.md
 /src/components/*/guide.mdx
 /src/ai/*/llms.md

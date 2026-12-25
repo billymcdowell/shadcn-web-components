@@ -116,7 +116,7 @@ export class Textarea extends FormControl {
   ];
 
   /** The native textarea. */
-  @query('textarea') textareaElement!: HTMLTextAreaElement;
+  @query('textarea') readonly textareaElement!: HTMLTextAreaElement;
 
   private _value = '';
 
@@ -157,6 +157,15 @@ export class Textarea extends FormControl {
   set value(value: string) {
     this._value = value ?? '';
     this.syncForm();
+  }
+
+  /** The value a form reset goes back to: the `value` attribute, as a property. */
+  get defaultValue(): string {
+    return this.getAttribute('value') ?? '';
+  }
+
+  set defaultValue(value: string) {
+    this.setAttribute('value', value ?? '');
   }
 
   get selectionStart(): number | null {

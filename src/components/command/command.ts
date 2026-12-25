@@ -553,7 +553,7 @@ export class CommandList extends Arranged {
   @property({ type: String }) label = 'Suggestions';
 
   /**
-   * Whether it holds anything to choose. The menu sets it: a listbox with no
+   * @internal Whether it holds anything to choose. The menu sets it: a listbox with no
    * option is only an empty message, and must not be one.
    */
   @property({ attribute: false }) offersOptions = true;

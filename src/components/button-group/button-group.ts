@@ -283,7 +283,7 @@ export class ButtonGroupSeparator extends LitElement {
   /** The direction of the line. Without it, the line runs across the group. */
   @property({ type: String }) orientation?: ButtonGroupOrientation;
 
-  /** Set by the group around it. */
+  /** @internal Set by the group around it. */
   @property({ attribute: false }) groupOrientation: ButtonGroupOrientation = 'horizontal';
 
   private get direction(): ButtonGroupOrientation {

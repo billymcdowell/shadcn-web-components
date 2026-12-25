@@ -59,7 +59,7 @@ export abstract class OverlayRoot extends LitElement {
   private _openedByTrigger = false;
   private _content?: HTMLElement;
 
-  /** Why the last change happened. Absent when a script made it. */
+  /** @internal Why the last change happened. Absent when a script made it. */
   changeReason?: OpenChangeReason;
 
   /** Whether the content is shown. */
@@ -126,7 +126,7 @@ export abstract class OverlayRoot extends LitElement {
     return this._openedByTrigger ? [trigger, previous] : [previous, trigger];
   }
 
-  /** The content element, which triggers point `aria-controls` at. */
+  /** @internal The content element, which triggers point `aria-controls` at. */
   get contentElement(): HTMLElement | undefined {
     return this._content;
   }

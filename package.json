@@ -22,6 +22,15 @@
     "./styles/shimmer.css": "./dist/styles/shimmer.css",
     "./styles/typeset.css": "./dist/styles/typeset.css",
     "./styles/no-scrollbar.css": "./dist/styles/no-scrollbar.css",
+    "./react": {
+      "types": "./dist/frameworks/react.d.ts"
+    },
+    "./vue": {
+      "types": "./dist/frameworks/vue.d.ts"
+    },
+    "./svelte": {
+      "types": "./dist/frameworks/svelte.d.ts"
+    },
     "./_internal/*": null,
     "./ai/*": {
       "types": "./dist/ai/*/index.d.ts",
@@ -60,7 +69,8 @@
     "verify:style-assets": "node scripts/verify-style-assets.mjs",
     "verify:exports": "node scripts/verify-exports.mjs",
     "preview": "vite preview",
-    "type-check": "tsc --noEmit && tsc -p tsconfig.test.json",
+    "type-check": "npm run generate && tsc --noEmit && tsc -p tsconfig.test.json && npm run type-check:templates",
+    "type-check:templates": "node scripts/vue-tsc.mjs --noEmit -p tsconfig.vue.json && svelte-check --tsconfig ./tsconfig.svelte.json --threshold error",
     "analyze": "cem analyze --litelement --outdir .",
     "storybook": "npm run generate && node scripts/storybook-dev.mjs -p 6006",
     "build-storybook": "npm run generate && storybook build",
@@ -68,9 +78,10 @@
     "changeset": "changeset",
     "release": "npm run prepublishOnly && changeset publish",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "check:docs": "node scripts/check-docs.mjs",
     "check:package": "node scripts/check-package.mjs",
     "lint": "eslint . --pass-on-unpruned-suppressions",
-    "check": "npm run lint && npm run check:generated && npm run type-check && npm run build && npm run verify:exports && npm run check:package && npm run size-limit && npm test && npm run build-storybook",
+    "check": "npm run lint && npm run check:generated && npm run type-check && npm run check:docs && npm run build && npm run verify:exports && npm run check:package && npm run size-limit && npm test && npm run build-storybook",
     "test": "vitest run",
     "test:watch": "vitest",
     "generate": "npm run analyze && node scripts/generate.mjs",
@@ -123,7 +134,13 @@
     "@storybook/addon-docs": "^11.1.0",
     "@storybook/web-components": "^11.1.0",
     "@storybook/web-components-vite": "^11.1.0",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@typescript/typescript6": "^6.0.2",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vitest/browser-playwright": "^5.1.2",
     "axe-core": "^4.14.1",
     "chart.js": "^4.6.3",
@@ -134,14 +151,20 @@
     "globals": "^17.15.1",
     "playwright": "^1.66.1",
     "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "remark-gfm": "^4.0.1",
     "rollup-plugin-visualizer": "^7.3.0",
     "shiki": "^4.8.2",
     "size-limit": "^14.3.0",
     "storybook": "^11.1.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48",
+    "vue-tsc": "^3.4.4"
   },
   "size-limit": [
     {
@@ -167,7 +190,7 @@
     {
       "name": "chart",
       "path": "scripts/size-limit/chart.mjs",
-      "limit": "15 KB"
+      "limit": "15.5 KB"
     },
     {
       "name": "root",

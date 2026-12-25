@@ -1,4 +1,7 @@
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import vue from '@vitejs/plugin-vue';
 import { playwright } from '@vitest/browser-playwright';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { browsersToRun } from './test/browsers.ts';
 import {
@@ -39,6 +42,15 @@ const shiki = [
 ].map((path) => `shiki/${path}`);
 
 export default defineConfig(async () => ({
+  // The small apps in test/frameworks, which use the library by its name.
+  plugins: [
+    // Svelte takes an element with a hyphen for a plain one, and asks for a role.
+    svelte({ onwarn: (warning, warn) => warning.code.startsWith('a11y') || warn?.(warning) }),
+    vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('shadcn-') } } }),
+  ],
+  resolve: {
+    alias: { '@billy_mcdowell/shadcn-web-components': fileURLToPath(new URL('src/index.ts', import.meta.url)) },
+  },
   // Listed so Vite bundles them up front; finding one mid-run reloads the page.
   optimizeDeps: {
     include: [
@@ -53,6 +65,14 @@ export default defineConfig(async () => ({
       'lit/directives/repeat.js',
       '@floating-ui/dom',
       '@lit/context',
+      'react',
+      'react/jsx-dev-runtime',
+      'react-dom',
+      'react-dom/client',
+      'react-dom/server.browser',
+      'svelte',
+      'vue',
+      'vue/server-renderer',
       ...shiki,
     ],
   },
