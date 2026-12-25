@@ -14,6 +14,7 @@
 import { css, html, LitElement, nothing, unsafeCSS, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement, defineElements } from '../_internal/define.js';
+import { inlineStyle } from '../_internal/inline-style.js';
 import { mirrorAttribute, NamingController, ownPart } from '../_internal/naming.js';
 
 /** How many columns a cell may span. */
@@ -189,7 +190,7 @@ export class Table extends LitElement {
           part="table"
           class="table ${this._columns ? 'spanned' : ''}"
           role="table"
-          style=${this._columns ? `grid-template-columns: repeat(${this._columns}, auto)` : nothing}
+          style=${inlineStyle({ 'grid-template-columns': this._columns ? `repeat(${this._columns}, auto)` : undefined })}
         >
           <slot></slot>
         </div>

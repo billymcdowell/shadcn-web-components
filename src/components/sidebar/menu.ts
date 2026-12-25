@@ -5,6 +5,7 @@ import { property, query } from 'lit/decorators.js';
 import '../tooltip/tooltip.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { FormElement } from '../_internal/form-element.js';
+import { inlineStyle } from '../_internal/inline-style.js';
 import { mirrorAttribute } from '../_internal/naming.js';
 import type { Tooltip } from '../tooltip/tooltip.js';
 import { ActionElement, actionStyles } from './action.js';
@@ -668,7 +669,7 @@ export class SidebarMenuSkeleton extends LitElement {
   override render() {
     return html`<div class="row" aria-hidden="true">
       ${this.showIcon ? html`<div part="icon" class="icon"></div>` : nothing}
-      <div part="text" class="text" style="max-width: ${this.width}"></div>
+      <div part="text" class="text" style=${inlineStyle({ 'max-width': this.width })}></div>
     </div>`;
   }
 }

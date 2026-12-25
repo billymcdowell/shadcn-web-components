@@ -3,6 +3,7 @@ import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { isRtl } from '../_internal/direction.js';
+import { inlineStyle } from '../_internal/inline-style.js';
 import { NamingController, textOf } from '../_internal/naming.js';
 import {
   categoryOf,
@@ -821,7 +822,7 @@ export class Chart extends LitElement {
           ? html`<div part="legend-item" class="legend-item">
               ${entry.config?.icon && !element?.hideIcon
                 ? icon(entry.config.icon)
-                : html`<span class="swatch" style="--_color:${entry.color}"></span>`}${name}
+                : html`<span class="swatch" style=${inlineStyle({ '--_color': entry.color })}></span>`}${name}
             </div>`
           : nothing;
       })}
@@ -849,7 +850,7 @@ export class Chart extends LitElement {
                       ? icon(item.icon)
                       : options?.hideIndicator
                         ? nothing
-                        : html`<span part="indicator" class="indicator ${indicator}" style="--_color:${item.color}"></span>`}
+                        : html`<span part="indicator" class="indicator ${indicator}" style=${inlineStyle({ '--_color': item.color })}></span>`}
                     <span class="values">
                       <span class="name">${nested ? title : nothing}<span>${item.name}</span></span>
                       <span class="value">${item.text}</span>

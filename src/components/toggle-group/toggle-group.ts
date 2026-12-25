@@ -3,6 +3,7 @@ import { property } from 'lit/decorators.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { isRtl } from '../_internal/direction.js';
 import { closestOfType, flatDescendants } from '../_internal/focus.js';
+import { inlineStyle } from '../_internal/inline-style.js';
 import { mirrorAttribute, NamingController } from '../_internal/naming.js';
 import { Toggle, type ToggleParent, type ToggleSize, type ToggleVariant } from '../toggle/toggle.js';
 
@@ -217,7 +218,7 @@ export class ToggleGroup extends LitElement implements ToggleParent {
       part="toggle-group"
       class="group ${this.orientation}"
       role="group"
-      style="gap: calc(${Math.max(0, this.spacing)} * var(--spacing-1))"
+      style=${inlineStyle({ gap: `calc(${Math.max(0, this.spacing)} * var(--spacing-1))` })}
     >
       <slot @slotchange=${() => this.requestUpdate()}></slot>
     </div>`;

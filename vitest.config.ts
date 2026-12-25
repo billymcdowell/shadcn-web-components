@@ -46,6 +46,7 @@ export default defineConfig(async () => ({
       'chart.js',
       'lit',
       'lit/decorators.js',
+      'lit/directive.js',
       'lit/directives/if-defined.js',
       'lit/directives/keyed.js',
       'lit/directives/live.js',

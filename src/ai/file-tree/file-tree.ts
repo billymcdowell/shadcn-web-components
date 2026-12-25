@@ -4,6 +4,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { Button } from '../../components/button/button.js';
 import { customElement, defineElements } from '../../components/_internal/define.js';
 import { isRtl } from '../../components/_internal/direction.js';
+import { inlineStyle } from '../../components/_internal/inline-style.js';
 import { Typeahead } from '../../components/_internal/menu-typeahead.js';
 import { NamingController } from '../../components/_internal/naming.js';
 import type { OpenChangeReason } from '../../components/_internal/overlay-root.js';
@@ -377,7 +378,7 @@ export class AiFileTree extends LitElement {
       role="treeitem"
       tabindex=${node.path === stop ? '0' : '-1'}
       data-path=${node.path}
-      style="--_level: ${row.level}"
+      style=${inlineStyle({ '--_level': String(row.level) })}
       hidden=${hidden}
       aria-hidden=${concealed ? 'true' : nothing}
       aria-level=${row.level}

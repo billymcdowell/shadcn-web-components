@@ -1,6 +1,7 @@
 import { css, html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement, defineElements } from '../_internal/define.js';
+import { inlineStyle } from '../_internal/inline-style.js';
 
 export type SkeletonVariant = 'default' | 'circle' | 'text' | 'heading' | 'avatar' | 'button' | 'card';
 
@@ -99,11 +100,12 @@ export class Skeleton extends LitElement {
   }
 
   override render() {
-    const styles = [];
-    if (this.width) styles.push(`width: ${this.width}`);
-    if (this.height) styles.push(`height: ${this.height}`);
-
-    return html`<div part="skeleton" class="skeleton ${this.variant}" style=${styles.join('; ')} aria-hidden="true"></div>`;
+    return html`<div
+      part="skeleton"
+      class="skeleton ${this.variant}"
+      style=${inlineStyle({ width: this.width || undefined, height: this.height || undefined })}
+      aria-hidden="true"
+    ></div>`;
   }
 }
 

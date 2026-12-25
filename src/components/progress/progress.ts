@@ -2,6 +2,7 @@ import { ContextConsumer, ContextProvider, createContext } from '@lit/context';
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement, defineElements } from '../_internal/define.js';
+import { inlineStyle } from '../_internal/inline-style.js';
 import { knownLocale } from '../_internal/known-locale.js';
 import { NamingController, observeRoot, ownPart } from '../_internal/naming.js';
 
@@ -220,7 +221,7 @@ export class Progress extends LitElement {
         <div
           part="indicator"
           class="indicator"
-          style=${indeterminate ? nothing : `transform: translateX(-${(1 - ratio) * 100}%)`}
+          style=${inlineStyle({ transform: indeterminate ? undefined : `translateX(-${(1 - ratio) * 100}%)` })}
         ></div>
       </div>
       <span class="fallback-label" hidden>${this.label}</span>

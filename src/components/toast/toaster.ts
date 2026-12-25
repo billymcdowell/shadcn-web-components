@@ -5,6 +5,7 @@ import { onByDefault } from '../_internal/boolean-converter.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { exitAnimation } from '../_internal/exit-animation.js';
 import { deepActiveElement, flatContains, tabbableElements } from '../_internal/focus.js';
+import { inlineStyle } from '../_internal/inline-style.js';
 import { keepLayersOpenFor, topLayer, topModalElement, watchLayers } from '../_internal/layers.js';
 import { storeOf, toast, type ToastAction, type ToastFunction, type ToastPosition, type ToastRecord, type ToastStore } from './toast-store.js';
 import './toast.js';
@@ -344,14 +345,7 @@ export class Toaster extends LitElement {
     const swipe = this.swipeEnds.get(record.key);
     const priority = data.priority ?? (data.type === 'error' ? 'high' : 'low');
     const close = data.closeButton ?? config.closeButton;
-    const style = [
-      `--toast-index: ${index}`,
-      `--toast-offset-y: ${offset}px`,
-      height === undefined ? '' : `--toast-height: ${height}px`,
-      swipe ? `--toast-swipe-x: ${swipe.x}px; --toast-swipe-y: ${swipe.y}px` : '',
-    ]
-      .filter(Boolean)
-      .join('; ');
+    const pixels = (value: number | undefined) => (value === undefined ? undefined : `${value}px`);
 
     return html`<shadcn-toast
       part="toast"
@@ -370,7 +364,13 @@ export class Toaster extends LitElement {
       ?data-ending=${record.ending}
       data-swipe=${swipe?.direction ?? nothing}
       ?inert=${limited}
-      style=${style}
+      style=${inlineStyle({
+        '--toast-index': `${index}`,
+        '--toast-offset-y': pixels(offset),
+        '--toast-height': pixels(height),
+        '--toast-swipe-x': pixels(swipe?.x),
+        '--toast-swipe-y': pixels(swipe?.y),
+      })}
     >
       <shadcn-toast-content
         part="content"
@@ -444,7 +444,9 @@ export class Toaster extends LitElement {
         tabindex="-1"
         data-side=${side}
         data-align=${align}
-        style=${!this.expanded && frontHeight ? `--toast-frontmost-height: ${frontHeight}px` : nothing}
+        style=${inlineStyle({
+          '--toast-frontmost-height': !this.expanded && frontHeight ? `${frontHeight}px` : undefined,
+        })}
         @pointerenter=${this.onPointerEnter}
         @pointermove=${this.onPointerEnter}
         @pointerleave=${this.onPointerLeave}
