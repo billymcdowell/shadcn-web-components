@@ -30,6 +30,8 @@ export default defineConfig({
                 /^lit\//,
                 'chart.js',
                 /^chart\.js\//,
+                'shiki',
+                /^shiki\//,
                 '@floating-ui/dom',
                 '@lit/context',
             ],

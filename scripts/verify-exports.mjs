@@ -55,7 +55,7 @@ async function bundle(specifier) {
     bundle: true,
     format: 'esm',
     write: false,
-    external: ['lit', 'lit/*', 'chart.js', 'chart.js/*', '@floating-ui/dom', '@lit/context'],
+    external: ['lit', 'lit/*', 'chart.js', 'chart.js/*', 'shiki', 'shiki/*', '@floating-ui/dom', '@lit/context'],
     logLevel: 'silent',
   });
   return result.outputFiles[0].text;

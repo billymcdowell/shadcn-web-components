@@ -99,10 +99,14 @@
     "lit": "^3.3.3"
   },
   "peerDependencies": {
-    "chart.js": "^4.5.0"
+    "chart.js": "^4.5.0",
+    "shiki": "^3.0.0 || ^4.0.0"
   },
   "peerDependenciesMeta": {
     "chart.js": {
+      "optional": true
+    },
+    "shiki": {
       "optional": true
     }
   },
@@ -132,6 +136,7 @@
     "publint": "^0.3.25",
     "remark-gfm": "^4.0.1",
     "rollup-plugin-visualizer": "^7.3.0",
+    "shiki": "^4.8.2",
     "size-limit": "^14.3.0",
     "storybook": "^11.1.0",
     "typescript": "^7.1.2",
@@ -167,7 +172,7 @@
     {
       "name": "root",
       "path": "scripts/size-limit/root.mjs",
-      "limit": "147 KB"
+      "limit": "153 KB"
     }
   ],
   "publishConfig": {

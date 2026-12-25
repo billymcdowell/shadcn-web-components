@@ -1,0 +1,107 @@
+<section class="demo">
+  <h3>Trace</h3>
+  <div class="trace-demo">
+    <shadcn-trace aria-label="Steps">
+      <shadcn-trace-line>
+        <shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg></shadcn-trace-icon>
+        <shadcn-trace-title>Searched for minimumReleaseAge</shadcn-trace-title>
+        <shadcn-trace-description>8 results</shadcn-trace-description>
+      </shadcn-trace-line>
+      <shadcn-trace-collapsible>
+        <shadcn-trace-collapsible-trigger>
+          <shadcn-trace-line>
+            <shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></shadcn-trace-icon>
+            <shadcn-trace-title>Thought</shadcn-trace-title>
+            <shadcn-trace-description>12s</shadcn-trace-description>
+          </shadcn-trace-line>
+        </shadcn-trace-collapsible-trigger>
+        <shadcn-trace-collapsible-content>
+        I should check which package managers are installed before I scaffold anything.
+        </shadcn-trace-collapsible-content>
+      </shadcn-trace-collapsible>
+      <shadcn-trace-collapsible open>
+        <shadcn-trace-collapsible-trigger>
+          <shadcn-trace-line status="error">
+            <shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6" /><path d="M12 19h8" /></svg></shadcn-trace-icon>
+            <shadcn-trace-title>Ran 2 commands, 1 failed</shadcn-trace-title>
+          </shadcn-trace-line>
+        </shadcn-trace-collapsible-trigger>
+        <shadcn-trace-collapsible-content>
+        <shadcn-trace>
+          <shadcn-trace-line>
+            <shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6" /><path d="M12 19h8" /></svg></shadcn-trace-icon>
+            <shadcn-trace-title>Ran node --version</shadcn-trace-title>
+          </shadcn-trace-line>
+          <shadcn-trace-line status="error">
+            <shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" /></svg></shadcn-trace-icon>
+            <shadcn-trace-title>Failed to run pnpm --version</shadcn-trace-title>
+          </shadcn-trace-line>
+        </shadcn-trace>
+        </shadcn-trace-collapsible-content>
+      </shadcn-trace-collapsible>
+      <shadcn-trace-collapsible>
+        <shadcn-trace-collapsible-trigger>
+          <shadcn-trace-line>
+            <shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6" /><path d="M12 19h8" /></svg></shadcn-trace-icon>
+            <shadcn-trace-title>Ran pnpm --version</shadcn-trace-title>
+          </shadcn-trace-line>
+        </shadcn-trace-collapsible-trigger>
+        <shadcn-trace-collapsible-content>
+          <shadcn-code-block size="sm">
+            <shadcn-code-block-content wrap code="$ pnpm --version&#10;10.33.4"></shadcn-code-block-content>
+          </shadcn-code-block>
+        </shadcn-trace-collapsible-content>
+      </shadcn-trace-collapsible>
+      <a href="#trace">
+        <shadcn-trace-line>
+          <shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></svg></shadcn-trace-icon>
+          <shadcn-trace-title>Read apps/v4/lib/docs.ts</shadcn-trace-title>
+          <shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></shadcn-trace-icon>
+        </shadcn-trace-line>
+      </a>
+      <a href="https://pnpm.io/continuous-integration" target="_blank" rel="noreferrer">
+        <shadcn-trace-line>
+          <shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg></shadcn-trace-icon>
+          <shadcn-trace-title>Continuous Integration | pnpm.io <span class="trace-demo-hidden">(opens in a new tab)</span></shadcn-trace-title>
+          <shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></shadcn-trace-icon>
+        </shadcn-trace-line>
+      </a>
+      <shadcn-dialog>
+        <shadcn-dialog-trigger>
+          <shadcn-trace-line>
+            <shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg></shadcn-trace-icon>
+            <shadcn-trace-title>Searched the web for cache keys</shadcn-trace-title>
+            <shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></shadcn-trace-icon>
+          </shadcn-trace-line>
+        </shadcn-dialog-trigger>
+        <shadcn-dialog-content>
+          <shadcn-dialog-header>
+            <shadcn-dialog-title>Searched the web for cache keys</shadcn-dialog-title>
+            <shadcn-dialog-description>One result was used in the response.</shadcn-dialog-description>
+          </shadcn-dialog-header>
+          <shadcn-trace>
+            <a href="#trace">
+              <shadcn-trace-line>
+                <shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg></shadcn-trace-icon>
+                <shadcn-trace-title>Caching build outputs</shadcn-trace-title>
+              </shadcn-trace-line>
+            </a>
+          </shadcn-trace>
+        </shadcn-dialog-content>
+      </shadcn-dialog>
+      <shadcn-trace-line status="running">
+        <shadcn-trace-icon><shadcn-spinner></shadcn-spinner></shadcn-trace-icon>
+        <shadcn-trace-title>Running pnpm build</shadcn-trace-title>
+      </shadcn-trace-line>
+      <shadcn-trace-line status="pending">
+        <shadcn-trace-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /></svg></shadcn-trace-icon>
+        <shadcn-trace-title>Run pnpm test</shadcn-trace-title>
+      </shadcn-trace-line>
+    </shadcn-trace>
+  </div>
+</section>
+<style>
+  .trace-demo { max-width: 24rem; }
+  .trace-demo-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  shadcn-trace-line:not(:defined), shadcn-trace-collapsible-content:not(:defined) { display: none; }
+</style>

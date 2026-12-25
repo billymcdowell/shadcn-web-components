@@ -54,6 +54,22 @@ export const tapAt: BrowserCommand<[x: number, y: number]> = async (context, x, 
   await session.detach();
 };
 
+let clipboardIsFree = Promise.resolve();
+let leave = (): void => {};
+
+/** Waits until no other page uses the clipboard, which all pages of a browser share. */
+export const takeClipboard: BrowserCommand<[]> = async () => {
+  const before = clipboardIsFree;
+  let free = (): void => {};
+  clipboardIsFree = new Promise((resolve) => (free = resolve));
+  await before;
+  leave = free;
+  // The page may close before it gives the clipboard back.
+  setTimeout(free, 5000);
+};
+
+export const leaveClipboard: BrowserCommand<[]> = () => leave();
+
 interface DomNode {
   backendNodeId: number;
   attributes?: string[];

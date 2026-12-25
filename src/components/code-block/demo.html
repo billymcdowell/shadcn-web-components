@@ -1,0 +1,97 @@
+<section class="demo">
+  <h3>Code Block</h3>
+  <div class="code-block-demo">
+    <shadcn-code-block>
+      <shadcn-code-block-header>
+        <shadcn-code-block-title><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></svg>app/api/chat/route.ts</shadcn-code-block-title>
+        <shadcn-code-block-actions>
+          <shadcn-code-block-copy-button></shadcn-code-block-copy-button>
+        </shadcn-code-block-actions>
+      </shadcn-code-block-header>
+      <shadcn-code-block-content line-numbers highlighted-lines="5-8" data-language="ts">
+        <script type="text/plain">
+          import { streamText } from "ai"
+
+          export async function POST(request: Request) {
+            const { messages } = await request.json()
+            const result = streamText({
+              model: "anthropic/claude-sonnet-4.5",
+              messages,
+            })
+            return result.toUIMessageStreamResponse()
+          }
+        </script>
+      </shadcn-code-block-content>
+    </shadcn-code-block>
+
+    <shadcn-code-block>
+      <shadcn-code-block-actions>
+        <shadcn-code-block-copy-button></shadcn-code-block-copy-button>
+      </shadcn-code-block-actions>
+      <shadcn-code-block-content><pre>$ pnpm add ai @ai-sdk/react zod
+Progress: resolved 412, reused 398, downloaded 14, added 14, done
+Done in 2.8s using pnpm v10.18.0</pre></shadcn-code-block-content>
+    </shadcn-code-block>
+
+    <shadcn-code-block>
+      <shadcn-code-block-header>
+        <shadcn-code-block-title>components/greeting.tsx</shadcn-code-block-title>
+      </shadcn-code-block-header>
+      <shadcn-code-block-content>
+        <shadcn-code-block-line>export function Greeting({ name }) {</shadcn-code-block-line>
+        <shadcn-code-block-line variant="removed">  return &lt;p&gt;Hello, {name}&lt;/p&gt;</shadcn-code-block-line>
+        <shadcn-code-block-line variant="added">  return &lt;p className="text-sm"&gt;Hello, {name}!&lt;/p&gt;</shadcn-code-block-line>
+        <shadcn-code-block-line>}</shadcn-code-block-line>
+      </shadcn-code-block-content>
+    </shadcn-code-block>
+
+    <shadcn-code-block size="sm" variant="destructive">
+      <shadcn-code-block-header>
+        <shadcn-code-block-title>Error</shadcn-code-block-title>
+        <shadcn-code-block-actions>
+          <shadcn-code-block-copy-button></shadcn-code-block-copy-button>
+        </shadcn-code-block-actions>
+      </shadcn-code-block-header>
+      <shadcn-code-block-content wrap code="TypeError: Cannot read properties of undefined (reading 'map') at MessageList (components/message-list.tsx:18:22)"></shadcn-code-block-content>
+    </shadcn-code-block>
+
+    <shadcn-code-block>
+      <shadcn-code-block-header>
+        <shadcn-code-block-title>Logs</shadcn-code-block-title>
+      </shadcn-code-block-header>
+      <shadcn-code-block-content id="code-block-demo-logs" class="code-block-demo-capped" fade="y" line-numbers><pre>GET /api/chat 200 in 12ms
+GET /api/chat 200 in 19ms
+GET /api/chat 200 in 26ms
+GET /api/chat 200 in 33ms
+GET /api/chat 200 in 40ms
+GET /api/chat 200 in 14ms
+GET /api/chat 200 in 21ms
+GET /api/chat 200 in 28ms</pre></shadcn-code-block-content>
+      <shadcn-code-block-footer>
+        <shadcn-button variant="ghost" size="xs" aria-expanded="false" aria-controls="code-block-demo-logs" data-more>Show more</shadcn-button>
+      </shadcn-code-block-footer>
+    </shadcn-code-block>
+  </div>
+</section>
+<style>
+  .code-block-demo { display: flex; flex-direction: column; gap: 1rem; max-width: 28rem; }
+  .code-block-demo-capped { max-height: 7rem; }
+  .code-block-demo-capped::part(content) { overflow-y: hidden; }
+  .code-block-demo-capped[data-expanded] { max-height: 20rem; }
+  .code-block-demo-capped[data-expanded]::part(content) { overflow-y: auto; }
+  shadcn-code-block-content:not(:defined) { display: block; white-space: pre; overflow: auto; font-family: var(--font-mono); }
+</style>
+<script>
+  // Set here so that the markup alone does not download a highlighter.
+  document.querySelectorAll('.code-block-demo [data-language]').forEach((content) => {
+    content.language = content.dataset.language;
+  });
+
+  document.querySelector('.code-block-demo [data-more]').addEventListener('click', (event) => {
+    const more = event.currentTarget;
+    const content = document.getElementById('code-block-demo-logs');
+    const expanded = content.toggleAttribute('data-expanded');
+    more.setAttribute('aria-expanded', String(expanded));
+    more.textContent = expanded ? 'Show less' : 'Show more';
+  });
+</script>
