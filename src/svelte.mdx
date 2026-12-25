@@ -1,0 +1,102 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Svelte" />
+
+# Svelte
+
+Svelte 5. Set up [tokens and imports](?path=/docs/getting-started--docs) first.
+Then load the types once, anywhere in the project. Templates then complete and
+check each tag's properties, attributes and events:
+
+```ts
+import type {} from '@billy_mcdowell/shadcn-web-components/svelte';
+```
+
+## Example
+
+```svelte
+<script lang="ts">
+  import '@billy_mcdowell/shadcn-web-components';
+  import type {} from '@billy_mcdowell/shadcn-web-components/svelte';
+  import type { DataTableColumn, Input } from '@billy_mcdowell/shadcn-web-components';
+
+  interface Person {
+    id: number;
+    name: string;
+  }
+
+  const people: Person[] = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }];
+  const columns: DataTableColumn<Person>[] = [{ accessorKey: 'name', header: 'Name' }];
+
+  let name = $state('Ada');
+  let open = $state(false);
+  let fruit = $state('');
+  let input = $state<Input>();
+</script>
+
+<shadcn-input bind:this={input} aria-label="Name" value={name} oninput={(event) => (name = event.currentTarget.value)}></shadcn-input>
+<shadcn-button onclick={() => input?.focus()}>Edit name</shadcn-button>
+<shadcn-switch checked name="news" aria-label="News"></shadcn-switch>
+
+<shadcn-select aria-label="Fruit" value={fruit} onselect-value-change={(event) => (fruit = event.detail.value)}>
+  <shadcn-select-trigger size="sm"><shadcn-select-value placeholder="Fruit"></shadcn-select-value></shadcn-select-trigger>
+  <shadcn-select-content side-offset={8}>
+    <shadcn-select-item value="apple">Apple</shadcn-select-item>
+  </shadcn-select-content>
+</shadcn-select>
+
+<shadcn-button onclick={() => (open = true)}>Open</shadcn-button>
+<shadcn-dialog {open} ondialog-open-change={(event) => (open = event.detail.open)}>
+  <shadcn-dialog-content showCloseButton={false}>
+    <shadcn-dialog-title>Hello {name}</shadcn-dialog-title>
+  </shadcn-dialog-content>
+</shadcn-dialog>
+
+<shadcn-data-table data={people} {columns} pageSize={5}></shadcn-data-table>
+```
+
+## Binding
+
+- Svelte allows `bind:value` and `bind:checked` only on native fields. Pass the
+  value and listen: `oninput` for text, `onchange` or the component's change event
+  for the rest.
+- Events are `on` and the event's name: `onselect-value-change`.
+- `bind:this` gives the element, typed by its class.
+
+## Forms
+
+The form controls are part of the form, so `FormData` has their values:
+
+```svelte
+<form
+  onsubmit={(event) => {
+    event.preventDefault();
+    save(new FormData(event.currentTarget));
+  }}
+>
+  <shadcn-input name="email" type="email" aria-label="Email" required></shadcn-input>
+  <shadcn-button type="submit">Save</shadcn-button>
+</form>
+```
+
+## The accessibility warning on buttons
+
+Svelte takes `<shadcn-button onclick>` for a plain element with a click handler
+and warns that it has no ARIA role. The button inside the element is a native
+one, so turn those warnings off for it:
+
+```js
+// svelte.config.js
+export default {
+  compilerOptions: {
+    warningFilter: (warning) =>
+      !(warning.code.startsWith('a11y_') && warning.message.includes('<shadcn-button>')),
+  },
+};
+```
+
+## Server rendering
+
+Importing the library on a server is safe. The library's tests do not cover
+server rendering with Svelte. See
+[Server rendering](?path=/docs/guides-server-rendering--docs).

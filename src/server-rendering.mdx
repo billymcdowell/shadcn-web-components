@@ -1,0 +1,65 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Server rendering" />
+
+# Server rendering
+
+## Importing is safe
+
+A server may import the package, or one component. Nothing reads `window` or
+`document` at import time, and nothing is rendered there.
+
+## What the server sends
+
+The server sends the tags, their attributes and what is between them. The
+browser turns them into components when the script has loaded. Until then, the
+text inside a tag shows as plain text, and what a component draws itself is not
+there.
+
+A value that is an array or an object, such as the rows of a data table, is a
+property. Set it in the browser.
+
+## Shadow roots
+
+The inside of a component, its shadow root, cannot be rendered on a server.
+`@lit-labs/ssr` fails on about half of the components, because they read their
+children or use browser APIs.
+
+## The flash before they start
+
+To hide components until they are ready, use `:not(:defined)`, which matches a
+custom element that has not been registered:
+
+```css
+:not(:defined) {
+  visibility: hidden;
+}
+```
+
+The text takes its room, but not the size of the finished component, so the
+layout can still move. If the script never runs, the elements stay hidden. Name
+the tags instead of using the bare selector to hide only some of them.
+
+## In a framework
+
+- [React](?path=/docs/guides-react--docs) does not hydrate these elements
+  cleanly. Render them in the browser only.
+- [Vue](?path=/docs/guides-vue--docs) takes over server HTML as it is.
+- [Svelte](?path=/docs/guides-svelte--docs) and
+  [Angular](?path=/docs/guides-angular--docs) have pages of their own.
+
+## A strict Content Security Policy
+
+`style-src 'self'` works. The components need no `'unsafe-inline'`, and each
+component's demo is tested under that policy. Load the
+[stylesheets](?path=/docs/getting-started--docs#styles) as files. The policy
+also blocks your own `style` attributes and `<style>` elements.
+
+With a CDN, name its host in `script-src` and `style-src`. An import map is an
+inline script, so it needs a nonce or a hash:
+
+```text
+default-src 'self';
+script-src 'self' https://cdn.jsdelivr.net https://esm.sh 'sha256-<hash of the import map>';
+style-src 'self' https://cdn.jsdelivr.net
+```

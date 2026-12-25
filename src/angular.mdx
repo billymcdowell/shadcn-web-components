@@ -2,391 +2,207 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Guides/Angular" />
 
-# Angular Guide
+# Angular
 
-shadcn Web Components are standards-based custom elements, so Angular uses them
-through normal property bindings and DOM events. No Angular wrapper package is
-required.
+Angular uses the elements as they are: property bindings, event bindings and no
+wrapper package. This page follows the Angular 22 documentation. Nothing in this
+repository runs Angular, so these examples are not part of the library's tests.
 
-## Install and register components
-
-Install the package:
+## Setup
 
 ```bash
 npm install @billy_mcdowell/shadcn-web-components
 ```
 
-Register each component family once in the browser entry point. Subpath imports
-keep the application bundle focused on the components it uses:
+Import each component you use once, where the app starts:
 
 ```ts
 // src/main.ts
 import '@billy_mcdowell/shadcn-web-components/button';
-import '@billy_mcdowell/shadcn-web-components/card';
-import '@billy_mcdowell/shadcn-web-components/field';
+import '@billy_mcdowell/shadcn-web-components/dialog';
 import '@billy_mcdowell/shadcn-web-components/input';
+import '@billy_mcdowell/shadcn-web-components/select';
 import '@billy_mcdowell/shadcn-web-components/switch';
 
 import { bootstrapApplication } from '@angular/platform-browser';
-import { AppComponent } from './app/app.component';
+import { App } from './app/app';
 
-bootstrapApplication(AppComponent).catch(console.error);
+bootstrapApplication(App).catch((error) => console.error(error));
 ```
 
-Import the package root only when the application deliberately uses most of the
-library:
-
-```ts
-import '@billy_mcdowell/shadcn-web-components';
-```
-
-Load the design tokens globally. For an Angular CLI application, add the token
-file before the application's stylesheet in `angular.json`:
+Add the tokens to the `styles` of the build in `angular.json`:
 
 ```json
-{
-  "projects": {
-    "my-app": {
-      "architect": {
-        "build": {
-          "options": {
-            "styles": [
-              "node_modules/@billy_mcdowell/shadcn-web-components/dist/styles/tokens.css",
-              "src/styles.css"
-            ]
-          }
-        }
-      }
-    }
-  }
-}
+"styles": [
+  "node_modules/@billy_mcdowell/shadcn-web-components/dist/styles/tokens.css",
+  "src/styles.css"
+]
 ```
 
-The package reset is optional. Add `node_modules/@billy_mcdowell/shadcn-web-components/dist/styles/reset.css` before `src/styles.css`
-only when it does not conflict with the application's existing reset. The
-`/styles` package export contains Lit helpers and is not a global stylesheet.
+`dist/styles/reset.css` is optional.
 
-## Standalone components
+## A component
 
-Add `CUSTOM_ELEMENTS_SCHEMA` to every standalone component whose template uses
-the library. Keep the schema local instead of using `NO_ERRORS_SCHEMA`, which
-would also hide unrelated template mistakes.
+Add `CUSTOM_ELEMENTS_SCHEMA` to each component whose template uses the tags. In
+an app with NgModules, add it to the module instead.
 
 ```ts
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
-
-type SwitchChange = CustomEvent<{ checked: boolean; value: string }>;
+import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, signal, viewChild } from '@angular/core';
+import type { Input } from '@billy_mcdowell/shadcn-web-components/input';
+import type { SelectValueChangeDetail } from '@billy_mcdowell/shadcn-web-components/select';
 
 @Component({
-  selector: 'app-notifications',
-  standalone: true,
+  selector: 'app-profile',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <shadcn-card>
-      <shadcn-card-header>
-        <shadcn-card-title>Notifications</shadcn-card-title>
-        <shadcn-card-description>
-          Choose whether to receive product updates.
-        </shadcn-card-description>
-      </shadcn-card-header>
-      <shadcn-card-content>
-        <label>
-          <shadcn-switch
-            value="enabled"
-            [checked]="notificationsEnabled()"
-            (switch-change)="onNotificationsChange($event)"
-          ></shadcn-switch>
-          Product updates
-        </label>
-      </shadcn-card-content>
-    </shadcn-card>
+    <shadcn-input #name aria-label="Name" [value]="userName()" (input)="setName($event)"></shadcn-input>
+
+    <shadcn-select placeholder="Pick a fruit" (select-value-change)="setFruit($event)">
+      <shadcn-select-trigger aria-label="Fruit"><shadcn-select-value></shadcn-select-value></shadcn-select-trigger>
+      <shadcn-select-content>
+        <shadcn-select-item value="apple">Apple</shadcn-select-item>
+        <shadcn-select-item value="pear">Pear</shadcn-select-item>
+      </shadcn-select-content>
+    </shadcn-select>
+
+    <shadcn-switch aria-label="Updates" [checked]="updates()" (change)="setUpdates($event)"></shadcn-switch>
+
+    <shadcn-button (click)="focusName()">Edit name</shadcn-button>
+    <p>{{ userName() }} {{ fruit() }} {{ updates() ? 'with updates' : '' }}</p>
   `,
 })
-export class NotificationsComponent {
-  readonly notificationsEnabled = signal(false);
-
-  onNotificationsChange(event: Event): void {
-    this.notificationsEnabled.set((event as SwitchChange).detail.checked);
-  }
-}
-```
-
-## NgModule applications
-
-For an NgModule application, put `CUSTOM_ELEMENTS_SCHEMA` on each module that
-declares a component using the custom elements:
-
-```ts
-import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { SettingsComponent } from './settings.component';
-
-@NgModule({
-  declarations: [SettingsComponent],
-  imports: [BrowserModule],
-  bootstrap: [SettingsComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-})
-export class AppModule {}
-```
-
-The component registration imports still belong in the application entry point;
-the schema only teaches Angular that `shadcn-*` tags are valid.
-
-## Angular template bindings
-
-Use literal attributes for static strings, property bindings for live values,
-and the documented kebab-case event names for output:
-
-```html
-<shadcn-button
-  variant="outline"
-  type="button"
-  [disabled]="isSaving()"
-  (button-click)="save()"
->
-  {{ isSaving() ? 'Saving...' : 'Save changes' }}
-</shadcn-button>
-```
-
-Prefer `[disabled]="condition"` for booleans. A boolean HTML attribute is true
-whenever it is present, so `disabled="false"` still disables the component. Use
-`[attr.aria-label]` or another `attr.` binding only when an attribute, rather
-than a component property, is required.
-
-Custom events arrive as `Event` in a template handler. Narrow them before reading
-`detail`:
-
-```ts
-type InputChange = CustomEvent<{ value: string }>;
-
-onEmailChange(event: Event): void {
-  const { value } = (event as InputChange).detail;
-  this.email.set(value);
-}
-```
-
-Do not invent Angular-style outputs such as `(valueChange)`. Use the exact public
-events listed in each component guide, such as `(input-change)`,
-`(switch-change)`, and `(select-change)`.
-
-## Signals
-
-Signals work well as the source of truth for live component properties. Read the
-signal in the template and update it from the component event:
-
-```ts
-import { Component, CUSTOM_ELEMENTS_SCHEMA, computed, signal } from '@angular/core';
-
-type InputChange = CustomEvent<{ value: string }>;
-
-@Component({
-  selector: 'app-profile-name',
-  standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <shadcn-field label="Display name">
-      <shadcn-input
-        [value]="name()"
-        [error]="nameTooShort()"
-        (input-change)="setName($event)"
-      ></shadcn-input>
-    </shadcn-field>
-    <shadcn-badge variant="secondary">{{ nameLength() }} characters</shadcn-badge>
-  `,
-})
-export class ProfileNameComponent {
-  readonly name = signal('Ada');
-  readonly nameLength = computed(() => this.name().length);
-  readonly nameTooShort = computed(() => this.nameLength() < 2);
+export class Profile {
+  readonly userName = signal('Ada');
+  readonly fruit = signal('');
+  readonly updates = signal(false);
+  private readonly nameField = viewChild.required<ElementRef<Input>>('name');
 
   setName(event: Event): void {
-    this.name.set((event as InputChange).detail.value);
+    this.userName.set((event.target as Input).value);
+  }
+
+  setFruit(event: Event): void {
+    this.fruit.set((event as CustomEvent<SelectValueChangeDetail>).detail.value);
+  }
+
+  setUpdates(event: Event): void {
+    this.updates.set((event.target as HTMLInputElement).checked);
+  }
+
+  focusName(): void {
+    this.nameField().nativeElement.focus();
   }
 }
 ```
 
-Import the `/badge`, `/field`, and `/input` component families for this example.
-Use an `effect` only for genuine side effects; ordinary component state should
-usually be expressed with `signal` and `computed`.
+## Bindings
 
-## RxJS events
+- `[value]`, `[checked]` and `[disabled]` set properties. Arrays and objects, such
+  as the rows of a data table, are passed the same way.
+- `[attr.aria-invalid]` and other `attr.` bindings set attributes.
+- A few booleans are on by default, such as the close button of a dialog. Turn
+  one off with `[showCloseButton]="false"` or `show-close-button="false"`.
+- Event names are the DOM names, such as `(select-value-change)` and
+  `(dialog-open-change)`. `$event` is an `Event`: cast it to read `detail`.
+- `preventDefault()` in a handler of a `-change` event that fires before the
+  change refuses it. See
+  [Events](?path=/docs/getting-started--docs#events).
 
-Angular event binding is simplest for one event. Use RxJS when the event needs an
-observable pipeline such as debouncing, filtering, or composition. The package's
-exports also provide the element class for a typed `ElementRef`:
+## Forms
+
+The elements are not Angular form controls, so `formControlName` needs a
+`ControlValueAccessor`. This one covers `shadcn-input` and `shadcn-textarea`:
 
 ```ts
-import {
-  AfterViewInit,
-  Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  DestroyRef,
-  ElementRef,
-  ViewChild,
-  inject,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Input } from '@billy_mcdowell/shadcn-web-components/input';
-import { debounceTime, fromEvent, map } from 'rxjs';
+import { Directive, ElementRef, forwardRef, inject } from '@angular/core';
+import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { Input } from '@billy_mcdowell/shadcn-web-components/input';
 
-type InputChange = CustomEvent<{ value: string }>;
-
-@Component({
-  selector: 'app-search',
-  standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <shadcn-field label="Search components">
-      <shadcn-input #search type="search"></shadcn-input>
-    </shadcn-field>
-  `,
+@Directive({
+  selector: 'shadcn-input[formControlName], shadcn-textarea[formControlName]',
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ShadcnText), multi: true }],
+  host: { '(input)': 'typed()', '(blur)': 'touched()' },
 })
-export class SearchComponent implements AfterViewInit {
-  @ViewChild('search', { static: true })
-  private search!: ElementRef<Input>;
+export class ShadcnText implements ControlValueAccessor {
+  private readonly element = inject<ElementRef<Input>>(ElementRef).nativeElement;
+  private changed: (value: string) => void = () => {};
+  touched: () => void = () => {};
 
-  private readonly destroyRef = inject(DestroyRef);
-
-  ngAfterViewInit(): void {
-    fromEvent<InputChange>(this.search.nativeElement, 'input-change')
-      .pipe(
-        map((event) => event.detail.value),
-        debounceTime(250),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe((query) => this.runSearch(query));
+  typed(): void {
+    this.changed(this.element.value);
   }
 
-  private runSearch(query: string): void {
-    // Send the debounced query to the application's search service.
+  writeValue(value: string | null): void {
+    this.element.value = value ?? '';
+  }
+
+  registerOnChange(changed: (value: string) => void): void {
+    this.changed = changed;
+  }
+
+  registerOnTouched(touched: () => void): void {
+    this.touched = touched;
+  }
+
+  setDisabledState(disabled: boolean): void {
+    this.element.disabled = disabled;
   }
 }
 ```
 
-Passing the injected `DestroyRef` is important outside an injection context such
-as `ngAfterViewInit`; it guarantees that the subscription is removed with the
-component.
-
-## Angular forms
-
-The components expose DOM properties and custom events, not Angular
-`ControlValueAccessor` providers. Bind a reactive `FormControl` explicitly and
-mark it touched on the component's blur event:
+Use it with reactive forms:
 
 ```ts
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { FormControl, Validators } from '@angular/forms';
-
-type InputChange = CustomEvent<{ value: string }>;
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ShadcnText } from './shadcn-text';
 
 @Component({
-  selector: 'app-email-field',
-  standalone: true,
+  selector: 'app-sign-up',
+  imports: [ReactiveFormsModule, ShadcnText],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <shadcn-field
-      label="Email"
-      helper="We will only use this for account notifications."
-      [error]="email.invalid && email.touched ? 'Enter a valid email address.' : undefined"
-    >
+    <form [formGroup]="form" (ngSubmit)="save()">
       <shadcn-input
+        formControlName="email"
         type="email"
-        name="email"
-        autocomplete="email"
-        required
-        [value]="email.value ?? ''"
-        [error]="email.invalid && email.touched"
-        (input-change)="updateEmail($event)"
-        (input-blur)="email.markAsTouched()"
+        aria-label="Email"
+        [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
       ></shadcn-input>
-    </shadcn-field>
+      <shadcn-button type="submit">Sign up</shadcn-button>
+    </form>
   `,
 })
-export class EmailFieldComponent {
-  readonly email = new FormControl('', {
-    nonNullable: true,
-    validators: [Validators.required, Validators.email],
+export class SignUp {
+  readonly form = new FormGroup({
+    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
   });
 
-  updateEmail(event: Event): void {
-    this.email.setValue((event as InputChange).detail.value);
+  save(): void {
+    if (this.form.invalid) return this.form.markAllAsTouched();
+    console.log(this.form.getRawValue());
   }
 }
 ```
 
-For repeated use with `formControlName`, create an application-owned Angular
-directive or wrapper that implements `ControlValueAccessor` for the relevant
-public event and property. Do not reach into a component's shadow root.
+A checkbox or a switch needs an accessor of its own, which reads and writes
+`checked` and listens for `change`.
 
-`shadcn-select` is form-associated and participates in native `FormData` when it
-has a `name`, but Angular reactive forms still require the explicit binding above
-or a `ControlValueAccessor` adapter.
+## Server rendering
 
-## SSR and hydration
-
-Keep registration imports in the browser entry point (`src/main.ts`) when the
-application has separate browser and server entries. If shared bootstrap code
-must load the library, defer registration until browser rendering:
+Importing the components on the server is safe. Angular's hydration has not been
+tried with them. If it reports a mismatch, register them after the first render
+instead of in `main.ts`, in the root component:
 
 ```ts
-import { afterNextRender, Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { afterNextRender } from '@angular/core';
 
-@Component({
-  selector: 'app-root',
-  standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `<shadcn-button type="button">Continue</shadcn-button>`,
-})
-export class AppComponent {
+export class App {
   constructor() {
-    afterNextRender(() => {
-      void import('@billy_mcdowell/shadcn-web-components/button');
-    });
+    afterNextRender(() => void import('@billy_mcdowell/shadcn-web-components/button'));
   }
 }
 ```
 
-`afterNextRender` does not run during server rendering. Expect the element to
-upgrade after the browser import completes; wait for
-`customElements.whenDefined('shadcn-button')` before calling an imperative
-component method. Keep initial server and client markup stable to avoid hydration
-mismatches.
-
-## TypeScript and imperative access
-
-Importing a family registers its tags and supplies its element class. Use that
-class with `ElementRef`, `viewChild`, `querySelector`, or `createElement`:
-
-```ts
-import { ElementRef, viewChild } from '@angular/core';
-import { Input } from '@billy_mcdowell/shadcn-web-components/input';
-
-readonly emailInput = viewChild.required<ElementRef<Input>>('emailInput');
-
-focusEmail(): void {
-  this.emailInput().nativeElement.focus();
-}
-```
-
-```html
-<shadcn-input #emailInput type="email"></shadcn-input>
-```
-
-Prefer template property and event bindings for normal state flow. Reserve
-imperative access for public methods such as `focus()` and for observable event
-pipelines.
-
-## Angular-specific checklist
-
-- Register each imported component family once and load `tokens.css` globally.
-- Add `CUSTOM_ELEMENTS_SCHEMA` to each standalone component or declaring module.
-- Use property binding for live values and booleans; never write
-  `disabled="false"`.
-- Handle the documented DOM event and read its typed `event.detail` payload.
-- Keep compound markup intact, including every select trigger, value, content,
-  and item element.
-- Bridge Angular forms explicitly; do not assume `formControlName` is supported.
-- Keep registration browser-only in SSR applications and preserve stable markup.
-- Test keyboard use, focus visibility, disabled and error states, event handling,
-  and the production Angular build.
+`afterNextRender` does not run on the server. See
+[Server rendering](?path=/docs/guides-server-rendering--docs).

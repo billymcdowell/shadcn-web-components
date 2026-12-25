@@ -2,359 +2,234 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Getting Started" />
 
-# Getting Started
+# Getting started
 
-shadcn Web Components are standards-based custom elements built with Lit. Setup
-has two parts:
+The components are custom elements. To use them, load the design tokens on the
+page and import the elements you write. The page can then use them like any HTML
+element.
 
-1. Load the global design tokens. Components read their colors and scales from
-   the page.
-2. Import component modules so their `shadcn-*` elements are registered.
-
-Component layout and interaction styles live inside each element's shadow root.
-The global token stylesheet supplies colors, typography, radii, spacing, shadows
-and timing to those shadow roots. Without it, components have no colors and no
-spacing. The reset is recommended for a
-consistent page baseline, but it is optional.
-
-## npm and a bundler
-
-Use this path with Vite, Angular CLI, or another tool that resolves npm package
-imports.
-
-Install the package:
+## With npm and a bundler
 
 ```bash
 npm install @billy_mcdowell/shadcn-web-components
 ```
 
-If you use Chart, also install its peer dependency:
+That also installs `lit`, `@lit/context` and `@floating-ui/dom`. Two components
+use a package you install yourself: `chart.js` for Chart, and `shiki` for
+highlighting in Code Block.
 
-```bash
-npm install chart.js
-```
-
-Load the default global styles in your document head. Version the URLs alongside
-the installed package version, or host copies of these files with your app:
-
-```html
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/tokens.css"
->
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/reset.css"
->
-```
-
-Register every component from your JavaScript or TypeScript entry point:
+In your entry file:
 
 ```ts
-import '@billy_mcdowell/shadcn-web-components';
-```
-
-For a smaller application bundle, import only the component modules you use:
-
-```ts
+import '@billy_mcdowell/shadcn-web-components/styles/tokens.css';
 import '@billy_mcdowell/shadcn-web-components/button';
 import '@billy_mcdowell/shadcn-web-components/card';
 ```
 
-Then use the registered elements in your templates:
-
 ```html
-<shadcn-button variant="default">Save changes</shadcn-button>
-<shadcn-button variant="outline">Cancel</shadcn-button>
+<shadcn-card>
+  <shadcn-card-header>
+    <shadcn-card-title>Profile</shadcn-card-title>
+  </shadcn-card-header>
+  <shadcn-card-content>
+    <shadcn-button>Save changes</shadcn-button>
+  </shadcn-card-content>
+</shadcn-card>
 ```
 
-You do not need an import map in this setup. The bundler resolves `lit`,
-`@floating-ui/dom`, and `@lit/context` from the package
-dependencies automatically.
+Each component has an import path, and its page in Storybook names it. AI
+elements are under `/ai/`, such as `/ai/chat`. Importing
+`@billy_mcdowell/shadcn-web-components` registers every element.
 
-## Dependencies
+## From a CDN
 
-Runtime JavaScript dependencies are resolved differently depending on how you
-deliver the library.
-
-### npm and a bundler
-
-`npm install @billy_mcdowell/shadcn-web-components` installs `lit`,
-`@floating-ui/dom`, and `@lit/context`. Your bundler resolves them
-alongside component modules — no import map or extra install step is required for
-typical apps.
-
-Chart is optional: install `chart.js` when importing
-`@billy_mcdowell/shadcn-web-components/chart`.
-
-| Components / subpaths | Required bare imports |
-|-----------------------|----------------------|
-| Most primitives (`button`, `input`, `badge`, etc.) | `lit` |
-| `dialog`, `sheet`, `drawer`, `alert-dialog` | `lit`, `@lit/context` |
-| `popover` | `lit`, `@floating-ui/dom`, `@lit/context` |
-| `dropdown-menu` | `lit`, `@floating-ui/dom` |
-| `chart` | `lit`, `chart.js` |
-| Root `dist/index.js` (all components) | all of the above |
-
-### CDN and plain HTML
-
-Distributed modules keep bare imports for the dependencies above. Add matching
-entries to an import map before any module scripts. See [HTML and CDN](./?path=/docs/getting-started--docs#cdn-and-plain-html)
-for the full map used by the production gallery.
-
-**Troubleshooting:** if the browser console shows
-`Failed to resolve module specifier "@floating-ui/dom"`, you are missing an import
-map entry (CDN) or have not installed the package with npm (bundler apps).
-
-## CDN and plain HTML
-
-For a page without a build step, use the exact published files shown below. The
-import map is required because the distributed modules intentionally retain bare
-imports for `lit`, `@floating-ui/dom`, `@lit/context`, and
-optionally `chart.js`. It must appear before the module script.
+A page without a build step needs an import map, which tells the browser where
+the dependencies are. It must come before the first module script.
 
 ```html
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>shadcn Web Components</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>First button</title>
 
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/tokens.css"
-    >
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/reset.css"
-    >
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/tokens.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/reset.css">
 
     <script type="importmap">
       {
         "imports": {
-          "lit": "https://esm.sh/lit@3.3.3",
-          "lit/decorators.js": "https://esm.sh/lit@3.3.3/decorators.js",
-          "@floating-ui/dom": "https://esm.sh/@floating-ui/dom@1.8.1",
-          "@lit/context": "https://esm.sh/@lit/context@1.1.6",
-          "chart.js": "https://esm.sh/chart.js@4.6.3",
-          "chart.js/": "https://esm.sh/chart.js@4.6.3/"
+          "lit": "https://esm.sh/lit@3",
+          "lit/": "https://esm.sh/lit@3/",
+          "@lit/context": "https://esm.sh/@lit/context@1",
+          "@floating-ui/dom": "https://esm.sh/@floating-ui/dom@1",
+          "chart.js": "https://esm.sh/chart.js@4",
+          "shiki/": "https://esm.sh/shiki@4/"
         }
       }
     </script>
-    <script
-      type="module"
-      src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/index.js"
-    ></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/components/button/index.js"></script>
   </head>
   <body>
-    <shadcn-button variant="default">Save changes</shadcn-button>
+    <shadcn-button>Save changes</shadcn-button>
   </body>
 </html>
 ```
 
-The root `dist/index.js` registers every component and needs every import map
-entry above. To register only a button, keep the `lit` entries and replace the
-module script with:
+- Add one script for each component, at `dist/components/<name>/index.js`, or
+  `dist/ai/<name>/index.js` for an AI element. `dist/index.js` loads them all.
+- The `chart.js` and `shiki/` lines matter only to Chart and Code Block.
+- `@latest` follows each release. Replace it with the version you tested, as in
+  `shadcn-web-components@x.y.z`, before you ship.
+- Do not load an element from both the CDN and your bundle. A tag can be
+  registered only once.
+
+## Styles
+
+Component styles live inside each element's shadow root. Colors, radius,
+spacing, type and shadows come from custom properties on your page, which
+`tokens.css` sets. Without it, components have no colors and no spacing.
+
+`reset.css` is optional. It removes margins and padding from every element,
+styles `body` with the tokens, and removes link underlines and list bullets. Skip
+it if your app has its own reset.
+
+Four more stylesheets each add classes for your own elements. Load the ones you
+use, from `styles/`:
+
+| File | Classes |
+| --- | --- |
+| `scroll-fade.css` | `scroll-fade`, and `scroll-fade-` with `t`, `b`, `l`, `r`, `s`, `e`, `x`, `y` or `none`: fade the edges of a scrolling box |
+| `shimmer.css` | `shimmer`: text that is still coming |
+| `typeset.css` | `typeset`: spacing and sizes for long text |
+| `no-scrollbar.css` | `no-scrollbar`: hide the scrollbar |
+
+The page is light by default. `class="dark"` on an element makes it and its
+contents dark. See [Theming](?path=/docs/guides-theming--docs).
+
+## Attributes and properties
+
+In HTML you set attributes. In JavaScript you can set properties, and objects,
+arrays and functions can only be properties.
 
 ```html
-<script
-  type="module"
-  src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/components/button/button.js"
-></script>
+<shadcn-button variant="outline" size="sm" disabled>Cancel</shadcn-button>
+<shadcn-data-table></shadcn-data-table>
 ```
 
-Use the direct `dist` files rather than a transformed `+esm` package endpoint.
-The direct root module preserves the registration side effects for every custom
-element. Pin the package and Lit versions so production deployments only change
-when you deliberately upgrade them.
+```js
+const table = document.querySelector('shadcn-data-table');
+table.columns = [{ accessorKey: 'name', header: 'Name' }];
+table.data = [{ name: 'Ada' }, { name: 'Grace' }];
+```
 
-See the complete working setup in the [production component gallery](./examples/example.html).
+A property has a camel case name, and its attribute a dashed one:
+`showCloseButton` and `show-close-button`.
 
-## Global styles and themes
-
-`tokens.css` defines complete CSS color values such as
-`--background: oklch(0.145 0 0)`. Keep the `oklch(...)` wrapper when overriding a
-color; a channel-only value such as `0.145 0 0` is not valid when a component uses
-`background: var(--background)`.
-
-The page is light by default. Add `class="dark"` or `data-theme="dark"` to any
-element to make it and everything inside it dark, and `light` to switch back:
+A boolean attribute is true when it is there, whatever it says, so leave it out
+for false. A few booleans are on by default. Turn those off with `="false"`:
 
 ```html
-<html lang="en" class="dark">
+<shadcn-dialog-content show-close-button="false">...</shadcn-dialog-content>
 ```
 
-Override tokens after the default stylesheet to create your own theme:
+## Events
 
-```css
-:root {
-  --primary: oklch(0.62 0.19 255);
-  --primary-foreground: oklch(0.985 0 0);
-  --radius: 0.75rem;
-}
+Events fire on the element, bubble, and cross shadow roots, so you can listen on
+the element or on a parent. When you nest one component inside another of the
+same kind, check `event.target`.
+
+**Native events.** Buttons fire `click`. Form controls fire `input` and `change`,
+as native fields do.
+
+```js
+input.addEventListener('input', () => console.log(input.value));
 ```
 
-The JavaScript subpath `@billy_mcdowell/shadcn-web-components/styles` exports Lit
-`CSSResult` helpers for component authors. It is not a browser stylesheet and
-should not be used in a CSS `@import` or `<link>`.
+**Change events.** Opening, choosing, checking and pressing also fire an event
+named after the component: `dialog-open-change`, `tabs-value-change`,
+`toggle-pressed-change`, `dropdown-menu-checked-change`. These fire before the
+change, `detail` holds the new state, and `preventDefault()` keeps the current
+one.
 
-## Events and properties
+```js
+dialog.addEventListener('dialog-open-change', (event) => {
+  const { open, reason } = event.detail;
+  if (!open && reason === 'outside-press' && hasUnsavedText()) event.preventDefault();
+});
+```
 
-Listen for component events with normal DOM APIs:
+**A script's change fires nothing.** Setting `dialog.open = false` or
+`select.value = 'a'` changes the element and fires no event, as with a native
+control. Some AI elements open and close with their `status`; they then fire
+their event with `reason: 'status'`.
+
+**Reports.** A few events report something that has happened, such as
+`carousel-change` or `resizable-commit`, and cannot be cancelled. Each
+component's page lists its events and says which can.
+
+## Forms
+
+Buttons and form controls work inside a `<form>` as native ones do:
+
+- A control with a `name` is in the form's data.
+- `required`, `pattern`, `type="email"` and the other rules block submission.
+  `checkValidity()`, `reportValidity()` and `setCustomValidity()` work.
+- A form reset goes back to the attributes. A disabled `<fieldset>` disables them.
+- `<label>`, `shadcn-label` and `shadcn-field` name them.
 
 ```html
-<shadcn-button id="save">Save changes</shadcn-button>
-<script>
-  document.querySelector('#save').addEventListener('button-click', (event) => {
-    console.log('Button clicked', event.detail);
-  });
-</script>
+<form id="signup">
+  <shadcn-field label="Email">
+    <shadcn-input name="email" type="email" required></shadcn-input>
+  </shadcn-field>
+  <label><shadcn-checkbox name="news"></shadcn-checkbox> Send me news</label>
+  <shadcn-button type="submit">Sign up</shadcn-button>
+</form>
 ```
 
-Use HTML attributes for static string and boolean values. Set JavaScript
-properties when passing non-string values or controlling a component directly.
-
-## Angular with npm
-
-Install the package, load the global styles from your app shell, and import all
-components or selected subpaths once from `src/main.ts`:
-
-```ts
-import '@billy_mcdowell/shadcn-web-components/button';
-
-import { bootstrapApplication } from '@angular/platform-browser';
-import { AppComponent } from './app/app.component';
-
-bootstrapApplication(AppComponent).catch((error) => console.error(error));
+```js
+document.querySelector('#signup').addEventListener('submit', (event) => {
+  event.preventDefault();
+  console.log(Object.fromEntries(new FormData(event.target))); // { email: 'ada@example.com', news: 'on' }
+});
 ```
 
-Add `CUSTOM_ELEMENTS_SCHEMA` to each standalone component that uses custom
-elements:
+- A `shadcn-button` has `type="button"` unless you say otherwise. Write
+  `type="submit"` to submit.
+- `event.submitter` is a hidden native button with the same `name` and `value`,
+  not the `shadcn-button`.
+- A field shows as invalid, with `aria-invalid="true"`, after the person changes
+  it or tries to submit. A script's `form.reportValidity()` shows the browser's
+  message without that style.
 
-```ts
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+## Waiting for elements
 
-@Component({
-  selector: 'app-root',
-  standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `
-    <shadcn-button
-      variant="default"
-      [disabled]="isSaving"
-      (button-click)="save()"
-    >
-      {{ isSaving ? 'Saving...' : 'Save changes' }}
-    </shadcn-button>
-  `,
-})
-export class AppComponent {
-  isSaving = false;
+An element works once its module has run. Before calling a method from a script
+that may run earlier, wait:
 
-  save(): void {
-    this.isSaving = true;
-  }
-}
+```js
+await customElements.whenDefined('shadcn-dialog');
 ```
 
-For an NgModule application, add `CUSTOM_ELEMENTS_SCHEMA` to the module's
-`schemas` array instead. Use attributes for static strings, property binding for
-dynamic values, and event binding for custom events.
+Elements render after a change, not during it. Await `element.updateComplete`
+before you measure or read what an element draws.
 
-## Angular with a CDN
+## For coding agents
 
-To keep the component library out of the Angular bundle, put the same stylesheet
-links and import map from the plain HTML example in `src/index.html`, followed by
-the direct component module:
-
-```html
-<script
-  type="module"
-  src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/components/button/button.js"
-></script>
-```
-
-The Angular template still needs `CUSTOM_ELEMENTS_SCHEMA`. Do not also import the
-same component from npm, because loading both sources can register the same custom
-element twice.
-
-## Agent skill for consumer applications
-
-The repository includes a reusable
-[`use-shadcn-web-components` Agent Skill](https://github.com/billymcdowell/shadcn-web-components/tree/main/.agents/skills/use-shadcn-web-components)
-for building with the published npm package or CDN files. It helps an agent choose
-components, inspect the published Custom Elements Manifest, use the correct
-attributes, properties, events, slots, and compound markup, and configure plain
-HTML, Angular, React, Vue, Lit, Svelte, and other frameworks.
-
-Run the [`skills.sh` CLI](https://skills.sh/docs/cli) from the root of the
-application where you want to use the component library:
+The package ships `llms.txt` and `custom-elements.json`. The repository also has
+a skill that teaches an agent to use the library in your app:
 
 ```bash
 npx skills add https://github.com/billymcdowell/shadcn-web-components --skill use-shadcn-web-components
 ```
 
-The installer discovers the skill in `.agents/skills`, asks which detected
-agents should receive it, and installs it for the current project by default.
-Select Cursor, Claude Code, Codex, or any combination of them.
+## Next
 
-To install non-interactively for all three agents:
-
-```bash
-npx skills add https://github.com/billymcdowell/shadcn-web-components \
-  --skill use-shadcn-web-components \
-  --agent cursor \
-  --agent claude-code \
-  --agent codex \
-  --yes
-```
-
-Add `--global` to either command to make the skill available across all of your
-projects. Run `npx skills update use-shadcn-web-components` later to update an
-installed copy.
-
-### Cursor
-
-Choose `cursor` in the installer. Let Cursor select the skill from the request,
-or type `/` in Agent chat and choose `use-shadcn-web-components`.
-
-See the [Cursor Agent Skills documentation](https://cursor.com/docs/skills).
-
-### Claude Code
-
-Choose `claude-code` in the installer. Claude can select the skill automatically
-from its description, or you can invoke it explicitly with:
-
-```text
-/use-shadcn-web-components
-```
-
-Restart Claude Code if a newly installed skill does not appear in the current
-session.
-
-See the [Claude Code Skills documentation](https://code.claude.com/docs/en/skills).
-
-### Codex
-
-Choose `codex` in the installer. Codex can select the skill automatically, or
-you can invoke it explicitly in the CLI, IDE extension, or app:
-
-```text
-Use $use-shadcn-web-components to add a settings form with the published package.
-```
-
-Run `/skills` or type `$` in the CLI or IDE to confirm that Codex discovered it.
-Codex normally detects skill changes automatically; restart it if the skill does
-not appear.
-
-See the [Codex Agent Skills documentation](https://developers.openai.com/codex/skills).
-
-## Next steps
-
-- Open **Examples / Production Gallery** in Storybook to see every component
-  loaded from the published npm release.
-- Install the **use-shadcn-web-components** Agent Skill when an agent will build
-  the consumer integration.
-- Browse **Components** for attributes, properties, events, slots, and examples.
-- See **Guides / Theming** before overriding the default design tokens.
+- [React](?path=/docs/guides-react--docs), [Vue](?path=/docs/guides-vue--docs),
+  [Svelte](?path=/docs/guides-svelte--docs) and
+  [Angular](?path=/docs/guides-angular--docs)
+- [Theming](?path=/docs/guides-theming--docs)
+- [Server rendering](?path=/docs/guides-server-rendering--docs)
+- [AI elements](?path=/docs/guides-ai-elements--docs)

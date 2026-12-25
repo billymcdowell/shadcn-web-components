@@ -27,8 +27,9 @@ Carousel, Chart and Data Table now have the current shadcn look and behaviour.
 - **Chart: check its height.** It was 20rem. It now follows its width, 16 to 9,
   and round charts are square and at most 250px. Set `--chart-height: 20rem`
   for the old height.
-- **Chart: use `shadcn-chart-legend` for a legend.** Chart.js no longer draws
-  one, and clicking a legend entry no longer hides a series.
+- **Chart: check its legend.** The component draws it now, not Chart.js, and
+  clicking an entry no longer hides a series. `shadcn-chart-legend` sets where
+  it is, or turns it off with `hidden`.
 - **Chart: install `chart.js`** if you have not. It is loaded when a chart first
   has data, so await `updateComplete` before using `chart.chart`.
 - **Data Table: read `event.detail`, not the element.** The `data-table-*`

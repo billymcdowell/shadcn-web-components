@@ -33,7 +33,8 @@ Write the failing test, watch it fail for the right reason, then write the code.
 ## Code
 
 - Import local modules with `.js` extensions. No browser globals at module load.
-- Name events `<name>-<what>`, bubbling and composed, with documented detail.
+- Name events `<name>-<what>`, bubbling and composed, with documented detail. An event named `…-open-change`, `…-value-change`, `…-checked-change` or `…-pressed-change` fires before a user's change, is cancelable, and is silent when a script sets the property.
+- Give an event whose name the code builds an `@fires` line, or the manifest lacks it.
 - Mark each element with `@customElement` from `_internal/define.js`, not from Lit, and add it to `HTMLElementTagNameMap`. Call `defineElements()` once, after the last class of the file. `_internal/define.ts` says why.
 - Document elements, properties, events, slots, parts and CSS custom properties in JSDoc. The API tables are generated from it.
 - Use native semantics first. Clean up listeners when the element disconnects.
@@ -133,9 +134,13 @@ Copy both from a neighbouring component.
 `npm run generate` writes them. Never edit them by hand.
 
 - Commit: `src/index.ts`, `src/components/index.ts`, and the component list in `README.md`. CI fails when they are stale.
-- Ignored by git, produced by the build: `custom-elements.json`, `llms.txt`, each `llms.md` and `guide.mdx`, `src/component-status.mdx`, `examples/example.html`.
+- Ignored by git, produced by the build: `custom-elements.json`, `llms.txt`, each `llms.md` and `guide.mdx`, `src/component-status.mdx`, `src/frameworks/elements.ts`, `examples/example.html`.
 
 If two branches conflict in a committed generated file, run `npm run generate` again.
+
+## Guides
+
+The guides are `src/*.mdx`, plus `README.md` and `.agents/skills`. Each fact has one home; link to it. Update the guide your change makes wrong. `npm run check:docs` checks the tags, attributes, events and imports they name, so run `npm run generate` first.
 
 ## Changeset
 
@@ -159,7 +164,7 @@ git diff --check
 git status --short
 ```
 
-`check` runs what CI runs: lint, stale generated files, type check, build, exports, package contents, size limits, tests and the Storybook build. Raise a size limit in `package.json` only for a real increase, and say why.
+`check` runs what CI runs: lint, stale generated files, type check, docs, build, exports, package contents, size limits, tests and the Storybook build. Raise a size limit in `package.json` only for a real increase, and say why.
 
 Then look at the component in Storybook (`npm run storybook`) and the gallery (`npm run dev`, then `/shadcn-web-components/examples/example.html`), in light and dark.
 

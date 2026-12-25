@@ -1,0 +1,123 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Vue" />
+
+# Vue
+
+Set up [tokens and imports](?path=/docs/getting-started--docs) first. Then tell
+Vue that `shadcn-` tags are custom elements. With Vite:
+
+```ts
+// vite.config.ts
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('shadcn-') } } })],
+});
+```
+
+Load the types once, anywhere in the project. Templates then complete and check
+each tag's properties, attributes and events:
+
+```ts
+import type {} from '@billy_mcdowell/shadcn-web-components/vue';
+```
+
+## Example
+
+```vue
+<script setup lang="ts">
+import '@billy_mcdowell/shadcn-web-components';
+import type {} from '@billy_mcdowell/shadcn-web-components/vue';
+import type { DataTableColumn, Input } from '@billy_mcdowell/shadcn-web-components';
+import { ref, useTemplateRef } from 'vue';
+
+interface Person {
+  id: number;
+  name: string;
+}
+
+const people: Person[] = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }];
+const columns: DataTableColumn<Person>[] = [{ accessorKey: 'name', header: 'Name' }];
+
+const name = ref('Ada');
+const open = ref(false);
+const fruit = ref('');
+const news = ref(true);
+const input = useTemplateRef<Input>('input');
+</script>
+
+<template>
+  <shadcn-input ref="input" v-model="name" aria-label="Name" />
+  <shadcn-button @click="input?.focus()">Edit name</shadcn-button>
+  <shadcn-switch name="news" aria-label="News" :checked="news" @change="news = $event.currentTarget.checked" />
+
+  <shadcn-select aria-label="Fruit" :value="fruit" @select-value-change="fruit = $event.detail.value">
+    <shadcn-select-trigger size="sm"><shadcn-select-value placeholder="Fruit" /></shadcn-select-trigger>
+    <shadcn-select-content :side-offset="8">
+      <shadcn-select-item value="apple">Apple</shadcn-select-item>
+    </shadcn-select-content>
+  </shadcn-select>
+
+  <shadcn-button @click="open = true">Open</shadcn-button>
+  <shadcn-dialog :open="open" @dialog-open-change="open = $event.detail.open">
+    <shadcn-dialog-content :showCloseButton="false">
+      <shadcn-dialog-title>Hello {{ name }}</shadcn-dialog-title>
+    </shadcn-dialog-content>
+  </shadcn-dialog>
+
+  <shadcn-data-table :data="people" :columns="columns" :pageSize="5" />
+</template>
+```
+
+## Binding
+
+- `v-model` works on the text fields, `shadcn-input` and `shadcn-textarea`. For
+  other controls, bind the property and listen for the change, as the switch and
+  select above do.
+- Objects and arrays, such as `:data`, set properties.
+- Listen for events by their names: `@select-value-change`. `preventDefault()`
+  on a change event refuses the change.
+
+## Refs and forms
+
+`useTemplateRef<Input>('input')` gives the element, typed by its class.
+
+The form controls are part of the form, so `FormData` has their values:
+
+```vue
+<script setup lang="ts">
+const send = (event: Event) => save(new FormData(event.currentTarget as HTMLFormElement));
+</script>
+
+<template>
+  <form @submit.prevent="send">
+    <shadcn-textarea name="bio" aria-label="Bio" />
+    <shadcn-button type="submit">Save</shadcn-button>
+  </form>
+</template>
+```
+
+## Server rendering
+
+Vue takes over server-rendered HTML that holds these elements. The library's
+tests render an app on the server, hydrate it, and check that no warning appears.
+Register the elements in the browser as usual.
+
+## Type checking with TypeScript 7
+
+`vue-tsc` does not run on TypeScript 7 yet. Install `@typescript/typescript6`
+beside it and run `vue-tsc` on that:
+
+```js
+// vue-tsc.mjs
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+require('vue-tsc').run(require.resolve('@typescript/typescript6/lib/tsc.js'));
+```
+
+```bash
+node vue-tsc.mjs --noEmit -p tsconfig.json
+```

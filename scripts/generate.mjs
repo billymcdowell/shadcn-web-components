@@ -49,10 +49,10 @@ async function loadEntry(component) {
 function committedFiles(entries) {
   const barrel = (lines) => `${header}${lines.join('\n')}\n`;
   const family = (name) => entries.filter(({ component }) => component.family === name);
-  const list = (name) => family(name).map(({ meta }) => `- **${meta.title}**`);
+  const list = (name) => family(name).map(({ meta }) => meta.title).join(', ');
 
   const ai = list('ai');
-  const readmeList = [...list('components'), ...(ai.length ? ['', '#### AI elements', '', ...ai] : [])].join('\n');
+  const readmeList = `${list('components')}.${ai ? `\n\nAI elements: ${ai}.` : ''}`;
   const marked = /(<!-- components:start[^>]*-->\n)[\s\S]*?(\n<!-- components:end -->)/;
   const readme = read('README.md');
   if (!marked.test(readme)) throw new Error('README.md has lost its <!-- components:start/end --> markers.');
@@ -73,10 +73,7 @@ function componentStatus(entries) {
   const slugOf = (name) => name.replace(/ \(.*\)$/, '').toLowerCase().replaceAll(' ', '-');
   const listed = new Set(catalog.map(slugOf));
   const extra = entries.filter(({ component }) => component.family === 'components' && !listed.has(component.name));
-  const rows = [
-    ...catalog.map((name) => [name, slugs.has(slugOf(name))]),
-    ...extra.map(({ meta }) => [meta.title, true]),
-  ];
+  const rows = catalog.map((name) => [name, slugs.has(slugOf(name))]);
   const integrated = rows.filter(([, yes]) => yes).length;
   const ai = entries.filter(({ component }) => component.family === 'ai');
 
@@ -86,8 +83,8 @@ function componentStatus(entries) {
 
 # Component Status
 
-This table tracks the current shadcn/ui component catalog against this Web
-Components library. A component is **Integrated** when it has both a public
+This table compares the library with the list of shadcn/ui components, as that
+list was last reviewed. A component is **Integrated** when it has both a public
 package export and Storybook documentation. Integration does not imply API
 compatibility with the React implementation.
 
@@ -101,8 +98,8 @@ ${rows.map(([name, yes]) => `| ${name} | ${yes ? 'Yes' : 'No'} |`).join('\n')}
 
 - **${integrated}** integrated
 - **${rows.length - integrated}** not integrated
-- **${rows.length}** shadcn/ui components tracked
-${ai.length ? `\n## AI elements\n\n${ai.map(({ meta }) => `- ${meta.title}`).join('\n')}\n` : ''}`;
+- **${rows.length}** on the list
+${extra.length ? `\n## Not on the list\n\n${extra.map(({ meta }) => `- ${meta.title}`).join('\n')}\n` : ''}${ai.length ? `\n## AI elements\n\n${ai.map(({ meta }) => `- ${meta.title}`).join('\n')}\n` : ''}`;
 }
 
 /** Files that only the package, Storybook and the gallery need. They are not committed. */
