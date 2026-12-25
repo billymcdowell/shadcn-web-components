@@ -5,6 +5,9 @@
  * - If the content has a control, native or a custom element such as
  *   `shadcn-button`, the ARIA goes on the control and the wrapper is inert.
  * - If it holds only text or graphics, the wrapper becomes the button itself.
+ *
+ * The wrapper is as wide as the control. One whose class has a static `fillsRow`,
+ * such as a menu button of the sidebar, gets the whole row instead.
  */
 import { css, type ReactiveController, type ReactiveControllerHost } from 'lit';
 import { flatContains, isDisabled } from './focus.js';
@@ -15,6 +18,10 @@ export const triggerStyles = css`
   :host {
     display: inline-flex;
     vertical-align: middle;
+  }
+
+  :host([data-fill]) {
+    display: flex;
   }
 
   :host([hidden]) {
@@ -139,6 +146,9 @@ export class TriggerController implements ReactiveController {
       this.applied.forEach((name) => mirrorAttribute(this.current!, name, null));
     }
     this.current = target;
+
+    const { fillsRow } = target.constructor as { fillsRow?: boolean };
+    mirrorAttribute(host, 'data-fill', fillsRow ? '' : null);
 
     const isButton = target === host;
     const disabled = isButton && host.hasAttribute('disabled');

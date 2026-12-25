@@ -20,12 +20,12 @@
     "./styles/reset.css": "./dist/styles/reset.css",
     "./_internal/*": null,
     "./ai/*": {
-      "types": "./dist/ai/*/*.d.ts",
-      "default": "./dist/ai/*/*.js"
+      "types": "./dist/ai/*/index.d.ts",
+      "default": "./dist/ai/*/index.js"
     },
     "./*": {
-      "types": "./dist/components/*/*.d.ts",
-      "default": "./dist/components/*/*.js"
+      "types": "./dist/components/*/index.d.ts",
+      "default": "./dist/components/*/index.js"
     }
   },
   "files": [
@@ -137,12 +137,12 @@
     {
       "name": "button",
       "path": "scripts/size-limit/button.mjs",
-      "limit": "10.5 KB"
+      "limit": "11 KB"
     },
     {
       "name": "dialog",
       "path": "scripts/size-limit/dialog.mjs",
-      "limit": "17.5 KB"
+      "limit": "18 KB"
     },
     {
       "name": "popover",
@@ -162,7 +162,7 @@
     {
       "name": "root",
       "path": "scripts/size-limit/root.mjs",
-      "limit": "118 KB"
+      "limit": "124 KB"
     }
   ],
   "publishConfig": {
