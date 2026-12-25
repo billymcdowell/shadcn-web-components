@@ -261,6 +261,8 @@ describe('shadcn-chart', () => {
 
   test('the arrow keys read the values, with the tooltip following', async () => {
     const { page, chart } = await setup();
+    // Somewhere for Tab to go: Firefox may go round to the chart again.
+    page.append(document.createElement('button'));
     await press('{Tab}');
     expect(status(chart)).toBe('January: Desktop 186, Mobile 80');
     expect(tooltip(chart)!.textContent).toContain('January');
@@ -280,6 +282,7 @@ describe('shadcn-chart', () => {
     await press('{ArrowRight}');
     expect(tooltip(chart)!.textContent).toContain('February');
     await press('{Tab}');
+    expect(document.activeElement!.localName).toBe('button');
     expect(tooltip(chart)).toBeNull();
   });
 
