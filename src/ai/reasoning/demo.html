@@ -1,0 +1,19 @@
+<section class="demo">
+  <h3>Reasoning</h3>
+  <div class="reasoning-demo">
+    <shadcn-trace>
+      <shadcn-ai-reasoning duration="5" open>The deploy log has three phases. Install takes 38s and next build takes 52s, both normal for this repo.
+
+Image optimization takes 3m 50s. It reruns on every deploy because its cache key includes the commit hash, so the cache never hits.</shadcn-ai-reasoning>
+    </shadcn-trace>
+    <shadcn-trace>
+      <shadcn-ai-reasoning duration="12" duration-position="description">The build log shows install and compile finish in under a minute.</shadcn-ai-reasoning>
+      <shadcn-ai-reasoning status="running">The cache is keyed on the commit hash</shadcn-ai-reasoning>
+      <shadcn-ai-reasoning status="running"></shadcn-ai-reasoning>
+    </shadcn-trace>
+  </div>
+</section>
+<style>
+  .reasoning-demo { display: flex; flex-direction: column; gap: 1rem; max-width: 24rem; }
+  shadcn-ai-reasoning:not(:defined) { display: none; }
+</style>

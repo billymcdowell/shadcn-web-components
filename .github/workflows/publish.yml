@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "src/components/**"
+      - "src/ai/**"
       - "src/styles/**"
       - "scripts/copy-styles.mjs"
       - "scripts/verify-style-assets.mjs"
@@ -38,10 +39,12 @@ jobs:
           filters: |
             release:
               - 'src/components/**'
+              - 'src/ai/**'
               - 'src/styles/**'
               - 'scripts/copy-styles.mjs'
               - 'scripts/verify-style-assets.mjs'
               - '!src/components/**/*.stories.ts'
+              - '!src/ai/**/*.stories.ts'
               - '.changeset/**'
               - 'package.json'
               - 'CHANGELOG.md'
