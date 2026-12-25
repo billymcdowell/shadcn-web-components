@@ -41,6 +41,12 @@ describe('shadcn-progress', () => {
     expect(filled(page)).toBeCloseTo(0.25, 2);
   });
 
+  test('uses the language of the browser for a locale it cannot read', async () => {
+    const page = await mount('<shadcn-progress value="64" locale="en_US"></shadcn-progress>');
+
+    expect(aria(page)).toEqual(['0', '100', '64', '64%']);
+  });
+
   test.each([
     ['-5', '0'],
     ['250', '100'],

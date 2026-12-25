@@ -2,6 +2,7 @@ import { ContextConsumer, ContextProvider, createContext } from '@lit/context';
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { customElement, defineElements } from '../_internal/define.js';
+import { knownLocale } from '../_internal/known-locale.js';
 import { NamingController, observeRoot, ownPart } from '../_internal/naming.js';
 
 interface ProgressContextValue {
@@ -181,7 +182,7 @@ export class Progress extends LitElement {
 
   private _format(value: number, ratio: number): string {
     const options = this.format;
-    const locale = this.locale || undefined;
+    const locale = knownLocale(this.locale);
     return options
       ? new Intl.NumberFormat(locale, options).format(value)
       : new Intl.NumberFormat(locale, { style: 'percent' }).format(ratio);

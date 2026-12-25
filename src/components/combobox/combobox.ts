@@ -420,7 +420,7 @@ export class Combobox extends FormControl {
     if (this.isDisabled || this.readonly || !this._values.includes(value)) return false;
     const label = this.labelFor(value) || value;
     if (!this.userValues(this._values.filter((each) => each !== value))) return false;
-    this.announce(this.removedText.replace('{label}', label));
+    this.announce(this.removedText.replace('{label}', () => label));
     return true;
   }
 
@@ -1867,7 +1867,7 @@ export class ComboboxChip extends LitElement {
             part="remove"
             type="button"
             tabindex="-1"
-            aria-label=${this.removeLabel.replace('{label}', text)}
+            aria-label=${this.removeLabel.replace('{label}', () => text)}
             ?disabled=${disabled}
             @click=${() => root?.removeChip(this)}
           >

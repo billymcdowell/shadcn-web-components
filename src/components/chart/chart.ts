@@ -797,7 +797,9 @@ export class Chart extends LitElement {
       ? (this.data.labels ?? []).map((_, i) => segmentOf(this.data, this.config, i).label)
       : this.data.datasets.map((_, i) => seriesOf(this.data, this.config, i).label);
     const count = Math.max(0, ...this.data.datasets.map((dataset) => dataset.data.length));
-    return this.summaryLabel.replace('{series}', series.filter(Boolean).join(', ')).replace('{count}', String(count));
+    return this.summaryLabel
+      .replace('{count}', String(count))
+      .replace('{series}', () => series.filter(Boolean).join(', '));
   }
 
   private renderLegend(position: 'top' | 'bottom') {
@@ -923,7 +925,7 @@ export class Chart extends LitElement {
                       class="points"
                       role="application"
                       tabindex="0"
-                      aria-label=${this.pointsLabel.replace('{name}', this.accessibleName())}
+                      aria-label=${this.pointsLabel.replace('{name}', () => this.accessibleName())}
                       @focus=${() => this.read(this.stop ?? 0)}
                       @blur=${this.dismiss}
                       @keydown=${this.handleKeyDown}
