@@ -139,9 +139,11 @@ See [Component Status](https://billymcdowell.github.io/shadcn-web-components/?pa
 - **Alert**
 - **Alert Dialog**
 - **Aspect Ratio**
+- **Attachment**
 - **Avatar**
 - **Badge**
 - **Breadcrumb**
+- **Bubble**
 - **Button**
 - **Button Group**
 - **Calendar**
@@ -170,6 +172,8 @@ See [Component Status](https://billymcdowell.github.io/shadcn-web-components/?pa
 - **Label**
 - **Marker**
 - **Menubar**
+- **Message**
+- **Message Scroller**
 - **Native Select**
 - **Navigation Menu**
 - **Pagination**

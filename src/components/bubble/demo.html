@@ -1,0 +1,50 @@
+<section class="demo">
+  <h3>Bubble</h3>
+  <div class="bubble-demo">
+    <shadcn-bubble align="end"><shadcn-bubble-content>Hey there! What's up?</shadcn-bubble-content></shadcn-bubble>
+    <shadcn-bubble-group>
+      <shadcn-bubble variant="muted"><shadcn-bubble-content>Hey! Want to see chat bubbles?</shadcn-bubble-content></shadcn-bubble>
+      <shadcn-bubble variant="muted">
+        <shadcn-bubble-content>I can group messages, switch sides, and keep the whole thread easy to scan.</shadcn-bubble-content>
+        <shadcn-bubble-reactions aria-label="Reactions: thumbs up, fire and 2 more"><span>👍</span><span>🔥</span><span>+2</span></shadcn-bubble-reactions>
+      </shadcn-bubble>
+    </shadcn-bubble-group>
+    <shadcn-bubble variant="secondary" align="end">
+      <shadcn-bubble-content>This is the secondary variant.</shadcn-bubble-content>
+      <shadcn-bubble-reactions side="top" align="start" aria-label="Reaction: party popper"><span>🎉</span></shadcn-bubble-reactions>
+    </shadcn-bubble>
+    <shadcn-bubble variant="tinted"><shadcn-bubble-content>This one is tinted.</shadcn-bubble-content></shadcn-bubble>
+    <shadcn-bubble variant="outline" align="end"><shadcn-bubble-content>An outlined bubble.</shadcn-bubble-content></shadcn-bubble>
+    <shadcn-bubble variant="ghost"><shadcn-bubble-content>A ghost bubble has no surface and takes the whole width, for long answers.</shadcn-bubble-content></shadcn-bubble>
+    <shadcn-bubble variant="destructive">
+      <shadcn-bubble-content>Are you sure I can run this command?</shadcn-bubble-content>
+      <shadcn-bubble-reactions aria-label="Answers"><shadcn-button variant="ghost" size="xs">Yes, run it</shadcn-button></shadcn-bubble-reactions>
+    </shadcn-bubble>
+    <shadcn-bubble-group>
+      <shadcn-bubble variant="tinted" align="end"><shadcn-bubble-content type="button">I forgot my password</shadcn-bubble-content></shadcn-bubble>
+      <shadcn-bubble variant="tinted" align="end"><shadcn-bubble-content href="#bubble">Read the guide</shadcn-bubble-content></shadcn-bubble>
+    </shadcn-bubble-group>
+    <shadcn-bubble variant="muted">
+      <shadcn-bubble-content>
+        <shadcn-collapsible>
+          The accessibility review found two focus states that were too subtle in dark mode.
+          <shadcn-collapsible-content>The menu needs the hover and focus tokens split, so that keyboard focus stays visible.</shadcn-collapsible-content>
+          <div><shadcn-collapsible-trigger><shadcn-button variant="link" size="sm">Show more</shadcn-button></shadcn-collapsible-trigger></div>
+        </shadcn-collapsible>
+      </shadcn-bubble-content>
+    </shadcn-bubble>
+    <shadcn-bubble align="end">
+      <shadcn-bubble-content>Yes, removed it from the registry.</shadcn-bubble-content>
+      <shadcn-bubble-reactions>
+        <shadcn-tooltip>
+          <shadcn-tooltip-trigger><shadcn-button variant="ghost" size="icon-xs" aria-label="Read"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></shadcn-button></shadcn-tooltip-trigger>
+          <shadcn-tooltip-content>Read on Jan 5 at 4:32 PM</shadcn-tooltip-content>
+        </shadcn-tooltip>
+      </shadcn-bubble-reactions>
+    </shadcn-bubble>
+  </div>
+</section>
+<style>
+  .bubble-demo { display: flex; flex-direction: column; gap: 2rem; max-width: 24rem; }
+  .bubble-demo :not(:defined) { display: block; }
+</style>
