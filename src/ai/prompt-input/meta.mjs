@@ -50,9 +50,12 @@ prompt.addEventListener('ai-prompt-input-submit', async ({ detail }) => {
   prompt.status = 'pending';
   try {
     const response = await fetch('/api/chat', { method: 'POST', body: detail.text, signal: abort.signal });
-    for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
       prompt.status = 'running';
-      reply.textContent += chunk;
+      reply.textContent += value;
     }
     prompt.status = '';
   } catch {

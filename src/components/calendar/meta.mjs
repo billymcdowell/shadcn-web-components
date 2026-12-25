@@ -12,7 +12,7 @@ Each day is named by its full date, followed by the word for today and "selected
 
 Name the calendar with \`aria-label\` or \`aria-labelledby\`; otherwise it is named by the month shown. Translate \`previous-label\`, \`next-label\`, \`month-select-label\`, \`year-select-label\`, \`week-number-label\` and \`selected-label\` with the page.`,
   rules: {
-    do: `Pass plain dates as \`YYYY-MM-DD\` strings. Listen for \`calendar-value-change\`, or read \`value\` in \`calendar-change\`.`,
+    do: `Pass plain dates as \`YYYY-MM-DD\` strings. Listen for \`calendar-value-change\` and read \`event.detail.value\`.`,
     dont: `Do not pass \`Date\` objects, timestamps or formatted text as dates. Do not build a date with \`new Date('2026-06-21')\`: that is midnight UTC, the day before in much of the world.`,
   },
   guide: `## Values

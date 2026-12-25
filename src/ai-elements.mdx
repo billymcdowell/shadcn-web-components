@@ -1,0 +1,516 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/AI elements" />
+
+# AI elements
+
+Twenty-one elements for the screen where a person talks to a model or an agent.
+They draw what you give them. They call no model, keep no history and need no
+AI SDK.
+
+Each is its own import, `@billy_mcdowell/shadcn-web-components/ai/<name>`, and
+its tag is `shadcn-ai-<name>`. Each also has a page of its own in this
+Storybook, with its attributes and events.
+
+## The elements
+
+The conversation:
+
+| Element | For |
+| --- | --- |
+| `chat` | A thread and the field below it |
+| `message` | One turn, with actions such as copy and retry |
+| `prompt-input` | The field, with files and a send button that stops a reply |
+| `suggestion` | Prompts to send with one press |
+| `model-selector` | Which model answers |
+| `checkpoint` | A point to go back to |
+| `confirmation` | A question to answer before a tool runs |
+| `context` | How much of the context window is used |
+| `inline-citation` | A source inside a sentence |
+| `file-tree` | The files of a project, or those that changed |
+
+What an agent did:
+
+| Element | For |
+| --- | --- |
+| `tool` | A tool call: input, output, error and approval |
+| `reasoning` | The model's thinking |
+| `chain-of-thought` | A summary that opens into steps |
+| `plan` | Steps decided before the work, and how many are done |
+| `task` | One piece of work, step by step |
+| `queue` | A todo list |
+| `subagent` | Work handed to another agent |
+| `terminal` | A shell command and its output |
+| `test-results` | A test run |
+| `stack-trace` | An error and its stack |
+| `sources` | The links used for a reply |
+
+## How they fit together
+
+`shadcn-ai-chat` is a Message Scroller with a Prompt Input below it. Importing
+`ai/chat` registers both, and `ai/message`. You write a
+`shadcn-message-scroller-content` in it, with one
+`shadcn-message-scroller-item` for each turn and a `shadcn-ai-message` in each
+item. Give the chat a height.
+
+The elements in the second table are lines. Put neighbors in a `shadcn-trace`,
+from `components/trace`, to join them into one list:
+
+```html
+<shadcn-ai-message>
+  <shadcn-trace>
+    <shadcn-ai-reasoning>The user wants the version number.</shadcn-ai-reasoning>
+    <shadcn-ai-tool name="cat package.json" output='"version": "2.0.0"'></shadcn-ai-tool>
+  </shadcn-trace>
+  <p>The version is 2.0.0.</p>
+</shadcn-ai-message>
+```
+
+A tool that asks for approval shows a question, which is not a step. Keep it
+outside the trace.
+
+A line with a `status` of `running`, `error` or `pending` shows it. Set the
+chat's `status` to `pending` or `running` while a reply is on its way. The send
+button becomes a stop button, and screen readers hear the reply once, when it
+ends.
+
+## A chat that streams with fetch
+
+The whole page. The server gets a form with `text`, `model` and `files`, and
+replies with plain text, a piece at a time.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chat</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/tokens.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/reset.css">
+    <style>
+      body { margin: 0; height: 100dvh; }
+      shadcn-ai-message p { margin: 0; white-space: pre-wrap; }
+    </style>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "lit": "https://esm.sh/lit@3",
+          "lit/": "https://esm.sh/lit@3/",
+          "@lit/context": "https://esm.sh/@lit/context@1",
+          "@floating-ui/dom": "https://esm.sh/@floating-ui/dom@1"
+        }
+      }
+    </script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/ai/chat/index.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/ai/model-selector/index.js"></script>
+  </head>
+  <body>
+    <shadcn-ai-chat>
+      <shadcn-message-scroller-content></shadcn-message-scroller-content>
+      <p slot="empty">Ask something to begin.</p>
+
+      <div slot="input">
+        <p id="refused" hidden></p>
+        <shadcn-ai-prompt-input placeholder="Ask anything..." max-files="3" max-file-size="1000000">
+          <shadcn-ai-model-selector slot="tools" search="false"></shadcn-ai-model-selector>
+        </shadcn-ai-prompt-input>
+      </div>
+    </shadcn-ai-chat>
+
+    <script type="module">
+      const chat = document.querySelector('shadcn-ai-chat');
+      const content = chat.querySelector('shadcn-message-scroller-content');
+      const model = chat.querySelector('shadcn-ai-model-selector');
+      const refused = document.querySelector('#refused');
+      let turn = 0;
+      let abort;
+
+      model.models = [
+        { id: 'small', name: 'Small' },
+        { id: 'large', name: 'Large' },
+      ];
+
+      function add(from) {
+        const item = document.createElement('shadcn-message-scroller-item');
+        item.messageId = String(++turn);
+        item.scrollAnchor = from === 'user';
+        const message = document.createElement('shadcn-ai-message');
+        message.from = from;
+        const text = document.createElement('p');
+        message.append(text);
+        item.append(message);
+        content.append(item);
+        return { message, text };
+      }
+
+      function addCopy(message) {
+        const copy = document.createElement('shadcn-ai-message-action');
+        copy.slot = 'actions';
+        copy.label = 'Copy';
+        copy.copy = true;
+        message.append(copy);
+      }
+
+      chat.addEventListener('ai-prompt-input-submit', async ({ detail }) => {
+        refused.hidden = true;
+        const names = detail.files.map((file) => file.name);
+        add('user').text.textContent = [detail.text, ...names].filter(Boolean).join('\n');
+
+        const { message, text } = add('assistant');
+        message.status = 'running';
+        chat.status = 'pending';
+        abort = new AbortController();
+
+        const body = new FormData();
+        body.set('text', detail.text);
+        body.set('model', model.value);
+        for (const file of detail.files) body.append('files', file);
+
+        try {
+          const response = await fetch('/api/chat', { method: 'POST', body, signal: abort.signal });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+          for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            chat.status = 'running';
+            text.textContent += value;
+          }
+          chat.status = '';
+        } catch {
+          if (abort.signal.aborted) {
+            chat.status = '';
+          } else {
+            text.textContent ||= 'The reply failed. Try again.';
+            chat.status = 'error';
+          }
+        }
+        message.status = null;
+        addCopy(message);
+      });
+
+      chat.addEventListener('ai-prompt-input-stop', () => abort.abort());
+
+      // The field reads a refused file to screen readers. Showing it is the page's job.
+      const reasons = { type: 'is not an accepted type', size: 'is over 1 MB', count: 'is one file too many' };
+      chat.addEventListener('ai-prompt-input-file-reject', ({ detail }) => {
+        refused.textContent = `${detail.file.name} ${reasons[detail.reason]}.`;
+        refused.hidden = false;
+      });
+    </script>
+  </body>
+</html>
+```
+
+About this page:
+
+- The chat's own field has English labels and no file limits. A field of your
+  own in `slot="input"` takes translated labels, limits and tools.
+- The model selector has a search field unless it has `search="false"`.
+- The file limits help the person using the page. The server has to check the
+  files again.
+- `textContent` on the paragraph, not on the message: setting it on the message
+  would remove the actions.
+
+## Messages of the AI SDK
+
+This page maps the parts of an AI SDK `UIMessage` to elements. It uses the AI
+SDK's transport and stream reader, so any server that sends its UI message
+stream will do. The library itself does not depend on the SDK.
+
+| Part | Element |
+| --- | --- |
+| `text` | A paragraph |
+| `reasoning` | `shadcn-ai-reasoning`, `running` while `state` is `streaming` |
+| `tool-<name>`, `dynamic-tool` | `shadcn-ai-tool` |
+| `source-url` | One `shadcn-ai-sources` for the message |
+
+Other parts, such as `step-start` and `file`, are left out here.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Agent chat</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/tokens.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/reset.css">
+    <style>
+      body { margin: 0; height: 100dvh; }
+      shadcn-ai-message p { margin: 0; white-space: pre-wrap; }
+    </style>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "lit": "https://esm.sh/lit@3",
+          "lit/": "https://esm.sh/lit@3/",
+          "@lit/context": "https://esm.sh/@lit/context@1",
+          "@floating-ui/dom": "https://esm.sh/@floating-ui/dom@1",
+          "ai": "https://cdn.jsdelivr.net/npm/ai@7/+esm"
+        }
+      }
+    </script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/ai/chat/index.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/ai/reasoning/index.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/ai/tool/index.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/ai/sources/index.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/components/trace/index.js"></script>
+  </head>
+  <body>
+    <shadcn-ai-chat>
+      <shadcn-message-scroller-content></shadcn-message-scroller-content>
+      <p slot="empty">Ask something to begin.</p>
+      <!-- Only text is sent here, so attachments are off. -->
+      <shadcn-ai-prompt-input slot="input" placeholder="Ask about this project..." attachments="false"></shadcn-ai-prompt-input>
+    </shadcn-ai-chat>
+
+    <script type="module">
+      import { DefaultChatTransport, generateId, readUIMessageStream } from 'ai';
+
+      const chat = document.querySelector('shadcn-ai-chat');
+      const content = chat.querySelector('shadcn-message-scroller-content');
+      const transport = new DefaultChatTransport({ api: '/api/chat' });
+      const chatId = generateId();
+      const messages = []; // the history, as UIMessage
+      const rows = new Map(); // message id -> the elements that show it
+      let abort;
+
+      function rowFor({ id, role }) {
+        let row = rows.get(id);
+        if (row) return row;
+        const item = document.createElement('shadcn-message-scroller-item');
+        item.messageId = id;
+        item.scrollAnchor = role === 'user';
+        const message = document.createElement('shadcn-ai-message');
+        message.from = role === 'user' ? 'user' : 'assistant';
+        item.append(message);
+        content.append(item);
+        row = { message, parts: [], trace: null, sources: null };
+        rows.set(id, row);
+        return row;
+      }
+
+      function create(part) {
+        if (part.type === 'text') return document.createElement('p');
+        if (part.type === 'reasoning') return document.createElement('shadcn-ai-reasoning');
+        if (part.type === 'dynamic-tool' || part.type.startsWith('tool-')) {
+          return document.createElement('shadcn-ai-tool');
+        }
+        return null;
+      }
+
+      // Reasoning and tool calls that follow one another share a trace.
+      function place(row, element) {
+        if (element.localName === 'p') {
+          row.trace = null;
+          row.message.append(element);
+          return;
+        }
+        if (!row.trace) row.message.append((row.trace = document.createElement('shadcn-trace')));
+        row.trace.append(element);
+      }
+
+      function updateTool(row, tool, part) {
+        tool.name = part.type === 'dynamic-tool' ? part.toolName : part.type.slice('tool-'.length);
+        tool.input = part.input;
+        if (part.approval) tool.value = part.approval.id;
+
+        switch (part.state) {
+          case 'input-streaming':
+          case 'input-available':
+            tool.status = 'running';
+            break;
+          case 'approval-requested': {
+            tool.approval = 'requested';
+            tool.status = null;
+            // A question is not a step, so it leaves the trace.
+            const trace = tool.parentElement;
+            if (trace.localName === 'shadcn-trace') {
+              trace.after(tool);
+              if (!trace.childElementCount) trace.remove();
+              row.trace = null;
+            }
+            break;
+          }
+          case 'approval-responded':
+            tool.approval = part.approval.approved ? 'approved' : 'denied';
+            tool.status = part.approval.approved ? 'running' : null;
+            break;
+          case 'output-available':
+            tool.output = part.output;
+            tool.status = null;
+            break;
+          case 'output-error':
+            tool.error = part.errorText;
+            tool.status = 'error';
+            break;
+          case 'output-denied':
+            tool.approval = 'denied';
+            tool.status = null;
+            break;
+        }
+      }
+
+      function render(data) {
+        const row = rowFor(data);
+        const sources = [];
+
+        data.parts.forEach((part, index) => {
+          if (part.type === 'source-url') {
+            sources.push({ url: part.url, title: part.title });
+            return;
+          }
+          let element = row.parts[index];
+          if (!element) {
+            element = create(part);
+            if (!element) return;
+            row.parts[index] = element;
+            place(row, element);
+          }
+          if (part.type === 'text') {
+            element.textContent = part.text;
+          } else if (part.type === 'reasoning') {
+            element.textContent = part.text;
+            element.status = part.state === 'streaming' ? 'running' : null;
+          } else {
+            updateTool(row, element, part);
+          }
+        });
+
+        if (sources.length) {
+          if (!row.sources) row.message.append((row.sources = document.createElement('shadcn-ai-sources')));
+          row.sources.sources = sources;
+        }
+      }
+
+      // Asks for a reply, or for the rest of `reply` after an approval.
+      async function send(reply) {
+        abort = new AbortController();
+        chat.status = 'pending';
+        let latest = reply;
+        try {
+          const stream = await transport.sendMessages({
+            trigger: 'submit-message',
+            chatId,
+            messages,
+            abortSignal: abort.signal,
+          });
+          for await (const message of readUIMessageStream({ message: reply, stream, terminateOnError: true })) {
+            latest = message;
+            chat.status = 'running';
+            render(message);
+          }
+          chat.status = '';
+        } catch {
+          const stopped = abort.signal.aborted;
+          chat.status = stopped ? '' : 'error';
+          // Nothing is still running.
+          for (const element of rows.get(latest?.id)?.parts ?? []) {
+            if (element?.status === 'running') element.status = 'error';
+          }
+          if (!latest && !stopped) {
+            const text = 'The reply failed. Try again.';
+            render({ id: generateId(), role: 'assistant', parts: [{ type: 'text', text }] });
+          }
+        }
+        if (!latest) return;
+        const index = messages.findIndex((message) => message.id === latest.id);
+        if (index < 0) messages.push(latest);
+        else messages[index] = latest;
+        addCopy(latest);
+      }
+
+      function addCopy(data) {
+        const { message } = rowFor(data);
+        const text = data.parts.filter((part) => part.type === 'text').map((part) => part.text).join('\n\n');
+        if (!text) return;
+        let copy = message.querySelector('shadcn-ai-message-action');
+        if (!copy) {
+          copy = document.createElement('shadcn-ai-message-action');
+          copy.slot = 'actions';
+          copy.label = 'Copy';
+          copy.copy = true;
+          message.append(copy);
+        }
+        copy.copyText = text;
+      }
+
+      chat.addEventListener('ai-prompt-input-submit', ({ detail }) => {
+        const message = { id: generateId(), role: 'user', parts: [{ type: 'text', text: detail.text }] };
+        messages.push(message);
+        render(message);
+        send();
+      });
+
+      chat.addEventListener('ai-prompt-input-stop', () => abort.abort());
+
+      chat.addEventListener('ai-tool-approval', (event) => {
+        const { approved, value } = event.detail;
+        const reply = messages.at(-1);
+        const part = reply?.parts.find((part) => part.approval?.id === value);
+        // An old question, or one asked while a reply streams, stays open.
+        if (!part || chat.status === 'pending' || chat.status === 'running') {
+          event.preventDefault();
+          return;
+        }
+        part.state = 'approval-responded';
+        part.approval = { ...part.approval, approved };
+        send(reply);
+      });
+    </script>
+  </body>
+</html>
+```
+
+## Untrusted text and links
+
+A model's reply, a tool's output and a web page it read can all carry
+instructions and markup written to attack your page. Treat them as input from a
+stranger.
+
+- The elements read no HTML and no Markdown from a string. What you set with
+  `textContent`, and what you give to `input`, `output` and `error`, is shown as
+  text.
+- `innerHTML` with a model's words runs what they contain. Do not do it.
+- `shadcn-ai-sources` and `shadcn-ai-inline-citation` make a link only from an
+  `http`, `https`, `mailto` or `tel` address, or one in your page's own scheme.
+  Links you build yourself need the same check.
+- An approval shown in the page is not a permission check. The server decides
+  what a tool may do.
+
+### Markdown
+
+The page turns Markdown into HTML itself, and has to sanitize the result. No
+element does it for you. With [marked](https://marked.js.org) and
+[DOMPurify](https://github.com/cure53/DOMPurify):
+
+```js
+import DOMPurify from 'dompurify';
+import { marked } from 'marked';
+
+const body = document.createElement('div');
+message.append(body);
+
+// On each new piece of text:
+body.innerHTML = DOMPurify.sanitize(marked.parse(markdown), {
+  FORBID_TAGS: ['img', 'style', 'form'],
+  FORBID_ATTR: ['style'],
+});
+```
+
+This drops images as well, because loading one sends a request to whatever
+address the model wrote. Allow them only for hosts you trust.
+
+For a block of code, a `shadcn-code-block` shows it as text and can highlight it.
+
+## Labels
+
+The words an element writes, such as `Copy`, `Approve` and `Ran`, are attributes,
+so they can be translated. A label with a placeholder, such as
+`restore-to-label="Back to {label}"`, puts the value there as it is.

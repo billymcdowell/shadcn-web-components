@@ -1,0 +1,142 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/React" />
+
+# React
+
+React 19 or newer. React 19 passes properties and events to custom elements, so
+no wrapper is needed.
+
+Set up [tokens and imports](?path=/docs/getting-started--docs) first. Then load
+the types once, anywhere in the project. Each tag's properties, attributes and
+events are then completed and checked:
+
+```ts
+import type {} from '@billy_mcdowell/shadcn-web-components/react';
+```
+
+## Example
+
+```tsx
+import '@billy_mcdowell/shadcn-web-components';
+import type {} from '@billy_mcdowell/shadcn-web-components/react';
+import type { DataTableColumn, Input } from '@billy_mcdowell/shadcn-web-components';
+import { useRef, useState } from 'react';
+
+interface Person {
+  id: number;
+  name: string;
+}
+
+const people: Person[] = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }];
+const columns: DataTableColumn<Person>[] = [{ accessorKey: 'name', header: 'Name' }];
+
+export function Profile() {
+  const [name, setName] = useState('Ada');
+  const [open, setOpen] = useState(false);
+  const [fruit, setFruit] = useState('');
+  const input = useRef<Input>(null);
+
+  return (
+    <>
+      <shadcn-input ref={input} aria-label="Name" value={name} onInput={(event) => setName(event.currentTarget.value)} />
+      <shadcn-button onClick={() => input.current?.focus()}>Edit name</shadcn-button>
+      <shadcn-switch checked name="news" aria-label="News" />
+
+      <shadcn-select aria-label="Fruit" value={fruit} onselect-value-change={(event) => setFruit(event.detail.value)}>
+        <shadcn-select-trigger size="sm">
+          <shadcn-select-value placeholder="Fruit" />
+        </shadcn-select-trigger>
+        <shadcn-select-content side-offset={8}>
+          <shadcn-select-item value="apple">Apple</shadcn-select-item>
+        </shadcn-select-content>
+      </shadcn-select>
+
+      <shadcn-button onClick={() => setOpen(true)}>Open</shadcn-button>
+      <shadcn-dialog open={open} ondialog-open-change={(event) => setOpen(event.detail.open)}>
+        <shadcn-dialog-content showCloseButton={false}>
+          <shadcn-dialog-title>Hello {name}</shadcn-dialog-title>
+        </shadcn-dialog-content>
+      </shadcn-dialog>
+
+      <shadcn-data-table data={people} columns={columns} pageSize={5} />
+    </>
+  );
+}
+```
+
+`@billy_mcdowell/shadcn-web-components` registers every element. Import paths
+such as `/button` register only what you use.
+
+## Properties
+
+A prop named as the property, such as `showCloseButton`, sets the property. A
+prop named as the attribute, such as `side-offset`, sets the attribute. Objects,
+arrays and functions go to properties.
+
+React sets a property only when the value you pass changes. These are not
+React's controlled inputs: if your state stays the same, the element keeps what
+the person did. To refuse a change, call `event.preventDefault()` in the change
+event.
+
+## Events
+
+Native events use React's names: `onClick`, `onInput`, `onChange`. For the
+library's events, write `on` and then the event's exact name, hyphens included:
+`onselect-value-change` for `select-value-change`.
+
+## Refs
+
+A `ref` gets the element, typed by its class:
+
+```tsx
+const input = useRef<Input>(null);
+input.current?.focus();
+```
+
+## Forms
+
+The form controls are part of the form, so `FormData` has their values:
+
+```tsx
+<form
+  onSubmit={(event) => {
+    event.preventDefault();
+    save(new FormData(event.currentTarget));
+  }}
+>
+  <shadcn-input name="email" type="email" aria-label="Email" required />
+  <shadcn-button type="submit">Save</shadcn-button>
+</form>
+```
+
+## Server rendering
+
+Render these elements only in the browser. React's hydration sets neither object
+properties nor hyphenated events on a custom element, and it complains about the
+attributes an element gave itself. This component leaves its children out of the
+server's HTML and the first render in the browser:
+
+```tsx
+import { useSyncExternalStore, type ReactNode } from 'react';
+
+const never = () => () => {};
+
+export function ClientOnly({ children }: { children?: ReactNode }) {
+  const inBrowser = useSyncExternalStore(never, () => true, () => false);
+  return inBrowser ? children : null;
+}
+```
+
+```tsx
+<ClientOnly>
+  <Profile />
+</ClientOnly>
+```
+
+With Next.js, put `ClientOnly` and the components it wraps in a client component
+(`'use client'`). Next.js still renders client components on the server, so keep
+`ClientOnly`. The library's tests cover React's server rendering and hydration,
+not Next.js.
+
+See also [Server rendering](?path=/docs/guides-server-rendering--docs).

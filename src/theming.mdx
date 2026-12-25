@@ -4,9 +4,9 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Theming
 
-Components take their colours, radius, spacing, type, shadows and timing from CSS
+Components take their colors, radius, spacing, type, shadows and timing from CSS
 custom properties on the page. Load `tokens.css` once, then override what you
-want. Without the file, components have no colours and no spacing.
+want. Without the file, components have no colors and no spacing.
 
 ```html
 <link
@@ -40,7 +40,7 @@ They nest to any depth.
 </html>
 ```
 
-A themed element sets `color-scheme` and its text colour. It does not paint a
+A themed element sets `color-scheme` and its text color. It does not paint a
 background, so give a container `background: var(--background)` when its theme
 differs from the page around it.
 
@@ -69,11 +69,11 @@ stylesheet that loads after `tokens.css`:
 
 Two things differ from a Tailwind project:
 
-- Such a theme keys its dark colours on `.dark`. If you switch with
+- Such a theme keys its dark colors on `.dark`. If you switch with
   `data-theme`, write `.dark, [data-theme='dark']` as the selector. Otherwise the
-  root element keeps your light colours.
+  root element keeps your light colors.
 - Its `:root` block styles the root element only. A `.light` container inside a
-  dark page gets the default light colours unless you write `:root, .light`.
+  dark page gets the default light colors unless you write `:root, .light`.
 
 ## Overriding tokens
 
@@ -86,7 +86,7 @@ Set any token on `:root` for the whole page, or on a container for part of it.
 }
 ```
 
-A colour set on `:root` applies to both themes on the root element. To keep the
+A color set on `:root` applies to both themes on the root element. To keep the
 dark value different, set it under `.dark` too.
 
 ## Radius
@@ -117,12 +117,12 @@ element:
 <div class="square" data-theme="inherit">...</div>
 ```
 
-`data-theme="inherit"` keeps the surrounding colours.
+`data-theme="inherit"` keeps the surrounding colors.
 
 A step you override on `:root`, such as `--radius-md`, is replaced by the
 computed one inside a themed element below it. Set it there too.
 
-## Colour tokens
+## Color tokens
 
 Each surface has a matching `-foreground` for the text on it.
 
@@ -141,10 +141,11 @@ Each surface has a matching `-foreground` for the text on it.
 | `--chart-1` to `--chart-5` | Charts |
 | `--sidebar`, `--sidebar-foreground`, `--sidebar-primary`, `--sidebar-primary-foreground`, `--sidebar-accent`, `--sidebar-accent-foreground`, `--sidebar-border`, `--sidebar-ring` | The sidebar |
 
-`--destructive-foreground` is deprecated. Current shadcn themes do not define it,
-so `tokens.css` keeps a value for the components that still read it.
+`--destructive-foreground` is deprecated. No component reads it, and current
+shadcn themes do not define it. `tokens.css` keeps a value for pages that use
+it.
 
-Give colours as complete values, such as `oklch(0.62 0.19 255)`, not as bare
+Give colors as complete values, such as `oklch(0.62 0.19 255)`, not as bare
 channels.
 
 ## Other tokens

@@ -1,0 +1,47 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Accessibility" />
+
+# Accessibility
+
+## What the components do
+
+- **Names.** A `<label>`, a `shadcn-label`, `aria-label` or `aria-labelledby`
+  outside a component names the control inside its shadow root.
+  `aria-describedby` and `aria-description` describe it.
+- **Keyboard.** Buttons, fields, menus, lists and overlays work without a
+  pointer. Each component's page under **Component Guides** or **AI Element
+  Guides** has an Accessibility section.
+- **Focus.** Focus is visible. A modal overlay takes it, keeps it inside and
+  gives it back when it closes.
+- **Reduced motion.** With `prefers-reduced-motion: reduce`, movement is turned
+  off or replaced. A spinner fades instead of turning, and a skeleton stops
+  pulsing.
+- **Right to left.** Set `dir="rtl"` on the page or on a section, and the
+  components mirror.
+- **Announcements.** A toast, the end of an AI reply and the end of an agent's
+  step are read out once.
+
+## What is tested
+
+The components' tests run [axe](https://github.com/dequelabs/axe-core) in the
+light and the dark theme, and test keyboard and focus behavior. They run in
+Chromium, Firefox and WebKit.
+
+## What is not tested
+
+No screen reader was used. axe finds only some problems, and nothing here says
+that your page meets a standard such as WCAG. Test your own pages, with a
+keyboard and with a screen reader.
+
+## What your page has to do
+
+- Name every control: a label for each field, and `aria-label` on a button that
+  shows only an icon.
+- Give a dialog or a sheet a title.
+- Write `alt` text for images, and set `lang` on the page.
+- Translate the built-in words. They are attributes, listed on each component's
+  page.
+- If you change the colors, check the contrast again in both themes. See
+  [Theming](?path=/docs/guides-theming--docs).
+- Say in words what a color says, such as which series of a chart is which.

@@ -46,11 +46,7 @@ Other changes to the tokens:
 Deprecated in `./styles`: `tokens` and `tokensBase`. They still work in your own
 Lit components, but they override the page's tokens there.
 
-Right-to-left layouts are better in Accordion, Breadcrumb, Button Group, Combobox,
-Command, Context Menu, Data Table, Date Picker, Dialog, Dropdown Menu, Input
-Group, Input OTP, Menubar, Native Select, Pagination, Progress, Select, Sidebar,
-Switch, Table, Toggle Group and Typography. Positioned menus and overlays and
-the Slider are not mirrored yet.
+The components mirror in right-to-left pages, or in a section with `dir="rtl"`.
 
 The library needs Chrome or Edge 123, Firefox 125 or Safari 17.5, or newer. The
 README listed older versions, which the components did not work fully in.

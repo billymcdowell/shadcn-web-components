@@ -25,7 +25,7 @@ for (const module of JSON.parse(read('custom-elements.json')).modules) {
 }
 
 const everywhere =
-  /^(?:id|class|className|slot|style|title|hidden|lang|dir|tabindex|tabIndex|role|autofocus|inert|part|exportparts|key|ref|popover|translate|draggable|contenteditable|aria-[a-z]+|data-[\w-]+|v-[\w:.-]+|bind:this|#\w+|\*\w+)$/;
+  /^(?:id|class|className|slot|style|title|hidden|lang|dir|tabindex|tabIndex|role|autofocus|inert|part|exportparts|key|ref|popover|translate|draggable|contenteditable|aria-[a-z]+|data-[\w-]+|v-[\w:.-]+|bind:this|formControlName|formControl|#\w+|\*\w+)$/;
 const nativeEvents = new Set(
   'click dblclick input change invalid submit focus blur focusin focusout keydown keyup pointerdown pointerup pointermove pointerenter pointerleave scroll load error'.split(' '),
 );

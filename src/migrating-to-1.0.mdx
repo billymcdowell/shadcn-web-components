@@ -1,0 +1,556 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Migrating to 1.0" />
+
+# Migrating to 1.0
+
+This page is for a project on 0.2.1. Every import path from 0.2.1 still works.
+The components behave differently and look different.
+
+Read the first part, then the sections for the components you use. The
+[deprecated names](#deprecated-names) at the end keep working through 1.x.
+
+## What affects everyone
+
+### The page is light by default
+
+It was dark. To keep a dark page dark:
+
+```html
+<html lang="en" class="dark">
+```
+
+`.dark`, `.light` and `data-theme` now work on any element and everything inside
+it. An element that already has one of them is now themed. The operating system
+setting is not followed on its own.
+
+### `tokens.css` is required
+
+Components no longer declare spacing, radius, type, shadow or transition tokens
+on themselves. Load `styles/tokens.css` if you did not.
+
+A token you set on `:root` or on a container, such as `--font-sans` or
+`--spacing-4`, now reaches the components. Look for values that had no effect
+before.
+
+### Browsers
+
+The library needs Chrome or Edge 123, Firefox 125 or Safari 17.5, or newer.
+
+### Import maps
+
+`focus-trap` is no longer used: remove it. Lit must be 3.3.3 or newer and
+`@floating-ui/dom` 1.8.1 or newer. Map `lit/` as well as `lit`; see
+[From a CDN](?path=/docs/getting-started--docs#from-a-cdn).
+
+### Sizes
+
+The components follow current shadcn/ui, which is smaller. At the default
+tokens, heights in pixels:
+
+| Element | 0.2.1 | 1.0 |
+| --- | --- | --- |
+| Button, default | 40 | 32 |
+| Button, `sm` | 36 | 28 |
+| Button, `lg` | 44 | 36 |
+| Input | 42 | 32 |
+| Select trigger | 40 | 32 |
+| Textarea, empty | 106 | 64 |
+| Native select | 40 | 32 |
+| Toggle | 40 | 32 |
+| Switch (width × height) | 48 × 28 | 32 × 18.4 |
+| Checkbox | 18 | 16 |
+| Slider thumb | 24 | 12 |
+| Calendar day | 36 | 28 |
+| Progress | 8 | 4 |
+
+Text in an input or a textarea is 16px below a window width of 768px, and 14px
+above.
+
+### Radius
+
+The radius steps are now multiples of `--radius`. At the default `0.625rem`
+they have the values they had. `3xl` and `4xl` are new. If a stylesheet sets `--radius`
+on an element that is not `:root` and has no theme, add `data-theme="inherit"`
+to it.
+
+### Other tokens
+
+- Dark `--popover` and `--accent` are darker, and dark `--sidebar-ring` is
+  lighter.
+- `--font-sans` starts with Geist and `--font-mono` with Geist Mono. Neither is
+  loaded for you.
+- `--shadow-sm` is a little stronger.
+- Muted and destructive text on tinted backgrounds is closer to the text color,
+  for a contrast of 4.5:1.
+- Under reduced motion the transition tokens stay at zero, even if your
+  stylesheet sets them on `:root`.
+- A pasted shadcn theme that only has `.dark` does not apply to
+  `data-theme="dark"`. See [Theming](?path=/docs/guides-theming--docs).
+
+### Events
+
+Events named `…-open-change`, `…-value-change`, `…-checked-change` and
+`…-pressed-change` now fire **before** a user's change, and
+`preventDefault()` refuses it. Setting a property such as `open` or `value`, or
+calling `show()` or `close()`, from a script fires nothing. Code that waited for
+an event after its own call has to run directly.
+
+### Boxes
+
+Many content elements no longer have a box of their own, so `width`, `margin`,
+`padding` or `display` set on them do nothing. Style the part:
+
+```css
+shadcn-dialog-content::part(content) {
+  max-width: 40rem;
+}
+```
+
+The sections below say which.
+
+## Forms
+
+A component with a `name` is now submitted with its form, like a native control:
+Input, Textarea, Native Select, Input OTP, Checkbox, Switch, Radio Group,
+Slider, Select, Combobox and Date Picker. Check every `<form>` that holds one.
+
+- Remove hidden fields and submit code that copied the value.
+- `type="submit"` on a `shadcn-button` submits and `type="reset"` resets.
+  Remove click listeners that called `requestSubmit()`, or the form submits
+  twice.
+- `required`, `pattern`, `type="email"` and the rest block submission.
+- Enter in an input submits by the browser's rules.
+- A reset goes back to the attributes.
+- A disabled `<fieldset>` disables the components in it.
+- In a `submit` listener, `event.submitter` is a hidden native button with the
+  same `name` and `value`, not the `shadcn-button`.
+- `form.reportValidity()` from a script shows the message but does not style the
+  field as invalid.
+
+The default button `type` is still `button`.
+
+## Dialog, Alert Dialog, Sheet, Drawer and Popover
+
+- Events `open` and `close` that bubbled → `dialog-open-change`,
+  `alert-dialog-open-change`, `sheet-open-change`, `drawer-open-change` and
+  `popover-open-change`, with `{ open, reason }`. `open` and `close` still fire,
+  on the element only.
+- The reasons are `trigger-press`, `close-press`, `escape-key` and
+  `outside-press`, and for a popover `focus-out`. A drawer also has `swipe`.
+- Styles on the content element → styles on `::part(content)`. Remove rules such
+  as `shadcn-popover:not([open]) > shadcn-popover-content`.
+- A dialog without a title was called "Dialog" → it has no name. Add a title, or
+  `aria-label` on the content.
+- Escape closes only the top layer. A press outside closes one layer at a time.
+- While a modal is open the rest of the page is inert, and that includes what
+  you put outside it.
+- Open content is in the browser's top layer, so no ancestor clips it.
+- A trigger is one Tab stop.
+- A component of yours that uses Escape inside a dialog has to call
+  `preventDefault()` on the key, or the dialog closes too.
+
+```js
+dialog.addEventListener('dialog-open-change', (event) => {
+  const { open, reason } = event.detail;
+  if (!open && reason === 'outside-press') event.preventDefault();
+});
+```
+
+### Dialog
+
+- `shadcn-dialog-content` now has a close button in the corner. Remove your own,
+  or set `show-close-button="false"`. `close-label` renames it.
+- `shadcn-dialog-portal` and `shadcn-dialog-overlay` draw nothing → remove them,
+  keep what is in them, and style `::part(overlay)`.
+
+### Alert Dialog
+
+- Focus starts on Cancel.
+- Action and Cancel draw a `shadcn-button` when you give them only text. Set
+  `variant` and `size` on them.
+
+### Sheet
+
+- The panel has no padding → give your content some. The header and footer have
+  their own.
+- `shadcn-sheet-content` now has a close button in the corner. Hide it with
+  `show-close-button="false"`.
+- Tall content scrolls inside the panel.
+
+### Drawer
+
+- The panel has no padding, as in Sheet.
+- A swipe toward its edge closes it. `dismissible="false"` keeps it open. Mark
+  an area with its own use for a drag with `data-swipe-ignore`.
+- No handle by default → `show-swipe-handle`.
+- `direction` on `shadcn-drawer-content` → `swipe-direction` on
+  `shadcn-drawer`: `down`, `up`, `left` or `right` for `bottom`, `top`, `left`
+  and `right`. The old attribute still works and wins, but is no longer added to
+  an element that does not have it.
+
+### Popover
+
+- It was unstyled → it has a surface of its own.
+- It is a dialog, named by `shadcn-popover-title` or by its trigger. Focus moves
+  in when it opens, and Tab out of it closes it.
+
+## Tooltip and Hover Card
+
+- `tooltip-open-change` and `hover-card-open-change` fired after → they fire
+  before the change, carry `{ open, reason }` and are silent for scripts.
+- Styles on the content or root element → `::part(content)`.
+- Write the Hover Card content after its trigger, so that Tab reaches its links
+  next.
+- A tooltip does not open on a touch screen.
+- The hover card was 20rem wide → 16rem. Set `--hover-card-width`.
+- Removed: the `tooltip-enter`, `tooltip-leave`, `hover-card-enter` and
+  `hover-card-leave` events, and `describedBy` on the tooltip trigger.
+
+## Menus
+
+Dropdown Menu, Context Menu and Menubar:
+
+- Styles on the elements → `::part(content)`, `::part(item)` and
+  `::part(menubar)`.
+- `[open]` on the content → set `open` on the menu, and select on
+  `[data-state="open"]`.
+- Items' `select` and `change` events → `dropdown-menu-select` and
+  `dropdown-menu-checked-change`, and the same for `context-menu-` and
+  `menubar-`. `preventDefault()` on `-select` keeps the menu open.
+- The `shortcut` slot → `shadcn-dropdown-menu-shortcut`,
+  `shadcn-context-menu-shortcut`, `shadcn-menubar-shortcut`.
+- The arrow keys now reach disabled items. Hovering an item focuses it. The
+  check of a checkbox item is at the end of the row.
+
+### Dropdown Menu
+
+- The menu was as wide as its items → as wide as its trigger, at least 8rem. For
+  the old width:
+
+```css
+shadcn-dropdown-menu-content::part(content) {
+  width: max-content;
+}
+```
+
+- `shadcn-dropdown-menu` was `inline-block` → it has no box.
+- The trigger is one Tab stop. Escape closes one level and Tab closes the menu.
+
+### Context Menu
+
+- `slot="menu"` on the content → leave `slot` out.
+- `shadcn-context-menu-trigger` marks the area that opens the menu.
+- Over content that should keep the browser's own menu, such as a text field,
+  call `stopPropagation()` on its `contextmenu` event.
+
+### Menubar
+
+- It was as wide as its triggers → it fills its container. Set
+  `shadcn-menubar { width: fit-content; }` for the old width.
+- Name it with `aria-label`.
+- `menubar-menu-open` → `menubar-open-change`.
+
+## Navigation Menu
+
+- Styles on the elements → `::part(trigger)`, `::part(content)` and
+  `::part(link)`.
+- The panel has 4px of padding and no minimum width, and a link lays its content
+  out in a row. Set a width on what lays out the panel, and wrap a title and a
+  description in one element.
+- `open` on the trigger or content → `value` on the menu.
+
+## Select, Combobox and Command
+
+- Options took focus → focus stays on the field or button, which names the
+  highlighted option.
+- Styles on the content element of Select or Combobox → `::part(content)`.
+- `select-change` → `change`, or `select-value-change` before it.
+  `combobox-change` → `change`, or `combobox-value-change`.
+- `show()`, `hide()`, `close()`, and setting `open` or a value fire nothing.
+- Select was at least 12rem wide → as wide as its content. Set
+  `shadcn-select { min-width: 12rem; }`.
+- Select opens at the chosen option. Tab closes it and chooses nothing.
+- Combobox opened on focus → on a click, typing or the arrow keys. Escape closes
+  the list first, then empties the field.
+- A click on a label focuses Select and Combobox and does not open them.
+- The message for a missing required value is the browser's own.
+- Command's arrows wrapped → they stop at the ends. Add `loop`.
+- A height on `::part(list)` of a command list → `--command-list-max-height`, or
+  a height on `shadcn-command-list`.
+- A Command search orders items and groups by rank and hides separators.
+- `shadcn-command-dialog` is built on Dialog and is named "Command menu".
+
+## Input, Textarea and Label
+
+- `input-change` → `input`. `input-focus` and `input-blur` → `focus` and `blur`.
+  The same for `textarea-`.
+- A textarea starts 4rem high and grows with its content where the browser
+  supports `field-sizing: content`. `rows` sets the smallest height.
+- A label names the native control, not only focuses it. It takes the text
+  color around it.
+
+## Native Select
+
+- `value` was `''` until the user chose → it is the option shown from the start.
+- It was full width → as wide as its longest option. Set `width: 100%`.
+- To change the selection, set `value` on the select, not `selected` on an
+  option.
+
+## Input OTP
+
+- `input-otp-change` → `input`.
+- `value` keeps only the characters that `mode` and `pattern` allow.
+- An unset `length` is no longer written to the attribute.
+- A reset emptied the code → it goes back to the `value` attribute.
+- A required code must be complete, `invalid` blocks submission, and Enter
+  submits.
+- Slots were 2.5rem → 2rem. Set `--input-otp-slot-size`.
+
+## Field and Input Group
+
+- A field names its control with its label and describes it with its
+  description and error, by setting `aria-*` attributes on the control.
+- `required` on a field only draws an asterisk. Set it on the control too.
+- An input group is one bordered box. Prefixes and suffixes have no muted
+  background.
+
+## Button
+
+- `button-click` → `click`.
+- The link variant is underlined only on hover.
+- The destructive variant's text is darker in light mode and lighter in dark
+  mode, for contrast.
+- A button is now as wide as a flex column that stretches its children. Set
+  `align-self: flex-start` to keep it narrow.
+
+## Checkbox, Switch and Radio Group
+
+- `checkbox-change`, `switch-change`, `radio-change` → `change`.
+- `value` is `on` unless you set it.
+- The `checked` attribute is the default that a reset returns to. Once the box
+  has changed, changing the attribute does nothing: set the `checked` property.
+- Enter toggled a checkbox or selected a radio → it presses the form's submit
+  button. A switch still toggles.
+- A radio group is one Tab stop, and the arrows move and select.
+- `required` on a `shadcn-radio` → `required` on the group.
+- `::part(checkbox)`, `::part(switch)` and `::part(radio)` are now the native
+  inputs.
+
+## Slider
+
+- `slider-change` → `input`, or `change` once a drag ends.
+- The thumb and track are thinner.
+
+## Toggle, Toggle Group and Button Group
+
+- `toggle-change` → `toggle-pressed-change`. `toggle-group-change` →
+  `toggle-group-value-change`.
+- `shadcn-toggle` in a group → `shadcn-toggle-group-item`.
+- Items of a group touched → they are 8px apart. Set `spacing="0"`.
+- The arrows move focus in a group.
+- A button group has 10px outer corners, and `--button-group-gap` now works.
+
+## Calendar and Date Picker
+
+- The week started on Sunday → it starts on the locale's first day. Set
+  `week-starts-on="0"`.
+- A month always had six rows → as many as it needs. Set `fixed-weeks`.
+- A second press on the chosen day now clears it. Set `required` to keep it.
+- `calendar-change` → `calendar-value-change`. `date-picker-change` → `change`.
+- `calendar-month-change` and `date-picker-open-change` fire only for the user.
+- The `value` attribute of Date Picker no longer follows the choice: it is what
+  a reset returns to. Read the `value` property.
+- A day is 1.75rem, not 2.25rem (`--calendar-cell-size`), and the background is
+  transparent (`--calendar-background`).
+- A disabled day has `aria-disabled` instead of `disabled`.
+
+## Badge, Kbd, Card, Alert and Empty
+
+- Card had 1.5rem of padding and gap → 1rem, with a smaller, lighter title. The
+  footer is a tinted band.
+- Badge and Kbd are restyled. Kbd is no longer monospaced.
+- An alert keeps `role="alert"`. Set another `role` on `shadcn-alert` to replace
+  it.
+
+## Avatar
+
+- Do not select on `[hidden]` for images and fallbacks: the avatar no longer
+  sets it.
+
+## Spinner, Progress and Skeleton
+
+- Spinner was 1.5rem → 1rem (`sm` 0.75rem, `lg` 1.5rem), in the color of the
+  text around it.
+- Progress was 0.5rem high → 0.25rem. The `label` property → `aria-label` or
+  `shadcn-progress-label`.
+- Skeleton is hidden from assistive technology and no longer sets `aria-busy` or
+  `aria-live`. Announce loading yourself.
+
+## Item
+
+- A plain item had `role="option"` and `aria-selected` → it has neither, and no
+  hover style. For an item that is clicked, set `href` or `type="button"`.
+- `item-click` → `click`.
+- `selected` sets `aria-current`.
+
+## Table
+
+- Pad cells with `::part(head)` and `::part(cell)`, and color the lines with
+  `--table-border`. A border on a row or a section has no effect.
+- Heads are in the text color and the caption is centered.
+
+## Typography
+
+- Blocks now have space before them, except a first child. Remove gaps that you
+  added.
+
+## Accordion and Collapsible
+
+- The accordion had a top border and a line under the last item → it has
+  neither.
+- Each title is a heading of level 3. Set `heading-level` on the accordion.
+- Padding on the content element → on `::part(content)`. Set the speed with a
+  `transition` on `::part(panel)`.
+- `accordion-item-toggle` is gone → `accordion-value-change`.
+- `accordion-change` → `accordion-value-change`. `collapsible-change` and
+  `collapsible-toggle` → `collapsible-open-change`.
+- `slot="trigger"` → `shadcn-accordion-trigger` and `shadcn-accordion-content`.
+
+## Tabs
+
+- `tabs-change` and `tab-select` → `tabs-value-change`. `tab-navigate` → listen
+  for `keydown` or `focusin`.
+- A list of tabs is one Tab stop. A panel can be focused only when nothing
+  inside it can. A panel that is not selected takes no room.
+
+## Breadcrumb, Pagination and Separator
+
+- Pagination links are drawn by `shadcn-button`, at the new size.
+- The breadcrumb separator is no longer faded.
+- `shadcn-separator` is a flex box 1px thick: horizontal fills the width,
+  vertical stretches to its row.
+
+## Resizable
+
+- `resizable-change` → `resizable-value-change`.
+- `setLayout()` and setting `size` fire nothing. Setting a panel's `size` now
+  resizes its neighbors.
+- In TypeScript, `defaultSize`, `minSize` and `maxSize` are `number | string`,
+  because they take units.
+- A handle pushes on to the next panel once its neighbor is at its smallest. Its
+  default name is "Resize panels".
+
+## Sidebar
+
+A `shadcn-sidebar` on its own keeps `collapsed`, `--sidebar-width` and
+`--sidebar-collapsed-width`. The new behavior comes with a
+`shadcn-sidebar-provider` around it.
+
+- It uses `--sidebar`, `--sidebar-foreground` and `--sidebar-border`, not
+  `--background` and `--border`.
+- The column is a `div`, not an `<aside>` → style `::part(sidebar)`.
+- The landmark is called "Sidebar". Set `label` or `aria-label`, or
+  `landmark="none"`.
+
+## Carousel
+
+- Previous and Next draw a `shadcn-button`. `::part(button)` still reaches it.
+- Slides line up at the start.
+- `carousel-select` → `carousel-change`.
+
+## Chart
+
+- It was 20rem high → 16 to 9 of its width. Round charts are square, at most
+  250px. Set `--chart-height: 20rem` for the old height.
+- The legend is drawn by the component, not by Chart.js, and a click on it no
+  longer hides a series. `shadcn-chart-legend` sets where it is, or turns it off
+  with `hidden`.
+- `chart.js` is loaded when a chart first has data. Await `updateComplete`
+  before you use `chart.chart`.
+
+## Data Table
+
+- The `data-table-*` events now fire before the change. Read `event.detail`, not
+  the element.
+- `nextPage()` and `previousPage()` no longer fire `data-table-page-change`.
+- The table is a `shadcn-table`, so `::part(table)` is not a native `<table>`.
+- Only a sorted header has `aria-sort`.
+- It was at least 36rem wide → no minimum. Set `--data-table-min-width`.
+- Column `align: 'left'` and `'right'` → `'start'` and `'end'`.
+
+## Toast (Sonner)
+
+`shadcn-sonner` and `toast()` keep their attributes, options and part names.
+Sonner is deprecated: in new code use `shadcn-toaster`, from
+`@billy_mcdowell/shadcn-web-components/toast`.
+
+- Escape closed the newest toast from anywhere → it closes the toast that has
+  focus. F6 moves focus to the toasts.
+- Toasts are 24rem wide, not 22rem, and stacked. Below 640px they span the
+  window.
+- A toast is a `dialog` element, not a list item with `role="status"` or
+  `"alert"`. Update tests and styles that relied on that.
+- A promise that settles after its toast was closed does not show it again.
+- With two toasters on a page, only the first shows the toasts of `toast()`.
+  Give the other its own with `createToastManager()`.
+
+## Deprecated names
+
+These keep working through 1.x.
+
+| Deprecated | Use |
+| --- | --- |
+| `button-click` | `click` |
+| `input-change`, `textarea-change`, `input-otp-change` | `input` |
+| `input-focus`, `input-blur`, `textarea-focus`, `textarea-blur` | `focus`, `blur` |
+| `error` on an input or a textarea | `aria-invalid="true"` or `setCustomValidity()` |
+| `checkbox-change`, `switch-change`, `select-change` | `change` |
+| `radio-change`, `radio-group-change` | `change` on the group |
+| `slider-change` | `input` or `change` |
+| `toggle-change` | `toggle-pressed-change` |
+| `toggle-group-change` | `toggle-group-value-change` |
+| `shadcn-toggle` in a toggle group | `shadcn-toggle-group-item` |
+| `required` on `shadcn-radio` | `required` on the group |
+| `open` and `close` events of dialogs and popovers | the `-open-change` events |
+| `shadcn-dialog-portal`, `shadcn-dialog-overlay` | nothing; keep their content |
+| `accessibleLabel` on Alert Dialog, Sheet and Drawer content | `aria-label` |
+| `direction` on `shadcn-drawer-content` | `swipe-direction` on `shadcn-drawer` |
+| `open` on tooltip and hover card trigger and content | `open` on the root |
+| `contentId` on `shadcn-tooltip-content` | `id` |
+| `select` and `change` events of menu items | the `-select` and `-checked-change` events |
+| `shortcut` slot | the shortcut element |
+| `menu` slot of `shadcn-context-menu` | no `slot` |
+| `open` on menu content | `open` on the menu |
+| `focusItem()`, `activate()` on menu items | `focus()`, `click()` |
+| `activateFocused()` on menu content | `click()` on the item |
+| `menubar-menu-open` | `menubar-open-change` |
+| `openMenu()` with no argument, `closeMenu()` | `open` |
+| `focusTrigger()` | `focus()` |
+| `open` on the navigation trigger and content | `value` on the menu |
+| `calendar-change` | `calendar-value-change` |
+| `date-picker-change` | `change` |
+| `combobox-change` | `change` or `combobox-value-change` |
+| `combobox-input` | `combobox-input-value-change` |
+| `command-input` | `command-value-change` |
+| `combobox-input-keydown`, `command-keydown` | `keydown` |
+| `select-toggle`, `select-item-select`, `select-navigate`, `combobox-item-select`, `command-item-select` | the `-value-change`, `-open-change` and `command-select` events |
+| `open` on the trigger and content of Select and Combobox, and on `shadcn-combobox-input` | `open` on the root |
+| `label` on `shadcn-select-trigger` and `shadcn-select-value` | `selectedLabels` on the select |
+| `displayValue` on combobox parts | `inputValue` on the combobox |
+| `activeDescendant`, `controls`, `listboxId`, `expanded` | none |
+| `active` on command items | `aria-selected` |
+| `accordion-change` | `accordion-value-change` |
+| `collapsible-change`, `collapsible-toggle` | `collapsible-open-change` |
+| `trigger` slot of `shadcn-accordion-item` | `shadcn-accordion-trigger` and `shadcn-accordion-content` |
+| `tabs-change`, `tab-select` | `tabs-value-change` |
+| `tab-navigate` | `keydown` or `focusin` |
+| `select()` on a tab | `click()` |
+| `resizable-change` | `resizable-value-change` |
+| `item-click` | `click` |
+| `label` on `shadcn-progress` | `aria-label` or `shadcn-progress-label` |
+| `carousel-select` on `shadcn-carousel-content` | `carousel-change` |
+| `align: 'left'`, `'right'` in Data Table columns | `'start'`, `'end'` |
+| `shadcn-sonner` | `shadcn-toaster` |
+| `tokens`, `tokensBase` from `styles` | `tokens.css`, and `tokensMotion` for keyframes |
+| `--destructive-foreground` | nothing reads it |
