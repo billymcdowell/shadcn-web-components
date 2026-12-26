@@ -44,6 +44,8 @@
   "files": [
     "dist",
     "custom-elements.json",
+    "vscode.html-custom-data.json",
+    "web-types.json",
     "llms.txt",
     "LICENSE",
     "THIRD-PARTY-NOTICES.md"
@@ -61,6 +63,7 @@
     "node": ">=20"
   },
   "customElements": "custom-elements.json",
+  "web-types": "web-types.json",
   "scripts": {
     "dev": "npm run generate && vite",
     "build": "npm run generate && npm run clean && tsc && vite build && node scripts/copy-styles.mjs && npm run verify:style-assets",

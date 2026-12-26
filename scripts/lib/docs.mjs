@@ -41,15 +41,15 @@ const ariaPurpose = {
 };
 
 /** The description, after what to use instead. The attribute of a deprecated property may be what to use. */
-function purpose({ name, default: value, deprecated, description }) {
+export function describeAttribute({ name, default: value, deprecated, description }) {
   const instead = deprecated && !String(deprecated).includes(`\`${name}\``) ? `Deprecated: ${deprecated}` : '';
   const words = /(?:^|-)(?:label|text|placeholder|error)$/.test(name) && value?.length > 2 && 'Built-in words, to translate or replace.';
-  return esc([instead, description].filter(Boolean).join(' ') || ariaPurpose[name] || words || 'No description provided.');
+  return [instead, description].filter(Boolean).join(' ') || ariaPurpose[name] || words || '';
 }
 
 function renderElement(element) {
   const attrs = (element.attributes ?? []).map(attribute => [
-    code(attribute.name), code(attribute.type?.text), code(attribute.default), purpose(attribute),
+    code(attribute.name), code(attribute.type?.text), code(attribute.default), esc(describeAttribute(attribute) || 'No description provided.'),
   ]);
   const events = (element.events ?? []).map(event => [
     code(event.name), code(event.type?.text || 'CustomEvent'), esc(event.description || 'Emitted by this element.'),

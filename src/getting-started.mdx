@@ -251,6 +251,21 @@ await customElements.whenDefined('shadcn-dialog');
 Elements render after a change, not during it. Await `element.updateComplete`
 before you measure or read what an element draws.
 
+## In your editor
+
+VS Code completes the tags, their attributes and the values these take in HTML
+files, and explains them on hover, once you add the package's data to
+`.vscode/settings.json`:
+
+```json
+{
+  "html.customData": ["./node_modules/@billy_mcdowell/shadcn-web-components/vscode.html-custom-data.json"]
+}
+```
+
+JetBrains editors find the same in the package's `web-types.json`, without a
+setting.
+
 ## For coding agents
 
 The package ships `llms.txt` and `custom-elements.json`. The repository also has

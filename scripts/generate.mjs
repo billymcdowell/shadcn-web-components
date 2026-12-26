@@ -11,6 +11,7 @@ import { pathToFileURL } from 'node:url';
 import { listComponents, rootDir } from './lib/components.mjs';
 import { categories, renderGuide, renderIndex, renderStorybookGuide } from './lib/docs.mjs';
 import { renderElementTypes } from './lib/frameworks.mjs';
+import { renderVsCodeData, renderWebTypes } from './lib/editors.mjs';
 import { galleryGroups, renderGallery } from './lib/gallery.mjs';
 import { catalog, reviewed } from './shadcn-catalog.mjs';
 
@@ -116,10 +117,11 @@ function builtFiles(entries) {
     }
   }
 
+  const pkg = JSON.parse(read('package.json'));
   const files = {
     'llms.txt': renderIndex(entries),
     'src/component-status.mdx': componentStatus(entries),
-    'examples/example.html': renderGallery(read('scripts/gallery.template.html'), entries, JSON.parse(read('package.json'))),
+    'examples/example.html': renderGallery(read('scripts/gallery.template.html'), entries, pkg),
   };
   for (const { component, meta } of entries) {
     const declared = elements.get(component.path);
@@ -131,6 +133,8 @@ function builtFiles(entries) {
     files[`${component.path}/guide.mdx`] = renderStorybookGuide(component, meta);
   }
   files['src/frameworks/elements.ts'] = renderElementTypes(entries, elements);
+  files['vscode.html-custom-data.json'] = renderVsCodeData(entries, elements);
+  files['web-types.json'] = renderWebTypes(entries, elements, pkg);
   return files;
 }
 
