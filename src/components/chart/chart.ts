@@ -241,6 +241,9 @@ export class Chart extends LitElement {
         border-radius: 2px;
         background: var(--_color);
         forced-color-adjust: none;
+        /* A printer drops backgrounds. */
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
 
       .tooltip {

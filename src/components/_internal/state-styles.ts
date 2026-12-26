@@ -43,3 +43,9 @@ export const chosenStyle = css`
   outline-color: HighlightText;
   outline-offset: -4px;
 `;
+
+/** Where a background says what is chosen, or how much. A printer drops it, and a ticked box looks empty. */
+export const printedStyle = css`
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+`;

@@ -4,6 +4,7 @@ import { customElement, defineElements } from '../_internal/define.js';
 import { onByDefault } from '../_internal/boolean-converter.js';
 import { isRtl } from '../_internal/direction.js';
 import { NamingController } from '../_internal/naming.js';
+import { printedStyle } from '../_internal/state-styles.js';
 import '../button/button.js';
 import type { ButtonVariant } from '../button/button.js';
 import {
@@ -383,6 +384,7 @@ export class Calendar extends LitElement {
       background: var(--primary);
       color: var(--primary-foreground);
       border-radius: var(--_radius);
+      ${printedStyle}
     }
 
     .day.range-middle,
