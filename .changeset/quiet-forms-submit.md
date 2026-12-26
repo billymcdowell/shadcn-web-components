@@ -1,8 +1,8 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Button and Input work in forms as native controls do, and look like current shadcn.
+**Breaking.** Button and Input work in forms as native controls do, and look like current shadcn.
 
 **Forms now receive them.** Check every `<form>` that holds a `shadcn-button` or
 `shadcn-input`:

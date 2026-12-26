@@ -1,8 +1,8 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Tooltip and Hover Card are rebuilt on the floating base, and Alert Dialog, Sheet
+**Breaking.** Tooltip and Hover Card are rebuilt on the floating base, and Alert Dialog, Sheet
 and Drawer have the current shadcn look. Drawer can be swiped.
 
 **What you must do**

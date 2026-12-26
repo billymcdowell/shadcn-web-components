@@ -1,8 +1,8 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Dropdown Menu is rebuilt with the current shadcn look and the full menu keyboard
+**Breaking.** Dropdown Menu is rebuilt with the current shadcn look and the full menu keyboard
 and pointer behaviour.
 
 **New**

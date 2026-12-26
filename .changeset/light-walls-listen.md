@@ -1,8 +1,8 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Theming follows current shadcn, and tokens set on your page now reach components.
+**Breaking.** Theming follows current shadcn, and tokens set on your page now reach components.
 
 **The page is light by default.** It was dark. To keep a dark page dark, add
 `class="dark"` or `data-theme="dark"` to `<html>`:

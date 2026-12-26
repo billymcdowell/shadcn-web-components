@@ -1,8 +1,8 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Badge, Kbd, Spinner, Skeleton, Progress, Alert, Card, Avatar, Empty, Item,
+**Breaking.** Badge, Kbd, Spinner, Skeleton, Progress, Alert, Card, Avatar, Empty, Item,
 Table and Typography have the current shadcn look and parts.
 
 **New**

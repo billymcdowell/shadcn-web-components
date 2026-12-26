@@ -1,8 +1,8 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Carousel, Chart and Data Table now have the current shadcn look and behaviour.
+**Breaking.** Carousel, Chart and Data Table now have the current shadcn look and behaviour.
 
 **New**
 

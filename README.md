@@ -7,7 +7,7 @@ React, Vue, Svelte, Angular or any other page that can hold a custom element.
 [Storybook](https://billymcdowell.github.io/shadcn-web-components/) ·
 [Gallery of every component](https://billymcdowell.github.io/shadcn-web-components/examples/example.html)
 
-Coming from 0.2.1? Read [Migrating to 1.0](./src/migrating-to-1.0.mdx).
+Coming from 0.2.1? Read [Migrating to 0.3](./src/migrating-to-0.3.mdx).
 
 ## Install with npm
 
@@ -101,7 +101,7 @@ Chromium, Firefox and WebKit, not in these old versions.
 - [AI elements](./src/ai-elements.mdx)
 - [Server rendering](./src/server-rendering.mdx)
 - [Accessibility](./src/accessibility.mdx)
-- [Migrating to 1.0](./src/migrating-to-1.0.mdx)
+- [Migrating to 0.3](./src/migrating-to-0.3.mdx)
 
 For coding agents, the package ships `llms.txt` and `custom-elements.json`.
 

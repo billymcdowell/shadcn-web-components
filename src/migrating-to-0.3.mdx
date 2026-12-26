@@ -1,14 +1,14 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
-<Meta title="Guides/Migrating to 1.0" />
+<Meta title="Guides/Migrating to 0.3" />
 
-# Migrating to 1.0
+# Migrating to 0.3
 
 This page is for a project on 0.2.1. Every import path from 0.2.1 still works.
 The components behave differently and look different.
 
 Read the first part, then the sections for the components you use. The
-[deprecated names](#deprecated-names) at the end keep working through 1.x.
+[deprecated names](#deprecated-names) at the end keep working until 1.0.
 
 ## What affects everyone
 
@@ -45,7 +45,7 @@ from 136 to 225 kB. Import the components you use, not the package root.
 
 ### Import maps
 
-A page that loads `@latest` from a CDN gets 1.0 the day it is published, and stops
+A page that loads `@latest` from a CDN gets 0.3 the day it is published, and stops
 working if its import map lacks what is below. Name a version instead.
 
 `focus-trap` is no longer used: remove it. Lit must be 3.3.3 or newer and
@@ -57,7 +57,7 @@ working if its import map lacks what is below. Name a version instead.
 The components follow current shadcn/ui, which is smaller. At the default
 tokens, heights in pixels:
 
-| Element | 0.2.1 | 1.0 |
+| Element | 0.2.1 | 0.3 |
 | --- | --- | --- |
 | Button, default | 40 | 32 |
 | Button, `sm` | 36 | 28 |
@@ -522,7 +522,7 @@ Sonner is deprecated: in new code use `shadcn-toaster`, from
 
 ## Deprecated names
 
-These keep working through 1.x.
+These keep working until 1.0.
 
 | Deprecated | Use |
 | --- | --- |

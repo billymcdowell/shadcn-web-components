@@ -1,8 +1,8 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Checkbox, Switch, Radio Group and Slider work in forms, and Toggle, Toggle Group
+**Breaking.** Checkbox, Switch, Radio Group and Slider work in forms, and Toggle, Toggle Group
 and Button Group follow current shadcn.
 
 **Forms now receive them.** Check every `<form>` that holds a checkbox, switch,
