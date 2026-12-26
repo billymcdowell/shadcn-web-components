@@ -34,6 +34,7 @@ export default {
             },
         },
         constructorDefaults(),
+        namedValues(),
     ],
 };
 
@@ -71,6 +72,47 @@ function constructorDefaults() {
                 const apply = (item, field) => (item.default !== undefined && defaults.has(field) ? { ...item, default: defaults.get(field) } : item);
                 if (declaration.members) declaration.members = declaration.members.map((member) => apply(member, member.name));
                 if (declaration.attributes) declaration.attributes = declaration.attributes.map((attribute) => apply(attribute, attribute.fieldName));
+            }
+        },
+    };
+}
+
+// `variant: ButtonVariant` tells a reader, an editor or an agent nothing about what
+// to write. Where a type is a name for a set of strings, the set takes its place.
+function namedValues() {
+    const byModule = new Map();
+    return {
+        name: 'named-values',
+        analyzePhase({ ts, node, moduleDoc }) {
+            if (!ts.isTypeAliasDeclaration(node)) return;
+            if (!byModule.has(moduleDoc.path)) byModule.set(moduleDoc.path, new Map());
+            byModule.get(moduleDoc.path).set(node.name.getText(), ts.isUnionTypeNode(node.type) ? node.type.types.map((type) => type.getText()) : [node.type.getText()]);
+        },
+        packageLinkPhase({ customElementsManifest }) {
+            // A name that two files use for different things is only known in those files.
+            const find = (name, path) => {
+                const files = byModule.get(path)?.has(name) ? [path] : [...byModule.keys()].filter((each) => byModule.get(each).has(name));
+                const [found, ...others] = files.map((each) => ({ path: each, types: byModule.get(each).get(name) }));
+                return others.every(({ types }) => String([...types].sort()) === String([...found.types].sort())) ? found : undefined;
+            };
+            const valuesOf = (name, path) => {
+                const found = find(name, path);
+                const values = found?.types.flatMap((type) => (/^'[^']*'$/.test(type) ? [type] : /^\w+$/.test(type) ? valuesOf(type, found.path) : [undefined]));
+                return values?.every(Boolean) ? values : [undefined];
+            };
+            const expand = (item, path) => {
+                const parts = item.type?.text.split(' | ');
+                if (!parts?.some((part) => /^[A-Z]\w*$/.test(part))) return;
+                const from = item.inheritedFrom?.module ?? path;
+                item.type.text = [...new Set(parts.flatMap((part) => {
+                    const values = /^[A-Z]\w*$/.test(part) ? valuesOf(part, from) : [undefined];
+                    return values.every(Boolean) ? values : [part];
+                }))].join(' | ');
+            };
+            for (const { path, declarations = [] } of customElementsManifest.modules) {
+                for (const { attributes = [], members = [] } of declarations) {
+                    for (const item of new Set([...attributes, ...members])) expand(item, path);
+                }
             }
         },
     };
