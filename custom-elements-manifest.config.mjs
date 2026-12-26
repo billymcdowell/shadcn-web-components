@@ -35,6 +35,15 @@ export default {
         },
         constructorDefaults(),
         namedValues(),
+        {
+            // The rest is the library's own business, and was 40% of the file.
+            name: 'public-members',
+            packageLinkPhase({ customElementsManifest }) {
+                for (const declaration of customElementsManifest.modules.flatMap((module) => module.declarations ?? [])) {
+                    declaration.members = declaration.members?.filter(({ privacy }) => !privacy || privacy === 'public');
+                }
+            },
+        },
     ],
 };
 
