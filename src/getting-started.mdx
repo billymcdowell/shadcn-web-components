@@ -312,12 +312,26 @@ setting.
 
 ## For coding agents
 
-The package ships `llms.txt` and `custom-elements.json`. The repository also has
-a skill that teaches an agent to use the library in your app:
+The package has everything an agent needs to read, in the version you installed.
+Put this in the project's `AGENTS.md` or `CLAUDE.md`:
+
+```md
+The UI is built with @billy_mcdowell/shadcn-web-components, which are custom
+elements and not React components. Before writing one, read its guide:
+`npx @billy_mcdowell/shadcn-web-components docs dialog button`. Without a name,
+`docs` lists them all. Afterwards, run
+`npx @billy_mcdowell/shadcn-web-components check` and fix what it finds.
+```
+
+The repository also has a skill that teaches an agent the same and more:
 
 ```bash
 npx skills add https://github.com/billymcdowell/shadcn-web-components --skill use-shadcn-web-components
 ```
+
+Without the package, an agent can start at
+[llms.txt](https://billymcdowell.github.io/shadcn-web-components/llms.txt). It
+links to the guides and to `custom-elements.json`.
 
 ## Next
 

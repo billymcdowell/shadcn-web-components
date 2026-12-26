@@ -115,7 +115,7 @@ export function renderIndex(entries, { version, guides }) {
 
 > How to choose and use the components of \`@billy_mcdowell/shadcn-web-components\`, a library of custom elements built with Lit.
 
-The links are files in the package, \`node_modules/@billy_mcdowell/shadcn-web-components/\`, and are served from \`https://billymcdowell.github.io/shadcn-web-components/\` too.
+The links are files in the package, \`node_modules/@billy_mcdowell/shadcn-web-components/\`, and are served from \`https://billymcdowell.github.io/shadcn-web-components/\` too. \`npx @billy_mcdowell/shadcn-web-components docs button react\` prints them by name.
 
 ## Start here
 

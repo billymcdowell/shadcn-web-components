@@ -168,7 +168,7 @@ export function describeUnknown(tag, elements) {
   const part = partsOfReact.find(([name]) => name.test(tag));
   if (part) return tag.replace(...part);
   const near = closest(tag, elements.keys());
-  return near ? `Did you mean <${near}>?` : 'The llms.txt of the package lists what there is.';
+  return near ? `Did you mean <${near}>?` : `\`npx ${packageName} docs\` lists what there is.`;
 }
 
 /**

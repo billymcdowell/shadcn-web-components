@@ -121,6 +121,23 @@ test('check says which path does not exist', () => {
   assert.equal(status, 2);
 });
 
+describe('docs', () => {
+  for (const asked of ['dialog', 'DialogTitle', 'shadcn-dialog-title']) {
+    test(`prints the guide for ${asked}`, () => assert.match(run(['docs', asked]).output, /^# Dialog\n/));
+  }
+
+  test('prints the guide of a subject', () => assert.match(run(['docs', 'react']).output, /^# React\n/));
+
+  test('prints the list without a name', () => assert.match(run(['docs']).output, /Component chooser/));
+
+  test('suggests a name', () => {
+    const { status, output } = run(['docs', 'dialgo']);
+
+    assert.match(output, /Did you mean "dialog"\?/);
+    assert.equal(status, 1);
+  });
+});
+
 test('an unknown command lists the commands', () => {
   const { status, output } = run(['chek']);
 

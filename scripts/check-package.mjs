@@ -23,6 +23,7 @@ const expected = [
   'dist/cdn.js',
   'cli/index.mjs',
   'cli/check.mjs',
+  'cli/docs.mjs',
 ];
 const missing = expected.filter((file) => !files.has(file));
 const strays = [...files].filter((file) => /\.(stories|test)\.|(^|\/)(test|demo\.html|meta\.mjs)($|\/)/.test(file));
