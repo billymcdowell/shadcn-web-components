@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Production CDN gallery for shadcn Web Components">
+  <meta name="description" content="Gallery of every component in shadcn Web Components">
   <title>shadcn Web Components - Production Gallery</title>
   <script>
     // A class, because the dark half of a shadcn theme is written for `.dark`.
@@ -12,14 +12,14 @@
     document.documentElement.classList.toggle('dark', requestedTheme === 'dark');
   </script>
   <script>
-    const stylesheetBase = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-      ? '../src/styles/'
-      : 'https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/';
+    // Published, the page runs the library it was built with. What is on npm may be older than these demos.
+    const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    const libraryBase = isLocal ? '../src/' : '../dist/';
 
     for (const stylesheet of ['tokens.css', 'reset.css']) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = `${stylesheetBase}${stylesheet}`;
+      link.href = `${libraryBase}styles/${stylesheet}`;
       document.head.append(link);
     }
   </script>
@@ -67,8 +67,8 @@
 <body>
   <header>
     <h1>shadcn Web Components</h1>
-    <p id="source-description" class="muted">Every component in the library, loaded from the published npm package.</p>
-    <code id="source-label" class="source">@billy_mcdowell/shadcn-web-components@latest</code>
+    <p id="source-description" class="muted">Every component in the library, built from the main branch.</p>
+    <code id="source-label" class="source">@billy_mcdowell/shadcn-web-components</code>
     <span id="load-status" class="load-status" role="status">Loading the component library...</span>
   </header>
   <div class="bar">
@@ -95,7 +95,7 @@
       </shadcn-dialog-footer>
     </shadcn-dialog-content>
   </shadcn-dialog>
-  <footer id="source-footer">Loaded directly from the hosted npm release through jsDelivr.</footer>
+  <footer id="source-footer">Built from the main branch, together with this page.</footer>
   <script>
     // Not part of the module below, so that it works while the library loads.
     const themeSwitch = document.querySelector('#theme-switch');
@@ -147,10 +147,7 @@
   </script>
   <script type="module">
     const status = document.querySelector('#load-status');
-    const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-    const moduleUrl = isLocal
-      ? '../src/index.ts'
-      : 'https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/index.js';
+    const moduleUrl = `${libraryBase}index.${isLocal ? 'ts' : 'js'}`;
 
     if (isLocal) {
       document.querySelector('#source-description').textContent = 'Every component in the library, loaded from the local source.';
