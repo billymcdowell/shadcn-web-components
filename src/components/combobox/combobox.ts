@@ -1916,7 +1916,14 @@ export class ComboboxChipsInput extends LitElement {
         background: transparent;
         color: var(--foreground);
         font: inherit;
-        font-size: var(--font-size-sm);
+        font-size: var(--font-size-base);
+      }
+
+      /* Below this width, smaller text makes iOS zoom in on focus. */
+      @media (min-width: 768px) {
+        input {
+          font-size: var(--font-size-sm);
+        }
       }
 
       input:disabled {

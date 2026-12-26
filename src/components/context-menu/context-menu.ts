@@ -31,6 +31,9 @@ export type { CheckedChangeDetail, MenuItemVariant, OpenChangeDetail, OpenChange
 /** How long a finger rests before the menu opens, in milliseconds. */
 const longPressDelay = 500;
 
+/** How long after a finger lifts Safari may still send its mouse events and click, in milliseconds. */
+const liftDelay = 500;
+
 /** How far a resting finger may drift, in pixels. */
 const longPressSlop = 10;
 
@@ -84,7 +87,9 @@ export class ContextMenu extends MenuRoot {
   private focusedAtPress: Element | null = null;
   private pressPoint?: Point;
   private pressTimer?: number;
-  private swallowClick = false;
+  /** A long press opened the menu, and what follows the finger's lift is not over. */
+  private lifting = false;
+  private liftTimer?: number;
 
   constructor() {
     super();
@@ -92,8 +97,9 @@ export class ContextMenu extends MenuRoot {
     this.addEventListener('keydown', this.handleMenuKey);
     this.addEventListener('pointerdown', this.handlePointerDown);
     this.addEventListener('pointermove', this.handlePointerMove);
-    this.addEventListener('pointerup', this.cancelLongPress);
-    this.addEventListener('pointercancel', this.cancelLongPress);
+    this.addEventListener('pointerup', this.handlePointerUp);
+    this.addEventListener('pointercancel', this.endPress);
+    this.addEventListener('mousedown', this.handleMouseDown, true);
     this.addEventListener('click', this.handleClick, true);
   }
 
@@ -154,7 +160,7 @@ export class ContextMenu extends MenuRoot {
 
   private handleMenuKey = (event: KeyboardEvent): void => {
     // A long press that no click followed must not swallow one from the keyboard.
-    this.swallowClick = false;
+    this.endPress();
     if (!isMenuKey(event)) return;
     const path = event.composedPath();
     if (this.inMenu(path)) {
@@ -167,8 +173,7 @@ export class ContextMenu extends MenuRoot {
   };
 
   private handlePointerDown = (event: PointerEvent): void => {
-    this.cancelLongPress();
-    this.swallowClick = false;
+    this.endPress();
     const path = event.composedPath();
     if (this.inMenu(path)) return;
     this.focusedAtPress = this.outsideFocus();
@@ -178,7 +183,7 @@ export class ContextMenu extends MenuRoot {
     this.pressPoint = point;
     this.pressTimer = window.setTimeout(() => {
       this.pressPoint = undefined;
-      if (this.openAt(point, 'menu')) this.swallowClick = true;
+      this.lifting = this.openAt(point, 'menu');
     }, longPressDelay);
   };
 
@@ -192,13 +197,38 @@ export class ContextMenu extends MenuRoot {
     this.pressPoint = undefined;
   };
 
-  /** The finger that held the menu open must not also press what it lifts from. */
+  private handlePointerUp = (): void => {
+    this.cancelLongPress();
+    if (this.lifting) this.liftTimer = window.setTimeout(this.endPress, liftDelay);
+  };
+
+  private endPress = (): void => {
+    this.cancelLongPress();
+    window.clearTimeout(this.liftTimer);
+    this.lifting = false;
+  };
+
+  /** Safari sends this after the lift. It would move focus from the menu to the area. */
+  private handleMouseDown = (event: Event): void => {
+    if (this.lifting) event.preventDefault();
+  };
+
+  /** The finger that opened the menu must not also press what it lifts from, in the area or in the menu. */
   private handleClick = (event: Event): void => {
-    if (!this.swallowClick || this.inMenu(event.composedPath())) return;
-    this.swallowClick = false;
+    if (!this.lifting) return;
     event.preventDefault();
     event.stopImmediatePropagation();
   };
+
+  /** The finger that opened the menu must not close it either, by where its lift puts focus. */
+  override requestOpenChange(
+    open: boolean,
+    reason: OpenChangeReason,
+    options?: Parameters<MenuRoot['requestOpenChange']>[2],
+  ): boolean {
+    if (!open && reason === 'focus-out' && this.lifting) return false;
+    return super.requestOpenChange(open, reason, options);
+  }
 
   /** Somewhere to open when a script did not say: the middle of the area. */
   private areaPoint(): Point {
@@ -210,7 +240,7 @@ export class ContextMenu extends MenuRoot {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.cancelLongPress();
+    this.endPress();
   }
 
   protected override willUpdate(changed: PropertyValues): void {
@@ -221,6 +251,7 @@ export class ContextMenu extends MenuRoot {
       if (!this.changeReason) this.returnTo = [];
       this.point ??= this.areaPoint();
     } else if (changed.get('open')) {
+      this.endPress();
       this.point = undefined;
     }
   }

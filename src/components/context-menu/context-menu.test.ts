@@ -372,6 +372,94 @@ describe('a long press', () => {
     expect(host(page).open).toBe(true);
   });
 
+  /** The mouse events and the click Safari may send after a finger lifts, and the focus that goes with them. */
+  function pressAfterwards(target: HTMLElement): void {
+    const mouse = (type: string) =>
+      target.dispatchEvent(new MouseEvent(type, { bubbles: true, composed: true, cancelable: true, detail: 1 }));
+    if (mouse('mousedown')) target.closest<HTMLElement>('[tabindex]')?.focus();
+    mouse('mouseup');
+    mouse('click');
+  }
+
+  async function heldOpen() {
+    await screen.viewport(900, 700);
+    const page = await mount(`<div style="padding: 40px">${menu(threeItems, area('Hold here', 'tabindex="0"'))}</div>`);
+    const chosen: string[] = [];
+    page.addEventListener('context-menu-select', (event) => chosen.push((event.target as Element).textContent!));
+    const at = pointIn(trigger(page), 5, 5);
+    finger(trigger(page), 'pointerdown', at.x, at.y);
+    await vi.waitFor(() => expect(host(page).open).toBe(true), { timeout: 2000 });
+    await arrived(content(page));
+    finger(trigger(page), 'pointerup', at.x, at.y);
+    return { page, chosen };
+  }
+
+  test('stays open when the lift presses an area that takes focus', async () => {
+    const { page } = await heldOpen();
+
+    pressAfterwards(trigger(page));
+    await settle();
+
+    expect(host(page).open).toBe(true);
+    expect(content(page).contains(deepActiveElement()) || deepActiveElement() === panel(content(page))).toBe(true);
+  });
+
+  test.each([
+    ['without a press', () => {}],
+    ['after its click', pressAfterwards],
+  ])('stays open when the lift moves focus %s', async (_, before) => {
+    const { page } = await heldOpen();
+
+    before(trigger(page));
+    trigger(page).focus();
+    await settle();
+
+    expect(host(page).open).toBe(true);
+  });
+
+  test('chooses nothing when the lift lands on an item', async () => {
+    const { page, chosen } = await heldOpen();
+
+    pressAfterwards(part(named(page, 'Back'), 'item'));
+    await settle();
+
+    expect(chosen).toEqual([]);
+    expect(host(page).open).toBe(true);
+  });
+
+  test('chooses an item with the next tap, however soon', async () => {
+    const { page, chosen } = await heldOpen();
+
+    const back = part(named(page, 'Back'), 'item');
+    finger(back, 'pointerdown', 0, 0);
+    finger(back, 'pointerup', 0, 0);
+    pressAfterwards(back);
+    await settle();
+
+    expect(chosen).toEqual(['Back']);
+    expect(host(page).open).toBe(false);
+  });
+
+  test('chooses an item with a later click that no finger made, as a screen reader does', async () => {
+    const { page, chosen } = await heldOpen();
+
+    await held();
+    named(page, 'Back').click();
+    await settle();
+
+    expect(chosen).toEqual(['Back']);
+  });
+
+  test('closes when focus leaves it later', async () => {
+    const { page } = await heldOpen();
+
+    await held();
+    trigger(page).focus();
+    await settle();
+
+    expect(host(page).open).toBe(false);
+  });
+
   test.each([
     ['is lifted early', 'pointerup', 0],
     ['moves away to scroll', 'pointermove', 40],

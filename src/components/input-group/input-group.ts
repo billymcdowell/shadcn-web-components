@@ -119,13 +119,22 @@ export class InputGroup extends LitElement {
       box-sizing: border-box;
       align-self: stretch;
       font: inherit;
-      font-size: var(--font-size-sm);
+      font-size: var(--font-size-base);
       color: var(--_field-text, var(--foreground));
       background: transparent;
       border: 0;
       border-radius: 0;
       outline: none;
       box-shadow: none;
+    }
+
+    /* Below this width, smaller text makes iOS zoom in on focus. */
+    @media (min-width: 768px) {
+      ::slotted(input[data-slot='input-group-control']),
+      ::slotted(select[data-slot='input-group-control']),
+      ::slotted(textarea[data-slot='input-group-control']) {
+        font-size: var(--font-size-sm);
+      }
     }
 
     ::slotted(textarea[data-slot='input-group-control']) {
