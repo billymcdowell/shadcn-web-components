@@ -87,25 +87,11 @@ replies with plain text, a piece at a time.
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Chat</title>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/tokens.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/reset.css">
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/cdn.js"></script>
     <style>
-      body { margin: 0; height: 100dvh; }
+      body { margin: 0; height: 100dvh; background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
       shadcn-ai-message p { margin: 0; white-space: pre-wrap; }
     </style>
-
-    <script type="importmap">
-      {
-        "imports": {
-          "lit": "https://esm.sh/lit@3",
-          "lit/": "https://esm.sh/lit@3/",
-          "@lit/context": "https://esm.sh/@lit/context@1",
-          "@floating-ui/dom": "https://esm.sh/@floating-ui/dom@1"
-        }
-      }
-    </script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/ai/chat/index.js"></script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/ai/model-selector/index.js"></script>
   </head>
   <body>
     <shadcn-ai-chat>
@@ -254,29 +240,11 @@ Other parts, such as `step-start` and `file`, are left out here.
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Agent chat</title>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/tokens.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/reset.css">
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/cdn.js"></script>
     <style>
-      body { margin: 0; height: 100dvh; }
+      body { margin: 0; height: 100dvh; background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
       shadcn-ai-message p { margin: 0; white-space: pre-wrap; }
     </style>
-
-    <script type="importmap">
-      {
-        "imports": {
-          "lit": "https://esm.sh/lit@3",
-          "lit/": "https://esm.sh/lit@3/",
-          "@lit/context": "https://esm.sh/@lit/context@1",
-          "@floating-ui/dom": "https://esm.sh/@floating-ui/dom@1",
-          "ai": "https://cdn.jsdelivr.net/npm/ai@7/+esm"
-        }
-      }
-    </script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/ai/chat/index.js"></script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/ai/reasoning/index.js"></script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/ai/tool/index.js"></script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/ai/sources/index.js"></script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/components/trace/index.js"></script>
   </head>
   <body>
     <shadcn-ai-chat>
@@ -287,7 +255,7 @@ Other parts, such as `step-start` and `file`, are left out here.
     </shadcn-ai-chat>
 
     <script type="module">
-      import { DefaultChatTransport, generateId, readUIMessageStream } from 'ai';
+      import { DefaultChatTransport, generateId, readUIMessageStream } from 'https://cdn.jsdelivr.net/npm/ai@7/+esm';
 
       const chat = document.querySelector('shadcn-ai-chat');
       const content = chat.querySelector('shadcn-message-scroller-content');

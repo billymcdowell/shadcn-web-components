@@ -60,11 +60,15 @@ component's demo is tested under that policy. Load the
 [stylesheets](?path=/docs/getting-started--docs#styles) as files. The policy
 also blocks your own `style` attributes and `<style>` elements.
 
-With a CDN, name its host in `script-src` and `style-src`. An import map is an
-inline script, so it needs a nonce or a hash:
+With [one script from a CDN](?path=/docs/getting-started--docs#from-a-cdn), name
+its host:
 
 ```text
 default-src 'self';
-script-src 'self' https://cdn.jsdelivr.net https://esm.sh 'sha256-<hash of the import map>';
-style-src 'self' https://cdn.jsdelivr.net
+script-src 'self' https://cdn.jsdelivr.net;
+style-src 'self'
 ```
+
+Single components from a CDN need the host in `style-src` as well, and
+`https://esm.sh` in `script-src`. Their import map is an inline script, so it
+needs a nonce or a hash.

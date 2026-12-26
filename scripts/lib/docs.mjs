@@ -83,7 +83,7 @@ export function renderGuide(component, meta, elements) {
   return `# ${name}\n\n> ${summary}\n\n- **Package:** \`${packageName}/${subpath}\`\n- **Elements:** ${tags}\n- **Source:** \`${component.path}/${slug}.ts\`\n\n## When to use\n\nUse ${name} for ${when}.\n\nDo not use it when ${avoid}.\n\n## Import\n\nImporting the component subpath registers every custom element in this component family:\n\n\`\`\`js\nimport '${packageName}/${subpath}';\n\`\`\`\n\n${meta.dependencies ? `**Dependencies:** ${meta.dependencies}\n\n` : ''}The package root also registers all components, but the subpath is preferable when the application only needs this family. Load \`${packageName}/styles/tokens.css\` once for the whole page.\n\n## Example\n\n\`\`\`html\n${example}\n\`\`\`\n\nFor Lit templates, use the same markup inside a Lit \`html\` tagged template. Set non-string or frequently changing values with property bindings such as \`.value=\${value}\`; use \`?disabled=\${disabled}\` for boolean attributes and \`@event-name=\${handler}\` for events. To turn off a boolean that is on by default, bind the property to \`false\`: removing the attribute leaves it on.${meta.guide ? `\n\n${meta.guide}` : ''}\n\n## Accessibility\n\n${meta.accessibility ?? defaultAccessibility}\n\n## Do\n\n- ${rules.do}\n- Keep the element hierarchy shown in the example when this is a compound component.\n- Listen to the documented public custom events at the component boundary.\n\n## Don't\n\n- ${rules.dont}\n- Do not query or style private nodes inside the shadow root.\n- Do not invent React-style props such as \`onValueChange\`; web components use attributes/properties and DOM events.\n\n## Public API\n\n${elements.map(renderElement).join('\n\n')}${renderTypes(elements)}\n\n## Agent checklist\n\n1. Import the \`/${subpath}\` subpath exactly once in the application bundle.\n2. Use the documented element hierarchy and give interactive controls visible or accessible names.\n3. Use attributes for declarative initial values; use DOM properties for live values and non-string data. A boolean attribute is on when present; turn off one that is on by default with \`="false"\`.\n4. Subscribe with \`addEventListener\` or Lit's \`@event\` syntax using the exact event names above.\n5. Test keyboard operation, focus visibility, disabled state, and the relevant empty/error/open state.\n`;
 }
 
-export function renderIndex(entries) {
+export function renderIndex(entries, { version }) {
   const chooser = categories
     .map((heading) => {
       const lines = entries
@@ -104,12 +104,23 @@ export function renderIndex(entries) {
 - Register one component: \`import '@billy_mcdowell/shadcn-web-components/button';\`
 - Register an AI element: \`import '@billy_mcdowell/shadcn-web-components/ai/chat';\`
 - Register everything: \`import '@billy_mcdowell/shadcn-web-components';\`
-- Load \`@billy_mcdowell/shadcn-web-components/styles/tokens.css\` once (on a CDN, the file under \`dist/styles/\`). Components have no colors or spacing without it. \`styles/reset.css\` is optional. The \`styles\` JavaScript export holds Lit styles, not the tokens.
+- Load \`@billy_mcdowell/shadcn-web-components/styles/tokens.css\` once. Components have no colors or spacing without it. \`styles/reset.css\` is optional. The \`styles\` JavaScript export holds Lit styles, not the tokens.
 - The page is light by default. \`class="dark"\` on any element makes it and its contents dark.
 - Tags start with \`shadcn-\`, and AI elements with \`shadcn-ai-\`.
 - A boolean attribute is on when present: omit it for off, and never write \`disabled="false"\`. A few are on by default, such as \`show-close-button\`; turn those off with \`="false"\` or by setting the property to \`false\`.
 - Set arrays, objects and live values as properties.
 - Do not reach into shadow roots. Style with CSS custom properties and \`::part()\`.
+
+## Without a build step
+
+One script has every element, their dependencies and the tokens. It needs no stylesheet and no import map:
+
+\`\`\`html
+<script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@${version}/dist/cdn.js"></script>
+<shadcn-button>Save</shadcn-button>
+\`\`\`
+
+Import \`toast\` and the other exports from that same address.
 
 ## Events
 

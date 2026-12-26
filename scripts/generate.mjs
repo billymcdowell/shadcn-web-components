@@ -121,7 +121,7 @@ function builtFiles(entries) {
 
   const pkg = JSON.parse(read('package.json'));
   const files = {
-    'llms.txt': renderIndex(entries),
+    'llms.txt': renderIndex(entries, pkg),
     'src/component-status.mdx': componentStatus(entries),
     'examples/example.html': renderGallery(read('scripts/gallery.template.html'), entries, pkg),
   };

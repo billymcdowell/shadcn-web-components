@@ -20,6 +20,7 @@ const expected = [
   'vscode.html-custom-data.json',
   'web-types.json',
   'llms.txt',
+  'dist/cdn.js',
 ];
 const missing = expected.filter((file) => !files.has(file));
 const strays = [...files].filter((file) => /\.(stories|test)\.|(^|\/)(test|demo\.html|meta\.mjs)($|\/)/.test(file));

@@ -69,7 +69,7 @@
   "web-types": "web-types.json",
   "scripts": {
     "dev": "npm run generate && vite",
-    "build": "npm run generate && npm run clean && tsc && vite build && node scripts/copy-styles.mjs && npm run verify:style-assets",
+    "build": "npm run generate && npm run clean && tsc && vite build && node scripts/copy-styles.mjs && node scripts/build-cdn.mjs && npm run verify:style-assets",
     "build:analyze": "ANALYZE=true npm run build",
     "size-limit": "size-limit",
     "verify:style-assets": "node scripts/verify-style-assets.mjs",
@@ -201,6 +201,11 @@
     {
       "name": "root",
       "path": "scripts/size-limit/root.mjs",
+      "limit": "172 KB"
+    },
+    {
+      "name": "one file for a CDN",
+      "path": "dist/cdn.js",
       "limit": "172 KB"
     }
   ],

@@ -35,8 +35,8 @@ needs `shiki` to highlight code.
 
 ## Use it from a CDN
 
-This page needs no build step. The import map tells the browser where the
-library's dependencies are.
+One script brings every component and the tokens. The page needs no build step,
+no stylesheet and no import map.
 
 ```html
 <!doctype html>
@@ -45,18 +45,7 @@ library's dependencies are.
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>First button</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/tokens.css">
-    <script type="importmap">
-      {
-        "imports": {
-          "lit": "https://esm.sh/lit@3",
-          "lit/": "https://esm.sh/lit@3/",
-          "@lit/context": "https://esm.sh/@lit/context@1",
-          "@floating-ui/dom": "https://esm.sh/@floating-ui/dom@1"
-        }
-      }
-    </script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/components/button/index.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/cdn.js"></script>
   </head>
   <body>
     <shadcn-button>Save changes</shadcn-button>
@@ -65,9 +54,8 @@ library's dependencies are.
 ```
 
 `@latest` follows each release. Pin the version you tested, as in
-`shadcn-web-components@x.y.z`, before you ship.
-[Getting started](./src/getting-started.mdx#from-a-cdn) has the rest of the
-import map.
+`shadcn-web-components@x.y.z`, before you ship. To load only the components a
+page uses, see [Getting started](./src/getting-started.mdx#from-a-cdn).
 
 ## Components
 

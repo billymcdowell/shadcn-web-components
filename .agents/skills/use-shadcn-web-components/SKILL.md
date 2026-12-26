@@ -46,11 +46,13 @@ Use the root import only when the application deliberately needs most or all com
 import '@billy_mcdowell/shadcn-web-components';
 ```
 
-Load default tokens at application level; components have no colors or spacing without them. Pin the URL to the installed package version for production reproducibility:
+Load the default tokens once, at application level; components have no colors or spacing without them:
 
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@<version>/dist/styles/tokens.css">
+```ts
+import '@billy_mcdowell/shadcn-web-components/styles/tokens.css';
 ```
+
+Without a build step, one script from a CDN brings the components and the tokens. See [HTML and CDN](references/html-cdn.md).
 
 Treat `reset.css` as optional. The `/styles` export is JavaScript containing Lit `CSSResult` helpers; never use it as a browser stylesheet.
 
