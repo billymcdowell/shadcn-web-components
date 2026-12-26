@@ -330,9 +330,8 @@ export class TableRow extends LitElement {
 
       @media (forced-colors: active) {
         :host([data-state='selected']) {
-          forced-color-adjust: none;
-          color: HighlightText;
-          background-color: Highlight;
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
         }
       }
     `,

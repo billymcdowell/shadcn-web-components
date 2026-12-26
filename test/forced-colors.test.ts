@@ -177,4 +177,15 @@ describe('forced colours', () => {
 
     expect(getComputedStyle(field).color).toBe('rgba(0, 0, 0, 0)');
   });
+
+  test('leave the colours of what is in a selected row alone', async () => {
+    const page = await mount(
+      '<shadcn-table><shadcn-table-body><shadcn-table-row data-state="selected"><shadcn-table-cell><shadcn-badge variant="outline">Paid</shadcn-badge></shadcn-table-cell></shadcn-table-row></shadcn-table-body></shadcn-table>',
+    );
+    const row = getComputedStyle(get(page, 'shadcn-table-row'));
+
+    expect(row.outlineStyle).toBe('solid');
+    expect(row.outlineColor).toBe(system('Highlight'));
+    expect(getComputedStyle(get(page, 'shadcn-badge')).forcedColorAdjust).not.toBe('none');
+  });
 });
