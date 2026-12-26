@@ -647,7 +647,7 @@ export class SidebarGroupLabel extends LitElement {
  *
  * @element shadcn-sidebar-group-action
  *
- * @fires click - The native event.
+ * @fires {MouseEvent} click - The native event.
  *
  * @slot - An icon.
  *

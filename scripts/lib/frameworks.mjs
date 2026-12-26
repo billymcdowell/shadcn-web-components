@@ -9,7 +9,7 @@ export const isSettable = (member) =>
 const union = (names) => (names.length ? names.map((name) => `'${name}'`).join(' | ') : 'never');
 
 /** A name of the component's own that an event's type mentions, such as `OpenChangeDetail`. */
-const detailNames = (type) => (type.match(/\b[A-Z]\w*/g) ?? []).filter((name) => !['CustomEvent', 'Event', 'Record', 'Date'].includes(name));
+const detailNames = (type) => (type.match(/\b[A-Z]\w*/g) ?? []).filter((name) => !['CustomEvent', 'Event', 'MouseEvent', 'Record', 'Date'].includes(name));
 
 function renderElement(declaration) {
   const fields = (declaration.members ?? []).filter(isSettable);

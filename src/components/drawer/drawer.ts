@@ -60,8 +60,8 @@ const damp = (excess: number) => Math.min(Math.sqrt(excess) * 2, 48);
  *
  * @slot - The trigger and the content.
  *
- * @fires drawer-open-change - Before a user action opens or closes it.
- * Cancelable. Detail `{ open, reason }`.
+ * @fires {CustomEvent<OpenChangeDetail>} drawer-open-change - Before a
+ * user action opens or closes it. Cancelable. Detail `{ open, reason }`.
  * @fires {CustomEvent<SnapPointChangeDetail>} drawer-snap-point-change - Before a
  * user moves it to another snap point. Cancelable. Detail `{ snapPoint, reason }`,
  * where `reason` is `swipe`, `handle-press` or `focus`.

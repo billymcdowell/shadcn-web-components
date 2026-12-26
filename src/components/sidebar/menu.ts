@@ -286,7 +286,7 @@ const linkButtonStyles = css`
  *
  * @element shadcn-sidebar-menu-button
  *
- * @fires click - The native event.
+ * @fires {MouseEvent} click - The native event.
  *
  * @slot - Icon and label.
  *
@@ -459,7 +459,7 @@ const rowStyles = css`
  *
  * @element shadcn-sidebar-menu-action
  *
- * @fires click - The native event.
+ * @fires {MouseEvent} click - The native event.
  *
  * @slot - An icon.
  *
@@ -749,7 +749,7 @@ export class SidebarMenuSubItem extends LitElement {
  *
  * @element shadcn-sidebar-menu-sub-button
  *
- * @fires click - The native event.
+ * @fires {MouseEvent} click - The native event.
  *
  * @slot - Label, and perhaps an icon before it.
  *

@@ -262,7 +262,8 @@ export class InputOTPSeparator extends LitElement {
  *
  * @fires input - The native event, as the user edits.
  * @fires change - The native event, when the user commits a value.
- * @fires input-otp-complete - When the user completes the code, or changes a complete one. Detail `{ value }`.
+ * @fires {CustomEvent<{ value: string }>} input-otp-complete - When the user
+ * completes the code, or changes a complete one. Detail `{ value }`.
  * @fires input-otp-change - Deprecated: use `input`. Detail `{ value }`.
  *
  * @slot - Groups, slots and separators, when the default slots will not do.
