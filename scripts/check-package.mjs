@@ -1,7 +1,7 @@
 /** Runs publint and "are the types wrong" against the packed package, and checks its contents. */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { publint } from 'publint';
 import { formatMessage } from 'publint/utils';
 import { listComponents, rootDir } from './lib/components.mjs';
@@ -28,6 +28,18 @@ const missing = expected.filter((file) => !files.has(file));
 const strays = [...files].filter((file) => /\.(stories|test)\.|(^|\/)(test|demo\.html|meta\.mjs)($|\/)/.test(file));
 if (missing.length || strays.length) {
   console.error(`Package contents are wrong. Missing: ${missing.join(', ') || 'none'}. Should not ship: ${strays.join(', ') || 'none'}.`);
+  process.exit(1);
+}
+
+const linked = ['llms.txt', ...[...files].filter((file) => file.startsWith('dist/guides/'))];
+const broken = linked.flatMap((file) =>
+  [...readFileSync(join(rootDir, file), 'utf8').matchAll(/\]\((?!https?:|#)([^)#\s]+)/g)]
+    .map(([, path]) => join(dirname(file), path))
+    .filter((path) => !files.has(path))
+    .map((path) => `${file} links to ${path}`),
+);
+if (broken.length || linked.length === 1) {
+  console.error(broken.length ? `The package has no such file: ${broken.join(', ')}.` : 'The package has no guides.');
   process.exit(1);
 }
 

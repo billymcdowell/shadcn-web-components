@@ -17,4 +17,4 @@ export function Preferences() {
 - A property name such as `showCloseButton` sets the property; `show-close-button` sets the attribute.
 - React cannot hydrate these elements cleanly. In a server-rendered app, render them in the browser only; in Next.js that is a client component.
 
-The [React guide](https://billymcdowell.github.io/shadcn-web-components/?path=/docs/guides-react--docs) covers refs, forms and server rendering.
+The React guide, `dist/guides/react.md` in the package, covers refs, forms and server rendering.

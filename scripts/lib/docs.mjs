@@ -100,12 +100,12 @@ export function renderGuide(component, meta, elements, imports) {
   ].filter(Boolean).join('\n\n')}\n`;
 }
 
-export function renderIndex(entries, { version }) {
+export function renderIndex(entries, { version, guides }) {
   const chooser = categories
     .map((heading) => {
       const lines = entries
         .filter(({ meta }) => meta.category === heading)
-        .map(({ component, meta }) => `- **${meta.title}** (\`${component.subpath}\`): ${meta.summary}`);
+        .map(({ component, meta }) => `- [${meta.title}](${component.path.replace('src', 'dist')}/llms.md): ${meta.summary}`);
       return lines.length ? `### ${heading}\n\n${lines.join('\n')}` : '';
     })
     .filter(Boolean)
@@ -114,6 +114,8 @@ export function renderIndex(entries, { version }) {
   return `# shadcn Web Components: agent index
 
 > How to choose and use the components of \`@billy_mcdowell/shadcn-web-components\`, a library of custom elements built with Lit.
+
+The links are files in the package, \`node_modules/@billy_mcdowell/shadcn-web-components/\`, and are served from \`https://billymcdowell.github.io/shadcn-web-components/\` too.
 
 ## Start here
 
@@ -156,7 +158,13 @@ A browser says nothing about a tag, value or import that is wrong. This does, an
 npx @billy_mcdowell/shadcn-web-components check
 \`\`\`
 
+## Guides
+
+${guides.map(({ file, title, purpose }) => `- [${title}](dist/guides/${file}): ${purpose}`).join('\n')}
+
 ## Component chooser
+
+Each links to its guide, with an example, its attributes, events and slots. Import \`dist/components/button\` as \`/button\`, and \`dist/ai/chat\` as \`/ai/chat\`.
 
 ${chooser}
 
@@ -200,7 +208,7 @@ import type {} from '@billy_mcdowell/shadcn-web-components/react'; // or /vue, /
 - Svelte 5: \`onselect-value-change={…}\`. \`bind:value\` does not work on these elements.
 - Angular: add \`CUSTOM_ELEMENTS_SCHEMA\`.
 
-Each has a guide in the [Storybook](https://billymcdowell.github.io/shadcn-web-components/).
+Each has a guide, linked above.
 
 ## Choosing related components
 
@@ -217,7 +225,7 @@ Each has a guide in the [Storybook](https://billymcdowell.github.io/shadcn-web-c
 
 ## Full API
 
-\`custom-elements.json\`, in the package, is the Custom Elements Manifest: every tag, attribute, property, event, slot, CSS part and CSS custom property. \`dist/components/<name>/llms.md\` and \`dist/ai/<name>/llms.md\`, also in the package, are the guide of each component, with examples.
+[custom-elements.json](custom-elements.json) is the Custom Elements Manifest: every tag, attribute, property, event, slot, CSS part and CSS custom property.
 `;
 }
 

@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { listComponents, registeredBy, rootDir } from './lib/components.mjs';
 import { categories, renderGuide, renderIndex, renderStorybookGuide } from './lib/docs.mjs';
+import { listGuides } from './lib/guides.mjs';
 import { renderElementTypes } from './lib/frameworks.mjs';
 import { renderVsCodeData, renderWebTypes } from './lib/editors.mjs';
 import { galleryGroups, renderGallery } from './lib/gallery.mjs';
@@ -129,7 +130,7 @@ function builtFiles(entries) {
 
   const pkg = JSON.parse(read('package.json'));
   const files = {
-    'llms.txt': renderIndex(entries, pkg),
+    'llms.txt': renderIndex(entries, { version: pkg.version, guides: listGuides() }),
     'src/component-status.mdx': componentStatus(entries),
     'examples/example.html': renderGallery(read('scripts/gallery.template.html'), entries, pkg),
   };

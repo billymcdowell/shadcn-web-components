@@ -17,5 +17,5 @@ export class App {
 ```
 
 - `[property]` sets a property, `[attr.name]` an attribute, `(exact-event-name)` listens. Cast `$event` to read `detail`.
-- `formControlName` needs a `ControlValueAccessor`. The [Angular guide](https://billymcdowell.github.io/shadcn-web-components/?path=/docs/guides-angular--docs) has one for text fields.
+- `formControlName` needs a `ControlValueAccessor`. The Angular guide, `dist/guides/angular.md` in the package, has one for text fields.
 - The library's tests do not run Angular.
