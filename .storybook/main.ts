@@ -8,6 +8,9 @@ const config: StorybookConfig = {
     staticDirs: [
         { from: '../examples', to: '/examples' },
         ...(existsSync('dist') ? [{ from: '../dist', to: '/dist' }] : []),
+        // For coding agents, which cannot read a Storybook page.
+        { from: '../llms.txt', to: '/llms.txt' },
+        { from: '../custom-elements.json', to: '/custom-elements.json' },
     ],
     addons: ['@storybook/addon-a11y', {
         name: '@storybook/addon-docs',
