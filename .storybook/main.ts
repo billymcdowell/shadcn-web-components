@@ -25,6 +25,34 @@ const config: StorybookConfig = {
     },
     docs: {},
 
+    storySorts: [
+        {
+            order: [
+                'Getting Started',
+                'Guides',
+                [
+                    'React',
+                    'Vue',
+                    'Svelte',
+                    'Angular',
+                    'Theming',
+                    'Server rendering',
+                    'Accessibility',
+                    'AI elements',
+                    'Migrating to 0.3',
+                ],
+                'Component Status',
+                'Components',
+                'AI',
+                'Examples',
+                '*',
+                'Component Guides',
+                ['Overview'],
+                'AI Element Guides',
+            ],
+        },
+    ],
+
     async viteFinal(config, { configType }) {
         config.base = configType === 'PRODUCTION' ? '/shadcn-web-components/' : '/';
         return config;
