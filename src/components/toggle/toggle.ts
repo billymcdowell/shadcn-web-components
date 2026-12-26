@@ -88,6 +88,7 @@ export class Toggle extends FormElement {
       border: 1px solid transparent;
       border-radius: var(--toggle-border-radius, var(--radius-lg));
       outline: none;
+      -webkit-user-select: none;
       user-select: none;
       cursor: pointer;
       transition:

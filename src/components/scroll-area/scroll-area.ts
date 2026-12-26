@@ -508,6 +508,7 @@ export class ScrollBar extends LitElement {
       padding: 1px;
       border-inline-start: 1px solid transparent;
       touch-action: none;
+      -webkit-user-select: none;
       user-select: none;
     }
 

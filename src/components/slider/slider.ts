@@ -98,6 +98,7 @@ export class Slider extends FormControl {
       width: 100%;
       height: var(--_thumb);
       touch-action: pan-y;
+      -webkit-user-select: none;
       user-select: none;
     }
 

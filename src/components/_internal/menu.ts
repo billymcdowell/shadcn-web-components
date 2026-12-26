@@ -26,6 +26,7 @@ import { Typeahead } from './menu-typeahead.js';
 import { NamingController } from './naming.js';
 import { OverlayRoot, type OpenChangeReason, type TriggerElement } from './overlay-root.js';
 import { OverlayTrigger } from './overlay-trigger.js';
+import { showTouchPress } from './touch-press.js';
 
 /** What takes focus when a menu opens. `none` leaves it where it is. */
 export type MenuFocus = 'first' | 'last' | 'menu' | 'none';
@@ -219,6 +220,12 @@ export abstract class MenuContent extends FloatingContent {
     this.addEventListener('focusin', this.handleFocusIn);
     this.addEventListener('pointermove', this.handlePointerMove);
     this.addEventListener('pointerleave', this.handlePointerLeave);
+    showTouchPress(this, this.touchedItem, (item) => {
+      item.control.focus({ preventScroll: true });
+      return () => {
+        if (this.root?.open && this.focusedItem === item) this.surface?.focus({ preventScroll: true });
+      };
+    });
   }
 
   /** The element that holds the open state. */
@@ -475,8 +482,12 @@ export abstract class MenuContent extends FloatingContent {
     }
   }
 
+  /** The item a finger may light up. Someone typing in the menu keeps focus, and the keyboard with it. */
+  private touchedItem = (event: PointerEvent): MenuItemElement | undefined =>
+    this.root?.open && this.isOwn(event) && !this.typingInField ? this.itemIn(event) : undefined;
+
   private handlePointerMove = (event: PointerEvent): void => {
-    // Touch has no hover: a tap is a press and nothing else.
+    // Touch has no hover: a finger that moves opens and highlights nothing.
     if (event.pointerType === 'touch' || !this.root?.open) return;
     const previous = this.pointer;
     const point = { x: event.clientX, y: event.clientY };

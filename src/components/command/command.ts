@@ -135,7 +135,7 @@ export class Command extends LitElement {
       // A press on an item leaves focus in the field.
       if (event.composedPath().some((node) => node instanceof CommandList)) event.preventDefault();
     });
-    followPointer(this, CommandItem, (item) => this.highlight.set(item, { scroll: false }));
+    followPointer(this, CommandItem, this.highlight);
   }
 
   override connectedCallback(): void {

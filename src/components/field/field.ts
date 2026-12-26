@@ -94,6 +94,7 @@ export class Field extends LitElement {
       font-size: var(--font-size-sm);
       font-weight: var(--font-medium);
       line-height: 1.375;
+      -webkit-user-select: none;
       user-select: none;
       opacity: var(--field-muted-opacity, 1);
     }

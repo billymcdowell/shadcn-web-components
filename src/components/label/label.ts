@@ -42,6 +42,7 @@ export class Label extends LitElement {
       line-height: 1;
       color: var(--label-color, inherit);
       cursor: default;
+      -webkit-user-select: none;
       user-select: none;
     }
 

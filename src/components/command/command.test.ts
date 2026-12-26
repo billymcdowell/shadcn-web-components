@@ -12,6 +12,7 @@ import {
   mount,
   press,
   settle,
+  finger,
 } from '../../../test/helpers.js';
 import '../dialog/index.js';
 import './index.js';
@@ -340,6 +341,19 @@ describe('shadcn-command keys and pointer', () => {
 
     expect(active(page)).toBe('Billing');
     expect(get(page, 'shadcn-command-item[value="billing"]').getAttribute('aria-selected')).toBe('true');
+  });
+
+  test('a finger makes the item it presses active, until it scrolls', async () => {
+    const page = await mount(menu());
+    const before = active(page);
+    const billing = get(page, 'shadcn-command-item[value="billing"]');
+    const { x, y } = billing.getBoundingClientRect();
+
+    finger(billing, 'pointerdown', x + 5, y + 5);
+    expect(active(page)).toBe('Billing');
+    finger(billing, 'pointercancel', x + 5, y + 5);
+
+    expect(active(page)).toBe(before);
   });
 
   test('the arrows scroll a long list, and Tab moves past it', async () => {

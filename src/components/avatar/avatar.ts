@@ -41,6 +41,7 @@ export class Avatar extends LitElement {
       width: calc(var(--avatar-size, var(--_size)) - var(--_avatar-overlap, 0px));
       height: var(--avatar-size, var(--_size));
       vertical-align: middle;
+      -webkit-user-select: none;
       user-select: none;
     }
 

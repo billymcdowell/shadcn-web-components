@@ -557,6 +557,7 @@ export class ResizableHandle extends LitElement {
         background: var(--resizable-handle-color, var(--border));
         outline: none;
         touch-action: none;
+        -webkit-user-select: none;
         user-select: none;
       }
 

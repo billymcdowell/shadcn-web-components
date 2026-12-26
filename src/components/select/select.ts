@@ -153,9 +153,7 @@ export class Select extends FormControl {
     this.addEventListener('click', this.handleClick);
     this.addEventListener('select-toggle', this.toggle);
     this.addEventListener('select-item-select', this.handleItemSelect);
-    followPointer(this, SelectItem, (item) => {
-      if (this.open) this.highlight.set(item, { scroll: false });
-    });
+    followPointer(this, SelectItem, this.highlight, () => this.open);
   }
 
   private get trigger(): SelectTrigger | null {
@@ -526,6 +524,7 @@ export class SelectTrigger extends LitElement {
       text-align: start;
       white-space: nowrap;
       outline: none;
+      -webkit-user-select: none;
       user-select: none;
       transition:
         background-color var(--transition-fast),

@@ -75,6 +75,7 @@ export class NativeSelect extends FormControl {
       border: 1px solid var(--select-border, var(--input));
       border-radius: var(--radius-lg);
       outline: none;
+      -webkit-user-select: none;
       user-select: none;
       cursor: pointer;
       transition:

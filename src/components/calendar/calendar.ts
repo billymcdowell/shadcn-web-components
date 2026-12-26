@@ -247,6 +247,7 @@ export class Calendar extends LitElement {
       font-weight: var(--font-medium);
       line-height: 1.25rem;
       white-space: nowrap;
+      -webkit-user-select: none;
       user-select: none;
     }
 
@@ -313,6 +314,7 @@ export class Calendar extends LitElement {
       font-size: 0.8rem;
       font-weight: var(--font-normal);
       line-height: 1.25rem;
+      -webkit-user-select: none;
       user-select: none;
     }
 
@@ -360,6 +362,7 @@ export class Calendar extends LitElement {
       font-size: var(--font-size-sm);
       line-height: 1;
       cursor: pointer;
+      -webkit-user-select: none;
       user-select: none;
     }
 

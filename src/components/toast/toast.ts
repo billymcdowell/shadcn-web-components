@@ -98,6 +98,7 @@ export class Toast extends LitElement {
       z-index: calc(1000 - var(--toast-index, 0));
       height: var(--toast-frontmost-height, var(--toast-height, auto));
       pointer-events: auto;
+      -webkit-user-select: none;
       user-select: none;
       touch-action: none;
       will-change: transform;

@@ -7,6 +7,7 @@ import {
   axeViolations,
   click,
   deepActiveElement,
+  finger,
   get,
   hasFocusWithin,
   isHittable,
@@ -395,6 +396,22 @@ describe('shadcn-select pointer', () => {
     expect(element(page).value).toBe('banana');
     expect(isOpen(page)).toBe(false);
     expect(deepActiveElement()).toBe(button(page));
+  });
+
+  test('a finger highlights what it presses, until it scrolls', async () => {
+    const page = await mount(select('value="apple"'));
+    await click(button(page));
+    await still(get(page, 'shadcn-select-content'));
+    const pear = get(page, 'shadcn-select-item[value="pear"]');
+    const { x, y } = pear.getBoundingClientRect();
+    expect(active(page)).toBe('Apple');
+
+    finger(pear, 'pointerdown', x + 5, y + 5);
+    expect(active(page)).toBe('Pear');
+    finger(pear, 'pointercancel', x + 5, y + 5);
+
+    expect(active(page)).toBe('Apple');
+    expect(isOpen(page)).toBe(true);
   });
 
   test('a disabled option cannot be chosen', async () => {

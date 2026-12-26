@@ -288,6 +288,7 @@ export class MenubarTrigger extends LitElement implements TriggerElement {
       font-weight: var(--font-medium);
       line-height: 1.25rem;
       white-space: nowrap;
+      -webkit-user-select: none;
       user-select: none;
       cursor: default;
       outline: 2px solid transparent;

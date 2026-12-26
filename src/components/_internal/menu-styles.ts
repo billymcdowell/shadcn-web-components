@@ -81,6 +81,7 @@ export const menuItemStyles = css`
     text-align: start;
     text-decoration: none;
     cursor: default;
+    -webkit-user-select: none;
     user-select: none;
     outline: none;
   }

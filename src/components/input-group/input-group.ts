@@ -193,6 +193,7 @@ export class InputGroup extends LitElement {
       font-weight: var(--font-medium);
       color: var(--muted-foreground);
       cursor: text;
+      -webkit-user-select: none;
       user-select: none;
     }
 
@@ -370,6 +371,7 @@ export class InputGroupAddon extends LitElement {
       line-height: 1.25rem;
       color: var(--muted-foreground);
       cursor: text;
+      -webkit-user-select: none;
       user-select: none;
     }
 

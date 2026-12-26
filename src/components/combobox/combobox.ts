@@ -206,9 +206,7 @@ export class Combobox extends FormControl {
     this.addEventListener('focusout', this.handleLeave);
     this.addEventListener('combobox-input', this.handleTyped as EventListener);
     this.addEventListener('combobox-item-select', this.handleItemSelect);
-    followPointer(this, ComboboxItem, (item) => {
-      if (this.open) this.highlight.set(item, { scroll: false });
-    });
+    followPointer(this, ComboboxItem, this.highlight, () => this.open);
   }
 
   // --- The parts ---------------------------------------------------------------
@@ -1102,6 +1100,7 @@ export class ComboboxTrigger extends LitElement {
       text-align: start;
       white-space: nowrap;
       outline: none;
+      -webkit-user-select: none;
       user-select: none;
     }
 

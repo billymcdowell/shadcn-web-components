@@ -689,6 +689,7 @@ export class CodeBlockContent extends LitElement {
         width: max(1.5rem, var(--_digits, 1) * 1ch);
         text-align: end;
         color: var(--muted-foreground);
+        -webkit-user-select: none;
         user-select: none;
         content: attr(data-line);
         /* Not read out, where the browser can be told so. */
@@ -716,6 +717,7 @@ export class CodeBlockContent extends LitElement {
         inset-block-start: 0;
         inset-inline-start: var(--spacing-1);
         color: var(--muted-foreground);
+        -webkit-user-select: none;
         user-select: none;
         content: '+';
       }

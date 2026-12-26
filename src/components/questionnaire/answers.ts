@@ -97,6 +97,7 @@ export class QuestionnaireChoice extends LitElement {
       line-height: 1.25rem;
       text-align: start;
       cursor: pointer;
+      -webkit-user-select: none;
       user-select: none;
       transition:
         background-color var(--transition-fast),

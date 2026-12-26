@@ -6,6 +6,7 @@ import {
   axeViolations,
   click,
   deepActiveElement,
+  finger,
   get,
   hasFocusWithin,
   isHittable,
@@ -1117,13 +1118,73 @@ describe('touch', () => {
     expect(host(page).open).toBe(false);
   });
 
+  /** A finger on the item reading `text`, `dy` pixels from its middle. */
+  function touch(page: Element, text: string, type: string, dy = 0): void {
+    const item = part(named(page, text), 'item');
+    const box = item.getBoundingClientRect();
+    finger(item, type, box.x + box.width / 2, box.y + box.height / 2 + dy);
+  }
+
+  test('an item lights up under a finger, and stays so while it lifts to choose', async () => {
+    await wide();
+    const page = await mount(roomy(menu(nested)));
+    await openByClick(page);
+    expect(focused()).toBe('menu');
+
+    touch(page, 'Rename', 'pointerdown');
+    expect(focused()).toBe('Rename');
+    touch(page, 'Rename', 'pointermove', 3);
+    touch(page, 'Rename', 'pointerup', 3);
+
+    expect(focused()).toBe('Rename');
+  });
+
+  test('it goes out when the finger scrolls or slides off', async () => {
+    await wide();
+    const page = await mount(roomy(menu(nested)));
+    await openByClick(page);
+
+    touch(page, 'Rename', 'pointerdown');
+    touch(page, 'Rename', 'pointercancel');
+    expect(focused()).toBe('menu');
+
+    touch(page, 'Rename', 'pointerdown');
+    touch(page, 'Rename', 'pointermove', 40);
+    expect(focused()).toBe('menu');
+    expect(host(page).open).toBe(true);
+  });
+
+  test('an item of a submenu lights up, and its parent stays open', async () => {
+    await wide();
+    const page = await mount(roomy(menu(nested)));
+    await openByClick(page);
+    await pointAt(named(page, 'Share'));
+    await arrived(submenu(page, 'Share'));
+
+    touch(page, 'Email', 'pointerdown');
+
+    expect(focused()).toBe('Email');
+    expect(subShown(page, 'Share')).toBe(true);
+  });
+
+  test('a finger on an item takes no focus from a text field', async () => {
+    await wide();
+    const page = await mount(roomy(menu(`<input aria-label="Filter">${threeItems}`)));
+    await openByClick(page);
+    get(page, 'input').focus();
+
+    touch(page, 'Billing', 'pointerdown');
+
+    expect(focused()).toBe('Filter');
+  });
+
   test('a finger moving or lifting is not a hover', async () => {
     await wide();
     const page = await mount(roomy(menu(nested)));
     await openByClick(page);
-    const finger = { pointerType: 'touch', bubbles: true, composed: true };
+    const touched = { pointerType: 'touch', bubbles: true, composed: true };
 
-    part(named(page, 'Share'), 'item').dispatchEvent(new PointerEvent('pointermove', finger));
+    part(named(page, 'Share'), 'item').dispatchEvent(new PointerEvent('pointermove', touched));
     await new Promise((resolve) => setTimeout(resolve, 250));
     expect(subShown(page, 'Share')).toBe(false);
     named(page, 'Rename').focus();

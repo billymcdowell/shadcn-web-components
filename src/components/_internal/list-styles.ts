@@ -28,6 +28,7 @@ export const listItemStyles = css`
     font-size: var(--font-size-sm);
     line-height: 1.25rem;
     cursor: default;
+    -webkit-user-select: none;
     user-select: none;
   }
 

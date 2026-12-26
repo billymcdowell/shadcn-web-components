@@ -40,6 +40,7 @@ export class Kbd extends LitElement {
       /* With the border this is upstream's 4px. */
       padding-inline: 3px;
       white-space: nowrap;
+      -webkit-user-select: none;
       user-select: none;
       font-family: var(--font-sans);
       font-size: var(--font-size-xs);

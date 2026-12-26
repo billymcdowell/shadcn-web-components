@@ -587,6 +587,7 @@ export class CarouselContent extends LitElement {
       .dragging {
         scroll-snap-type: none;
         cursor: grabbing;
+        -webkit-user-select: none;
         user-select: none;
       }
     `,

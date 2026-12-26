@@ -32,6 +32,7 @@ export const choiceStyles = css`
     font-size: var(--font-size-sm);
     font-weight: var(--font-medium);
     line-height: 1;
+    -webkit-user-select: none;
     user-select: none;
   }
 

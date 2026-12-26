@@ -135,6 +135,22 @@ export async function tap(element: Element): Promise<void> {
   await settle();
 }
 
+/** Sends what a finger at a point sends to `element`. No real touch, so it works in every browser. */
+export function finger(element: Element, type: string, x: number, y: number): void {
+  element.dispatchEvent(
+    new PointerEvent(type, {
+      pointerType: 'touch',
+      pointerId: 7,
+      isPrimary: true,
+      clientX: x,
+      clientY: y,
+      bubbles: true,
+      composed: true,
+      cancelable: true,
+    }),
+  );
+}
+
 /** The topmost element at a viewport point, followed through shadow roots. */
 export function elementAt(x: number, y: number): Element | null {
   let element = document.elementFromPoint(x, y);

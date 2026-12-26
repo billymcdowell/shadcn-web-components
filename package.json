@@ -185,7 +185,7 @@
     {
       "name": "dropdown-menu",
       "path": "scripts/size-limit/dropdown-menu.mjs",
-      "limit": "24.5 KB"
+      "limit": "25 KB"
     },
     {
       "name": "chart",

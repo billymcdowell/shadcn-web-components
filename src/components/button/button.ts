@@ -73,6 +73,7 @@ export class Button extends FormElement {
       font-weight: var(--font-medium);
       line-height: 1.25rem;
       text-decoration: none;
+      -webkit-user-select: none;
       user-select: none;
       cursor: pointer;
       color: var(--button-color, var(--foreground));

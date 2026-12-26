@@ -24,6 +24,7 @@ import { html, LitElement, type CSSResultGroup, type PropertyValues } from 'lit'
 import { property } from 'lit/decorators.js';
 import { flatParent } from './focus.js';
 import { listGroupStyles, listItemStyles, listLabelStyles, listSeparatorStyles } from './list-styles.js';
+import { showTouchPress } from './touch-press.js';
 
 type Referencing = Element & {
   ariaActiveDescendantElement?: Element | null;
@@ -304,22 +305,34 @@ export class Highlight<T extends ListItem> {
 }
 
 /**
- * Highlights the option under the pointer. A touch has no hover, and a list
- * that scrolls under a resting pointer keeps its highlight.
+ * Highlights the option under the pointer, and the one a finger presses, while
+ * `active`. A list that scrolls under a resting pointer keeps its highlight.
  */
 export function followPointer<T extends ListItem>(
   host: HTMLElement,
   itemType: abstract new () => T,
-  highlight: (item: T) => void,
+  highlight: Highlight<T>,
+  active: () => boolean = () => true,
 ): void {
+  const itemIn = (event: PointerEvent): T | undefined => {
+    const item = active() && event.composedPath().find((node): node is T => node instanceof itemType);
+    return item && !item.disabled ? item : undefined;
+  };
   let last = '';
   host.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'touch') return;
     const point = `${event.clientX},${event.clientY}`;
     if (point === last) return;
     last = point;
-    const item = event.composedPath().find((node): node is T => node instanceof itemType);
-    if (item && !item.disabled && !item.highlighted) highlight(item);
+    const item = itemIn(event);
+    if (item && !item.highlighted) highlight.set(item, { scroll: false });
+  });
+  showTouchPress(host, itemIn, (item) => {
+    const before = highlight.item;
+    highlight.set(item, { scroll: false });
+    return () => {
+      if (highlight.item === item) highlight.set(before, { scroll: false });
+    };
   });
 }
 

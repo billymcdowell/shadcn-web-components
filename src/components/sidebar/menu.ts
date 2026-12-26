@@ -565,6 +565,7 @@ export class SidebarMenuBadge extends LitElement {
         font-weight: var(--font-medium);
         font-variant-numeric: tabular-nums;
         line-height: 1rem;
+        -webkit-user-select: none;
         user-select: none;
       }
 

@@ -33,6 +33,17 @@ const styleAttributes = {
   }),
 };
 
+// Safari before 27.3 knows only the prefixed property. Without it, holding a control selects its text.
+const userSelectPrefix = {
+  create: (context) => ({
+    TemplateElement(node) {
+      if (/(?<!-webkit-user-select: [\w-]+;\s*)(?<!-)user-select:/.test(node.value.raw)) {
+        context.report({ node, message: 'Put -webkit-user-select, with the same value, on the line before user-select.' });
+      }
+    },
+  }),
+};
+
 export default [
   { ignores: ['dist/', 'storybook-static/', 'coverage/', 'node_modules/'] },
   js.configs.recommended,
@@ -80,8 +91,8 @@ export default [
   {
     files: ['src/**/*.ts'],
     ignores: ['**/*.{test,stories,demo}.ts'],
-    plugins: { local: { rules: { 'style-attributes': styleAttributes } } },
-    rules: { 'local/style-attributes': 'error' },
+    plugins: { local: { rules: { 'style-attributes': styleAttributes, 'user-select-prefix': userSelectPrefix } } },
+    rules: { 'local/style-attributes': 'error', 'local/user-select-prefix': 'error' },
   },
   { ...lit.configs['flat/recommended'], files: ['src/**/*.ts'] },
   { ...litA11y.configs.recommended, files: ['src/**/*.ts'] },

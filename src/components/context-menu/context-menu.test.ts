@@ -6,6 +6,7 @@ import {
   axeViolations,
   click,
   deepActiveElement,
+  finger,
   get,
   isHittable,
   mount,
@@ -333,21 +334,7 @@ describe('where focus returns', () => {
 });
 
 describe('a long press', () => {
-  /** A finger on the area. Safari on iOS sends these and no `contextmenu`. */
-  function finger(element: Element, type: string, x: number, y: number): void {
-    element.dispatchEvent(
-      new PointerEvent(type, {
-        pointerType: 'touch',
-        pointerId: 7,
-        isPrimary: true,
-        clientX: x,
-        clientY: y,
-        bubbles: true,
-        composed: true,
-        cancelable: true,
-      }),
-    );
-  }
+  // Safari on iOS sends a finger's pointer events and no `contextmenu`.
   const held = () => new Promise((resolve) => setTimeout(resolve, 700));
 
   async function down() {
@@ -438,6 +425,17 @@ describe('a long press', () => {
 
     expect(chosen).toEqual(['Back']);
     expect(host(page).open).toBe(false);
+  });
+
+  test('an item lights up under the next finger, before it lifts', async () => {
+    const { page } = await heldOpen();
+    const [back, reload] = ['Back', 'Reload'].map((text) => part(named(page, text), 'item'));
+    const { x, y } = pointIn(back, 5, 5);
+
+    finger(back, 'pointerdown', x, y);
+
+    expect(deepActiveElement()).toBe(back);
+    expect(getComputedStyle(back).backgroundColor).not.toBe(getComputedStyle(reload).backgroundColor);
   });
 
   test('chooses an item with a later click that no finger made, as a screen reader does', async () => {
