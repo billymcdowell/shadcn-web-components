@@ -17,14 +17,20 @@ export const focusStyle = css`
   outline-offset: 2px;
   border-color: var(--ring);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+  /* An invalid control keeps its colour, and says with more of it that it has the focus. */
+  --_invalid-border: var(--destructive);
+  --_invalid-ring: 50%;
 `;
 
 export const invalidStyle = css`
-  border-color: light-dark(var(--destructive), color-mix(in oklab, var(--destructive) 50%, transparent));
+  border-color: var(
+    --_invalid-border,
+    light-dark(var(--destructive), color-mix(in oklab, var(--destructive) 50%, transparent))
+  );
   box-shadow: 0 0 0 3px
     light-dark(
-      color-mix(in oklab, var(--destructive) 20%, transparent),
-      color-mix(in oklab, var(--destructive) 40%, transparent)
+      color-mix(in oklab, var(--destructive) var(--_invalid-ring, 20%), transparent),
+      color-mix(in oklab, var(--destructive) var(--_invalid-ring, 40%), transparent)
     );
 `;
 
