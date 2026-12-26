@@ -17,7 +17,7 @@ Translate \`summary-label\`, \`points-label\`, \`category-label\`, \`series-labe
     do: `Set \`data\`, \`options\` and \`config\` as properties. Name every chart.`,
     dont: `Do not set colours in \`options\` or \`data\` that only suit one theme; use the theme variables.`,
   },
-  dependencies: `Chart requires \`chart.js\`. With npm, run \`npm install chart.js\` in addition to the main package. On a CDN, add \`chart.js\` and \`chart.js/\` to your import map (see [Getting Started: Dependencies](../../getting-started.mdx#dependencies)). It is loaded when a chart has data. Without it the chart shows its data as a table and says so in the console.`,
+  dependencies: `Install \`chart.js\` as well: \`npm install chart.js\`. \`dist/cdn.js\` loads it by itself. It is loaded when a chart has data. Without it the chart shows its data as a table and says so in the console.`,
   guide: `## Data and config
 
 \`data\` is Chart.js data. \`config\` says how each series is named and coloured, keyed by the dataset's \`key\`, or else its \`label\`.

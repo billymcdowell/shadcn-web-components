@@ -4,14 +4,6 @@ import { definitionsFor } from './types.mjs';
 
 const packageName = '@billy_mcdowell/shadcn-web-components';
 
-const defaultAccessibility =
-  'Use visible labels for interactive controls, preserve logical DOM order, and do not remove focus indicators.';
-
-const defaultRules = {
-  do: 'Prefer the component’s public attributes, properties, events, and slots over reaching into its shadow root.',
-  dont: 'Do not recreate built-in component state with parallel classes or hidden DOM.',
-};
-
 /** The headings of the component chooser, in order. */
 export const categories = [
   'Actions and selection',
@@ -25,10 +17,8 @@ export const categories = [
 
 const esc = (value = '') => String(value).replaceAll('|', '\\|').replaceAll('\n', ' ');
 const code = (value) => value == null || value === '' ? '—' : `\`${esc(value)}\``;
-const table = (headers, rows) => {
-  if (!rows.length) return '_None._';
-  return `| ${headers.join(' | ')} |\n| ${headers.map(() => '---').join(' | ')} |\n${rows.map(row => `| ${row.join(' | ')} |`).join('\n')}`;
-};
+const table = (headers, rows) =>
+  `| ${headers.join(' | ')} |\n| ${headers.map(() => '---').join(' | ')} |\n${rows.map(row => `| ${row.join(' | ')} |`).join('\n')}`;
 
 /** What only a script can set: lists, functions and the like. */
 const scriptProperties = (element) =>
@@ -62,8 +52,17 @@ function renderElement(element) {
     code(property.name), code(property.type?.text), code(property.default), esc(property.description),
   ]);
   const parts = (element.cssParts ?? []).map(part => [code(`::part(${part.name})`), esc(part.description || 'Part of the element.')]);
-  const section = (heading, headers, rows) => (rows.length ? `\n\n**${heading}**\n\n${table(headers, rows)}` : '');
-  return `### \`<${element.tagName}>\`\n\n${element.description || 'Part of this component family.'}\n\n**Attributes**\n\n${table(['Attribute', 'Type', 'Default', 'Purpose'], attrs)}${section('Properties without an attribute', ['Property', 'Type', 'Default', 'Purpose'], properties)}\n\n**Events**\n\n${table(['Event', 'Type', 'When'], events)}\n\n**Slots**\n\n${table(['Slot', 'Purpose'], slots)}\n\n**CSS custom properties**\n\n${table(['Property', 'Purpose'], css)}${section('CSS parts', ['Part', 'Purpose'], parts)}`;
+  const section = (heading, headers, rows) => rows.length ? `**${heading}**\n\n${table(headers, rows)}` : '';
+  return [
+    `### \`<${element.tagName}>\``,
+    element.description || 'Part of this component family.',
+    section('Attributes', ['Attribute', 'Type', 'Default', 'Purpose'], attrs),
+    section('Properties without an attribute', ['Property', 'Type', 'Default', 'Purpose'], properties),
+    section('Events', ['Event', 'Type', 'When'], events),
+    section('Slots', ['Slot', 'Purpose'], slots),
+    section('CSS custom properties', ['Property', 'Purpose'], css),
+    section('CSS parts', ['Part', 'Purpose'], parts),
+  ].filter(Boolean).join('\n\n');
 }
 
 /** How the types in the tables are defined. */
@@ -73,14 +72,32 @@ function renderTypes(elements) {
       [...(element.attributes ?? []), ...scriptProperties(element), ...(element.events ?? [])].map(({ type }) => type?.text ?? ''),
     ),
   );
-  return definitions.length ? `\n\n### Types\n\n\`\`\`ts\n${definitions.join('\n\n')}\n\`\`\`` : '';
+  return definitions.length ? `### Types\n\n\`\`\`ts\n${definitions.join('\n\n')}\n\`\`\`` : '';
 }
 
-export function renderGuide(component, meta, elements) {
-  const { name: slug, subpath } = component;
-  const { title: name, summary, useWhen: when, avoidWhen: avoid, example, rules = defaultRules } = meta;
-  const tags = elements.map(element => `\`<${element.tagName}>\``).join(', ');
-  return `# ${name}\n\n> ${summary}\n\n- **Package:** \`${packageName}/${subpath}\`\n- **Elements:** ${tags}\n- **Source:** \`${component.path}/${slug}.ts\`\n\n## When to use\n\nUse ${name} for ${when}.\n\nDo not use it when ${avoid}.\n\n## Import\n\nImporting the component subpath registers every custom element in this component family:\n\n\`\`\`js\nimport '${packageName}/${subpath}';\n\`\`\`\n\n${meta.dependencies ? `**Dependencies:** ${meta.dependencies}\n\n` : ''}The package root also registers all components, but the subpath is preferable when the application only needs this family. Load \`${packageName}/styles/tokens.css\` once for the whole page.\n\n## Example\n\n\`\`\`html\n${example}\n\`\`\`\n\nFor Lit templates, use the same markup inside a Lit \`html\` tagged template. Set non-string or frequently changing values with property bindings such as \`.value=\${value}\`; use \`?disabled=\${disabled}\` for boolean attributes and \`@event-name=\${handler}\` for events. To turn off a boolean that is on by default, bind the property to \`false\`: removing the attribute leaves it on.${meta.guide ? `\n\n${meta.guide}` : ''}\n\n## Accessibility\n\n${meta.accessibility ?? defaultAccessibility}\n\n## Do\n\n- ${rules.do}\n- Keep the element hierarchy shown in the example when this is a compound component.\n- Listen to the documented public custom events at the component boundary.\n\n## Don't\n\n- ${rules.dont}\n- Do not query or style private nodes inside the shadow root.\n- Do not invent React-style props such as \`onValueChange\`; web components use attributes/properties and DOM events.\n\n## Public API\n\n${elements.map(renderElement).join('\n\n')}${renderTypes(elements)}\n\n## Agent checklist\n\n1. Import the \`/${subpath}\` subpath exactly once in the application bundle.\n2. Use the documented element hierarchy and give interactive controls visible or accessible names.\n3. Use attributes for declarative initial values; use DOM properties for live values and non-string data. A boolean attribute is on when present; turn off one that is on by default with \`="false"\`.\n4. Subscribe with \`addEventListener\` or Lit's \`@event\` syntax using the exact event names above.\n5. Test keyboard operation, focus visibility, disabled state, and the relevant empty/error/open state.\n`;
+/** `imports` are the subpaths that register what the example uses. What holds for every component is in llms.txt. */
+export function renderGuide(component, meta, elements, imports) {
+  const { title: name, summary, useWhen, avoidWhen, example, dependencies, guide, accessibility, rules } = meta;
+  const load = [...imports, 'styles/tokens.css'].map((path) => `import '${packageName}/${path}';`);
+  const js = (lines) => `\`\`\`js\n${lines.join('\n')}\n\`\`\``;
+  return `${[
+    `# ${name}`,
+    `> ${summary}`,
+    `Use ${name} for ${useWhen}.`,
+    `Do not use it when ${avoidWhen}.`,
+    `Elements: ${elements.map((element) => `\`<${element.tagName}>\``).join(', ')}`,
+    '## Example',
+    js(load),
+    `\`\`\`html\n${example}\n\`\`\``,
+    dependencies,
+    'The rules for every component, and how to use them in React, Vue, Svelte and Lit, are in `llms.txt` at the root of the package.',
+    guide,
+    accessibility && `## Accessibility\n\n${accessibility}`,
+    rules && `## Rules\n\n- ${rules.do}\n- ${rules.dont}`,
+    '## API',
+    ...elements.map(renderElement),
+    renderTypes(elements),
+  ].filter(Boolean).join('\n\n')}\n`;
 }
 
 export function renderIndex(entries, { version }) {
@@ -110,6 +127,9 @@ export function renderIndex(entries, { version }) {
 - A boolean attribute is on when present: omit it for off, and never write \`disabled="false"\`. A few are on by default, such as \`show-close-button\`; turn those off with \`="false"\` or by setting the property to \`false\`.
 - Set arrays, objects and live values as properties.
 - Do not reach into shadow roots. Style with CSS custom properties and \`::part()\`.
+- Keep the parts of a component inside one another as its example shows: they find each other that way.
+- Give every control a name: a \`shadcn-label\`, its own text, or \`aria-label\` if it is only an icon.
+- There are no React-style props such as \`onValueChange\` or \`asChild\`: listen for the event, and put your own control inside the element.
 
 ## Without a build step
 
@@ -164,6 +184,8 @@ const view = (value: string, onInput: (event: Event) => void) => html\`
   <shadcn-input .value=\${value} @input=\${onInput}></shadcn-input>
 \`;
 \`\`\`
+
+Bind values that change and values that are not strings as properties, with \`.value=\${value}\`. Use \`?disabled=\${disabled}\` for a boolean, and \`.showCloseButton=\${false}\` to turn off one that is on by default: removing its attribute leaves it on.
 
 ### React, Vue and Svelte
 

@@ -26,7 +26,6 @@ Down and Up open the list and then move, wrapping at the ends. Page Up and Page 
 With chips, Backspace in the empty field removes the last one. The arrow towards the start, at the start of the field, moves into the chips; there the arrows move and Backspace and Delete remove.
 
 Text the component says or names can be changed: \`result-text\`, \`results-text\`, \`removed-text\`, \`trigger-label\`, \`clear-label\` and \`remove-label\`.`,
-  dependencies: `Combobox uses \`@floating-ui/dom\`. npm installs it automatically. On a CDN, add it to your import map (see [Getting Started: Dependencies](../../getting-started.mdx#dependencies)).`,
   rules: {
     do: 'Give every item its own `value`, name the combobox, and add `shadcn-combobox-empty`.',
     dont: 'Do not put buttons, links or fields inside an option.',

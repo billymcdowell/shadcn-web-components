@@ -106,5 +106,4 @@ A \`shadcn-sidebar\` alone is a plain column, 250px wide, that \`collapsed\` nar
 A closed sidebar is out of the Tab order and the accessibility tree; if it held the focus, the focus moves to a trigger. In the rail of icons a button keeps its full name. The rail is not a Tab stop, so give the page a trigger too. On a narrow screen the sheet is a modal dialog with the sidebar's name: Escape or a press outside closes it and focus returns to the trigger.
 
 Give an action that is only an icon an \`aria-label\`, and mark icons beside text \`aria-hidden="true"\`. \`label\` on the trigger and the rail renames "Toggle Sidebar".`,
-  dependencies: `Sidebar uses \`@floating-ui/dom\` and \`@lit/context\`. npm installs them automatically. On a CDN, add both to your import map (see [Getting Started: Dependencies](../../getting-started.mdx#dependencies)).`,
 };

@@ -31,5 +31,4 @@ Hover only adds to this: keyboard and touch users need none. Set \`active\` on t
     do: 'Set `active` on the link to the page being shown, and set a width on what lays out a panel.',
     dont: 'Do not put actions in it. It is for going places.',
   },
-  dependencies: `Navigation Menu uses \`@floating-ui/dom\`. npm installs it automatically. On a CDN, add it to your import map (see [Getting Started: Dependencies](../../getting-started.mdx#dependencies)).`,
 };

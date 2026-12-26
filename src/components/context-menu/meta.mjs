@@ -36,5 +36,4 @@ In the menu: Up and Down move and wrap, Home and End jump, typing finds an item 
     do: 'Offer every command of the menu somewhere else as well.',
     dont: 'Do not put a context menu over text fields or text people copy, where they expect the browser’s own menu.',
   },
-  dependencies: `Context Menu uses \`@floating-ui/dom\`. npm installs it automatically. On a CDN, add it to your import map (see [Getting Started: Dependencies](../../getting-started.mdx#dependencies)).`,
 };
