@@ -1,6 +1,8 @@
 ---
 name: add-and-publish-component
 description: Add, change, test, document, version and publish components in the shadcn-web-components repository. Use whenever creating a component, porting a shadcn/ui component to Lit, fixing or finishing a component, preparing a component pull request, or releasing to npm.
+metadata:
+  internal: true
 ---
 
 # Add and Publish a Component
