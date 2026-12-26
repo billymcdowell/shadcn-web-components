@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './message.js';
 
 const meta: Meta = {
-  title: 'Components/AI Message',
+  title: 'AI/Message',
   component: 'shadcn-ai-message',
   tags: ['autodocs'],
   argTypes: { from: { control: 'inline-radio', options: ['user', 'assistant'] } },

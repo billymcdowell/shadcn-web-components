@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './plan.js';
 
 const meta: Meta = {
-  title: 'Components/Plan',
+  title: 'AI/Plan',
   component: 'shadcn-ai-plan',
   tags: ['autodocs'],
 };

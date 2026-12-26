@@ -14,7 +14,7 @@ A component is one folder. Elements in `src/components/` are tagged `shadcn-<nam
 | `<name>.ts` | The elements, built with Lit |
 | `index.ts` | Every public class and type |
 | `<name>.test.ts` | Browser tests |
-| `<name>.stories.ts` | Storybook stories, `title: 'Components/<Title>'`, `tags: ['autodocs']` |
+| `<name>.stories.ts` | Storybook stories, `title: 'Components/<Title>'`, or `'AI/<Title>'` for an AI element, `tags: ['autodocs']` |
 | `demo.html` | The gallery section |
 | `meta.mjs` | Text for the generated docs and lists |
 

@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './inline-citation.js';
 
 const meta: Meta = {
-  title: 'Components/AI Inline Citation',
+  title: 'AI/Inline Citation',
   component: 'shadcn-ai-inline-citation',
   tags: ['autodocs'],
 };

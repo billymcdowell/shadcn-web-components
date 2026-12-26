@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './queue.js';
 
 const meta: Meta = {
-  title: 'Components/Queue',
+  title: 'AI/Queue',
   component: 'shadcn-ai-queue',
   tags: ['autodocs'],
 };

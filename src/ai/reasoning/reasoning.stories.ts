@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './reasoning.js';
 
 const meta: Meta = {
-  title: 'Components/Reasoning',
+  title: 'AI/Reasoning',
   component: 'shadcn-ai-reasoning',
   tags: ['autodocs'],
 };

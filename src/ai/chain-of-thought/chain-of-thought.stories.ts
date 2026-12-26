@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './chain-of-thought.js';
 
 const meta: Meta = {
-  title: 'Components/Chain of Thought',
+  title: 'AI/Chain of Thought',
   component: 'shadcn-ai-chain-of-thought',
   tags: ['autodocs'],
 };

@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './stack-trace.js';
 
 const meta: Meta = {
-  title: 'Components/Stack Trace',
+  title: 'AI/Stack Trace',
   component: 'shadcn-ai-stack-trace',
   tags: ['autodocs'],
 };
