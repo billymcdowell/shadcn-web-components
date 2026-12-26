@@ -7,8 +7,9 @@
   <meta name="description" content="Production CDN gallery for shadcn Web Components">
   <title>shadcn Web Components - Production Gallery</title>
   <script>
+    // A class, because the dark half of a shadcn theme is written for `.dark`.
     const requestedTheme = new URLSearchParams(location.search).get('theme');
-    document.documentElement.dataset.theme = requestedTheme === 'dark' ? 'dark' : 'light';
+    document.documentElement.classList.toggle('dark', requestedTheme === 'dark');
   </script>
   <script>
     const stylesheetBase = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -34,12 +35,14 @@
     html { scroll-padding-top: 5rem; }
     .bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: .5rem; padding: .75rem max(1rem, (100% - 1200px) / 2); border-bottom: 1px solid var(--border); background: var(--background); }
     .bar > * { padding: .5rem .75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); color: inherit; font: 500 .875rem/1.25 var(--font-sans); }
-    .bar > input { flex: 1; min-width: 10rem; font-weight: 400; }
+    .bar > input { flex: 1; min-width: 8rem; font-weight: 400; }
     .bar > input::placeholder { color: var(--muted-foreground); opacity: 1; }
     .bar > button { cursor: pointer; }
+    .bar > button:disabled { cursor: default; opacity: .5; }
     .bar > button[aria-pressed='true'] { background: var(--muted); }
     .grid[hidden], .demo[hidden] { display: none; }
     #found:not(:empty) { margin-top: 2rem; }
+    #theme-css::part(textarea) { max-height: 40vh; font-family: var(--font-mono); }
     h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.04em; }
     h2 { margin: 3rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border); }
     h3 { margin: 0 0 1rem; font-size: 1rem; }
@@ -70,22 +73,51 @@
   </header>
   <div class="bar">
     <input id="find" type="search" aria-label="Find a component" placeholder="Find a component">
+    <button id="try-theme" type="button" disabled>Theme</button>
     <button id="theme-switch" type="button" aria-pressed="false">Dark mode</button>
   </div>
   <main>
     <p id="found" class="muted" role="status"></p>
 <!-- gallery:sections -->
   </main>
+  <shadcn-dialog id="theme-dialog">
+    <shadcn-dialog-content>
+      <shadcn-dialog-header>
+        <shadcn-dialog-title>Try your theme</shadcn-dialog-title>
+        <shadcn-dialog-description>Paste the CSS of a theme from <a href="https://ui.shadcn.com/themes">ui.shadcn.com</a>, or of your own, to see every component in it. It stays in this tab.</shadcn-dialog-description>
+      </shadcn-dialog-header>
+      <shadcn-field id="theme-field" label="CSS">
+        <shadcn-textarea id="theme-css" autofocus rows="12" placeholder=":root {&#10;  --primary: oklch(0.55 0.2 260);&#10;}"></shadcn-textarea>
+      </shadcn-field>
+      <shadcn-dialog-footer>
+        <shadcn-button id="theme-default" variant="outline">Use the default</shadcn-button>
+        <shadcn-button id="theme-apply">Use this theme</shadcn-button>
+      </shadcn-dialog-footer>
+    </shadcn-dialog-content>
+  </shadcn-dialog>
   <footer id="source-footer">Loaded directly from the hosted npm release through jsDelivr.</footer>
   <script>
     // Not part of the module below, so that it works while the library loads.
     const themeSwitch = document.querySelector('#theme-switch');
-    const isDark = () => document.documentElement.dataset.theme === 'dark';
+    const isDark = () => document.documentElement.classList.contains('dark');
     themeSwitch.setAttribute('aria-pressed', String(isDark()));
     themeSwitch.addEventListener('click', () => {
-      document.documentElement.dataset.theme = isDark() ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark');
       themeSwitch.setAttribute('aria-pressed', String(isDark()));
     });
+
+    /** Puts a pasted theme after `tokens.css`. Says what is wrong with it, if anything is. */
+    const setTheme = (css) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(css);
+      const setsTokens = [...sheet.cssRules].some((rule) => [...(rule.style ?? [])].some((name) => name.startsWith('--')));
+      if (css && !setsTokens) return 'No theme found. Paste the CSS with its :root block.';
+      if (/--\w[\w-]*:\s*[\d.]+ [\d.]+% [\d.]+%/.test(css)) return 'This is a theme for Tailwind 3. Paste the one for Tailwind 4.';
+      document.adoptedStyleSheets = [sheet];
+      sessionStorage.setItem('theme', css);
+      return '';
+    };
+    setTheme(sessionStorage.getItem('theme') ?? '');
 
     const find = document.querySelector('#find');
     const found = document.querySelector('#found');
@@ -128,6 +160,24 @@
 
     try {
       const library = await import(/* @vite-ignore */ moduleUrl);
+
+      const themeDialog = document.querySelector('#theme-dialog');
+      const themeField = document.querySelector('#theme-field');
+      const themeCss = document.querySelector('#theme-css');
+      const tryTheme = document.querySelector('#try-theme');
+      const apply = (css) => {
+        themeField.error = setTheme(css);
+        themeDialog.open = Boolean(themeField.error);
+      };
+      tryTheme.disabled = false;
+      tryTheme.addEventListener('click', () => {
+        themeField.error = '';
+        themeCss.value = sessionStorage.getItem('theme');
+        themeDialog.open = true;
+      });
+      document.querySelector('#theme-apply').addEventListener('click', () => apply(themeCss.value));
+      document.querySelector('#theme-default').addEventListener('click', () => apply(''));
+
 /* gallery:scripts */
 
       status.hidden = true;
