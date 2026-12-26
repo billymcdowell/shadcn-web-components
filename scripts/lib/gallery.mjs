@@ -41,10 +41,11 @@ function importMap(pkg) {
 }
 
 export function renderGallery(template, entries, pkg) {
-  const demos = entries.map(({ component, meta, demo }) => ({
-    group: meta.gallery,
-    ...parseDemo(demo, `${component.path}/demo.html`),
-  }));
+  const demos = entries.map(({ component, meta, demo }) => {
+    const { section, ...rest } = parseDemo(demo, `${component.path}/demo.html`);
+    const element = `${component.tagPrefix}${component.name}`;
+    return { group: meta.gallery, section: section.replace('<section', `<section data-element="${element}"`), ...rest };
+  });
 
   const sections = galleryGroups
     .map((group) => {
