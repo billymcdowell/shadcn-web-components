@@ -64,6 +64,8 @@ function committedFiles(entries) {
       "export * from './components/index.js';",
       ...family('ai').map(({ component }) => `export * from './ai/${component.name}/index.js';`),
       "export { tokens, tokensBase, tokensMotion, focusRing } from './styles/index.js';",
+      '// The types of the events, for addEventListener.',
+      "export type {} from './frameworks/dom.js';",
     ]),
     'README.md': readme.replace(marked, (_, start, end) => `${start}${readmeList}${end}`),
   };

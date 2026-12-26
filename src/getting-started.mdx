@@ -160,15 +160,12 @@ dialog.addEventListener('dialog-open-change', (event) => {
 });
 ```
 
-In TypeScript, `addEventListener` takes these for a plain `Event`. Cast the event
-to read its `detail`:
+In TypeScript, `addEventListener` knows these events and what their `detail`
+holds. If you import single components, load the types once, anywhere in the
+project:
 
 ```ts
-import type { OpenChangeDetail } from '@billy_mcdowell/shadcn-web-components/dialog';
-
-dialog.addEventListener('dialog-open-change', (event) => {
-  const { open, reason } = (event as CustomEvent<OpenChangeDetail>).detail;
-});
+import type {} from '@billy_mcdowell/shadcn-web-components/dom';
 ```
 
 **A script's change fires nothing.** Setting `dialog.open = false` or

@@ -22,3 +22,5 @@ export * from './ai/terminal/index.js';
 export * from './ai/test-results/index.js';
 export * from './ai/tool/index.js';
 export { tokens, tokensBase, tokensMotion, focusRing } from './styles/index.js';
+// The types of the events, for addEventListener.
+export type {} from './frameworks/dom.js';

@@ -49,6 +49,7 @@ run('attw', [
   '--entrypoints',
   '.',
   'styles',
+  'dom',
   'react',
   'vue',
   'svelte',
