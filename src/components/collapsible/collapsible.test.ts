@@ -422,6 +422,15 @@ describe('shadcn-collapsible', () => {
     expect(trigger(page).hasAttribute('data-panel-open')).toBe(true);
   });
 
+  test('does not have the page laid out to start open', async () => {
+    const measured = vi.spyOn(Element.prototype, 'getBoundingClientRect');
+
+    await mount(collapsible('open'));
+
+    expect(measured).not.toHaveBeenCalled();
+    measured.mockRestore();
+  });
+
   test('has no axe violations in light or dark, open or closed', async () => {
     const page = await mount(`${collapsible()}${collapsible('open')}`);
 
