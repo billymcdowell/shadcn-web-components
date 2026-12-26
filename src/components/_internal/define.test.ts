@@ -78,3 +78,28 @@ test('an element added after the window was resized has the layout of its new si
   for (const size of [800, 400, 800, 400]) widths.push(await widthAt(size));
   expect(widths).toEqual(['100px', '50px', '100px', '50px']);
 });
+
+test('a property set before the element is registered goes through its accessor', async () => {
+  class Early extends LitElement {
+    list: readonly string[] = [];
+
+    get values(): readonly string[] {
+      return this.list;
+    }
+
+    set values(values: readonly string[]) {
+      this.list = values;
+    }
+  }
+  const page = await mount('<x-early></x-early>');
+  const early = get<Early>(page, 'x-early');
+  early.values = ['b'];
+
+  customElement('x-early')(Early);
+  defineElements();
+  await settle();
+
+  expect(early.list).toEqual(['b']);
+  early.values = ['a'];
+  expect(early.list).toEqual(['a']);
+});

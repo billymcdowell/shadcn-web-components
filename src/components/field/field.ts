@@ -69,6 +69,8 @@ export class Field extends LitElement {
 
     :host([data-invalid]:not([data-invalid='false'])) {
       color: ${errorColor};
+      /* Its control's text is in the colour of the text around it, as upstream. */
+      --_field-text: ${errorColor};
     }
 
     :host([data-disabled]:not([data-disabled='false'])) {
@@ -384,7 +386,7 @@ export class FieldLabel extends Label {
     this._root = this.getRootNode();
     this._root.addEventListener('change', this._showChecked);
     this._root.addEventListener('reset', this._afterReset);
-    this._checks.observe(this, { subtree: true, attributeFilter: ['checked', 'aria-checked', 'data-state'] });
+    this._checks.observe(this, { subtree: true, attributeFilter: ['checked', 'aria-checked', 'data-state', 'data-checked'] });
   }
 
   override disconnectedCallback(): void {

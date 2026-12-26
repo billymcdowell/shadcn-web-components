@@ -1,3 +1,4 @@
+import { globSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -20,9 +21,12 @@ export default defineConfig({
         : [],
     build: {
         lib: {
-            entry: resolve(__dirname, 'src/index.ts'),
+            // Every path that can be imported. What only one of those exports, such as
+            // `toast` from `/toast`, is left out of its file if only the root is listed.
+            entry: globSync(['src/index.ts', 'src/styles/index.ts', 'src/{components,ai}/*/index.ts'], {
+                cwd: __dirname,
+            }).map((file) => resolve(__dirname, file)),
             formats: ['es'],
-            fileName: 'index',
         },
         rollupOptions: {
             external: [

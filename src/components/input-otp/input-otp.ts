@@ -298,7 +298,6 @@ export class InputOTP extends FormControl {
     .visual {
       display: flex;
       align-items: center;
-      gap: var(--spacing-2);
     }
 
     /* On top of the slots, and see-through: the browser's paste menu and autofill stay. */

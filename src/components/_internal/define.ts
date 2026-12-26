@@ -24,9 +24,74 @@ export const customElement =
 /** Registers the classes marked since the last call. */
 export function defineElements(): void {
   for (const [tag, element] of noted.splice(0)) {
-    if (element.prototype instanceof ReactiveElement) keepUpWithWindow(element as unknown as typeof ReactiveElement);
+    if (element.prototype instanceof ReactiveElement) {
+      keepEarlyProperties(element as unknown as typeof ReactiveElement);
+      keepUpWithWindow(element as unknown as typeof ReactiveElement);
+      if ('formAssociated' in element && globalThis.CSS?.supports('-moz-appearance', 'none')) {
+        keepOwnFormState(tag, element as unknown as typeof ReactiveElement);
+      }
+    }
     customElements.define(tag, element);
   }
+}
+
+/**
+ * A property set before its element was registered is a plain one on the element,
+ * and hides the accessor of the class from then on. Lit puts the reactive ones
+ * back through their accessors. This does the same for the others, such as
+ * `values` beside `value`, once the element is in the page.
+ */
+function keepEarlyProperties(element: typeof ReactiveElement): void {
+  element.addInitializer((instance) => {
+    const own = instance as unknown as Record<string, unknown>;
+    const early = Object.keys(own).filter((name) => hasSetter(instance, name));
+    if (!early.length) return;
+    const values = early.map((name) => [name, own[name]] as const);
+    early.forEach((name) => delete own[name]);
+    const controller = {
+      hostConnected: () => {
+        instance.removeController(controller);
+        for (const [name, value] of values) own[name] = value;
+      },
+    };
+    instance.addController(controller);
+  });
+}
+
+function hasSetter(instance: object, name: string): boolean {
+  for (let proto = Object.getPrototypeOf(instance); proto; proto = Object.getPrototypeOf(proto)) {
+    const property = Object.getOwnPropertyDescriptor(proto, name);
+    if (property) return Boolean(property.set);
+  }
+  return false;
+}
+
+/**
+ * Firefox puts back what was filled in when a page is reloaded or gone back to. It
+ * files that under the name of the form and the place of the control in it, counted
+ * when the control is upgraded. All of one tag are upgraded before the next, so the
+ * controls of the next tag do not count yet, and two controls can get the same
+ * place: a text field then comes back with "checked" in it. So the form has a name
+ * of the tag's own while its controls are upgraded.
+ */
+function keepOwnFormState(tag: string, element: typeof ReactiveElement): void {
+  element.addInitializer((instance) => {
+    const id = instance.getAttribute('form');
+    const root = instance.getRootNode() as Document | ShadowRoot;
+    const form = id === null ? instance.closest('form') : root.getElementById?.(id);
+    if (!(form instanceof HTMLFormElement)) return;
+    const name = form.getAttribute('name');
+    form.setAttribute('name', `${name ?? ''} ${tag}`);
+    const controller = {
+      // Right after the upgrade, before the next element's.
+      hostConnected: () => {
+        instance.removeController(controller);
+        if (name === null) form.removeAttribute('name');
+        else form.setAttribute('name', name);
+      },
+    };
+    instance.addController(controller);
+  });
 }
 
 /** The size of the window when a stylesheet that depends on it was last used. */

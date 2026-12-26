@@ -154,7 +154,7 @@ Add `.changeset/<name>.md`. Do not edit the version or changelog.
 What changed for people who use the library, and what they must do.
 ```
 
-`minor` for a new component, `patch` for a fix, `major` for a breaking change.
+`minor` for a new component or a breaking change, `patch` for a fix. Start the text of a breaking change with `**Breaking.**`. Do not use `major` below 1.0: it releases 1.0.0. That is the owner's decision.
 
 ## Checks
 

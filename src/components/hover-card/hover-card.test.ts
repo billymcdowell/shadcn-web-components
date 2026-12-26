@@ -182,6 +182,19 @@ describe('shadcn-hover-card and the keyboard', () => {
     expect(root(page).open).toBe(false);
   });
 
+  test('Escape closes a card that the pointer opened, and it stays closed', async () => {
+    const page = await mount(card('open-delay="0"'));
+    const focused = deepActiveElement();
+    await pointAt(trigger(page));
+    await opens(page);
+
+    await press('{Escape}');
+    await pause(100);
+
+    expect(root(page).open).toBe(false);
+    expect(deepActiveElement()).toBe(focused);
+  });
+
   test('a script closing it with focus inside does not lose focus', async () => {
     const page = await mount(card());
     await press('{Tab}');

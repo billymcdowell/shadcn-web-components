@@ -18,7 +18,7 @@ export default {
 
 \`from="user"\` puts the content in a muted bubble at the end. Anything else is the reply, shown as it is. The element reads no Markdown and no HTML from a string: set \`textContent\`, or add elements. For code, add a \`shadcn-code-block\`.
 
-A \`toggle\` action is a toggle button. Toggles with the same \`group\` in one message release each other. \`ai-message-pressed-change\` fires before the change, so \`preventDefault()\` refuses it. A \`copy\` action copies the text of its message, or \`copy-text\`. For Retry and Edit, listen for \`click\`.
+A \`toggle\` action is a toggle button. Toggles with the same \`group\` in one message release each other. \`ai-message-pressed-change\` fires before the change, so \`preventDefault()\` refuses it. A \`copy\` action copies the text of its message, or \`copy-text\`. For Retry and Edit, put an icon inside and listen for \`click\`: \`label\` names the action and is its tooltip, and is not drawn on it.
 
 \`\`\`js
 message.addEventListener('ai-message-pressed-change', (event) => {

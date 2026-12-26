@@ -1,8 +1,8 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Checkbox, Switch, Radio Group and Slider work in forms, and Toggle, Toggle Group
+**Breaking.** Checkbox, Switch, Radio Group and Slider work in forms, and Toggle, Toggle Group
 and Button Group follow current shadcn.
 
 **Forms now receive them.** Check every `<form>` that holds a checkbox, switch,
@@ -33,6 +33,9 @@ corners. Its `--button-group-gap` now does what it says.
 
 **Parts changed.** `::part(checkbox)`, `::part(switch)` and `::part(radio)` are
 now the native inputs. Recheck overrides.
+
+**Removed.** `inputElement` of a checkbox, and `trackElement` and `thumbElement`
+of a slider, which were there for the components themselves.
 
 New:
 

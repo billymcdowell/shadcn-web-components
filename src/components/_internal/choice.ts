@@ -31,7 +31,7 @@ export const choiceStyles = css`
     font-family: var(--font-sans);
     font-size: var(--font-size-sm);
     font-weight: var(--font-medium);
-    line-height: 1.25rem;
+    line-height: 1;
     user-select: none;
   }
 

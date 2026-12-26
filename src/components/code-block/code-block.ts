@@ -281,7 +281,7 @@ export class CodeBlockTitle extends LitElement {
       display: inline-block !important;
       width: 0.875rem;
       height: 0.875rem;
-      margin-inline-end: var(--spacing-1) !important;
+      margin-inline-end: var(--spacing-1-5) !important;
       vertical-align: -0.125rem;
       pointer-events: none;
     }
@@ -413,6 +413,16 @@ export class CodeBlockCopyButton extends LitElement {
       display: none;
     }
 
+    shadcn-button[variant='ghost']::part(button) {
+      color: var(--button-color, var(--muted-foreground));
+    }
+
+    @media (hover: hover) {
+      shadcn-button[variant='ghost']::part(button):hover {
+        color: var(--button-color, var(--foreground));
+      }
+    }
+
     .announcement {
       position: absolute;
       width: 1px;
@@ -534,8 +544,11 @@ interface Highlighted {
 /** Text in markup is indented to fit its surroundings, which is not part of the code. */
 function dedent(text: string): string {
   const lines = text.replace(/^[^\S\n]*\n/, '').trimEnd().split('\n');
-  const indents = lines.filter((line) => line.trim()).map((line) => line.length - line.trimStart().length);
-  const indent = indents.length ? Math.min(...indents) : 0;
+  let indent = Infinity;
+  for (const line of lines) {
+    if (line.trim()) indent = Math.min(indent, line.length - line.trimStart().length);
+  }
+  if (indent === Infinity) indent = 0;
   return lines.map((line) => line.slice(indent)).join('\n');
 }
 

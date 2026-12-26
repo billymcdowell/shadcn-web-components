@@ -182,7 +182,8 @@ export class DataTable<TData extends object = Record<string, unknown>> extends L
       min-width: min(100%, 12rem);
     }
 
-    .columns {
+    /* The menu has no box, so its trigger is what is pushed to the end. */
+    .columns > shadcn-dropdown-menu-trigger {
       margin-inline-start: auto;
     }
 
@@ -518,7 +519,7 @@ export class DataTable<TData extends object = Record<string, unknown>> extends L
       ${searchable
         ? html`<shadcn-input
             class="filter"
-            type="search"
+            enterkeyhint="search"
             exportparts="input: filter"
             aria-label=${this.filterPlaceholder}
             placeholder=${this.filterPlaceholder}
@@ -646,7 +647,7 @@ export class DataTable<TData extends object = Record<string, unknown>> extends L
       ${actions.length
         ? html`<shadcn-dropdown-menu @dropdown-menu-open-change=${stop} @dropdown-menu-select=${stop}>
             <shadcn-dropdown-menu-trigger>
-              <shadcn-button variant="ghost" size="icon-sm" aria-label=${this.rowActionsLabel} @button-click=${stop}
+              <shadcn-button variant="ghost" size="icon-xs" aria-label=${this.rowActionsLabel} @button-click=${stop}
                 >${ellipsisIcon()}</shadcn-button
               >
             </shadcn-dropdown-menu-trigger>

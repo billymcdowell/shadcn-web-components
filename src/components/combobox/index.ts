@@ -24,3 +24,4 @@ export type {
   OpenChangeDetail,
   OpenChangeReason,
 } from './combobox.js';
+export type { Align, Side } from '../_internal/floating.js';

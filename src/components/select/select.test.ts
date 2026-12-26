@@ -464,6 +464,20 @@ describe('shadcn-select pointer', () => {
     expect(popup(page).getBoundingClientRect().bottom).toBeLessThanOrEqual(button(page).getBoundingClientRect().top);
   });
 
+  test('a list too long for either side stays with the trigger and scrolls', async () => {
+    const many = Array.from({ length: 80 }, (_, index) => item(`${index}`, `Option ${index}`)).join('');
+    const page = await mount(`<div style="position: fixed; top: 45vh; left: 8px">${select('', many)}</div>`);
+
+    await click(button(page));
+    await still(get(page, 'shadcn-select-content'));
+
+    const list = popup(page).getBoundingClientRect();
+    const trigger = button(page).getBoundingClientRect();
+    expect(list.top).toBeGreaterThanOrEqual(trigger.bottom);
+    expect(list.bottom).toBeLessThanOrEqual(window.innerHeight);
+    expect(Math.abs(list.left - trigger.left)).toBeLessThan(8);
+  });
+
   test('in right to left, the check is at the left and the list lines up', async () => {
     const page = await mount(`<div dir="rtl">${select('value="apple"')}</div>`);
 

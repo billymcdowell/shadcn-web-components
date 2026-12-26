@@ -2,6 +2,7 @@
  * What Enter in a field does, as the HTML standard has it. The browser cannot do
  * it for a field inside a shadow root, which is in no form of its own.
  */
+import { requestSubmit } from './form-methods.js';
 import { asSubmitAttempt } from './submit-attempt.js';
 
 const blockingTypes = new Set([
@@ -62,7 +63,7 @@ export function submitImplicitly(form: HTMLFormElement, { buttonOnly = false } =
   const blocking = ([...form.elements] as FormMember[]).filter(
     (element) => isBlockingNative(element) || element.blocksImplicitSubmission === true,
   );
-  if (blocking.length <= 1) asSubmitAttempt(() => form.requestSubmit());
+  if (blocking.length <= 1) asSubmitAttempt(() => requestSubmit(form));
 }
 
 /**

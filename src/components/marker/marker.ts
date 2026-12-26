@@ -276,6 +276,7 @@ export class MarkerContent extends LitElement {
       }
 
       ::slotted(a) {
+        color: inherit;
         ${linkLook}
       }
 

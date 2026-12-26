@@ -119,13 +119,22 @@ export class InputGroup extends LitElement {
       box-sizing: border-box;
       align-self: stretch;
       font: inherit;
-      font-size: var(--font-size-sm);
-      color: var(--foreground);
+      font-size: var(--font-size-base);
+      color: var(--_field-text, var(--foreground));
       background: transparent;
       border: 0;
       border-radius: 0;
       outline: none;
       box-shadow: none;
+    }
+
+    /* Below this width, smaller text makes iOS zoom in on focus. */
+    @media (min-width: 768px) {
+      ::slotted(input[data-slot='input-group-control']),
+      ::slotted(select[data-slot='input-group-control']),
+      ::slotted(textarea[data-slot='input-group-control']) {
+        font-size: var(--font-size-sm);
+      }
     }
 
     ::slotted(textarea[data-slot='input-group-control']) {
@@ -140,6 +149,14 @@ export class InputGroup extends LitElement {
 
     .group[data-native]:not([data-block], [data-end]) {
       padding-inline-end: var(--spacing-2-5);
+    }
+
+    .group[data-start]:not([data-block]) ::slotted([data-slot='input-group-control']) {
+      margin-inline-start: var(--spacing-1);
+    }
+
+    .group[data-end]:not([data-block]) ::slotted([data-slot='input-group-control']) {
+      margin-inline-end: var(--spacing-1);
     }
 
     .group[data-block] ::slotted(input[data-slot='input-group-control']),
@@ -410,7 +427,7 @@ export class InputGroupAddon extends LitElement {
   }
 
   private _findButton(event: Event): void {
-    const elements = (event.target as HTMLSlotElement).assignedElements();
+    const elements = (event.currentTarget as HTMLSlotElement).assignedElements({ flatten: true });
     this.toggleAttribute(
       'data-has-button',
       elements.some((element) => element.matches('button') || element instanceof Button),
@@ -446,6 +463,10 @@ export class InputGroupButton extends Button {
       .button.size-icon-xs {
         height: var(--spacing-6);
         border-radius: var(--button-border-radius, calc(var(--radius) - 3px));
+      }
+
+      .button.size-icon-xs {
+        --_icon-size: 1rem;
       }
 
       .button.size-xs {

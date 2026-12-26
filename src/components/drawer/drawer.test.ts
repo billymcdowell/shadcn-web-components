@@ -160,6 +160,14 @@ describe('shadcn-drawer', () => {
     expect(dialog.description).toBe('Choose a number.');
   });
 
+  test('its content still takes the deprecated accessibleLabel', async () => {
+    const page = await opened();
+    get<DrawerContent>(page, 'shadcn-drawer-content').accessibleLabel = 'Goal for today';
+    await settle();
+
+    expect((await accessibleNodes(page)).find((node) => node.role === 'dialog')!.name).toBe('Goal for today');
+  });
+
   test.each([
     ['swipe-direction="down"', '', 'down'],
     ['swipe-direction="up"', '', 'up'],

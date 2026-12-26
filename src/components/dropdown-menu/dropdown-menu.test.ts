@@ -1610,6 +1610,20 @@ describe('position', () => {
     expect(item1.top - surface.top).toBeCloseTo(3, 0);
   });
 
+  test('a menu too long for either side stays with its trigger and scrolls', async () => {
+    const many = Array.from({ length: 80 }, (_, index) => `<shadcn-dropdown-menu-item>${index}</shadcn-dropdown-menu-item>`).join('');
+    const page = await mount(`<div style="position: fixed; top: 45vh; left: 8px">${menu(many)}</div>`);
+    const trigger = get(page, 'shadcn-dropdown-menu-trigger');
+
+    await click(get(trigger, 'button, shadcn-button'));
+    await settle();
+
+    const surface = part(get(page, 'shadcn-dropdown-menu-content'), 'content');
+    await expect.poll(() => surface.getBoundingClientRect().top).toBeGreaterThanOrEqual(trigger.getBoundingClientRect().bottom);
+    expect(surface.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+    expect(surface.scrollHeight).toBeGreaterThan(surface.clientHeight);
+  });
+
   test('a submenu flips where there is no room', async () => {
     await wide();
     const page = await mount(`<div style="display: flex; justify-content: flex-end">${menu(nested)}</div>`);

@@ -201,6 +201,18 @@ describe('shadcn-ai-model-selector', () => {
     expect(heard).toEqual([]);
   });
 
+  test('still says that its button opens a menu after a script sets the value', async () => {
+    const { element } = await render();
+    const says = () => ['aria-haspopup', 'aria-expanded'].map((name) => button(element).getAttribute(name));
+    expect(says()).toEqual(['dialog', 'false']);
+    element.value = 'claude-haiku-4-5';
+    await settle();
+    expect(says()).toEqual(['dialog', 'false']);
+    element.models = [...providers];
+    await settle();
+    expect(says()).toEqual(['dialog', 'false']);
+  });
+
   test('resets to its value attribute, and follows a disabled fieldset', async () => {
     const { page, element, form } = await render('value="gpt-5-mini"');
     element.value = 'claude-haiku-4-5';

@@ -190,6 +190,11 @@ export abstract class MenuContent extends FloatingContent {
   /** How the menu lines up along that side. `start` and `end` follow the text direction. */
   @property({ type: String }) override align: Align = 'start';
 
+  /** @internal A long menu stays with its trigger, and scrolls. */
+  override get mayGoBeside(): boolean {
+    return false;
+  }
+
   protected override readonly surfaceRole = 'menu';
 
   private readonly typeahead = new Typeahead();
@@ -589,6 +594,11 @@ export abstract class MenuSubContent extends MenuContent {
 
   /** Shift along the side in pixels. */
   @property({ type: Number, attribute: 'align-offset' }) override alignOffset = -3;
+
+  /** @internal Under its trigger, on a screen too narrow for the two side by side. */
+  override get mayGoBeside(): boolean {
+    return true;
+  }
 
   protected override get dismissOnFocusOut(): boolean {
     // Focus on another item of the parent is the parent's to judge.

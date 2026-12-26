@@ -759,6 +759,21 @@ describe('the keyboard', () => {
     expect(deepActiveElement()).toBe(save);
   });
 
+  test('goes back to the control that Tab left, in a shadow root', async () => {
+    const page = await mount('<div class="app"></div><shadcn-toaster></shadcn-toaster>');
+    const root = get(page, '.app').attachShadow({ mode: 'open' });
+    root.innerHTML = '<button>Save</button><button tabindex="-1">Skipped</button>';
+    toast('Saved', { duration: Infinity });
+    await still();
+
+    const save = get(root, 'button');
+    save.focus();
+    await press('{Tab}');
+    expect(focusedTitle()).toBe('Saved');
+    await press('{Escape}');
+    await vi.waitFor(() => expect(deepActiveElement()).toBe(save));
+  });
+
   test('goes back after the last toast', async () => {
     const { before } = await three();
 
@@ -1035,6 +1050,39 @@ describe('with a modal open', () => {
     expect(drawn(get(dialog, 'shadcn-toaster'))).toHaveLength(3);
     expect(listeners.size).toBe(1);
     dialog.close();
+  });
+
+  test.for(['focus in it', 'focus nowhere'])('goes into a native dialog in a shadow root, with %s', async (where) => {
+    const page = await mount('<shadcn-toaster></shadcn-toaster><div id="app"></div>');
+    const root = get(page, '#app').attachShadow({ mode: 'open' });
+    root.innerHTML = '<div></div>';
+    const inner = root.querySelector('div')!.attachShadow({ mode: 'open' });
+    inner.innerHTML = '<dialog><button>Save</button></dialog>';
+    const dialog = inner.querySelector('dialog')!;
+    dialog.showModal();
+    if (where === 'focus nowhere') (deepActiveElement() as HTMLElement).blur();
+    const onClick = vi.fn();
+    toast('Not saved', { action: { label: 'Retry', onClick }, duration: Infinity });
+    await vi.waitFor(() => expect(dialog.querySelector('shadcn-toaster')).not.toBeNull());
+    await settle();
+
+    await click(actionButton(drawn(get(dialog, 'shadcn-toaster'))[0]));
+    expect(onClick).toHaveBeenCalledOnce();
+    dialog.close();
+    await vi.waitFor(() => expect(dialog.querySelector('shadcn-toaster')).toBeNull());
+  });
+
+  test('gives focus back to the dialog after a press on its text and then on the action', async () => {
+    const { page } = await opened();
+    toast('Saved', { action: { label: 'Undo', onClick() {} }, duration: Infinity });
+    const element = await visibleCard('Saved');
+    const content = get(page, 'shadcn-dialog-content');
+    await click(get(page, 'shadcn-dialog-title'));
+    expect(deepActiveElement()).toBe(part(content, 'content'));
+
+    await click(actionButton(element));
+    await vi.waitFor(() => expect(cards()).toHaveLength(0));
+    expect(deepActiveElement()).toBe(part(content, 'content'));
   });
 
   test('is reached with F6, and Escape closes the toast before the dialog', async () => {

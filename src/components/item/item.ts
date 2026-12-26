@@ -246,8 +246,16 @@ export class Item extends LitElement {
   }
 
   private _findDescription(): void {
-    this._described = [...this.querySelectorAll('shadcn-item-description')].some(
-      (description) => description.closest('shadcn-item') === this,
+    const own = (element: Element) => {
+      const item = element.closest('shadcn-item');
+      return !item || item === this;
+    };
+    // A description that the page passes on through a slot is not one of our descendants.
+    const passedOn = [...this.querySelectorAll('slot')].flatMap((slot) => slot.assignedElements({ flatten: true }));
+    this._described = [this, ...passedOn].some(
+      (element) =>
+        element.localName === 'shadcn-item-description' ||
+        [...element.querySelectorAll('shadcn-item-description')].some(own),
     );
   }
 
@@ -301,16 +309,17 @@ export class Item extends LitElement {
   }
 
   private _readIcon(event: Event): void {
-    this._icon = (event.target as HTMLSlotElement).assignedElements().length > 0;
+    this._icon = (event.currentTarget as HTMLSlotElement).assignedElements({ flatten: true }).length > 0;
   }
 
   private _readSuffix(event: Event): void {
-    this._suffix = (event.target as HTMLSlotElement).assignedElements().length > 0;
+    this._suffix = (event.currentTarget as HTMLSlotElement).assignedElements({ flatten: true }).length > 0;
   }
 
   private _readContent(event: Event): void {
-    const nodes = (event.target as HTMLSlotElement)
-      .assignedNodes()
+    this._findDescription();
+    const nodes = (event.currentTarget as HTMLSlotElement)
+      .assignedNodes({ flatten: true })
       .filter((node) => node instanceof Element || (node.nodeType === Node.TEXT_NODE && node.textContent!.trim() !== ''));
     this._bare = nodes.length > 0 && !nodes.some((node) => node instanceof HTMLElement && node.dataset.slot?.startsWith('item-'));
     // A content after another one is only as wide as it needs.
@@ -563,6 +572,13 @@ export class ItemTitle extends LitElement {
       text-underline-offset: 4px;
     }
 
+    /* Beside an icon or a badge the text is cut off without an ellipsis, as upstream. */
+    :host([data-beside]) {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-2);
+    }
+
     :host([hidden]) {
       display: none;
     }
@@ -573,8 +589,12 @@ export class ItemTitle extends LitElement {
     this.dataset.slot = 'item-title';
   }
 
+  private arrange(): void {
+    this.toggleAttribute('data-beside', [...this.children].some((child) => child.matches('svg, img') || child.localName.includes('-')));
+  }
+
   override render() {
-    return html`<slot></slot>`;
+    return html`<slot @slotchange=${this.arrange}></slot>`;
   }
 }
 

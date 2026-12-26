@@ -101,9 +101,34 @@ const send = (event: Event) => save(new FormData(event.currentTarget as HTMLForm
 
 ## Server rendering
 
-Vue takes over server-rendered HTML that holds these elements. The library's
-tests render an app on the server, hydrate it, and check that no warning appears.
-Register the elements in the browser as usual.
+Vue takes over server-rendered HTML that holds these elements. Register them in
+the browser as usual.
+
+**Write constant values with `.prop`.** In a production build, hydration skips a
+binding whose value never changes, such as a literal or a `const` of
+`<script setup>`. The element never gets it, and nothing warns you. In
+development it does get it. With `.prop` it works in both:
+
+```vue
+<shadcn-data-table :data.prop="people" :columns.prop="columns" :pageSize.prop="5" />
+<shadcn-dialog-content :showCloseButton.prop="false">…</shadcn-dialog-content>
+```
+
+A `ref` or a prop needs no `.prop`. Neither does an app that is only rendered in
+the browser.
+
+### Nuxt
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@billy_mcdowell/shadcn-web-components/styles/tokens.css'],
+  vue: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('shadcn-') } },
+});
+```
+
+Import the components you use in `<script setup>`. The import is safe on the
+server.
 
 ## Type checking with TypeScript 7
 

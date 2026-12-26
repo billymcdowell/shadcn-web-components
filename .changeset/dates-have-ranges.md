@@ -1,8 +1,8 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Calendar and Date Picker are rebuilt with the current shadcn look, ranges and
+**Breaking.** Calendar and Date Picker are rebuilt with the current shadcn look, ranges and
 full keyboard and form behaviour.
 
 **New**

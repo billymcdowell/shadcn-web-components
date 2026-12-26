@@ -68,9 +68,9 @@ export class NativeSelect extends FormControl {
       padding-block: var(--spacing-1);
       padding-inline: var(--spacing-2-5) var(--spacing-8);
       font-family: var(--font-sans);
-      font-size: var(--font-size-sm);
+      font-size: var(--font-size-base);
       line-height: 1.25rem;
-      color: var(--select-color, var(--foreground));
+      color: var(--select-color, var(--_field-text, var(--foreground)));
       background-color: var(--select-bg, light-dark(transparent, color-mix(in oklab, var(--input) 30%, transparent)));
       border: 1px solid var(--select-border, var(--input));
       border-radius: var(--radius-lg);
@@ -82,6 +82,13 @@ export class NativeSelect extends FormControl {
         background-color var(--transition-fast),
         border-color var(--transition-fast),
         box-shadow var(--transition-fast);
+    }
+
+    /* Below this width, smaller text makes iOS zoom in on focus. */
+    @media (min-width: 768px) {
+      select {
+        font-size: var(--font-size-sm);
+      }
     }
 
     :host([size='sm']) select {
@@ -104,6 +111,8 @@ export class NativeSelect extends FormControl {
     }
 
     select:disabled {
+      /* The box around it is faded already. Chromium would fade it once more. */
+      opacity: 1;
       pointer-events: none;
       cursor: not-allowed;
     }

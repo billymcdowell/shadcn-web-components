@@ -1,8 +1,8 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Dialog and Popover are rebuilt, and Alert Dialog, Sheet and Drawer share the
+**Breaking.** Dialog and Popover are rebuilt, and Alert Dialog, Sheet and Drawer share the
 Dialog's new base. Escape now closes only the top layer, a press outside closes
 one layer at a time, focus moves in on open and returns on close, and open
 content is in the browser's top layer, so no ancestor clips it.

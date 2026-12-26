@@ -246,7 +246,7 @@ export class Toggle extends FormElement {
   }
 
   private findIcons(event: Event): void {
-    const marked = (event.target as HTMLSlotElement).assignedElements().map((each) => each.getAttribute('data-icon'));
+    const marked = (event.currentTarget as HTMLSlotElement).assignedElements({ flatten: true }).map((each) => each.getAttribute('data-icon'));
     this._iconStart = marked.includes('inline-start');
     this._iconEnd = marked.includes('inline-end');
   }

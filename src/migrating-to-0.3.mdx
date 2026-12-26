@@ -1,14 +1,14 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
-<Meta title="Guides/Migrating to 1.0" />
+<Meta title="Guides/Migrating to 0.3" />
 
-# Migrating to 1.0
+# Migrating to 0.3
 
 This page is for a project on 0.2.1. Every import path from 0.2.1 still works.
 The components behave differently and look different.
 
 Read the first part, then the sections for the components you use. The
-[deprecated names](#deprecated-names) at the end keep working through 1.x.
+[deprecated names](#deprecated-names) at the end keep working until 1.0.
 
 ## What affects everyone
 
@@ -37,7 +37,16 @@ before.
 
 The library needs Chrome or Edge 123, Firefox 125 or Safari 17.5, or newer.
 
+### Download size
+
+The components do more and weigh more. Compressed with gzip, with Lit: one button
+goes from 8 to 12 kB, ten common components from 26 to 59 kB, and all of them
+from 136 to 225 kB. Import the components you use, not the package root.
+
 ### Import maps
+
+A page that loads `@latest` from a CDN gets 0.3 the day it is published, and stops
+working if its import map lacks what is below. Name a version instead.
 
 `focus-trap` is no longer used: remove it. Lit must be 3.3.3 or newer and
 `@floating-ui/dom` 1.8.1 or newer. Map `lit/` as well as `lit`; see
@@ -48,7 +57,7 @@ The library needs Chrome or Edge 123, Firefox 125 or Safari 17.5, or newer.
 The components follow current shadcn/ui, which is smaller. At the default
 tokens, heights in pixels:
 
-| Element | 0.2.1 | 1.0 |
+| Element | 0.2.1 | 0.3 |
 | --- | --- | --- |
 | Button, default | 40 | 32 |
 | Button, `sm` | 36 | 28 |
@@ -95,6 +104,17 @@ Events named `…-open-change`, `…-value-change`, `…-checked-change` and
 `preventDefault()` refuses it. Setting a property such as `open` or `value`, or
 calling `show()` or `close()`, from a script fires nothing. Code that waited for
 an event after its own call has to run directly.
+
+The old names still fire, with the `detail` they had. The new events have
+another one, so change what you read when you change the name:
+
+| New event | Its `detail` |
+| --- | --- |
+| Native `input`, `change` and `click` | None. Read `event.target.value` or `.checked`. |
+| `select-value-change`, `combobox-value-change` | `{ value, values }`, without `label` |
+| `toggle-pressed-change` | `{ pressed }`, without `value` |
+| `calendar-value-change` | `date` is a string such as `2026-03-12`, not a `Date` |
+| `menubar-open-change` | `{ open, … }`: it also fires when a menu closes |
 
 ### Boxes
 
@@ -280,6 +300,8 @@ shadcn-dropdown-menu-content::part(content) {
   a height on `shadcn-command-list`.
 - A Command search orders items and groups by rank and hides separators.
 - `shadcn-command-dialog` is built on Dialog and is named "Command menu".
+- The event `combobox-item-pointermove`, and `syncVisibility()` on groups, are
+  gone.
 
 ## Input, Textarea and Label
 
@@ -287,6 +309,8 @@ shadcn-dropdown-menu-content::part(content) {
   The same for `textarea-`.
 - A textarea starts 4rem high and grows with its content where the browser
   supports `field-sizing: content`. `rows` sets the smallest height.
+- A textarea is as wide as its container. In a flex row it shares the space;
+  give it a width if it should not.
 - A label names the native control, not only focuses it. It takes the text
   color around it.
 
@@ -335,12 +359,12 @@ shadcn-dropdown-menu-content::part(content) {
 - A radio group is one Tab stop, and the arrows move and select.
 - `required` on a `shadcn-radio` → `required` on the group.
 - `::part(checkbox)`, `::part(switch)` and `::part(radio)` are now the native
-  inputs.
+  inputs. `inputElement` of a checkbox is gone.
 
 ## Slider
 
 - `slider-change` → `input`, or `change` once a drag ends.
-- The thumb and track are thinner.
+- The thumb and track are thinner. `trackElement` and `thumbElement` are gone.
 
 ## Toggle, Toggle Group and Button Group
 
@@ -463,8 +487,8 @@ A `shadcn-sidebar` on its own keeps `collapsed`, `--sidebar-width` and
 
 - It was 20rem high → 16 to 9 of its width. Round charts are square, at most
   250px. Set `--chart-height: 20rem` for the old height.
-- The legend is drawn by the component, not by Chart.js, and a click on it no
-  longer hides a series. `shadcn-chart-legend` sets where it is, or turns it off
+- The legend was above the chart → below it. The component draws it, not
+  Chart.js, and a click on it no longer hides a series. `shadcn-chart-legend` sets where it is, or turns it off
   with `hidden`.
 - `chart.js` is loaded when a chart first has data. Await `updateComplete`
   before you use `chart.chart`.
@@ -478,6 +502,7 @@ A `shadcn-sidebar` on its own keeps `collapsed`, `--sidebar-width` and
 - Only a sorted header has `aria-sort`.
 - It was at least 36rem wide → no minimum. Set `--data-table-min-width`.
 - Column `align: 'left'` and `'right'` → `'start'` and `'end'`.
+- In TypeScript, `accessorKey` of a `DataTableColumn` may be `undefined`.
 
 ## Toast (Sonner)
 
@@ -497,7 +522,7 @@ Sonner is deprecated: in new code use `shadcn-toaster`, from
 
 ## Deprecated names
 
-These keep working through 1.x.
+These keep working until 1.0.
 
 | Deprecated | Use |
 | --- | --- |

@@ -1,8 +1,8 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Select, Combobox and Command are rebuilt on one list, with the current shadcn
+**Breaking.** Select, Combobox and Command are rebuilt on one list, with the current shadcn
 look and the full keyboard behaviour. Focus now stays on the field or button,
 which names the highlighted option.
 
@@ -65,3 +65,8 @@ which names the highlighted option.
   `label` on `shadcn-select-trigger` and `-value`; `displayValue`,
   `activeDescendant`, `controls` and `listboxId`; `expanded` on
   `shadcn-command-input`; `active` on command items.
+
+**Removed**
+
+- The event `combobox-item-pointermove`, and `syncVisibility()` on the groups of
+  Combobox and Command, which were there for the components themselves.

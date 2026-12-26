@@ -57,7 +57,7 @@ const preview: Preview = {
                         'Server rendering',
                         'Accessibility',
                         'AI elements',
-                        'Migrating to 1.0',
+                        'Migrating to 0.3',
                     ],
                     'Component Status',
                     'Components',

@@ -153,7 +153,9 @@ export class ButtonGroup extends LitElement {
     this.await(element);
     if ((element.constructor as Joinable).joinable || isJoinTarget(element)) return element;
     if (element instanceof FormElement) {
-      return element.shadowRoot?.querySelector('[data-join-target]') ? element : undefined;
+      if (element.shadowRoot?.querySelector('[data-join-target]')) return element;
+      // The box of a select is an element of its own: its trigger.
+      return [...element.children].find((child) => (this.await(child), (child.constructor as Joinable).joinable));
     }
     if (!(element instanceof OverlayTrigger) && getComputedStyle(element).display !== 'contents') return undefined;
     // Only the trigger of an overlay: what follows it is the content.

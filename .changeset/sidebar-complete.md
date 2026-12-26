@@ -1,8 +1,8 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Sidebar is now the whole shadcn sidebar.
+**Breaking.** Sidebar is now the whole shadcn sidebar.
 
 **New**
 

@@ -1062,7 +1062,7 @@ export class NavigationMenuIndicator extends LitElement {
   private readonly floating = new FloatingController(this, {
     surface: () => this.renderRoot.querySelector<HTMLElement>('.indicator'),
     anchor: () => this.trigger,
-    position: () => ({ side: this.side, align: 'center', sideOffset: 2, alignOffset: 0, collisionPadding: 0 }),
+    position: () => ({ side: this.side, align: 'center', sideOffset: 2, alignOffset: 0, collisionPadding: 0, mayGoBeside: true }),
     placed: () => this.placed(),
   });
 

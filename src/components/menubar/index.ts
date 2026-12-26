@@ -20,3 +20,4 @@ export {
   type OpenChangeDetail,
   type OpenChangeReason,
 } from './menubar.js';
+export type { Align } from '../_internal/floating.js';

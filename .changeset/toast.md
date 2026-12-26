@@ -1,12 +1,14 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
 Toast is added, as in current shadcn: `shadcn-toaster`, `shadcn-toast`,
 `shadcn-toast-content`, `shadcn-toast-title`, `shadcn-toast-description`,
-`shadcn-toast-action` and `shadcn-toast-close`, from `.../toast`. Sonner is now
-the deprecated 0.2.1 form of it. `shadcn-sonner` and `toast()` still work, with
-the same attributes, options and part names.
+`shadcn-toast-action` and `shadcn-toast-close`, from `.../toast`.
+
+**Breaking.** Sonner is now the deprecated 0.2.1 form of Toast, and looks and
+behaves like it. `shadcn-sonner` and `toast()` still work, with the same
+attributes, options and part names.
 
 **New**
 

@@ -481,7 +481,8 @@ export class Combobox extends FormControl {
 
   private openChanged(): void {
     // A list that is fading out takes no focus: Tab moves on past it at once.
-    this.content?.setInert(!this.overlay.open);
+    // With `open` in the markup this can run before the content is upgraded.
+    this.content?.setInert?.(!this.overlay.open);
     if (!this.overlay.open) {
       this.highlight.set(null);
       this._query = '';
@@ -896,10 +897,13 @@ export class ComboboxInput extends LitElement {
         padding: var(--spacing-1) var(--spacing-1) 0;
       }
 
-      :host([data-in-popup]) shadcn-input-group::part(input-group) {
+      :host([data-in-popup]) shadcn-input-group:not(:focus-within)::part(input-group) {
         border-color: color-mix(in oklab, var(--input) 30%, transparent);
-        background: color-mix(in oklab, var(--input) 30%, transparent);
         box-shadow: none;
+      }
+
+      :host([data-in-popup]) shadcn-input-group::part(input-group) {
+        background: color-mix(in oklab, var(--input) 30%, transparent);
       }
     `,
   ];
@@ -1090,7 +1094,7 @@ export class ComboboxTrigger extends LitElement {
       border: 1px solid light-dark(var(--border), var(--input));
       border-radius: var(--radius-lg);
       background: light-dark(var(--background), color-mix(in oklab, var(--input) 30%, transparent));
-      color: var(--foreground);
+      color: var(--_field-text, var(--foreground));
       font: inherit;
       font-family: var(--font-sans);
       font-size: var(--font-size-sm);
@@ -1482,6 +1486,8 @@ export class ComboboxList extends LitElement {
  * One option. Its value is the `value` attribute, or its text.
  *
  * @element shadcn-combobox-item
+ *
+ * @attr {string} value - What is chosen or submitted. Without it, the text.
  *
  * @slot - The option's text, and an icon.
  *
@@ -1910,7 +1916,14 @@ export class ComboboxChipsInput extends LitElement {
         background: transparent;
         color: var(--foreground);
         font: inherit;
-        font-size: var(--font-size-sm);
+        font-size: var(--font-size-base);
+      }
+
+      /* Below this width, smaller text makes iOS zoom in on focus. */
+      @media (min-width: 768px) {
+        input {
+          font-size: var(--font-size-sm);
+        }
       }
 
       input:disabled {

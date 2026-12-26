@@ -1,8 +1,8 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Separator, Aspect Ratio, Collapsible, Accordion, Tabs, Breadcrumb, Pagination and
+**Breaking.** Separator, Aspect Ratio, Collapsible, Accordion, Tabs, Breadcrumb, Pagination and
 Resizable have the current shadcn look and parts, work right to left and follow
 the keyboard patterns.
 

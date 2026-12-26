@@ -15,6 +15,7 @@ import '../input/index.js';
 import '../input-group/index.js';
 import '../label/index.js';
 import '../native-select/index.js';
+import '../radio-group/index.js';
 import '../textarea/index.js';
 import './index.js';
 import type { FieldError } from './field.js';
@@ -386,6 +387,26 @@ describe('shadcn-field-label around a field', () => {
     expect(get<HTMLInputElement>(page, '#max').checked).toBe(true);
     expect(background(max!)).not.toBe(background(pro!));
     expect(await axeViolations(page)).toEqual([]);
+  });
+
+  test('shows the choice of a radio group, however it is made', async () => {
+    const choice = (value: string) => `
+      <shadcn-field-label>
+        <shadcn-field orientation="horizontal">
+          <shadcn-field-title>${value}</shadcn-field-title>
+          <shadcn-radio value="${value}"></shadcn-radio>
+        </shadcn-field>
+      </shadcn-field-label>`;
+    const page = await mount(`<shadcn-radio-group value="yearly" aria-label="Plan">${choice('monthly')}${choice('yearly')}</shadcn-radio-group>`);
+    const group = get<HTMLElement & { value: string }>(page, 'shadcn-radio-group');
+    const shown = () => [...page.querySelectorAll('shadcn-field-label')].map((label) => label.hasAttribute('data-checked'));
+    await expect.poll(shown).toEqual([false, true]);
+
+    group.value = 'monthly';
+    await expect.poll(shown).toEqual([true, false]);
+
+    await click([...page.querySelectorAll<HTMLElement>('shadcn-field-title')][1]);
+    await expect.poll(shown).toEqual([false, true]);
   });
 });
 

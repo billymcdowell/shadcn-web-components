@@ -10,7 +10,7 @@
 import { css, type CSSResultGroup, type PropertyValues } from 'lit';
 import { FloatingContent } from './floating-content.js';
 import { deepActiveElement, flatContains } from './focus.js';
-import { OverlayRoot } from './overlay-root.js';
+import { OverlayRoot, type OpenChangeReason } from './overlay-root.js';
 import { OverlayTrigger } from './overlay-trigger.js';
 import { triggerStyles } from './trigger.js';
 
@@ -213,6 +213,14 @@ export abstract class HoverContent extends FloatingContent {
     this.addEventListener('pointerleave', (event) => this.root?.hover('content', event, false));
     this.addEventListener('focusin', (event) => this.root?.focusArrived('content', event));
     this.addEventListener('focusout', (event) => this.root?.focusLeft(event));
+  }
+
+  /**
+   * It takes no focus by itself. Where nothing had focus while the pointer kept
+   * it open, giving some to the trigger would open it again.
+   */
+  protected override returnFocus(reason: OpenChangeReason | undefined): void {
+    if (flatContains(this, deepActiveElement())) super.returnFocus(reason);
   }
 
   protected override updated(changed: PropertyValues): void {

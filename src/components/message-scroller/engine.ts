@@ -88,6 +88,13 @@ interface Hold {
 const stillness = 150;
 /** How long `data-autoscrolling` stays after the last move to the end. */
 const autoscrollLinger = 180;
+/**
+ * How far apart, in pixels, Safari's `scrollTop` and the place of a row may be
+ * while it scrolls, because it rounds them apart. A row that is off by no more has
+ * not moved. Putting it back would stop the scroll that Safari is still animating
+ * for a key or the wheel.
+ */
+const rounding = 1;
 
 const upwardKeys = new Set(['ArrowUp', 'PageUp', 'Home']);
 const downwardKeys = new Set(['ArrowDown', 'PageDown', 'End']);
@@ -427,7 +434,7 @@ export class ScrollerEngine {
         this.markAutoscrolling();
       } else this.position = scroller.scrollTop;
     } else {
-      if (Math.abs(moved) > 0.5) this.moveHeld(top + moved);
+      if (Math.abs(moved) > rounding) this.moveHeld(top + moved);
       else this.position = scroller.scrollTop;
       if (!this.holds.some((hold) => hold.element.isConnected)) this.capture();
     }
@@ -647,7 +654,7 @@ export class ScrollerEngine {
     // The room below is only for what the reader has not left.
     this.room = Math.min(this.room, top);
     this.capture();
-    if (Math.abs(shifted) <= 0.5 || atLimit) return;
+    if (Math.abs(shifted) <= rounding || atLimit) return;
     this.holds.forEach((hold) => (hold.offset -= shifted));
     this.moveHeld(top + shifted);
   }

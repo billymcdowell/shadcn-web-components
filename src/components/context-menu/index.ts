@@ -19,3 +19,4 @@ export {
   type OpenChangeDetail,
   type OpenChangeReason,
 } from './context-menu.js';
+export type { Align, Side } from '../_internal/floating.js';

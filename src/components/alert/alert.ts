@@ -6,7 +6,7 @@ import { NamingController } from '../_internal/naming.js';
 export type AlertVariant = 'default' | 'destructive';
 
 /* Upstream's light red is under 4.5:1 on some surfaces, so it is moved towards the text color. */
-const destructiveText = css`color-mix(in oklab, var(--destructive) 85%, var(--foreground))`;
+const destructiveText = css`light-dark(color-mix(in oklab, var(--destructive) 85%, var(--foreground)), var(--destructive))`;
 
 /**
  * A message that calls for attention, with an optional icon, title, description
@@ -137,11 +137,11 @@ export class Alert extends LitElement {
   }
 
   private _findSlottedIcon(event: Event): void {
-    this._slottedIcon = (event.target as HTMLSlotElement).assignedElements().length > 0;
+    this._slottedIcon = (event.currentTarget as HTMLSlotElement).assignedElements({ flatten: true }).length > 0;
   }
 
   private _findParts(event: Event): void {
-    const nodes = (event.target as HTMLSlotElement).assignedNodes();
+    const nodes = (event.currentTarget as HTMLSlotElement).assignedNodes({ flatten: true });
     const elements = nodes.filter((node): node is Element => node instanceof Element);
     this._icon = elements.some((element) => element.localName === 'svg');
     this._action = elements.some((element) => element.localName === 'shadcn-alert-action');

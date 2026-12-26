@@ -356,8 +356,8 @@ export class TooltipContent extends HoverContent {
   }
 
   private onSlotChange(event: Event): void {
-    const slot = event.target as HTMLSlotElement;
-    const kbd = slot.assignedElements().some((each) => each.localName === 'shadcn-kbd');
+    const slot = event.currentTarget as HTMLSlotElement;
+    const kbd = slot.assignedElements({ flatten: true }).some((each) => each.localName === 'shadcn-kbd');
     this.surface?.classList.toggle('has-kbd', kbd);
   }
 

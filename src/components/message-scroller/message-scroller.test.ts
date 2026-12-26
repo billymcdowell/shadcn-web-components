@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import './message-scroller.js';
 import {
   accessibleNames,
@@ -207,6 +207,18 @@ describe('following the live edge', () => {
     await wait(300);
     await settle();
     expect(await follows(view)).toBe(true);
+  });
+
+  // Safari's rounding looks like that, and a write stops what it animates for a key.
+  test('does not touch the scroll position for one pixel', async () => {
+    const view = await following();
+    await view.scrollTo(200);
+    const write = vi.spyOn(view.scroller, 'scrollTo');
+    await grow(view, 'm0', 101);
+    await view.scrollTo(190);
+    expect(write).not.toHaveBeenCalled();
+    await grow(view, 'm0', 130);
+    expect(write).toHaveBeenCalled();
   });
 
   test('a touch drag stops it, however small, and resumes at the end', async () => {

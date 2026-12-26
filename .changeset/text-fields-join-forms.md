@@ -1,8 +1,8 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Textarea, Native Select and Input OTP work in forms as native controls do. Label
+**Breaking.** Textarea, Native Select and Input OTP work in forms as native controls do. Label
 and Field name the control they belong to. Label, Textarea, Native Select,
 Field, Input Group and Input OTP look like current shadcn.
 

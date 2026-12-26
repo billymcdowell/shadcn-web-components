@@ -508,7 +508,7 @@ export class TabsTrigger extends LitElement {
   }
 
   private findIcons(event: Event): void {
-    const marked = (event.target as HTMLSlotElement).assignedElements().map((each) => each.getAttribute('data-icon'));
+    const marked = (event.currentTarget as HTMLSlotElement).assignedElements({ flatten: true }).map((each) => each.getAttribute('data-icon'));
     this.icons = `${marked.includes('inline-start') ? 'icon-start' : ''} ${marked.includes('inline-end') ? 'icon-end' : ''}`;
     this.requestUpdate();
   }
@@ -577,6 +577,7 @@ export class TabsContent extends LitElement {
       border-radius: var(--radius-md);
       font-family: var(--font-sans);
       font-size: var(--font-size-sm);
+      line-height: 1.25rem;
       outline: none;
     }
 

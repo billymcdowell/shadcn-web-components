@@ -35,7 +35,7 @@ export const tokensBase = css`
     --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
 
     /* Keyframe Animation Timing */
-    --animation-spin-duration: 600ms;
+    --animation-spin-duration: 1s;
     --animation-spin-easing: linear;
     --animation-pulse-duration: 2s;
     --animation-pulse-easing: cubic-bezier(0.4, 0, 0.6, 1);

@@ -223,7 +223,7 @@ export class Calendar extends LitElement {
     .nav shadcn-button::part(button) {
       width: var(--_cell);
       height: var(--_cell);
-      border-radius: var(--_radius);
+      border-radius: var(--calendar-cell-radius, var(--radius-lg));
     }
 
     .nav shadcn-button:dir(rtl) svg {
@@ -252,7 +252,7 @@ export class Calendar extends LitElement {
 
     .dropdown {
       position: relative;
-      border: 1px solid var(--input);
+      border: 1px solid transparent;
       border-radius: var(--_radius);
     }
 
@@ -353,7 +353,7 @@ export class Calendar extends LitElement {
       margin: 0;
       padding: 0;
       border: 0;
-      border-radius: var(--_radius);
+      border-radius: var(--calendar-cell-radius, var(--radius-lg));
       background: transparent;
       color: var(--foreground);
       font: inherit;
@@ -377,6 +377,7 @@ export class Calendar extends LitElement {
     .day.selected:not([aria-disabled='true']):hover {
       background: var(--primary);
       color: var(--primary-foreground);
+      border-radius: var(--_radius);
     }
 
     .day.range-middle,
@@ -1113,7 +1114,7 @@ export class Calendar extends LitElement {
   }
 
   private _findFooter(event: Event): void {
-    this._hasFooter = (event.target as HTMLSlotElement).assignedNodes().length > 0;
+    this._hasFooter = (event.currentTarget as HTMLSlotElement).assignedNodes({ flatten: true }).length > 0;
   }
 }
 

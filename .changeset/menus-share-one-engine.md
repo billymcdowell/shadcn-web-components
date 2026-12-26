@@ -1,8 +1,8 @@
 ---
-"@billy_mcdowell/shadcn-web-components": major
+"@billy_mcdowell/shadcn-web-components": minor
 ---
 
-Context Menu and Menubar now work like Dropdown Menu, and Navigation Menu is
+**Breaking.** Context Menu and Menubar now work like Dropdown Menu, and Navigation Menu is
 rebuilt as site navigation. All three have the current shadcn look and open in
 the browser's top layer, so no ancestor clips them and they stay on screen.
 

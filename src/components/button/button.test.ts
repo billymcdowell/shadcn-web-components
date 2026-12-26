@@ -105,6 +105,15 @@ describe('shadcn-button in a form', () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  test.for(['reset', 'submit'])('type="%s" works when a control has the name of the method', async (type) => {
+    // Then `form.reset` is that control.
+    const name = type === 'reset' ? 'reset' : 'requestSubmit';
+    const page = await form(`<shadcn-button type="${type}" id="${name}">Go</shadcn-button>`, '<input value="start">');
+    const heard = watch(page, type as 'reset' | 'submit');
+    await click(inner(page));
+    expect(heard).toHaveBeenCalledOnce();
+  });
+
   test('type="reset" resets the form', async () => {
     const page = await form('<shadcn-button type="reset">Reset</shadcn-button>', '<input value="start">');
     const reset = watch(page, 'reset');

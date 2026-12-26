@@ -56,6 +56,13 @@ async function selectAndCopy(page: ParentNode): Promise<string> {
 }
 
 describe('where the code comes from', () => {
+  // More than fit in the arguments of one call.
+  test('takes any number of lines from the page', () => {
+    const element = document.createElement('shadcn-code-block-content');
+    element.textContent = `\n${'    line\n'.repeat(150_000)}`;
+    expect(element.code.slice(0, 10)).toBe('line\nline\n');
+  });
+
   test.each([
     ['the property', code()],
     ['the attribute', code('code="const a = 1;&#10;&#10;if (a) {&#10;  run();&#10;}"')],
