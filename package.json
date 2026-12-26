@@ -44,8 +44,12 @@
       "default": "./dist/components/*/index.js"
     }
   },
+  "bin": {
+    "shadcn-web-components": "./cli/index.mjs"
+  },
   "files": [
     "dist",
+    "cli",
     "custom-elements.json",
     "vscode.html-custom-data.json",
     "web-types.json",
