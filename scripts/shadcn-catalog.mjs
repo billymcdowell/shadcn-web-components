@@ -2,16 +2,18 @@
  * The shadcn/ui component catalogue that src/component-status.mdx reports against.
  * A component counts as integrated when src/components has a folder of its name.
  */
-export const reviewed = '21 June 2026';
+export const reviewed = '26 December 2026';
 
 export const catalog = [
   'Accordion',
   'Alert',
   'Alert Dialog',
   'Aspect Ratio',
+  'Attachment',
   'Avatar',
   'Badge',
   'Breadcrumb',
+  'Bubble',
   'Button',
   'Button Group',
   'Calendar',
@@ -19,6 +21,7 @@ export const catalog = [
   'Carousel',
   'Chart',
   'Checkbox',
+  'Code Block',
   'Collapsible',
   'Combobox',
   'Command',
@@ -31,7 +34,6 @@ export const catalog = [
   'Dropdown Menu',
   'Empty',
   'Field',
-  'Form',
   'Hover Card',
   'Input',
   'Input Group',
@@ -39,12 +41,16 @@ export const catalog = [
   'Item',
   'Kbd',
   'Label',
+  'Marker',
   'Menubar',
+  'Message',
+  'Message Scroller',
   'Native Select',
   'Navigation Menu',
   'Pagination',
   'Popover',
   'Progress',
+  'Questionnaire',
   'Radio Group',
   'Resizable',
   'Scroll Area',
@@ -60,9 +66,10 @@ export const catalog = [
   'Table',
   'Tabs',
   'Textarea',
-  'Toast (deprecated by shadcn/ui)',
+  'Toast',
   'Toggle',
   'Toggle Group',
   'Tooltip',
+  'Trace',
   'Typography',
 ];
