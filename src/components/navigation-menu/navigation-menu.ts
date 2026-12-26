@@ -16,6 +16,7 @@ import { closestOfType, deepActiveElement, flatContains, flatDescendants, tabbab
 import { chevronDownIcon } from '../_internal/icons.js';
 import { NamingController } from '../_internal/naming.js';
 import { OverlayRoot, type OpenChangeReason, type TriggerElement } from '../_internal/overlay-root.js';
+import { chosenStyle } from '../_internal/state-styles.js';
 
 export type { OpenChangeReason };
 
@@ -926,6 +927,12 @@ export class NavigationMenuLink extends LitElement {
     ::slotted(svg:not([class*='size-'])) {
       width: 1rem;
       height: 1rem;
+    }
+
+    @media (forced-colors: active) {
+      :host([active]) .link {
+        ${chosenStyle}
+      }
     }
   `;
 

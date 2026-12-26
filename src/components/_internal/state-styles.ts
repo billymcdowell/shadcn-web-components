@@ -1,5 +1,5 @@
 /**
- * The focus and invalid looks, as declarations to interpolate inside the rule
+ * The focus, invalid and chosen looks, as declarations to interpolate inside the rule
  * that selects the state:
  *
  *     css`input:focus-visible { ${focusStyle} }
@@ -26,4 +26,12 @@ export const invalidStyle = css`
       color-mix(in oklab, var(--destructive) 20%, transparent),
       color-mix(in oklab, var(--destructive) 40%, transparent)
     );
+`;
+
+/** For `@media (forced-colors: active)`, which drops the background that says what is chosen. */
+export const chosenStyle = css`
+  forced-color-adjust: none;
+  background: Highlight;
+  color: HighlightText;
+  outline-color: CanvasText;
 `;

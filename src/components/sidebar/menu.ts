@@ -7,6 +7,7 @@ import { customElement, defineElements } from '../_internal/define.js';
 import { FormElement } from '../_internal/form-element.js';
 import { inlineStyle } from '../_internal/inline-style.js';
 import { mirrorAttribute } from '../_internal/naming.js';
+import { chosenStyle } from '../_internal/state-styles.js';
 import type { Tooltip } from '../tooltip/tooltip.js';
 import { ActionElement, actionStyles } from './action.js';
 import { menuItemContext, SidebarController, type MenuItemState } from './context.js';
@@ -363,6 +364,12 @@ export class SidebarMenuButton extends LinkButton {
 
       :host([data-collapsible='icon']) .lg {
         padding: 0;
+      }
+
+      @media (forced-colors: active) {
+        :host([active]) .control {
+          ${chosenStyle}
+        }
       }
     `,
   ];
@@ -783,6 +790,16 @@ export class SidebarMenuSubButton extends LinkButton {
 
       ::slotted(svg) {
         color: var(--sidebar-accent-foreground);
+      }
+
+      @media (forced-colors: active) {
+        :host([active]) .control {
+          ${chosenStyle}
+        }
+
+        ::slotted(svg) {
+          color: inherit;
+        }
       }
     `,
   ];

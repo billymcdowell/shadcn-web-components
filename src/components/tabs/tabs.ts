@@ -4,7 +4,7 @@ import { customElement, defineElements } from '../_internal/define.js';
 import { isRtl } from '../_internal/direction.js';
 import { closestOfType, flatDescendants, rendered, tabbableElements } from '../_internal/focus.js';
 import { mirrorAttribute, NamingController } from '../_internal/naming.js';
-import { focusStyle } from '../_internal/state-styles.js';
+import { chosenStyle, focusStyle } from '../_internal/state-styles.js';
 
 export type TabsOrientation = 'horizontal' | 'vertical';
 export type TabsActivationMode = 'automatic' | 'manual';
@@ -451,6 +451,13 @@ export class TabsTrigger extends LitElement {
       width: 1rem;
       height: 1rem;
       pointer-events: none;
+    }
+
+    @media (forced-colors: active) {
+      button[data-active],
+      .line[data-active] {
+        ${chosenStyle}
+      }
     }
   `;
 
