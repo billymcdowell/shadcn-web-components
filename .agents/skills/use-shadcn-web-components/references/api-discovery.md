@@ -11,4 +11,4 @@ With the package installed, `npx @billy_mcdowell/shadcn-web-components docs dial
 
 Use `package.json#exports` to confirm import subpaths. Inspect source only to close a gap the manifest leaves.
 
-This package follows the design of `ui.shadcn.com`, not its React API: it has custom elements, DOM events and slots, so do not translate shadcn/ui's React examples literally.
+This package follows the design of `ui.shadcn.com`, not its React API: it has custom elements, DOM events and slots, so do not translate shadcn/ui's React examples literally. `dist/guides/coming-from-react.md` says what each part, prop and icon is here.

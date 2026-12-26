@@ -64,6 +64,7 @@ Treat `reset.css` as optional. The `/styles` export is JavaScript containing Lit
 - Set objects, arrays and live values as element properties.
 - Listen to the exact event name and read `event.detail`. Events named `…-open-change`, `…-value-change`, `…-checked-change` and `…-pressed-change` fire before a user's change, and `preventDefault()` refuses it. Setting a property from a script fires nothing.
 - Form controls are submitted with their form under `name`, and fire native `input` and `change`.
+- There is no icon element. Put an inline `<svg>` with `stroke="currentColor"` in the component, which sizes it. An icon package of the framework, such as `lucide-react`, works too.
 - Preserve the documented parent-child hierarchy of compound families such as cards, dialogs, menus, selects, tabs, and accordions.
 - Do not query, mutate, or style private shadow-root nodes. Use public properties, events, slots, parts, and CSS custom properties.
 - Components read every token from the page, so override tokens on `:root` or a container, with complete values such as `oklch(...)`.

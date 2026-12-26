@@ -132,7 +132,8 @@ The links are files in the package, \`node_modules/@billy_mcdowell/shadcn-web-co
 - Do not reach into shadow roots. Style with CSS custom properties and \`::part()\`.
 - Keep the parts of a component inside one another as its example shows: they find each other that way.
 - Give every control a name: a \`shadcn-label\`, its own text, or \`aria-label\` if it is only an icon.
-- There are no React-style props such as \`onValueChange\` or \`asChild\`: listen for the event, and put your own control inside the element.
+- The parts have the names they have in shadcn/ui, \`DialogTitle\` as \`<shadcn-dialog-title>\`, but there are no props such as \`onValueChange\` or \`asChild\`: listen for the event, and put your own control inside the element.
+- There is no icon element. Put an \`<svg>\` with \`stroke="currentColor"\`, from Lucide for example, where React has \`<CheckIcon />\`: the component sizes it.
 
 ## Without a build step
 

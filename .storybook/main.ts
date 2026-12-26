@@ -34,6 +34,7 @@ const config: StorybookConfig = {
                 'Getting Started',
                 'Guides',
                 [
+                    'Coming from React',
                     'React',
                     'Vue',
                     'Svelte',

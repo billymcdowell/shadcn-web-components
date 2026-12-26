@@ -6,6 +6,7 @@ import { rootDir } from './components.mjs';
 /** What each guide is for, in the order llms.txt lists them. */
 const purposes = {
   'getting-started': 'npm or a CDN, tokens, attributes and properties, events, forms, and waiting for elements',
+  'coming-from-react': 'what each part, prop and icon of shadcn/ui is here',
   react: 'types, properties, events, refs, forms and server rendering',
   vue: 'the compiler option, types, `v-model`, refs, forms and server rendering',
   svelte: 'types, binding, forms, the accessibility warning on buttons and server rendering',
@@ -34,9 +35,9 @@ export function listGuides() {
   const order = Object.keys(purposes);
   return guides
     .sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name))
-    .map(({ name, page, title }) => ({
+    .map(({ name, page }) => ({
       file: `${name}.md`,
-      title: title.replace('Guides/', ''),
+      title: /^# (.*)$/m.exec(page)[1],
       purpose: purposes[name],
       text: page
         .slice(page.indexOf('# '))
