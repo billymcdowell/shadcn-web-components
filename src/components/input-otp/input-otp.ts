@@ -315,6 +315,8 @@ export class InputOTP extends FormControl {
       font-size: var(--input-otp-slot-size, 2rem);
       color: transparent;
       caret-color: transparent;
+      /* The slots show the text. Forced colours would show it here as well. */
+      forced-color-adjust: none;
       background: transparent;
       border: 0;
       outline: none;

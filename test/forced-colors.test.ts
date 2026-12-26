@@ -170,4 +170,11 @@ describe('forced colours', () => {
     (deepActiveElement() as HTMLElement).blur();
     expect(getComputedStyle(outlined).outlineStyle).toBe('none');
   });
+
+  test('do not show the text of the field under the slots of a one-time code', async () => {
+    const page = await mount('<shadcn-input-otp length="4" value="12"></shadcn-input-otp>');
+    const field = part<HTMLInputElement>(get(page, 'shadcn-input-otp'), 'input');
+
+    expect(getComputedStyle(field).color).toBe('rgba(0, 0, 0, 0)');
+  });
 });
