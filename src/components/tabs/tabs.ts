@@ -589,6 +589,8 @@ export class TabsContent extends LitElement {
     }
 
     .content:focus-visible {
+      /* Forced colours drop box shadows but paint this outline. */
+      outline: 2px solid transparent;
       box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
     }
   `;

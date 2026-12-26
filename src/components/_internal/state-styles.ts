@@ -33,5 +33,7 @@ export const chosenStyle = css`
   forced-color-adjust: none;
   background: Highlight;
   color: HighlightText;
-  outline-color: CanvasText;
+  /* Of the focus: inside, where it shows on the highlight and nothing clips it. */
+  outline-color: HighlightText;
+  outline-offset: -4px;
 `;

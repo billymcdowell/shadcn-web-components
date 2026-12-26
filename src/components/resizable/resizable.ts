@@ -596,6 +596,8 @@ export class ResizableHandle extends LitElement {
       }
 
       :host(:focus-visible) {
+        /* Forced colours drop box shadows but paint this outline. */
+        outline: 2px solid transparent;
         box-shadow: 0 0 0 1px var(--ring);
       }
 

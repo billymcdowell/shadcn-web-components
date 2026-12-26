@@ -356,6 +356,8 @@ export class DrawerContent extends LabelledModalContent {
       }
 
       button.handle:focus-visible {
+        /* Forced colours drop box shadows but paint this outline. */
+        outline: 2px solid transparent;
         box-shadow: inset 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
       }
 

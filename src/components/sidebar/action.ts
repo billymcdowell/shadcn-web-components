@@ -30,7 +30,7 @@ export const actionStyles = css`
     background: transparent;
     color: var(--sidebar-foreground);
     cursor: pointer;
-    outline: 2px solid transparent;
+    outline: none;
   }
 
   button:hover {
@@ -39,6 +39,8 @@ export const actionStyles = css`
   }
 
   button:focus-visible {
+    /* Forced colours drop box shadows but paint this outline. */
+    outline: 2px solid transparent;
     box-shadow: 0 0 0 2px var(--sidebar-ring);
   }
 

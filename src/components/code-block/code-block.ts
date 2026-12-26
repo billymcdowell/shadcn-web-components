@@ -128,6 +128,8 @@ export class CodeBlock extends LitElement {
     }
 
     .focused {
+      /* Forced colours drop box shadows but paint this outline. */
+      outline: 2px solid transparent;
       box-shadow: ${ring};
     }
 
@@ -235,6 +237,8 @@ export class CodeBlockHeader extends LitElement {
     }
 
     ::slotted(a:focus-visible) {
+      /* Forced colours drop box shadows but paint this outline. */
+      outline: 2px solid transparent;
       box-shadow: ${ring};
     }
   `;

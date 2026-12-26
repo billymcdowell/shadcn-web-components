@@ -238,8 +238,7 @@ const linkButtonStyles = css`
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    outline: 2px solid transparent;
-    outline-offset: -2px;
+    outline: none;
   }
 
   .control:active {
@@ -255,6 +254,9 @@ const linkButtonStyles = css`
   }
 
   .control:focus-visible {
+    /* Forced colours drop box shadows but paint this outline. */
+    outline: 2px solid transparent;
+    outline-offset: -2px;
     box-shadow: 0 0 0 2px var(--sidebar-ring);
   }
 
@@ -324,6 +326,9 @@ export class SidebarMenuButton extends LinkButton {
       .outline {
         background: var(--background);
         box-shadow: 0 0 0 1px var(--sidebar-border);
+        /* Forced colours drop box shadows but paint this outline. */
+        outline: 1px solid transparent;
+        outline-offset: -1px;
       }
 
       @media (hover: hover) {

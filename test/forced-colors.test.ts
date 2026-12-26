@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { commands } from 'vitest/browser';
 import type { AiFileTree } from '../src/ai/file-tree/index.ts';
-import { get, mount, part, settle } from './helpers.ts';
+import { deepActiveElement, get, mount, part, settle, userEvent } from './helpers.ts';
 
 import.meta.glob(['../src/components/*/index.ts', '../src/ai/*/index.ts'], { eager: true });
 
@@ -134,5 +134,40 @@ describe('forced colours', () => {
     const { outlineStyle, outlineWidth } = getComputedStyle(part(get(page, `shadcn-${content}`), 'content'));
 
     expect({ outlineStyle, outlineWidth }).toEqual({ outlineStyle: 'solid', outlineWidth: '1px' });
+  });
+
+  test.each<[string, string, string?]>([
+    [
+      'a menu of a menubar',
+      '<shadcn-menubar><shadcn-menubar-menu><shadcn-menubar-trigger>File</shadcn-menubar-trigger><shadcn-menubar-content><shadcn-menubar-item>New</shadcn-menubar-item></shadcn-menubar-content></shadcn-menubar-menu></shadcn-menubar>',
+    ],
+    [
+      'an item of a navigation menu',
+      '<shadcn-navigation-menu><shadcn-navigation-menu-list><shadcn-navigation-menu-item value="a"><shadcn-navigation-menu-trigger>Docs</shadcn-navigation-menu-trigger><shadcn-navigation-menu-content>Content</shadcn-navigation-menu-content></shadcn-navigation-menu-item></shadcn-navigation-menu-list></shadcn-navigation-menu>',
+    ],
+    ['a link of a navigation menu', '<shadcn-navigation-menu-link href="#a">Docs</shadcn-navigation-menu-link>'],
+    ['an item of a sidebar', '<shadcn-sidebar-menu-button>Inbox</shadcn-sidebar-menu-button>'],
+    ['an action of a sidebar', '<shadcn-sidebar-group-action aria-label="Add">+</shadcn-sidebar-group-action>'],
+    [
+      'a step of a trace',
+      '<shadcn-trace><shadcn-trace-collapsible><shadcn-trace-collapsible-trigger>Thought</shadcn-trace-collapsible-trigger><shadcn-trace-collapsible-content>Text</shadcn-trace-collapsible-content></shadcn-trace-collapsible></shadcn-trace>',
+    ],
+    [
+      'the handle between two panels',
+      '<shadcn-resizable-panel-group style="height: 100px"><shadcn-resizable-panel>A</shadcn-resizable-panel><shadcn-resizable-handle aria-label="Size"></shadcn-resizable-handle><shadcn-resizable-panel>B</shadcn-resizable-panel></shadcn-resizable-panel-group>',
+    ],
+    ['the month of a calendar', '<shadcn-calendar caption-layout="dropdown"></shadcn-calendar>', '.dropdown'],
+  ])('outline %s only while it has the focus', async (_name, markup, box = '*') => {
+    await mount(markup);
+
+    let outlined: Element | null = null;
+    while (!outlined) {
+      await userEvent.keyboard('{Tab}');
+      outlined = deepActiveElement()!.closest(box);
+    }
+    expect(getComputedStyle(outlined).outlineStyle).toBe('solid');
+
+    (deepActiveElement() as HTMLElement).blur();
+    expect(getComputedStyle(outlined).outlineStyle).toBe('none');
   });
 });
