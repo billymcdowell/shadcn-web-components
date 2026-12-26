@@ -46,6 +46,13 @@ export class AiConfirmation extends LitElement {
       display: none;
     }
 
+    /* An item cuts its text off. Nobody can approve the part of a command they do not see. */
+    shadcn-item-title,
+    shadcn-item-description::part(description) {
+      -webkit-line-clamp: none;
+      line-clamp: none;
+    }
+
     .actions {
       display: flex;
       flex-wrap: wrap;
