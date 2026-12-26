@@ -81,7 +81,8 @@ export const floatingStyles = css`
     overflow: visible;
     background: transparent;
     color: inherit;
-    outline: none;
+    /* Forced colours drop box shadows but paint this outline. */
+    outline: 1px solid transparent;
     transform-origin: var(--transform-origin);
     text-align: start;
     text-transform: none;

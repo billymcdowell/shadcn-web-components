@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { commands } from 'vitest/browser';
 import type { AiFileTree } from '../src/ai/file-tree/index.ts';
-import { get, mount, settle } from './helpers.ts';
+import { get, mount, part, settle } from './helpers.ts';
 
 import.meta.glob(['../src/components/*/index.ts', '../src/ai/*/index.ts'], { eager: true });
 
@@ -114,5 +114,25 @@ describe('forced colours', () => {
 
     expect(background('#on')).toBe(system('Highlight'));
     expect(background('#off')).not.toBe(system('Highlight'));
+  });
+
+  test.each([
+    ['popover', 'popover-content'],
+    ['hover-card', 'hover-card-content'],
+    ['tooltip', 'tooltip-content'],
+    ['dropdown-menu', 'dropdown-menu-content'],
+    ['select', 'select-content'],
+    ['combobox', 'combobox-content'],
+    ['dialog', 'dialog-content'],
+    ['alert-dialog', 'alert-dialog-content'],
+    ['sheet', 'sheet-content'],
+    ['drawer', 'drawer-content'],
+  ])('draw an edge round an open %s', async (root, content) => {
+    const page = await mount(
+      `<shadcn-${root} open><shadcn-${root}-trigger><button>Open</button></shadcn-${root}-trigger><shadcn-${content}>Content</shadcn-${content}></shadcn-${root}>`,
+    );
+    const { outlineStyle, outlineWidth } = getComputedStyle(part(get(page, `shadcn-${content}`), 'content'));
+
+    expect({ outlineStyle, outlineWidth }).toEqual({ outlineStyle: 'solid', outlineWidth: '1px' });
   });
 });
