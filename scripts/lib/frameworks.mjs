@@ -1,7 +1,7 @@
 /** Writes the element types that src/frameworks turns into types for React, Vue and Svelte. */
 
 /** Something markup can set. The manifest also lists the fields of an element's helpers, which have no description. */
-const isSettable = (member) =>
+export const isSettable = (member) =>
   member.kind === 'field' &&
   !(member.privacy || member.static || member.readonly) &&
   Boolean(member.attribute || (member.description && member.type));
