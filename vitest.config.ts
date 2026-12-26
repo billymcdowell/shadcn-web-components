@@ -77,7 +77,7 @@ export default defineConfig(async () => ({
     ],
   },
   test: {
-    include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'test/**/*.test.ts', 'site/**/*.test.ts'],
     setupFiles: ['./test/setup.ts'],
     // A browser on a busy machine may take more than the default second to paint.
     expect: { poll: { timeout: 5000 } },

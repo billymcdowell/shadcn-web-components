@@ -6,11 +6,13 @@
         "rootDir": ".",
         "types": ["vite/client", "node"],
         "jsx": "react-jsx",
+        "allowJs": true,
+        "checkJs": true,
         "paths": {
             "@billy_mcdowell/shadcn-web-components": ["./src/index.ts"],
             "@billy_mcdowell/shadcn-web-components/*": ["./src/frameworks/*.ts"]
         }
     },
-    "include": ["src/**/*", "test/**/*", "vitest.config.ts"],
+    "include": ["src/**/*", "test/**/*", "site/**/*", "cli/lib/theme/**/*.mjs", "vitest.config.ts"],
     "exclude": ["node_modules", "dist", "**/*.stories.ts"]
 }
