@@ -1,5 +1,6 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
+import { isComposing } from '../_internal/composing.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { onByDefault } from '../_internal/boolean-converter.js';
 import { FormControl, type FormValue, type Validity } from '../_internal/form-control.js';
@@ -524,7 +525,7 @@ export class DatePicker extends FormControl {
   }
 
   private _onFieldKeyDown(event: KeyboardEvent): void {
-    if (event.isComposing) return;
+    if (isComposing(event)) return;
     if (event.key === 'ArrowDown' && !this.readOnly) {
       event.preventDefault();
       this._fromField = true;

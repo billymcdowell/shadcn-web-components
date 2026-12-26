@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
+import { isComposing } from '../_internal/composing.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import '../dialog/dialog-content.js';
 import '../dialog/dialog-parts.js';
@@ -294,7 +295,7 @@ export class Command extends LitElement {
   }
 
   private handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || isComposing(event)) return;
     const [target] = event.composedPath();
     // Another field or a button inside the menu keeps its keys.
     if (target !== this && !(target === this.input?.input)) return;

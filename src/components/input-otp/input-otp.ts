@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
+import { isComposing } from '../_internal/composing.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { FormControl, type FormValue, type Validity } from '../_internal/form-control.js';
 import { submitImplicitly } from '../_internal/implicit-submission.js';
@@ -636,7 +637,7 @@ export class InputOTP extends FormControl {
   }
 
   private _handleKeydown(event: KeyboardEvent): void {
-    if (event.isComposing) return;
+    if (isComposing(event)) return;
     if (event.key === 'Enter') {
       setTimeout(() => {
         if (!event.defaultPrevented && this.form) submitImplicitly(this.form);

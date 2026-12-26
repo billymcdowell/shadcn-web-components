@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
+import { isComposing } from '../_internal/composing.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import '../input-group/input-group.js';
 import { onByDefault } from '../_internal/boolean-converter.js';
@@ -610,7 +611,7 @@ export class Combobox extends FormControl {
   // --- Keys --------------------------------------------------------------------
 
   private handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.defaultPrevented || event.isComposing || this.isDisabled) return;
+    if (event.defaultPrevented || isComposing(event) || this.isDisabled) return;
     const [target] = event.composedPath();
     const chip = event.composedPath().find((node) => node instanceof ComboboxChip);
     if (chip) return this.handleChipKey(event, chip);
