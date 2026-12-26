@@ -27,6 +27,7 @@ Write the failing test, watch it fail for the right reason, then write the code.
 - Import helpers from `../../../test/helpers.js`: mount markup, real keys and clicks, names, roles and descriptions from the accessibility tree, and `axeViolations` in light and dark.
 - Test what a user meets: clicks, keys, focus, form data, accessible names. Not private fields or class names.
 - Cover light, dark, right-to-left, reduced motion, disabled and an `overflow: hidden` parent where they apply.
+- The contrast themes of Windows drop every background and shadow. A state, an edge or a line drawn with one needs something else: `chosenStyle` from `_internal/state-styles.ts`, or a transparent outline. Add it to `test/forced-colors.test.ts`.
 - A `test.fails` test records a known bug. When your change fixes it, change it to `test`. Never delete or weaken a test.
 - While working, run `npx vitest run <name> --project chromium`. Run `npx vitest run <name>` once at the end. A browser that cannot start locally is skipped with a warning; CI runs all three.
 
