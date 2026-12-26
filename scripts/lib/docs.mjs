@@ -128,6 +128,14 @@ Import \`toast\` and the other exports from that same address.
 - Form controls fire \`input\` and \`change\`, as native ones do, and are submitted with their form under \`name\`.
 - Buttons fire \`click\`.
 
+## Check what you wrote
+
+A browser says nothing about a tag, value or import that is wrong. This does, and says what to write instead:
+
+\`\`\`bash
+npx @billy_mcdowell/shadcn-web-components check
+\`\`\`
+
 ## Component chooser
 
 ${chooser}

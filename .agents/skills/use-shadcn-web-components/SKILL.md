@@ -22,7 +22,7 @@ Integrate the published library as standards-based custom elements: `shadcn-*`, 
 5. Load the design-token stylesheet once. Add the reset only when the application's existing reset does not conflict. Register each component family once, preferably through tree-shakeable package subpaths.
 6. Implement the documented element hierarchy. Use attributes for static primitive values, DOM properties for live or non-string values, exact DOM event names for changes, slots for composition, and supported CSS custom properties for theming.
 7. Preserve accessibility semantics and documented keyboard behavior. Supply visible or accessible names, labels, descriptions, and meaningful focus order. Do not reach into shadow roots.
-8. Verify registration, styling, interaction, keyboard use, events and `event.detail`, controlled updates, disabled/error/open states, form submission when relevant, TypeScript, and the production build.
+8. Run `npx @billy_mcdowell/shadcn-web-components check` and fix what it finds. Then verify styling, interaction, keyboard use, events and `event.detail`, controlled updates, disabled/error/open states, form submission when relevant, TypeScript, and the production build.
 
 ## Installation Rules
 
@@ -75,6 +75,7 @@ Treat `reset.css` as optional. The `/styles` export is JavaScript containing Lit
 
 Do not call the integration complete until:
 
+- `npx @billy_mcdowell/shadcn-web-components check` finds no mistakes. It reads every template syntax of the project and names each element, attribute, value and event that does not exist, and each import that is missing. A browser reports none of these.
 - The delivery method, version, token stylesheet, and imports agree.
 - Every tag, property, event, slot, and hierarchy is supported by the manifest or component guide.
 - The consumer framework recognizes custom elements and uses its correct property/event syntax.

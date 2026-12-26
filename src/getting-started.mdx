@@ -275,6 +275,26 @@ await customElements.whenDefined('shadcn-dialog');
 Elements render after a change, not during it. Await `element.updateComplete`
 before you measure or read what an element draws.
 
+## Check your markup
+
+A browser says nothing about an element or a value that does not exist: the page
+shows plain text, or the default look. This command finds such mistakes and says
+what to write instead:
+
+```bash
+npx @billy_mcdowell/shadcn-web-components check
+```
+
+It reads the HTML, Lit, JSX, Vue, Svelte, Angular and Astro files of the project,
+or those you name, and finds:
+
+- elements, attributes, values and events that do not exist
+- `="false"` on a boolean, which turns it on
+- `<shadcn-input />` in HTML, which closes nothing
+- components that are used but never imported, and a missing `tokens.css`
+
+It exits with 1 if there are any, so it can run in CI.
+
 ## In your editor
 
 VS Code completes the tags, their attributes and the values these take in HTML

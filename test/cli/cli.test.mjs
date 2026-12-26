@@ -1,0 +1,130 @@
+/** Runs the command line on small projects. It reads `dist`, so build first. */
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import process from 'node:process';
+import { afterEach, describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const entry = fileURLToPath(import.meta.resolve('../../cli/index.mjs'));
+const name = '@billy_mcdowell/shadcn-web-components';
+const all = `import '${name}';\nimport '${name}/styles/tokens.css';\n`;
+
+const projects = [];
+afterEach(() => projects.splice(0).forEach((folder) => rmSync(folder, { recursive: true })));
+
+function run(args, files = {}) {
+  const cwd = mkdtempSync(join(tmpdir(), 'cli-'));
+  projects.push(cwd);
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(cwd, path)), { recursive: true });
+    writeFileSync(join(cwd, path), text);
+  }
+  const { status, stdout, stderr } = spawnSync(process.execPath, [entry, ...args], { cwd, encoding: 'utf8' });
+  return { status, output: stdout + stderr };
+}
+
+/** What `check` says of one file, in a project that loads everything. */
+const check = (file, text) => run(['check'], { 'package.json': '{}', 'src/main.js': all, [file]: text });
+
+describe('check finds', () => {
+  for (const [what, file, text, said] of [
+    ['an element that does not exist', 'a.html', '<shadcn-buton></shadcn-buton>', 'Did you mean <shadcn-button>?'],
+    ['a part that only React has', 'a.html', '<shadcn-form-message></shadcn-form-message>', 'Use <shadcn-field-error>.'],
+    ['an icon element', 'a.html', '<shadcn-icon></shadcn-icon>', 'inline <svg>'],
+    ['a value that does not exist', 'a.html', '<shadcn-button variant="primary"></shadcn-button>', 'Use "default", "destructive"'],
+    ['a boolean turned on by "false"', 'a.html', '<shadcn-switch checked="false"></shadcn-switch>', 'Leave the attribute out.'],
+    ['a property written as an attribute in HTML', 'a.html', '<shadcn-dialog-content showCloseButton="false"></shadcn-dialog-content>', 'Write `show-close-button`.'],
+    ['a tag that HTML does not close', 'a.html', '<shadcn-input />', 'Write </shadcn-input>.'],
+    ['a tag that a Lit template does not close', 'a.ts', 'html`<shadcn-input />`', 'Write </shadcn-input>.'],
+    ["React's defaultValue", 'a.jsx', '<shadcn-tabs defaultValue="a" />', 'Set `value`'],
+    ["React's onValueChange", 'a.jsx', '<shadcn-select onValueChange={(value) => set(value)} />', 'Listen to "select-value-change".'],
+    ['a short event name in Vue', 'a.vue', '<template><shadcn-tabs @value-change="set" /></template>', 'Listen to "tabs-value-change".'],
+    ['a short event name in Svelte', 'a.svelte', '<shadcn-switch oncheckedchange={set}></shadcn-switch>', 'Listen to "change".'],
+    ['a short event name in a script', 'a.html', "<shadcn-tabs></shadcn-tabs><script>tabs.addEventListener('value-change', set)</script>", '"tabs-value-change"'],
+    ['an element that a script makes', 'a.js', "document.createElement('shadcn-dialgo')", 'Did you mean <shadcn-dialog>?'],
+  ]) {
+    test(what, () => {
+      const { status, output } = check(file, text);
+
+      assert.ok(output.includes(said), output);
+      assert.match(output, new RegExp(`^${file.replace('.', '\\.')}:1:\\d+ `, 'm'));
+      assert.equal(status, 1);
+    });
+  }
+
+  test('what nothing loads, and says how', () => {
+    const { status, output } = run(['check'], {
+      'package.json': '{}',
+      'src/main.js': `import '${name}/dialog';\nimport type { Tabs } from '${name}';`,
+      'index.html': '<shadcn-dialog></shadcn-dialog><shadcn-tabs></shadcn-tabs>',
+    });
+
+    assert.ok(output.includes(`import '${name}/styles/tokens.css';`), output);
+    assert.ok(output.includes(`import '${name}/tabs';`), output);
+    assert.ok(!output.includes(`${name}/dialog'`), output);
+    assert.equal(status, 1);
+  });
+
+  test('the one script, for a page without a build step', () => {
+    assert.match(run(['check'], { 'index.html': '<shadcn-card></shadcn-card>' }).output, /<script type="module" src="https:\/\/cdn\.jsdelivr\.net\/npm\/@billy_mcdowell\/shadcn-web-components@[\d.]+\/dist\/cdn\.js">/);
+  });
+});
+
+describe('check accepts', () => {
+  for (const [what, file, text] of [
+    ['what every element may have', 'a.html', '<shadcn-button class="x" hx-get="/a" x-on:click="b" data-a="1" aria-label="A" form="f" formnovalidate></shadcn-button>'],
+    ['a boolean that is on by default turned off', 'a.html', '<shadcn-dialog-content show-close-button="false"></shadcn-dialog-content>'],
+    ['Lit bindings', 'a.ts', 'html`<shadcn-select .value=${value} ?disabled=${off} @select-value-change=${set} ${ref(select)}></shadcn-select>`'],
+    ['values that a template puts in', 'a.ts', 'html`<shadcn-button variant=${variant} size="${size}" ${attributes}></shadcn-button>`'],
+    ['React', 'a.tsx', '<shadcn-dialog-content showCloseButton={false} {...props}><shadcn-input value={a > b ? "x" : "y"} onInput={set} /></shadcn-dialog-content>'],
+    ['Vue', 'a.vue', '<template><shadcn-input v-model="name" :disabled="off" @input.trim="set" /></template>'],
+    ['Angular', 'a.component.html', '<shadcn-button *ngIf="on" [disabled]="off" (click)="save()">Save</shadcn-button>'],
+    ["an event of the project's own that bubbles", 'a.vue', '<template><shadcn-card @item-removed="load"></shadcn-card></template>'],
+    ['what is in a comment', 'a.html', '<!-- <shadcn-icon /> --><shadcn-card></shadcn-card>'],
+  ]) {
+    test(what, () => {
+      const { status, output } = check(file, text);
+
+      assert.match(output, /^No mistakes/);
+      assert.equal(status, 0);
+    });
+  }
+
+  test('one script from a CDN', () => {
+    const page = `<script type="module" src="https://cdn.jsdelivr.net/npm/${name}@0.3.0/dist/cdn.js"></script><shadcn-card></shadcn-card>`;
+
+    assert.equal(run(['check'], { 'index.html': page }).status, 0);
+  });
+
+  test('a component that another one registers', () => {
+    const files = {
+      'package.json': '{}',
+      'main.js': `import '${name}/ai/chat';\nimport '${name}/styles/tokens.css';`,
+      'index.html': '<shadcn-ai-chat></shadcn-ai-chat><shadcn-ai-message></shadcn-ai-message>',
+    };
+
+    assert.equal(run(['check'], files).status, 0);
+  });
+
+  test('a project without the elements', () => {
+    assert.equal(run(['check'], { 'index.html': '<p>Text</p>' }).status, 0);
+  });
+});
+
+test('check says which path does not exist', () => {
+  const { status, output } = run(['check', 'nowhere']);
+
+  assert.match(output, /There is no nowhere\./);
+  assert.equal(status, 2);
+});
+
+test('an unknown command lists the commands', () => {
+  const { status, output } = run(['chek']);
+
+  assert.match(output, /There is no command "chek"/);
+  assert.match(output, /check \[files or folders\]/);
+  assert.equal(status, 1);
+});

@@ -92,7 +92,8 @@
     "check:package": "node scripts/check-package.mjs",
     "lint": "eslint . --pass-on-unpruned-suppressions",
     "check": "npm run lint && npm run check:generated && npm run type-check && npm run check:docs && npm run build && npm run verify:exports && npm run check:package && npm run size-limit && npm test && npm run build-storybook",
-    "test": "vitest run",
+    "test": "npm run test:cli && vitest run",
+    "test:cli": "node --test \"test/cli/*.test.mjs\"",
     "test:watch": "vitest",
     "generate": "npm run analyze && node scripts/generate.mjs",
     "check:generated": "node scripts/generate.mjs --check"
