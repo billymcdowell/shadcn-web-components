@@ -494,6 +494,13 @@ export class SidebarSeparator extends LitElement {
       margin-inline: var(--spacing-2);
       background: var(--sidebar-border);
     }
+
+    /* Forced colours drop the background, and the line with it. */
+    @media (forced-colors: active) {
+      .separator {
+        background: CanvasText;
+      }
+    }
   `;
 
   override render() {

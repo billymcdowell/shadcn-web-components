@@ -188,4 +188,23 @@ describe('forced colours', () => {
     expect(row.outlineColor).toBe(system('Highlight'));
     expect(getComputedStyle(get(page, 'shadcn-badge')).forcedColorAdjust).not.toBe('none');
   });
+
+  test.each([
+    ['a separator', '<shadcn-separator></shadcn-separator>', 'shadcn-separator', '.separator'],
+    ['a line in a menu', '<shadcn-dropdown-menu-separator></shadcn-dropdown-menu-separator>', 'shadcn-dropdown-menu-separator', '.separator'],
+    ['a line in a list', '<shadcn-select-separator></shadcn-select-separator>', 'shadcn-select-separator', '.separator'],
+    ['a line in a sidebar', '<shadcn-sidebar-separator></shadcn-sidebar-separator>', 'shadcn-sidebar-separator', '.separator'],
+    ['the handle between two panels', '<shadcn-resizable-handle with-handle></shadcn-resizable-handle>', 'shadcn-resizable-handle', '.grip'],
+  ])('draw %s', async (_name, markup, host, line) => {
+    const page = await mount(markup);
+
+    expect(getComputedStyle(get(get(page, host).shadowRoot!, line)).backgroundColor).toBe(system('CanvasText'));
+  });
+
+  test('draw the lines beside a marker', async () => {
+    const page = await mount('<shadcn-marker variant="separator">Today</shadcn-marker>');
+    const line = getComputedStyle(part(get(page, 'shadcn-marker'), 'marker'), '::before');
+
+    expect(line.backgroundColor).toBe(system('CanvasText'));
+  });
 });

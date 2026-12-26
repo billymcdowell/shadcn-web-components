@@ -622,6 +622,14 @@ export class ResizableHandle extends LitElement {
         width: 1.5rem;
         height: 0.25rem;
       }
+
+      /* Forced colours drop the background, and the line with it. */
+      @media (forced-colors: active) {
+        :host,
+        .grip {
+          background: CanvasText;
+        }
+      }
     `,
   ];
 

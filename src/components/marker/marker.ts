@@ -97,6 +97,14 @@ export class Marker extends LitElement {
       background: var(--border);
     }
 
+    /* Forced colours drop the background, and the line with it. */
+    @media (forced-colors: active) {
+      .separator::before,
+      .separator::after {
+        background: CanvasText;
+      }
+    }
+
     .separator::before {
       margin-inline-end: var(--spacing-1);
     }

@@ -225,6 +225,13 @@ export const menuSeparatorStyles = css`
     margin: var(--spacing-1) calc(-1 * var(--spacing-1));
     background: var(--border);
   }
+
+  /* Forced colours drop the background, and the line with it. */
+  @media (forced-colors: active) {
+    .separator {
+      background: CanvasText;
+    }
+  }
 `;
 
 export const menuShortcutStyles = css`
