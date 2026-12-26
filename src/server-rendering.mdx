@@ -14,7 +14,11 @@ A server may import the package, or one component. Nothing reads `window` or
 The server sends the tags, their attributes and what is between them. The
 browser turns them into components when the script has loaded. Until then, the
 text inside a tag shows as plain text, and what a component draws itself is not
-there.
+there. `tokens.css` hides what opens over the page, such as the content of a
+dialog, a menu or a tooltip, because it starts closed.
+
+An `<svg>` without a `width` is as wide as the page until its component gives it
+a size. Give it one: `width="16" height="16"`.
 
 A value that is an array or an object, such as the rows of a data table, is a
 property. Set it in the browser.
