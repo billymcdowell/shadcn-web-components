@@ -52,6 +52,8 @@ Load the default tokens once, at application level; components have no colors or
 import '@billy_mcdowell/shadcn-web-components/styles/tokens.css';
 ```
 
+With Tailwind CSS 4, import `styles/tailwind.css` after `tailwindcss` in its place. It loads the tokens and adds classes for them, such as `bg-primary`. A class on an element sets its margin, width and place. What the component draws takes a part: `class="[&::part(button)]:rounded-full"`, `class="[&::part(content)]:max-w-lg"` on a dialog's content. The Tailwind guide, `dist/guides/tailwind.md` in the package, has the rest.
+
 Without a build step, one script from a CDN brings the components and the tokens. See [HTML and CDN](references/html-cdn.md).
 
 Treat `reset.css` as optional. The `/styles` export is JavaScript containing Lit `CSSResult` helpers; never use it as a browser stylesheet.

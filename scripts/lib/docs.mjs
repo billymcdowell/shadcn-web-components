@@ -124,6 +124,7 @@ The links are files in the package, \`node_modules/@billy_mcdowell/shadcn-web-co
 - Register an AI element: \`import '@billy_mcdowell/shadcn-web-components/ai/chat';\`
 - Register everything: \`import '@billy_mcdowell/shadcn-web-components';\`
 - Load \`@billy_mcdowell/shadcn-web-components/styles/tokens.css\` once. Components have no colors or spacing without it. \`styles/reset.css\` is optional. The \`styles\` JavaScript export holds Lit styles, not the tokens.
+- With Tailwind CSS 4, load \`styles/tailwind.css\` after \`tailwindcss\` in place of the tokens: it adds \`bg-primary\`, \`text-muted-foreground\` and the like. A class on an element sets its margin, width and place. What it draws takes \`[&::part(button)]:rounded-full\`, and so does the width of anything that opens: \`[&::part(content)]:max-w-lg\`.
 - The page is light by default. \`class="dark"\` on any element makes it and its contents dark.
 - Tags start with \`shadcn-\`, and AI elements with \`shadcn-ai-\`.
 - A boolean attribute is on when present: omit it for off, and never write \`disabled="false"\`. A few are on by default, such as \`show-close-button\`; turn those off with \`="false"\` or by setting the property to \`false\`.

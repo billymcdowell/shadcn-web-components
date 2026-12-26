@@ -99,6 +99,17 @@ describe('check accepts', () => {
     assert.equal(run(['check'], { 'index.html': page }).status, 0);
   });
 
+  test('the tokens that come with the stylesheet for Tailwind', () => {
+    const files = {
+      'package.json': '{}',
+      'main.js': `import '${name}/card';`,
+      'app.css': `@import 'tailwindcss';\n@import '${name}/styles/tailwind.css';`,
+      'index.html': '<shadcn-card></shadcn-card>',
+    };
+
+    assert.equal(run(['check'], files).status, 0);
+  });
+
   test('a component that another one registers', () => {
     const files = {
       'package.json': '{}',

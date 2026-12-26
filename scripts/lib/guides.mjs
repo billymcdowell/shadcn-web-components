@@ -11,6 +11,7 @@ const purposes = {
   svelte: 'types, binding, forms, the accessibility warning on buttons and server rendering',
   angular: 'the schema, bindings, and a value accessor for text fields',
   'ai-elements': 'how they fit together, a chat that streams with `fetch`, messages of the AI SDK, and untrusted text',
+  tailwind: 'the stylesheet to load, and which classes reach what a component draws',
   theming: 'light and dark, themes copied from ui.shadcn.com, radius, and every token',
   'server-rendering': 'what a server sends, the flash before the elements start, and a strict Content Security Policy',
   accessibility: 'what the components do, and what your page has to do',

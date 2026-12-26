@@ -38,6 +38,7 @@ const config: StorybookConfig = {
                     'Vue',
                     'Svelte',
                     'Angular',
+                    'Tailwind CSS',
                     'Theming',
                     'Server rendering',
                     'Accessibility',

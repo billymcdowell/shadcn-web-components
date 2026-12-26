@@ -55,7 +55,7 @@ function whatIsLoaded(project) {
     const text = withoutComments(readFileSync(file, 'utf8')).replace(/import\s+type\s[^'"]*['"][^'"]*['"]/g, '');
     for (const [, path = ''] of text.matchAll(new RegExp(`${name}(?:@[^/'"\\s]+)?(\\/[^'"\`)\\s]*)?(?=['"\`)])`, 'g'))) {
       const subpath = path.replace(/^\/(?:dist\/)?(?:components\/)?/, '').replace(/\/?(?:index\.js)?$/, '');
-      if (/styles\/tokens\.css$/.test(subpath)) loaded.tokens = true;
+      if (/styles\/(?:tokens|tailwind)\.css$/.test(subpath)) loaded.tokens = true;
       else if (subpath === 'cdn.js') loaded.everything = loaded.tokens = true;
       else if (subpath === '') loaded.everything = true;
       else registeredBy(subpath, loaded.components);

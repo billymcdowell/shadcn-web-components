@@ -22,6 +22,7 @@
     "./styles/shimmer.css": "./dist/styles/shimmer.css",
     "./styles/typeset.css": "./dist/styles/typeset.css",
     "./styles/no-scrollbar.css": "./dist/styles/no-scrollbar.css",
+    "./styles/tailwind.css": "./dist/styles/tailwind.css",
     "./dom": {
       "types": "./dist/frameworks/dom.d.ts"
     },
