@@ -51,7 +51,8 @@ export function renderGallery(template, entries, pkg) {
     .map((group) => {
       const inGroup = demos.filter((demo) => demo.group === group);
       if (!inGroup.length) return '';
-      const body = inGroup.map((demo) => indent(demo.section, 6)).join('\n');
+      // Not indented: some demos hold text whose spaces show, such as a log.
+      const body = inGroup.map((demo) => demo.section).join('\n');
       return `    <h2>${group}</h2>\n    <div class="grid">\n${body}\n    </div>`;
     })
     .filter(Boolean)
