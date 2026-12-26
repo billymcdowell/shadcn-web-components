@@ -28,6 +28,8 @@ const linkLook = css`
  *
  * @element shadcn-marker
  *
+ * @attr {string} role - `status` has a change announced. None by default.
+ *
  * @slot - The icon and content, or a button or link around them.
  *
  * @csspart marker - The row, or the link when `href` is set.

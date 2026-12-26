@@ -135,6 +135,7 @@ export class AiSuggestion extends LitElement {
   /** What is sent, when it is not the text shown. */
   @property({ type: String }) value?: string;
 
+  /** Whether it cannot be pressed. */
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   constructor() {

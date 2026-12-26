@@ -442,6 +442,7 @@ export class CodeBlockCopyButton extends LitElement {
   /** The size of the button, as on `shadcn-button`. */
   @property({ type: String }) size: ButtonSize = 'icon-xs';
 
+  /** Whether it cannot be pressed. */
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   /** The name of the button. */

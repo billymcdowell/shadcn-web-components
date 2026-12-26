@@ -147,11 +147,13 @@ export class AiPromptInput extends FormControl {
   /** `running` or `pending` while a reply is on its way: the send button stops it. */
   @property({ type: String, reflect: true }) status: AiPromptInputStatus = '';
 
+  /** Placeholder text */
   @property({ type: String }) placeholder = '';
 
   /** The name of the textarea. */
   @property({ type: String }) label = 'Message';
 
+  /** Longest value the user can type */
   @property({ type: Number }) maxlength?: number;
 
   /** Whether files can be attached. Turn it off with `attachments="false"`. */
