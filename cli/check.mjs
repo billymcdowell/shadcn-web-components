@@ -2,10 +2,11 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { problemInside } from './lib/drawn.mjs';
 import { describeUnknown, eventMeant, packageName, problemWith, readElements, tagsIn, version } from './lib/markup.mjs';
 
 export const usage = 'check [files or folders]';
-export const summary = 'Find elements, attributes, values and events that do not exist, and what is not imported.';
+export const summary = 'Find elements, attributes, values and events that do not exist, classes with no effect, and what is not imported.';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const source = /\.(?:html?|[cm]?[jt]sx?|vue|svelte|astro)$/;
@@ -48,11 +49,12 @@ const tagsMade = (text) =>
 
 /** What the project loads of this package, wherever it says so. */
 function whatIsLoaded(project) {
-  const loaded = { everything: false, tokens: false, components: new Set() };
+  const loaded = { everything: false, tokens: false, tailwind: false, components: new Set() };
   const name = packageName.replace('/', '\\/');
   for (const file of filesIn(project, /(?:\.(?:html?|[cm]?[jt]sx?|vue|svelte|astro|s?css|less|php|erb|liquid|njk|hbs|twig)|angular\.json)$/)) {
     // The import of a type is gone when the code runs.
     const text = withoutComments(readFileSync(file, 'utf8')).replace(/import\s+type\s[^'"]*['"][^'"]*['"]/g, '');
+    loaded.tailwind ||= text.includes('tailwindcss');
     for (const [, path = ''] of text.matchAll(new RegExp(`${name}(?:@[^/'"\\s]+)?(\\/[^'"\`)\\s]*)?(?=['"\`)])`, 'g'))) {
       const subpath = path.replace(/^\/(?:dist\/)?(?:components\/)?/, '').replace(/\/?(?:index\.js)?$/, '');
       if (/styles\/(?:tokens|tailwind)\.css$/.test(subpath)) loaded.tokens = true;
@@ -67,7 +69,7 @@ function whatIsLoaded(project) {
 /** Whether only a browser reads the markup in a file, so that names lose their capitals and `/>` closes nothing. */
 const isHtml = (file, text) => /\.(?:html?|[cm]?ts|mjs)$/.test(file) || (/\.js$/.test(file) && /\bhtml`/.test(text));
 
-function* problemsIn(file, elements, { selfCloses, events }) {
+function* problemsIn(file, elements, { selfCloses, events, tailwind }) {
   const text = withoutComments(readFileSync(file, 'utf8'));
   const html = isHtml(file, text);
   for (const { tag, attributes, index, isSelfClosed } of tagsIn(text)) {
@@ -80,7 +82,7 @@ function* problemsIn(file, elements, { selfCloses, events }) {
       yield { tag, index, problem: `is closed with "/>", which HTML ignores: what follows ends up inside it. Write </${tag}>.` };
     }
     for (const attribute of attributes) {
-      const problem = problemWith(element, attribute, { isHtml: html, isProject: true });
+      const problem = problemWith(element, attribute, { isHtml: html, isProject: true }) ?? (tailwind || attribute.name === 'style' ? problemInside(tag, attribute.name, attribute.value) : undefined);
       if (problem) yield { tag, index: attribute.index, problem };
     }
   }
@@ -114,17 +116,18 @@ export function run(args) {
   // The events that may be meant by a name such as `value-change`.
   const events = [...used.keys()].flatMap((tag) => elements.get(tag).currentEvents);
 
+  const loaded = whatIsLoaded(project);
+  const tailwind = loaded.tailwind || manifest.includes('"tailwindcss"');
   const lines = [];
   for (const file of inUse) {
     const text = readFileSync(file, 'utf8');
-    for (const { tag, index, problem } of problemsIn(file, elements, { selfCloses, events })) {
+    for (const { tag, index, problem } of problemsIn(file, elements, { selfCloses, events, tailwind })) {
       const before = text.slice(0, index).split('\n');
       lines.push(`${relative(project, file)}:${before.length}:${before.at(-1).length + 1} ${tag ? `<${tag}> ` : ''}${problem}`);
     }
   }
 
   const mistakes = lines.length;
-  const loaded = whatIsLoaded(project);
   const notLoaded = loaded.tokens || !used.size ? [] : [`import '${packageName}/styles/tokens.css'; // colors and spacing`];
   for (const [tag, file] of used) {
     const { subpath } = elements.get(tag);

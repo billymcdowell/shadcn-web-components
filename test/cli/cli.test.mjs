@@ -27,7 +27,7 @@ function run(args, files = {}) {
 }
 
 /** What `check` says of one file, in a project that loads everything. */
-const check = (file, text) => run(['check'], { 'package.json': '{}', 'src/main.js': all, [file]: text });
+const check = (file, text) => run(['check'], { 'package.json': '{ "devDependencies": { "tailwindcss": "4" } }', 'src/main.js': all, [file]: text });
 
 describe('check finds', () => {
   for (const [what, file, text, said] of [
@@ -40,10 +40,14 @@ describe('check finds', () => {
     ['a tag that HTML does not close', 'a.html', '<shadcn-input />', 'Write </shadcn-input>.'],
     ['a tag that a Lit template does not close', 'a.ts', 'html`<shadcn-input />`', 'Write </shadcn-input>.'],
     ["React's defaultValue", 'a.jsx', '<shadcn-tabs defaultValue="a" />', 'Set `value`'],
+    ['a label as an attribute', 'a.html', '<shadcn-input label="Email"></shadcn-input>', 'Use a <shadcn-label>'],
     ["React's onValueChange", 'a.jsx', '<shadcn-select onValueChange={(value) => set(value)} />', 'Listen to "select-value-change".'],
     ['a short event name in Vue', 'a.vue', '<template><shadcn-tabs @value-change="set" /></template>', 'Listen to "tabs-value-change".'],
     ['a short event name in Svelte', 'a.svelte', '<shadcn-switch oncheckedchange={set}></shadcn-switch>', 'Listen to "change".'],
     ['a short event name in a script', 'a.html', "<shadcn-tabs></shadcn-tabs><script>tabs.addEventListener('value-change', set)</script>", '"tabs-value-change"'],
+    ['a class behind what is drawn', 'a.html', '<shadcn-button class="mt-4 rounded-full hover:bg-red-500">A</shadcn-button>', 'Write "[&::part(button)]:rounded-full hover:[&::part(button)]:bg-red-500".'],
+    ['the width of a dialog', 'a.jsx', '<shadcn-dialog-content className="sm:max-w-[425px]" />', 'Write "sm:[&::part(content)]:max-w-[425px]".'],
+    ['a style behind what is drawn', 'a.html', '<shadcn-popover-content style="width: 20rem; --x: 1"></shadcn-popover-content>', '`width` in `style` does not reach. Style `shadcn-popover-content::part(content)`.'],
     ['an element that a script makes', 'a.js', "document.createElement('shadcn-dialgo')", 'Did you mean <shadcn-dialog>?'],
   ]) {
     test(what, () => {
@@ -83,6 +87,7 @@ describe('check accepts', () => {
     ['Vue', 'a.vue', '<template><shadcn-input v-model="name" :disabled="off" @input.trim="set" /></template>'],
     ['Angular', 'a.component.html', '<shadcn-button *ngIf="on" [disabled]="off" (click)="save()">Save</shadcn-button>'],
     ["an event of the project's own that bubbles", 'a.vue', '<template><shadcn-card @item-removed="load"></shadcn-card></template>'],
+    ['classes that work', 'a.html', '<shadcn-button class="mt-4 w-full flex-1 [&::part(button)]:h-12">A</shadcn-button><shadcn-card class="max-w-sm"><shadcn-card-content class="space-y-4"></shadcn-card-content></shadcn-card>'],
     ['what is in a comment', 'a.html', '<!-- <shadcn-icon /> --><shadcn-card></shadcn-card>'],
   ]) {
     test(what, () => {
@@ -97,6 +102,10 @@ describe('check accepts', () => {
     const page = `<script type="module" src="https://cdn.jsdelivr.net/npm/${name}@0.3.0/dist/cdn.js"></script><shadcn-card></shadcn-card>`;
 
     assert.equal(run(['check'], { 'index.html': page }).status, 0);
+  });
+
+  test("the classes of a project's own stylesheet", () => {
+    assert.equal(run(['check'], { 'package.json': '{}', 'main.js': all, 'a.html': '<shadcn-button class="p-button">A</shadcn-button>' }).status, 0);
   });
 
   test('the tokens that come with the stylesheet for Tailwind', () => {

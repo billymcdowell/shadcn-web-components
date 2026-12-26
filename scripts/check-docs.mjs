@@ -7,6 +7,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { problemInside } from '../cli/lib/drawn.mjs';
 import { packageName, problemWith, readElements, tagsIn } from '../cli/lib/markup.mjs';
 import { listComponents, rootDir } from './lib/components.mjs';
 
@@ -58,7 +59,7 @@ for (const file of files) {
     const at = `${file}:${text.slice(0, index).split('\n').length}: <${tag}>`;
     const element = elements.get(tag);
     if (!element) problems.push(`${at} does not exist`);
-    else problems.push(...attributes.map((each) => problemWith(element, each, { isHtml: file.endsWith('.html') })).filter(Boolean).map((problem) => `${at} ${problem}`));
+    else problems.push(...attributes.map((each) => problemWith(element, each, { isHtml: file.endsWith('.html') }) ?? problemInside(tag, each.name, each.value)).filter(Boolean).map((problem) => `${at} ${problem}`));
   }
 }
 

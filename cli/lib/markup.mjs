@@ -137,6 +137,7 @@ const fromReact = {
   'default-checked': 'Set `checked`: the attribute is the first state.',
   'default-pressed': 'Set `pressed`: the attribute is the first state.',
   'html-for': 'Set `for`.',
+  label: 'Use a <shadcn-label>, or `aria-label`.',
 };
 
 const letters = (name) => name.toLowerCase().replace(/[^a-z]/g, '');
