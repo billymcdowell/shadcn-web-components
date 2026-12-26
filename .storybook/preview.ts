@@ -41,7 +41,7 @@ const preview: Preview = {
             disable: true,
         },
         docs: {
-            toc: true,
+            toc: { headingSelector: 'h2, h3' },
         },
     },
 
