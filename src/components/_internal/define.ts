@@ -97,6 +97,19 @@ function keepOwnFormState(tag: string, element: typeof ReactiveElement): void {
 /** The size of the window when a stylesheet that depends on it was last used. */
 const sizes = new WeakMap<CSSStyleSheet, string>();
 
+let windowSize: string | undefined;
+
+/** Read once for all the elements of a task: on a phone, Chromium lays out the page to answer. */
+function currentWindowSize(): string {
+  if (windowSize === undefined) {
+    windowSize = `${globalThis.innerWidth} ${globalThis.innerHeight}`;
+    setTimeout(() => {
+      windowSize = undefined;
+    });
+  }
+  return windowSize;
+}
+
 /**
  * WebKit works out the media queries of a stylesheet again only while an element
  * uses it. One added after the window was resized or turned would get the layout
@@ -110,7 +123,8 @@ function keepUpWithWindow(element: typeof ReactiveElement): void {
         ? [style.styleSheet]
         : [],
     );
-    const size = `${globalThis.innerWidth} ${globalThis.innerHeight}`;
+    if (!sheets.length) return;
+    const size = currentWindowSize();
     for (const sheet of sheets) {
       const before = sizes.get(sheet) ?? size;
       sizes.set(sheet, size);
