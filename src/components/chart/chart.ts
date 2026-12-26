@@ -240,6 +240,7 @@ export class Chart extends LitElement {
         height: 0.5rem;
         border-radius: 2px;
         background: var(--_color);
+        forced-color-adjust: none;
       }
 
       .tooltip {
@@ -292,6 +293,7 @@ export class Chart extends LitElement {
         flex-shrink: 0;
         border-radius: 2px;
         background: var(--_color);
+        forced-color-adjust: none;
       }
 
       .indicator.dot {

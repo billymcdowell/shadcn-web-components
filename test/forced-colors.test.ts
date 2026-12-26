@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { commands } from 'vitest/browser';
 import type { AiFileTree } from '../src/ai/file-tree/index.ts';
+import type { Chart } from '../src/components/chart/index.ts';
 import { deepActiveElement, get, mount, part, settle, userEvent } from './helpers.ts';
 
 import.meta.glob(['../src/components/*/index.ts', '../src/ai/*/index.ts'], { eager: true });
@@ -206,5 +207,36 @@ describe('forced colours', () => {
     const line = getComputedStyle(part(get(page, 'shadcn-marker'), 'marker'), '::before');
 
     expect(line.backgroundColor).toBe(system('CanvasText'));
+  });
+
+  test('give each series of a chart its own colour', async () => {
+    const page = await mount('<shadcn-chart><shadcn-chart-legend></shadcn-chart-legend></shadcn-chart>');
+    const chart = get<Chart>(page, 'shadcn-chart');
+    chart.config = { a: { label: 'A', color: 'rgb(255, 0, 0)' }, b: { label: 'B', color: 'rgb(0, 0, 255)' } };
+    chart.data = { labels: ['May'], datasets: [{ key: 'a', data: [1] }, { key: 'b', data: [2] }] };
+    await expect.poll(() => chart.chart).toBeTruthy();
+
+    expect(chart.chart!.data.datasets.map(({ backgroundColor }) => String(backgroundColor))).toEqual([
+      'rgb(255, 0, 0)',
+      'rgb(0, 0, 255)',
+    ]);
+    const swatches = [...chart.shadowRoot!.querySelectorAll('.swatch')];
+    expect(swatches.map((swatch) => getComputedStyle(swatch).backgroundColor)).toEqual([
+      'rgb(255, 0, 0)',
+      'rgb(0, 0, 255)',
+    ]);
+  });
+
+  test('redraw a chart when they are turned off', async () => {
+    const page = await mount('<shadcn-chart></shadcn-chart>');
+    const chart = get<Chart>(page, 'shadcn-chart');
+    chart.data = { labels: ['May'], datasets: [{ key: 'a', data: [1] }] };
+    await expect.poll(() => chart.chart).toBeTruthy();
+    const text = () => chart.chart!.options.scales!.x!.ticks!.color;
+    const before = text();
+
+    await emulate(null);
+
+    await expect.poll(text).not.toBe(before);
   });
 });
