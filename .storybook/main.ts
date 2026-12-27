@@ -11,6 +11,7 @@ const config: StorybookConfig = {
         // For coding agents, which cannot read a Storybook page.
         { from: '../llms.txt', to: '/llms.txt' },
         { from: '../custom-elements.json', to: '/custom-elements.json' },
+        { from: '../registry', to: '/r' },
     ],
     addons: ['@storybook/addon-a11y', {
         name: '@storybook/addon-docs',

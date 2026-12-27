@@ -22,6 +22,7 @@ coverage/
 /vscode.html-custom-data.json
 /web-types.json
 /examples/example.html
+/registry/
 /src/component-status.mdx
 /src/frameworks/elements.ts
 /src/components/*/llms.md
