@@ -517,6 +517,22 @@ describe('on a phone', () => {
   });
 });
 
+describe('on a phone, the radius picker', () => {
+  afterEach(async () => {
+    await page.viewport(1280, 800);
+  });
+
+  test('fits its popover without sideways scrolling', async () => {
+    await page.viewport(390, 844);
+    const app = await mountDesigner('', [390, 844]);
+    const row = rowOf(app, 'theme-designer-radius-row');
+    await userEvent.click(triggerOf(row));
+    await settle();
+    const content = inner(deep(row.shadowRoot!, 'shadcn-popover-content'), '[part="content"]');
+    expect(content.scrollWidth).toBeLessThanOrEqual(content.clientWidth);
+  });
+});
+
 describe('what Copy gives', () => {
   test('a choice tried by hovering is never what Copy takes, and the preview is back when you copy', async () => {
     const written: string[] = [];
