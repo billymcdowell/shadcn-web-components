@@ -2,7 +2,8 @@ import { existsSync } from 'node:fs';
 import type { StorybookConfig } from '@storybook/web-components-vite';
 import remarkGfm from 'remark-gfm';
 
-const config: StorybookConfig = {
+const config: StorybookConfig & { title: string } = {
+    title: 'shadcn Web Components',
     stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
     // The published gallery loads the library from here. Locally it uses the source, and needs no build.
     staticDirs: [
