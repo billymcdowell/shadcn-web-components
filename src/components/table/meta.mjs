@@ -2,7 +2,7 @@ export default {
   title: 'Table',
   summary: 'A set of elements for tabular data.',
   useWhen: 'data whose row and column relationships are essential',
-  avoidWhen: 'layout, cards, or a simple unstructured list',
+  avoidWhen: 'laying out a page, cards, or a simple unstructured list',
   category: 'Data and content',
   gallery: 'Layout and data',
   example: `<shadcn-table>

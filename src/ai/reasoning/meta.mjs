@@ -2,7 +2,7 @@ export default {
   title: 'Reasoning',
   summary: 'The agent’s thinking, as a line that opens while it thinks and closes when it is done.',
   useWhen: 'showing the reasoning a model streams before its answer',
-  avoidWhen: 'showing a tool call; use Tool, or the steps of a longer piece of work; use Chain of Thought',
+  avoidWhen: 'showing a tool call (use Tool), or the steps of a longer piece of work (use Chain of Thought)',
   category: 'Data and content',
   gallery: 'AI elements',
   example: `<shadcn-trace>

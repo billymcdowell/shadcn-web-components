@@ -1,7 +1,7 @@
 export default {
   title: 'Plan',
   summary: 'The steps an agent decided on before it started, with how many are done.',
-  useWhen: 'the agent names its steps up front and ticks them off',
+  useWhen: 'steps that the agent names up front and ticks off',
   avoidWhen: 'the agent only knows the next step once it has taken the last; use Task. For a list that changes as it goes, use Queue',
   category: 'Data and content',
   gallery: 'AI elements',

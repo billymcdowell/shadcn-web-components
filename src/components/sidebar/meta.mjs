@@ -2,7 +2,7 @@ export default {
   title: 'Sidebar',
   summary: 'A column of navigation or tools beside the page, which collapses, and is a sheet on a narrow screen.',
   useWhen: 'application navigation or tools that remain available beside main content',
-  avoidWhen: 'temporary or modal supporting content; use Sheet or Drawer',
+  avoidWhen: 'the content is temporary or modal; use Sheet or Drawer',
   category: 'Navigation',
   gallery: 'Layout and data',
   example: `<shadcn-sidebar-provider>

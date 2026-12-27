@@ -2,7 +2,7 @@ export default {
   title: 'Combobox',
   summary: 'A search field with a list of options that narrows as you type. One choice or several, with chips.',
   useWhen: 'choosing from a list long enough to search, or suggesting values for free text',
-  avoidWhen: 'a short fixed set of options (use Select or Radio Group), or running commands (use Command)',
+  avoidWhen: 'there is a short fixed set of options (use Select or Radio Group), or the choice runs a command (use Command)',
   category: 'Actions and selection',
   gallery: 'Actions and forms',
   example: `<shadcn-label for="framework">Framework</shadcn-label>

@@ -2,7 +2,7 @@ export default {
   title: 'Navigation Menu',
   summary: 'Site navigation: links, and buttons that show panels of links.',
   useWhen: 'top-level product or marketing navigation with grouped destinations',
-  avoidWhen: 'application commands; use Menubar or Dropdown Menu',
+  avoidWhen: 'listing application commands; use Menubar or Dropdown Menu',
   category: 'Navigation',
   gallery: 'Navigation',
   example: `<shadcn-navigation-menu>

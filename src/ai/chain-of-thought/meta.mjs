@@ -1,7 +1,7 @@
 export default {
   title: 'Chain of Thought',
   summary: 'A summary of what an agent did, such as “Researched in 3 steps”, that opens into the steps.',
-  useWhen: 'an answer took several steps and the reader mostly needs to know that they happened',
+  useWhen: 'an answer that took several steps, when the reader mostly needs to know that they happened',
   avoidWhen: 'there is one step; use Reasoning or Tool',
   category: 'Data and content',
   gallery: 'AI elements',

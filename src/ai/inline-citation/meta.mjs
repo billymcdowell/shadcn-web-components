@@ -1,7 +1,7 @@
 export default {
   title: 'AI Inline Citation',
   summary: 'A source in the sentence it supports, with its title and link in a hover card.',
-  useWhen: 'a reply names the source of a claim in the running text',
+  useWhen: 'naming the source of a claim in the running text of a reply',
   avoidWhen: 'listing all the sources after a reply; use AI Sources',
   category: 'AI elements',
   gallery: 'AI elements',

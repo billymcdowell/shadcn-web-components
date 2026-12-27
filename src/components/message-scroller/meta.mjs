@@ -1,7 +1,7 @@
 export default {
   title: 'Message Scroller',
   summary: 'The scrolling of a chat transcript: it follows a reply, keeps the place of a reader and jumps to a message.',
-  useWhen: 'a conversation grows while it is being read, such as a chat or an assistant that streams its reply',
+  useWhen: 'a conversation that grows while it is being read, such as a chat or an assistant that streams its reply',
   avoidWhen: 'the content does not arrive at the end, such as a long list or panel; use Scroll Area',
   category: 'Data and content',
   gallery: 'Content and feedback',

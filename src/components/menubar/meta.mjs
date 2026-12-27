@@ -2,7 +2,7 @@ export default {
   title: 'Menubar',
   summary: 'A desktop-style row of command menus.',
   useWhen: 'dense application commands organized under persistent top-level categories',
-  avoidWhen: 'ordinary site navigation; use Navigation Menu',
+  avoidWhen: 'linking to the pages of a site; use Navigation Menu',
   category: 'Navigation',
   gallery: 'Navigation',
   example: `<shadcn-menubar aria-label="Editor">
