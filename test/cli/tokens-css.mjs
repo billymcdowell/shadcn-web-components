@@ -1,7 +1,8 @@
 // Reads `src/styles/tokens.css`, so that tests compare the engine with the file itself.
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-const css = readFileSync(new URL('../../src/styles/tokens.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = readFileSync(join(import.meta.dirname, '../../src/styles/tokens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
 /** The declarations of the block that opens with this exact selector list. */
 function block(selector) {
