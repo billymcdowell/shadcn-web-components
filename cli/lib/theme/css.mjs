@@ -258,7 +258,7 @@ export function themedVariables(text) {
   try {
     return rules(withoutComments(text))
       .filter(({ selector }) => selector.split(',').some((part) => part.trim() !== '' && themedSelector.test(part.trim())))
-      .flatMap(({ body }) => declarationList(body).map((declaration) => /^\s*--([\w-]+)\s*:/.exec(declaration)?.[1]).filter(Boolean));
+      .flatMap(({ body }) => declarationList(body).flatMap((declaration) => /^\s*--([\w-]+)\s*:/.exec(declaration)?.[1] ?? []));
   } catch {
     return [];
   }
