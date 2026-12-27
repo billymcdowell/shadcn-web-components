@@ -58,6 +58,7 @@ function linearToOklch(rgb, alpha) {
   return { l, c, h, alpha };
 }
 
+/** @param {number} v */
 const toLinear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 /** @param {number} v */
 const toGamma = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
