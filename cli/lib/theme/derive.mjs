@@ -121,11 +121,11 @@ export function darkBrand(color, background) {
 
 /** Lightness of shadcn's blue chart ramp, light to dark, and the share of the color's chroma it keeps. */
 const ramp = [
-  [0.809, 0.45],
-  [0.623, 0.85],
+  [0.809, 0.75],
+  [0.623, 1],
   [0.546, 1],
   [0.488, 1],
-  [0.424, 0.8],
+  [0.424, 0.85],
 ];
 
 /**

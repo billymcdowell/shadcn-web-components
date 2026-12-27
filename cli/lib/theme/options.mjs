@@ -37,10 +37,10 @@ export const shadows = /** @satisfies {readonly Shadow[]} */ (/** @type {const} 
     id: 'soft',
     title: 'Soft',
     values: {
-      sm: `0 1px 2px 0 ${shade(0.05)}`,
-      md: `0 4px 12px -2px ${shade(0.06)}`,
-      lg: `0 12px 28px -6px ${shade(0.08)}`,
-      xl: `0 24px 48px -12px ${shade(0.1)}`,
+      sm: `0 1px 2px 0 ${shade(0.06)}`,
+      md: `0 4px 12px -2px ${shade(0.08)}`,
+      lg: `0 12px 28px -6px ${shade(0.1)}`,
+      xl: `0 24px 48px -12px ${shade(0.12)}`,
     },
   },
   {
