@@ -64,13 +64,13 @@ export class OwnColor extends LitElement {
       border: 0;
       border-radius: var(--radius-md);
       background: repeating-conic-gradient(var(--muted) 0 25%, var(--background) 0 50%) 0 0 / 8px 8px;
-      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 20%, transparent);
       overflow: hidden;
     }
     .swatch > span {
       display: block;
       inline-size: 100%;
       block-size: 100%;
+      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 20%, transparent);
     }
     .dropper:focus-visible {
       outline: 2px solid var(--ring);

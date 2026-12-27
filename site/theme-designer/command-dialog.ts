@@ -84,6 +84,13 @@ export class CommandDialog extends LitElement {
       gap: var(--spacing-2);
       justify-content: space-between;
     }
+    .row p {
+      flex: 1 1 12rem;
+    }
+    /* Both tabs: the copy button is at the end of the line, also when the text wraps above it. */
+    .row shadcn-button {
+      margin-inline-start: auto;
+    }
     shadcn-code-block {
       min-inline-size: 0;
     }
@@ -124,6 +131,7 @@ export class CommandDialog extends LitElement {
   }
 
   private async copy(what: string, text: string, said: string): Promise<void> {
+    this.state.clearTry();
     const done = await copyText(text);
     this.copied = done ? what : '';
     this.state.announce(done ? said : 'Copy failed. Select the text and copy it yourself.');
@@ -167,7 +175,7 @@ export class CommandDialog extends LitElement {
       <shadcn-dialog-content>
         <shadcn-dialog-header>
           <shadcn-dialog-title>Use this theme</shadcn-dialog-title>
-          <shadcn-dialog-description>Run it in your project folder to put this theme in your project.</shadcn-dialog-description>
+          <shadcn-dialog-description>Run the command in your project, or copy the CSS.</shadcn-dialog-description>
         </shadcn-dialog-header>
         <shadcn-tabs value=${this.tab} @tabs-value-change=${(event: CustomEvent<{ value: string }>) => (this.tab = event.detail.value)}>
           <shadcn-tabs-list aria-label="Ways to take the theme">

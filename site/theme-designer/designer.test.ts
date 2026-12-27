@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { page } from 'vitest/browser';
 import { axeViolations, deepActiveElement, press, settle, userEvent } from '../../test/helpers.ts';
 import { brandColors, defaultDesign, encodeDesign, normalizeDesign } from './engine.ts';
 import {
@@ -322,6 +323,18 @@ describe('the command', () => {
     await vi.waitFor(() => expect(deepAll(document.body, '[role="status"], [aria-live]').some((node) => node.textContent?.includes('Copy failed'))).toBe(true));
   });
 
+  test('the description makes sense on both tabs, and Copy is in the same place on both', async () => {
+    const app = await mountDesigner();
+    const dialog = await openCommand(app);
+    expect(dialog.shadowRoot!.querySelector('shadcn-dialog-description')!.textContent).toBe('Run the command in your project, or copy the CSS.');
+    const edge = () => ([...dialog.shadowRoot!.querySelectorAll('.row shadcn-button')].find((button) => button.getClientRects().length > 0) as HTMLElement).getBoundingClientRect().right;
+    await wait(400);
+    const onCommand = edge();
+    await userEvent.click(dialog.shadowRoot!.querySelector('shadcn-tabs-trigger[value="css"]') as HTMLElement);
+    await settle();
+    expect(Math.abs(edge() - onCommand)).toBeLessThan(1);
+  });
+
   test('the CSS tab holds the theme and links to the designer', async () => {
     const app = await mountDesigner(encodeDesign({ ...defaultDesign, radius: 0.3, font: 'inter' }));
     const dialog = await openCommand(app);
@@ -482,5 +495,51 @@ describe('accessibility', () => {
     await tabTo((element) => (element.getRootNode() as ShadowRoot).host?.textContent?.trim().startsWith('Copy command') === true);
     await press('{Enter}');
     expect([...dialog.shadowRoot!.querySelectorAll('shadcn-button')].some((button) => button.textContent?.includes('Copied'))).toBe(true);
+  });
+});
+
+describe('on a phone', () => {
+  afterEach(async () => {
+    await page.viewport(1280, 800);
+  });
+
+  test('a picker is at most about half the screen and scrolls inside, so the preview stays in view', async () => {
+    await page.viewport(390, 844);
+    const app = await mountDesigner('', [390, 844]);
+    const row = await openBrand(app);
+    await settle();
+    const content = inner(deep(row.shadowRoot!, 'shadcn-popover-content'), '[part="content"]');
+    const box = content.getBoundingClientRect();
+    expect(box.height).toBeLessThanOrEqual(innerHeight / 2 + 1);
+    expect(box.height).toBeGreaterThan(150);
+    expect(content.scrollHeight).toBeGreaterThan(content.clientHeight);
+    expect(previewBox(app).getBoundingClientRect().top).toBeLessThan(box.top);
+  });
+});
+
+describe('what Copy gives', () => {
+  test('a choice tried by hovering is never what Copy takes, and the preview is back when you copy', async () => {
+    const written: string[] = [];
+    vi.spyOn(navigator.clipboard, 'writeText').mockImplementation(async (text) => void written.push(text));
+    const app = await mountDesigner();
+    const code = app.state.code;
+    app.state.tryOut({ brand: 'blue' });
+    await wait(150);
+    expect(tokenOf(app, 'primary')).toBe(blue.light.primary);
+    const copy = deepAll(app, 'shadcn-button').find((button) => button.textContent?.trim() === 'Copy link') as HTMLElement;
+    await userEvent.click(inner(copy, 'button'));
+    await settle();
+    expect(written[0]).not.toContain(encodeDesign({ ...defaultDesign, brand: 'blue' }));
+    expect(written[0]).toContain(code);
+    expect(app.state.shown).toEqual(app.state.committed);
+    expect(tokenOf(app, 'primary')).not.toBe(blue.light.primary);
+  });
+});
+
+describe('the look', () => {
+  test('every swatch of All colors has a border drawn over its color', async () => {
+    const app = await mountDesigner();
+    const swatch = deepAll(app, 'theme-designer-tokens')[0]!.shadowRoot!.querySelector('.swatch > span') as HTMLElement;
+    expect(getComputedStyle(swatch).boxShadow).not.toBe('none');
   });
 });

@@ -232,6 +232,8 @@ export class Panel extends LitElement {
   }
 
   private async copy(what: 'code' | 'link'): Promise<void> {
+    // What is copied is the committed design: the preview goes back to it, so what you see is what you copied.
+    this.state.clearTry();
     const text = what === 'code' ? this.state.code : shortLink(this.state.code);
     const done = await copyText(text);
     this.copied = done ? what : '';

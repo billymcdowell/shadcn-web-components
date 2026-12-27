@@ -114,13 +114,13 @@ export class Tokens extends LitElement {
       border-radius: var(--radius-sm);
       background-image: repeating-conic-gradient(var(--muted) 0 25%, var(--background) 0 50%);
       background-size: 8px 8px;
-      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 20%, transparent);
       overflow: hidden;
     }
     .swatch > span {
       display: block;
       inline-size: 100%;
       block-size: 100%;
+      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 20%, transparent);
     }
     .names {
       display: flex;

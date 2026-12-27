@@ -136,6 +136,10 @@ export const rowStyles = css`
     shadcn-popover-content[side]::part(content) {
       inline-size: calc(100dvw - 1rem);
       max-inline-size: none;
+      /* About half the screen: the preview stays in view above it, and the choices scroll inside. */
+      max-block-size: 50dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
     :host {
       flex: 0 0 auto;
