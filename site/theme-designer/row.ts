@@ -126,6 +126,13 @@ export const rowStyles = css`
   shadcn-dropdown-menu-content::part(content) {
     padding: 0;
   }
+  /* A contrast theme drops the shadow that sets a popover apart from the page. */
+  @media (forced-colors: active) {
+    shadcn-popover-content::part(content),
+    shadcn-dropdown-menu-content::part(content) {
+      border: 1px solid CanvasText;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .trigger,
     .lock {

@@ -64,7 +64,7 @@ const whole = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD
 
 const stats = [
   ['Revenue', whole.format(45231), '+20.1%', 'up'],
-  ['Subscriptions', '+2,350', '+180.1%', 'up'],
+  ['Signups', '+2,350', '+180.1%', 'up'],
   ['Orders', '12,234', '+19%', 'up'],
   ['Refunds', '573', '-4.2%', 'down'],
 ] as const;
