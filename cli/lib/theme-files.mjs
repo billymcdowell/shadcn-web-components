@@ -335,7 +335,8 @@ const firstThemeVersion = [0, 3];
 
 /** Whether a version range in package.json starts below the first version with this theme format. @param {string} spec */
 export function isOlderThanThemes(spec) {
-  const match = /(\d+)\.(\d+)/.exec(spec);
+  // Only a version range counts: not a path, a link, a git address or `workspace:`.
+  const match = /^[\s^~<>=v]*(\d+)\.(\d+)/.exec(spec);
   if (!match) return false;
   const [major, minor] = [Number(match[1]), Number(match[2])];
   return major < firstThemeVersion[0] || (major === firstThemeVersion[0] && minor < firstThemeVersion[1]);

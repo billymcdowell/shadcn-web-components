@@ -673,6 +673,8 @@ describe('the library version and the dark mode hint', () => {
     assert.equal(isOlderThanThemes('^0.3.0'), false);
     assert.equal(isOlderThanThemes('latest'), false);
     assert.equal(isOlderThanThemes('~0.2.9'), true);
+    assert.equal(isOlderThanThemes('file:../pack/shadcn-web-components-0.2.1.tgz'), false);
+    assert.equal(isOlderThanThemes('github:billymcdowell/shadcn-web-components#v0.2.1'), false);
   });
 
   it('the dark mode hint comes once, and not when the page already switches it', async () => {
