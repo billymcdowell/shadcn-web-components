@@ -8,7 +8,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { problemInside } from '../cli/lib/drawn.mjs';
-import { packageName, problemWith, readElements, tagsIn } from '../cli/lib/markup.mjs';
+import { packageName, problemWith, problemWithName, readElements, tagsIn } from '../cli/lib/markup.mjs';
 import { listComponents, rootDir } from './lib/components.mjs';
 
 const read = (path) => readFileSync(join(rootDir, path), 'utf8');
@@ -54,12 +54,18 @@ let tags = 0;
 for (const file of files) {
   problems.push(...[...importProblems(read(file))].map((problem) => `${file}: ${problem}`));
   const text = read(file);
-  for (const { tag, attributes, index } of tagsIn(text)) {
+  for (const each of tagsIn(text)) {
+    const { tag, attributes, index } = each;
     tags += 1;
-    const at = `${file}:${text.slice(0, index).split('\n').length}: <${tag}>`;
     const element = elements.get(tag);
-    if (!element) problems.push(`${at} does not exist`);
-    else problems.push(...attributes.map((each) => problemWith(element, each, { isHtml: file.endsWith('.html') }) ?? problemInside(tag, each.name, each.value)).filter(Boolean).map((problem) => `${at} ${problem}`));
+    const found = element
+      ? [
+          problemWithName(each, text),
+          ...attributes.map((attribute) => problemWith(element, attribute, { isHtml: file.endsWith('.html') }) ?? problemInside(tag, attribute.name, attribute.value)),
+        ]
+      : ['does not exist'];
+    const at = `${file}:${text.slice(0, index).split('\n').length}: <${tag}>`;
+    problems.push(...found.filter(Boolean).map((problem) => `${at} ${problem}`));
   }
 }
 

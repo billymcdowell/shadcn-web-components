@@ -53,11 +53,15 @@ const nativeEvents = new Set(
   'click dblclick input change invalid submit focus blur focusin focusout keydown keyup pointerdown pointerup pointermove pointerenter pointerleave scroll load error'.split(' '),
 );
 
-/** Each tag in `text`, with its attributes. Values may hold `>`, in quotes or braces. */
+/**
+ * Each tag in `text`, with its attributes, whether a template adds more of them, and
+ * the place its contents start. Values may hold `>`, in quotes or braces.
+ */
 export function* tagsIn(text) {
   const opening = /<(shadcn-[a-z0-9-]+)(?=[\s/>])/g;
   for (let match = opening.exec(text); match; match = opening.exec(text)) {
     const attributes = [];
+    let hasMore = false;
     let at = opening.lastIndex;
     for (;;) {
       at += /^\s*/.exec(text.slice(at))[0].length;
@@ -65,10 +69,12 @@ export function* tagsIn(text) {
       // What a template puts in, such as `${attributes}`, `{...props}`, `{{ attributes }}` or `<?= $attributes ?>`.
       if (text.startsWith('${', at) || text[at] === '{') {
         at = closing(text, text.indexOf('{', at));
+        hasMore = true;
         continue;
       }
       if (/^<[?%]/.test(text.slice(at, at + 2))) {
         at = text.indexOf('>', at) + 1 || text.length;
+        hasMore = true;
         continue;
       }
       const name = /^[^\s=>/{$]+/.exec(text.slice(at))?.[0];
@@ -96,7 +102,7 @@ export function* tagsIn(text) {
     }
     // Half a tag, in a string that a script puts together, runs on into the code after it.
     const isWhole = attributes.every(({ name }) => /^[\w@:.#*()[\]-]+$/.test(name));
-    yield { tag: match[1], attributes: isWhole ? attributes : [], index: match.index, isSelfClosed: text.startsWith('/>', at) };
+    yield { tag: match[1], attributes: isWhole ? attributes : [], hasMore: hasMore || !isWhole, index: match.index, end: at + 1, isSelfClosed: text.startsWith('/>', at) };
   }
 }
 
@@ -204,5 +210,23 @@ export function problemWith(element, { name: written, value }, { isHtml = false,
   if (attribute.words && !attribute.words.includes(value)) {
     return `has no ${name} "${value}". Use ${attribute.words.map((word) => `"${word}"`).join(', ')}.`;
   }
+  return undefined;
+}
+
+/** What opens as a dialog, and the element that names it. */
+const dialogs = new Map(['dialog', 'alert-dialog', 'sheet', 'drawer'].map((name) => [`shadcn-${name}-content`, `shadcn-${name}-title`]));
+
+/** What is wrong with an element that a screen reader has nothing to say of. What a template or another component puts in may be the name. */
+export function problemWithName({ tag, attributes, hasMore, end, isSelfClosed }, text) {
+  const has = (name) => attributes.some((each) => each.name.replace(/^(?:v-bind:|[:.?[])/, '').replace(/\]$/, '').toLowerCase() === name.toLowerCase());
+  if (hasMore || isSelfClosed || ['aria-label', 'aria-labelledby', 'ariaLabel', 'title'].some(has)) return undefined;
+  const close = text.indexOf(`</${tag}>`, end);
+  const contents = text.slice(end, close);
+  if (close < 0 || /[{…]|\.{3}|<slot\b|<[A-Z]|<\?|<%/.test(contents)) return undefined;
+
+  const title = dialogs.get(tag);
+  if (title) return contents.includes(`<${title}`) ? undefined : `has no name. Put a <${title}> in it, or set \`aria-label\`.`;
+  const isIcon = tag === 'shadcn-button' && attributes.some(({ name, value }) => name === 'size' && value?.startsWith('icon'));
+  if (isIcon && !contents.replace(/<[^>]*>/g, '').trim()) return 'shows only an icon and has no name. Say what it does in `aria-label`.';
   return undefined;
 }

@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { problemInside } from './lib/drawn.mjs';
-import { describeUnknown, eventMeant, packageName, problemWith, readElements, tagsIn, version } from './lib/markup.mjs';
+import { describeUnknown, eventMeant, packageName, problemWith, problemWithName, readElements, tagsIn, version } from './lib/markup.mjs';
 
 export const usage = 'check [files or folders]';
 export const summary = 'Find elements, attributes, values and events that do not exist, classes with no effect, and what is not imported.';
@@ -72,7 +72,8 @@ const isHtml = (file, text) => /\.(?:html?|[cm]?ts|mjs)$/.test(file) || (/\.js$/
 function* problemsIn(file, elements, { selfCloses, events, tailwind }) {
   const text = withoutComments(readFileSync(file, 'utf8'));
   const html = isHtml(file, text);
-  for (const { tag, attributes, index, isSelfClosed } of tagsIn(text)) {
+  for (const each of tagsIn(text)) {
+    const { tag, attributes, index, isSelfClosed } = each;
     const element = elements.get(tag);
     if (!element) {
       yield { tag, index, problem: `does not exist. ${describeUnknown(tag, elements)}` };
@@ -81,6 +82,8 @@ function* problemsIn(file, elements, { selfCloses, events, tailwind }) {
     if (isSelfClosed && html && !selfCloses) {
       yield { tag, index, problem: `is closed with "/>", which HTML ignores: what follows ends up inside it. Write </${tag}>.` };
     }
+    const nameless = problemWithName(each, text);
+    if (nameless) yield { tag, index, problem: nameless };
     for (const attribute of attributes) {
       const problem = problemWith(element, attribute, { isHtml: html, isProject: true }) ?? (tailwind || attribute.name === 'style' ? problemInside(tag, attribute.name, attribute.value) : undefined);
       if (problem) yield { tag, index: attribute.index, problem };

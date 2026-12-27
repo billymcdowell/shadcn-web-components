@@ -41,6 +41,8 @@ describe('check finds', () => {
     ['a tag that a Lit template does not close', 'a.ts', 'html`<shadcn-input />`', 'Write </shadcn-input>.'],
     ["React's defaultValue", 'a.jsx', '<shadcn-tabs defaultValue="a" />', 'Set `value`'],
     ['a label as an attribute', 'a.html', '<shadcn-input label="Email"></shadcn-input>', 'Use a <shadcn-label>'],
+    ['a button with only an icon and no name', 'a.html', '<shadcn-button size="icon-sm"><svg><path d="M1 1"/></svg></shadcn-button>', 'Say what it does in `aria-label`.'],
+    ['a dialog without a title', 'a.html', '<shadcn-sheet-content><p>Text</p></shadcn-sheet-content>', 'Put a <shadcn-sheet-title> in it'],
     ["React's onValueChange", 'a.jsx', '<shadcn-select onValueChange={(value) => set(value)} />', 'Listen to "select-value-change".'],
     ['a short event name in Vue', 'a.vue', '<template><shadcn-tabs @value-change="set" /></template>', 'Listen to "tabs-value-change".'],
     ['a short event name in Svelte', 'a.svelte', '<shadcn-switch oncheckedchange={set}></shadcn-switch>', 'Listen to "change".'],
@@ -80,7 +82,7 @@ describe('check finds', () => {
 describe('check accepts', () => {
   for (const [what, file, text] of [
     ['what every element may have', 'a.html', '<shadcn-button class="x" hx-get="/a" x-on:click="b" data-a="1" aria-label="A" form="f" formnovalidate></shadcn-button>'],
-    ['a boolean that is on by default turned off', 'a.html', '<shadcn-dialog-content show-close-button="false"></shadcn-dialog-content>'],
+    ['a boolean that is on by default turned off', 'a.html', '<shadcn-dialog-content show-close-button="false" aria-label="A"></shadcn-dialog-content>'],
     ['Lit bindings', 'a.ts', 'html`<shadcn-select .value=${value} ?disabled=${off} @select-value-change=${set} ${ref(select)}></shadcn-select>`'],
     ['values that a template puts in', 'a.ts', 'html`<shadcn-button variant=${variant} size="${size}" ${attributes}></shadcn-button>`'],
     ['React', 'a.tsx', '<shadcn-dialog-content showCloseButton={false} {...props}><shadcn-input value={a > b ? "x" : "y"} onInput={set} /></shadcn-dialog-content>'],
@@ -88,6 +90,8 @@ describe('check accepts', () => {
     ['Angular', 'a.component.html', '<shadcn-button *ngIf="on" [disabled]="off" (click)="save()">Save</shadcn-button>'],
     ["an event of the project's own that bubbles", 'a.vue', '<template><shadcn-card @item-removed="load"></shadcn-card></template>'],
     ['classes that work', 'a.html', '<shadcn-button class="mt-4 w-full flex-1 [&::part(button)]:h-12">A</shadcn-button><shadcn-card class="max-w-sm"><shadcn-card-content class="space-y-4"></shadcn-card-content></shadcn-card>'],
+    ['names', 'a.html', '<shadcn-button size="icon" aria-label="Add"><svg></svg></shadcn-button><shadcn-button size="icon"><svg></svg><span class="sr-only">Add</span></shadcn-button><shadcn-dialog-content><shadcn-dialog-title>A</shadcn-dialog-title></shadcn-dialog-content>'],
+    ['names that a template or another component may give', 'a.jsx', '<><shadcn-button size="icon" {...props}><Plus /></shadcn-button><shadcn-dialog-content><Header /></shadcn-dialog-content><shadcn-button size="icon">{icon}</shadcn-button></>'],
     ['what is in a comment', 'a.html', '<!-- <shadcn-icon /> --><shadcn-card></shadcn-card>'],
   ]) {
     test(what, () => {
