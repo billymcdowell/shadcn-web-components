@@ -119,23 +119,30 @@ export function darkBrand(color, background) {
   return withLightness(color, 1);
 }
 
-/** Lightness of shadcn's blue chart ramp, light to dark, and the share of the color's chroma it keeps. */
-const ramp = [
-  [0.809, 0.75],
-  [0.623, 1],
-  [0.546, 1],
-  [0.488, 1],
-  [0.424, 0.85],
-];
+/** Five lightness steps from a pale tint to a deep tone, evenly spread. */
+const chartSteps = [0.42, 0.525, 0.63, 0.735, 0.84];
 
 /**
- * Five chart colors in the hue of a color of your own.
+ * Five chart colors for a color of your own: the first is the color itself, so
+ * a chart of one series shows it, and the others are in its hue. Each next one
+ * is as far in lightness from the one before as the steps allow (light, dark,
+ * middle light, and so on), so neighbors in a chart differ clearly in both
+ * modes. Listed colors keep shadcn's ramps instead.
  * @param {string} color
  * @returns {string[]}
  */
 export function chartRamp(color) {
-  const { c, h } = /** @type {NonNullable<ReturnType<typeof parseColor>>} */ (parseColor(color));
-  return ramp.map(([l, share]) => oklch(l, Math.min(c, 0.25) * share, h));
+  const { l, c, h } = /** @type {NonNullable<ReturnType<typeof parseColor>>} */ (parseColor(color));
+  const nearest = chartSteps.reduce((best, step, index) => (Math.abs(step - l) < Math.abs(chartSteps[best] - l) ? index : best), 0);
+  const left = chartSteps.filter((_, index) => index !== nearest);
+  const colors = [/** @type {string} */ (normalizeColor(color))];
+  for (let previous = l; left.length; ) {
+    const far = left.reduce((best, step) => (Math.abs(step - previous) > Math.abs(best - previous) ? step : best));
+    left.splice(left.indexOf(far), 1);
+    colors.push(oklch(far, Math.min(c, 0.25) * (far > 0.75 ? 0.75 : 1), h));
+    previous = far;
+  }
+  return colors;
 }
 
 /**

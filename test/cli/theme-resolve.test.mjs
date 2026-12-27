@@ -81,12 +81,24 @@ function normalizedForm(color) {
   return color.startsWith('#') ? color : normalizeDesign({ brand: { light: color } }).brand.light;
 }
 
-test('charts from a color of your own are a ramp of its hue', () => {
+test('charts from a color of your own start with that color and keep neighbors apart', () => {
+  for (const color of ['#0057ff', '#ff5a5f', '#ffeb3b', '#0a0a0a']) {
+    const design = { brand: { light: color }, chart: 'brand' };
+    const theme = resolveTheme(design);
+    for (const mode of ['light', 'dark']) {
+      const tokens = theme[mode];
+      assert.equal(tokens['chart-1'], tokens.primary, `${color} ${mode}`);
+      const steps = [1, 2, 3, 4, 5].map((n) => parseColor(tokens[`chart-${n}`]));
+      for (let i = 1; i < 5; i++) assert.ok(Math.abs(steps[i].l - steps[i - 1].l) >= 0.1, `${color} ${mode} chart-${i} and chart-${i + 1}`);
+      assert.equal(new Set(steps.map((step) => step.l.toFixed(2))).size, 5, `${color} ${mode} five steps`);
+    }
+  }
   const { light } = resolveTheme({ chart: { color: '#0057ff' } });
-  const hues = [1, 2, 3, 4, 5].map((n) => parseColor(light[`chart-${n}`]));
-  assert.ok(hues.every((c) => Math.abs(c.h - hues[0].h) < 0.2));
-  assert.ok(hues[0].l > hues[4].l);
+  const hues = [2, 3, 4, 5].map((n) => parseColor(light[`chart-${n}`]));
+  assert.equal(light['chart-1'], '#0057ff');
+  assert.ok(hues.every((c) => Math.abs(c.h - parseColor('#0057ff').h) < 0.2));
   assert.deepEqual(resolveTheme({ brand: { light: '#0057ff' }, chart: 'brand' }).light, { ...resolveTheme({ brand: { light: '#0057ff' }, chart: { color: '#0057ff' } }).light });
+  assert.equal(resolveTheme({ brand: 'blue', chart: 'brand' }).light['chart-1'], 'oklch(0.809 0.105 251.813)');
 });
 
 test('a tinted gray has the tint hue, the neutral lightness and readable text', () => {
