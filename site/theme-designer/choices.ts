@@ -111,6 +111,12 @@ export class Choices extends LitElement {
     .family {
       font-size: var(--font-size-base);
     }
+    .text {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-inline-size: 0;
+    }
     .hint {
       color: var(--muted-foreground);
       font-size: var(--font-size-xs);
@@ -284,8 +290,10 @@ export class Choices extends LitElement {
               @keydown=${(event: KeyboardEvent) => this.keydown(event, option.id)}
             >
               ${option.swatch ? html`<span class="swatch" style=${styleMap({ background: option.swatch })}></span>` : nothing}
-              <span class="title ${option.family ? 'family' : ''}" style=${styleMap(option.family ? { 'font-family': option.family } : {})}>${option.title}</span>
-              ${option.hint ? html`<span class="hint">${option.hint}</span>` : nothing}
+              <span class="text"
+                ><span class="title ${option.family ? 'family' : ''}" style=${styleMap(option.family ? { 'font-family': option.family } : {})}>${option.title}</span>
+                ${option.hint ? html`<span class="hint">${option.hint}</span>` : nothing}</span
+              >
               ${selected ? html`<span class="check">${icon('check')}</span>` : nothing}
             </div>`;
         },

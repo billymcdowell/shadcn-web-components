@@ -91,7 +91,7 @@ export class FontRow extends PickerRow {
     void loadFont(this.state.shown[this.which]);
   }
 
-  protected value = () => fontLabel(this.state.shown[this.which], this.which === 'mono' ? 'mono' : this.which === 'heading' ? 'heading' : 'sans');
+  protected value = () => fontLabel(this.state.shown[this.which]);
 
   protected end() {
     const font = this.state.shown[this.which];
@@ -113,7 +113,7 @@ export class FontRow extends PickerRow {
         if (kind === 'mono' ? font.kind !== 'mono' : font.kind === 'mono') continue;
         const title = own ? 'Library default' : font.title;
         if (query && !title.toLowerCase().includes(query)) continue;
-        list.push({ id: font.id, title, family: fontStack(font.id, font.kind), group: groupTitles[group] });
+        list.push({ id: font.id, title, family: fontStack(font.id, font.kind), group: groupTitles[group], ...(own && { hint: `${kind === 'mono' ? 'Geist Mono' : 'Geist'} if your page loads it, else the system font` }) });
       }
     }
     return list;

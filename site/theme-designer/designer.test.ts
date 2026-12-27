@@ -416,6 +416,18 @@ describe('fonts', () => {
     return row;
   }
 
+  test('the default font is called what it is: no font name the library does not load', async () => {
+    const app = await mountDesigner();
+    const row = rowOf(app, 'theme-designer-font-row', 1);
+    expect(triggerOf(row).textContent).toContain('Library default');
+    expect(triggerOf(row).textContent).not.toContain('Geist');
+    await userEvent.click(triggerOf(row));
+    await settle();
+    const entry = optionOf(row, 'default');
+    expect(entry.textContent).toContain('Geist if your page loads it, else the system font');
+    expect(inner(deep(row.shadowRoot!, 'theme-designer-choices'), '[role="option"][data-id="geist"]').textContent).toContain('Geist');
+  });
+
   test('a font Fontsource has is loaded and named', async () => {
     const real = window.fetch.bind(window);
     vi.spyOn(window, 'fetch').mockImplementation(async (input, init) =>

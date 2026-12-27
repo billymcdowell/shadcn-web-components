@@ -5,9 +5,9 @@ export function fontTitle(font: FontChoice): string {
   return fonts.find((entry) => entry.id === font)?.title ?? font;
 }
 
-export function fontLabel(font: FontChoice, slot: 'sans' | 'mono' | 'heading' = 'sans'): string {
+export function fontLabel(font: FontChoice): string {
   if (font === 'body') return 'Same as body';
-  if (font === 'default' || font === 'default-mono') return slot === 'mono' ? 'Library default (Geist Mono)' : 'Library default (Geist)';
+  if (font === 'default' || font === 'default-mono') return 'Library default';
   return fontTitle(font);
 }
 
@@ -52,8 +52,8 @@ export function designLines(design: ThemeDesign): Line[] {
     { label: 'Brand color', value: brandTitle(design.brand) },
     { label: 'Chart colors', value: chartTitle(design.chart) },
     { label: 'Body font', value: fontLabel(design.font) },
-    { label: 'Heading font', value: fontLabel(design.heading, 'heading') },
-    { label: 'Mono font', value: fontLabel(design.mono, 'mono') },
+    { label: 'Heading font', value: fontLabel(design.heading) },
+    { label: 'Mono font', value: fontLabel(design.mono) },
     { label: 'Radius', value: radiusTitle(design.radius) },
   ];
   if (design.shadow !== 'default') lines.push({ label: 'Shadow', value: shadowTitle(design.shadow) });
