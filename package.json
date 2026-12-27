@@ -2,7 +2,7 @@
   "name": "@billy_mcdowell/shadcn-web-components",
   "version": "0.2.1",
   "private": false,
-  "description": "A professional web component library built with Lit, following shadcn design principles",
+  "description": "shadcn/ui's components and AI Elements as custom elements, for HTML, React, Vue, Svelte, Angular and Lit",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -122,11 +122,25 @@
     "check:generated": "node scripts/generate.mjs --check"
   },
   "keywords": [
-    "web-components",
-    "lit",
-    "design-system",
     "shadcn",
-    "ui-components"
+    "shadcn-ui",
+    "web-components",
+    "webcomponents",
+    "custom-elements",
+    "lit",
+    "ui-components",
+    "component-library",
+    "design-system",
+    "ai-elements",
+    "ai-chat",
+    "chat-ui",
+    "tailwindcss",
+    "vanilla-js",
+    "html",
+    "accessibility",
+    "agent-skills",
+    "llms-txt",
+    "tanstack-intent"
   ],
   "author": "Billy McDowell",
   "license": "MIT",
@@ -137,7 +151,7 @@
   "bugs": {
     "url": "https://github.com/billymcdowell/shadcn-web-components/issues"
   },
-  "homepage": "https://github.com/billymcdowell/shadcn-web-components#readme",
+  "homepage": "https://billymcdowell.github.io/shadcn-web-components/",
   "dependencies": {
     "@floating-ui/dom": "^1.8.1",
     "@lit/context": "^1.1.6",
