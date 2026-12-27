@@ -123,6 +123,27 @@ There is no `react-hook-form` and no `zod` to wire up. The controls take part in
 a `<form>` under their `name`, check `required` and the like, and are read with
 `FormData`. See [Forms](?path=/docs/getting-started--docs#forms).
 
+## Data tables
+
+`<shadcn-data-table>` does what shadcn/ui's guide builds with TanStack Table, and
+needs no library. Its columns look the same but `cell` gets other arguments:
+
+| In TanStack Table | Here |
+| --- | --- |
+| `accessorKey`, `accessorFn`, `id`, `header: 'Amount'` | the same |
+| `cell: ({ row }) => row.getValue('amount')` | `cell: (value) => value` |
+| `cell: ({ row }) => row.original.name` | `cell: (value, row) => row.name` |
+| `header: ({ column }) => …`, to sort | `sortable: true` |
+| `<div className="text-right">` in a cell | `align: 'end'` |
+| `header: () => …`, for your own content | `headerContent: () => …`, with a text in `header` |
+| `enableHiding: false` | `hideable: false` |
+| the `select` column | `selectable` on the element |
+| the `actions` column | `rowActions` on the element |
+| `getSortedRowModel()`, `getFilteredRowModel()`, `getPaginationRowModel()` | nothing: they are built in |
+
+`cell` returns text, an element or a Lit template, not JSX. The guide of Data
+Table has the rest.
+
 ## Toasts
 
 `toast()`, `toast.success()`, `toast.promise()` and the others of Sonner work the
