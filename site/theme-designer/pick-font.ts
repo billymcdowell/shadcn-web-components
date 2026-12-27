@@ -29,8 +29,7 @@ export class FontRow extends PickerRow {
       .body {
         display: flex;
         flex-direction: column;
-        inline-size: 18rem;
-        max-inline-size: 100%;
+        inline-size: 100%;
       }
       .search {
         padding: var(--spacing-2);

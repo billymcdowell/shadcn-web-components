@@ -33,6 +33,8 @@ export class DesignerState extends EventTarget {
   private dragging: { from: ThemeDesign; design: ThemeDesign } | null = null;
   private tried: Partial<ThemeDesign> | null = null;
   private timer = 0;
+  /** True once the person has chosen the charts themselves: then a new brand leaves them alone. */
+  private chartSet = false;
 
   constructor(private readonly random: () => number = Math.random) {
     super();
@@ -68,12 +70,24 @@ export class DesignerState extends EventTarget {
     this.dispatchEvent(new CustomEvent('announce', { detail: message }));
   }
 
+  /** Charts that are neither the default nor the brand's own were picked by a person. */
+  private chartChosen(design: ThemeDesign): boolean {
+    return design.chart !== 'default' && design.chart !== 'brand';
+  }
+
   private same(a: ThemeDesign, b: ThemeDesign): boolean {
     return encodeDesign(a) === encodeDesign(b);
   }
 
+  /** A new brand takes the charts with it, unless the person chose the charts. Same patch, so one undo step. */
+  private follow(patch: Partial<ThemeDesign>): Partial<ThemeDesign> {
+    if (!('brand' in patch) || 'chart' in patch || this.chartSet) return patch;
+    return { ...patch, chart: patch.brand === 'base' ? 'default' : 'brand' };
+  }
+
   /** Tries a choice in the preview once the pointer or key has rested on it. */
   tryOut(patch: Partial<ThemeDesign>): void {
+    patch = this.follow(patch);
     window.clearTimeout(this.timer);
     this.timer = window.setTimeout(() => {
       this.timer = 0;
@@ -112,12 +126,15 @@ export class DesignerState extends EventTarget {
 
   /** One undo step. */
   commit(patch: Partial<ThemeDesign>, kind: CommitKind = 'change'): boolean {
+    if (kind === 'change' && 'chart' in patch) this.chartSet = true;
+    patch = this.follow(patch);
     const from = this.dragging?.from ?? this.committed;
     return this.push({ ...(this.dragging?.design ?? this.committed), ...patch }, kind, from);
   }
 
   /** Follows a slider or a drag: the preview moves, and nothing is a step until `settle`. */
   drag(patch: Partial<ThemeDesign>): void {
+    patch = this.follow(patch);
     const from = this.dragging?.from ?? this.committed;
     this.tried = null;
     this.dragging = { from, design: normalizeDesign({ ...(this.dragging?.design ?? this.committed), ...patch }) };
@@ -169,6 +186,7 @@ export class DesignerState extends EventTarget {
   }
 
   reset(): boolean {
+    this.chartSet = false;
     return this.push(defaultDesign, 'reset');
   }
 
@@ -183,12 +201,14 @@ export class DesignerState extends EventTarget {
 
   /** A design that came from outside: a pasted code, the address, Back or Forward. It is a step, so undo goes back to what was there. */
   load(design: ThemeDesign, kind: CommitKind = 'load'): boolean {
+    this.chartSet = this.chartChosen(normalizeDesign(design));
     return this.push(design, kind);
   }
 
   /** The first design of the page, from the address: no step, nothing to undo. */
   adopt(design: ThemeDesign): void {
     this.committed = normalizeDesign(design);
+    this.chartSet = this.chartChosen(this.committed);
     this.past = [];
     this.future = [];
     this.problem = '';

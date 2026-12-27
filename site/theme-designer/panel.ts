@@ -282,7 +282,7 @@ export class Panel extends LitElement {
         </div>
         <div class="pair">
           <shadcn-button variant="outline" @click=${() => void this.copy('link')}>${this.copied === 'link' ? 'Copied' : 'Copy link'}</shadcn-button>
-          <shadcn-button @click=${() => this.dispatch('command')}>${icon('terminal')}Get the command</shadcn-button>
+          <shadcn-button @click=${() => this.dispatch('command')}>${icon('terminal')}Use this theme</shadcn-button>
         </div>
       </footer>
       <theme-designer-tokens

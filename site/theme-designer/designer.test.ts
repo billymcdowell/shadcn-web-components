@@ -56,6 +56,24 @@ describe('picking', () => {
     expect(deep(row.shadowRoot!, 'theme-designer-own-color').shadowRoot!.textContent).toContain('Text on it is white');
   });
 
+  test('the color area is always there and works with the arrow keys in both directions', async () => {
+    const app = await mountDesigner();
+    const row = await openBrand(app);
+    const picker = deep(deep(row.shadowRoot!, 'theme-designer-own-color').shadowRoot!, 'theme-designer-color-picker');
+    const area = picker.shadowRoot!.querySelector<HTMLElement>('.area')!;
+    expect(area.getAttribute('aria-valuetext')).toMatch(/Lightness \d+ percent, color strength \d+ percent/);
+    expect(picker.shadowRoot!.querySelectorAll('shadcn-slider').length).toBe(1);
+    area.focus();
+    const spoken = area.getAttribute('aria-valuetext');
+    await press('{ArrowUp}');
+    await vi.waitFor(() => expect(area.getAttribute('aria-valuetext')).not.toBe(spoken));
+    const lighter = area.getAttribute('aria-valuetext');
+    await press('{ArrowLeft}');
+    await vi.waitFor(() => expect(area.getAttribute('aria-valuetext')).not.toBe(lighter));
+    expect(app.state.committed.brand).toMatchObject({ light: expect.stringMatching(/^#[0-9a-f]{6}$/) });
+    expect(app.state.committed.chart).toBe('brand');
+  });
+
   test('a color that is not one says so and changes nothing', async () => {
     const app = await mountDesigner();
     const row = await openBrand(app);
@@ -111,9 +129,16 @@ describe('hover to try', () => {
     const app = await mountDesigner();
     const row = await openBrand(app);
     optionOf(row, 'base').focus();
-    await press('{ArrowDown}{ArrowDown}');
+    // The ready-made colors are a grid of two columns: down goes to the next row, right to the next color.
+    await press('{ArrowDown}');
     await vi.waitFor(() => expect(app.state.shown.brand).toBe('blue'));
     expect(app.state.committed.brand).toBe('base');
+    await press('{ArrowRight}');
+    await vi.waitFor(() => expect(app.state.shown.brand).toBe('cyan'));
+    await press('{ArrowLeft}{ArrowUp}');
+    await vi.waitFor(() => expect(app.state.shown.brand).toBe('base'));
+    await press('{ArrowDown}');
+    await vi.waitFor(() => expect(app.state.shown.brand).toBe('blue'));
     await press('{Escape}');
     await vi.waitFor(() => expect(app.state.shown.brand).toBe('base'));
   });
@@ -244,7 +269,7 @@ describe('pasting', () => {
 
 describe('the command', () => {
   async function openCommand(app: Awaited<ReturnType<typeof mountDesigner>>) {
-    const button = deepAll(app, 'shadcn-button').find((candidate) => candidate.textContent?.includes('Get the command')) as HTMLElement;
+    const button = deepAll(app, 'shadcn-button').find((candidate) => candidate.textContent?.includes('Use this theme')) as HTMLElement;
     await userEvent.click(inner(button, 'button'));
     await settle();
     return deep(app, 'theme-designer-command-dialog');
@@ -429,6 +454,11 @@ describe('accessibility', () => {
     const focused = () => deepActiveElement();
     const tabTo = async (matches: (element: Element) => boolean) => {
       for (let i = 0; i < 80; i++) {
+        // A popover puts focus on its first control, which may be the one wanted.
+        if (i === 0) {
+          const now = focused();
+          if (now && matches(now)) return now;
+        }
         await press('{Tab}');
         const element = focused();
         if (element && matches(element)) return element;
@@ -445,7 +475,7 @@ describe('accessibility', () => {
     expect(app.state.committed.brand).toEqual({ light: '#0057ff' });
     await press('{Escape}');
     await vi.waitFor(() => expect(focused()).toBe(triggerOf(brand)));
-    await tabTo((element) => element.textContent?.includes('Get the command') === true || element.getRootNode() instanceof ShadowRoot && (element.getRootNode() as ShadowRoot).host.textContent?.includes('Get the command') === true);
+    await tabTo((element) => element.textContent?.includes('Use this theme') === true || element.getRootNode() instanceof ShadowRoot && (element.getRootNode() as ShadowRoot).host.textContent?.includes('Use this theme') === true);
     await press('{Enter}');
     await settle();
     const dialog = deep(app, 'theme-designer-command-dialog');

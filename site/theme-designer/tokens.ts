@@ -14,6 +14,9 @@ const hex = (color: string): string => {
   }
 };
 
+/** From the row to the popover: 12px of air past the panel's edge, which is 13px beyond a row. */
+const tokenGap = 25;
+
 /** All colors: every token of the theme, in groups, for the mode being edited. */
 export class Tokens extends LitElement {
   static properties = { state: { attribute: false }, phone: { type: Boolean }, openToken: { state: true } };
@@ -47,10 +50,15 @@ export class Tokens extends LitElement {
       flex: 1;
       min-block-size: 0;
     }
+    shadcn-popover,
+    shadcn-popover-trigger {
+      display: block;
+    }
     .list {
-      padding: var(--spacing-3);
+      padding-block: var(--spacing-3);
       /* The scroll area measures its content, and a name that does not wrap would widen it. */
       contain: inline-size;
+      padding-inline: var(--spacing-3);
     }
     h3 {
       margin: var(--spacing-3) 0 var(--spacing-1-5);
@@ -75,12 +83,13 @@ export class Tokens extends LitElement {
       position: relative;
     }
     .token {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1.5rem minmax(0, 1fr) 4.25rem;
       align-items: center;
-      gap: var(--spacing-2-5);
+      column-gap: var(--spacing-2-5);
       inline-size: 100%;
-      min-block-size: 2.5rem;
-      padding: var(--spacing-1) var(--spacing-8) var(--spacing-1) var(--spacing-2);
+      min-block-size: 2.75rem;
+      padding: var(--spacing-1-5) var(--spacing-2);
       border: 0;
       border-radius: var(--radius-md);
       background: transparent;
@@ -117,11 +126,13 @@ export class Tokens extends LitElement {
       display: flex;
       flex-direction: column;
       min-inline-size: 0;
-      flex: 1;
       line-height: 1.25;
     }
     .name {
-      font-size: var(--font-size-sm);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: var(--font-size-xs);
       font-weight: var(--font-medium);
     }
     .hand {
@@ -143,16 +154,17 @@ export class Tokens extends LitElement {
     }
     .code {
       font-family: var(--font-mono);
+      text-align: end;
+      align-self: start;
     }
     .reset {
       position: absolute;
-      inset-block-start: 50%;
-      inset-inline-end: var(--spacing-1);
+      inset-block-end: 2px;
+      inset-inline-end: var(--spacing-2);
       display: grid;
       place-items: center;
-      inline-size: 1.75rem;
-      block-size: 1.75rem;
-      margin-block-start: -0.875rem;
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
       padding: 0;
       border: 0;
       border-radius: var(--radius-md);
@@ -165,19 +177,32 @@ export class Tokens extends LitElement {
       color: var(--foreground);
     }
     .warn {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--spacing-1-5);
       margin: 0 0 var(--spacing-1) calc(var(--spacing-2) + 1.5rem + var(--spacing-2-5));
       font-size: var(--font-size-xs);
-      color: var(--destructive);
+      color: var(--muted-foreground);
+    }
+    .warn svg {
+      flex-shrink: 0;
+      inline-size: 0.875rem;
+      block-size: 0.875rem;
+      margin-block-start: 0.1rem;
     }
     .picker {
-      inline-size: 18rem;
-      max-inline-size: 100%;
+      inline-size: 100%;
+      box-sizing: border-box;
       padding: var(--spacing-3);
     }
     shadcn-popover-content::part(content) {
       padding: 0;
     }
     @media (max-width: 48rem) {
+      shadcn-popover-content[side]::part(content) {
+        inline-size: calc(100dvw - 1rem);
+        max-inline-size: none;
+      }
       :host {
         position: fixed;
         inset: 0;
@@ -238,7 +263,8 @@ export class Tokens extends LitElement {
                     const color = colors[name] ?? 'transparent';
                     const set = name in byHand;
                     const pair = this.partner(name);
-                    const problem = pair ? warn(colors[pair.text] ?? '#000', colors[pair.surface] ?? '#fff', colors.background) : '';
+                    // Said once, on the text color of the pair, not again on its surface.
+                    const problem = pair && pair.text === name ? warn(colors[pair.text] ?? '#000', colors[pair.surface] ?? '#fff', colors.background) : '';
                     const edit = (live: boolean) => (event: CustomEvent<string>) => this.state.setToken(mode, name, event.detail, live);
                     return html`<li>
                       <shadcn-popover .open=${this.openToken === name} @popover-open-change=${(event: CustomEvent<{ open: boolean }>) => {
@@ -255,13 +281,12 @@ export class Tokens extends LitElement {
                             <span class="code">${hex(color)}</span>
                           </button>
                         </shadcn-popover-trigger>
-                        <shadcn-popover-content side=${this.phone ? 'top' : 'right'} align="start" side-offset="10" collision-padding="8">
+                        <shadcn-popover-content side=${this.phone ? 'top' : 'right'} align="start" side-offset=${tokenGap} collision-padding="8">
                           <div class="picker">
                             <theme-designer-own-color
                               label=${`${name} in ${mode} mode`}
                               .value=${color}
                               alpha
-                              open
                               @color-try=${edit(true)}
                               @color-drag=${edit(true)}
                               @color-commit=${edit(false)}
@@ -272,7 +297,7 @@ export class Tokens extends LitElement {
                       ${set
                         ? html`<button class="reset" type="button" aria-label=${`Put ${name} back`} title="Put it back" @click=${() => this.state.setToken(mode, name, null)}>${icon('reset')}</button>`
                         : nothing}
-                      ${problem ? html`<p class="warn">${problem}</p>` : nothing}
+                      ${problem ? html`<p class="warn">${icon('alert')}<span>${problem}</span></p>` : nothing}
                     </li>`;
                   })}
               </ul>`,

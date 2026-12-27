@@ -18,8 +18,7 @@ export class RadiusRow extends PickerRow {
         display: flex;
         flex-direction: column;
         gap: var(--spacing-3);
-        inline-size: 17rem;
-        max-inline-size: 100%;
+        inline-size: 100%;
         padding: var(--spacing-3);
       }
       .head {

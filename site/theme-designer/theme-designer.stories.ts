@@ -12,6 +12,9 @@ const meta = {
   tags: ['!autodocs'],
   parameters: {
     layout: 'fullscreen',
+    // It has its own tools: nothing here to control or log.
+    controls: { disable: true },
+    actions: { disable: true },
     docs: { description: { story: 'Design a theme from your own colors, fonts and radius, then run one command to put it in your project.' } },
   },
   args: { theme: '' },
@@ -20,6 +23,8 @@ const meta = {
 export default meta;
 
 export const Designer: StoryObj<Args> = {
+  // The same as the component's name, so the sidebar shows one entry with no child.
+  name: 'Theme Designer',
   render: (args) => {
     // The page is a docs tool, not part of the package, so the build would drop a bare import of it.
     if (!customElements.get(DesignerElement.tag)) throw new Error('The theme designer did not register.');

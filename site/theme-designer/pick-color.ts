@@ -13,13 +13,15 @@ const pickerStyles = css`
   .body {
     display: flex;
     flex-direction: column;
-    inline-size: 18rem;
-    max-inline-size: 100%;
+    inline-size: 100%;
+  }
+  shadcn-popover-content::part(content) {
+    inline-size: 21rem;
   }
   .own {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-3);
+    gap: var(--spacing-2-5);
     padding: var(--spacing-3);
   }
   .title {
@@ -38,8 +40,8 @@ const pickerStyles = css`
     border-radius: var(--radius-md);
     background: var(--muted);
   }
-  shadcn-scroll-area {
-    max-block-size: min(18rem, 40dvh);
+  .own + theme-designer-choices {
+    border-block-start: 1px solid var(--border);
   }
   .modes {
     align-self: flex-start;
@@ -65,8 +67,9 @@ abstract class ColorRow extends PickerRow {
   }
 
   protected list(label: string) {
-    return html`<shadcn-scroll-area aria-label=${label}><theme-designer-choices
+    return html`<theme-designer-choices
       .options=${this.options()}
+      columns="2"
       .value=${this.chosen()}
       label=${label}
       @choice-try=${(event: CustomEvent<string>) => this.state.tryOut(this.patch(event.detail))}
@@ -75,7 +78,7 @@ abstract class ColorRow extends PickerRow {
         this.state.commit(this.patch(event.detail));
         this.close();
       }}
-    ></theme-designer-choices></shadcn-scroll-area>`;
+    ></theme-designer-choices>`;
   }
 
   protected content() {

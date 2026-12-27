@@ -33,7 +33,6 @@ export class OwnColor extends LitElement {
     placeholder: {},
     words: {},
     alpha: { type: Boolean },
-    open: { type: Boolean },
     text: { state: true },
     error: { state: true },
   };
@@ -44,7 +43,6 @@ export class OwnColor extends LitElement {
   /** A sentence under the field, such as what the text on this color looks like. */
   words = '';
   alpha = false;
-  open = false;
   protected text = '';
   protected error = '';
   private editing = false;
@@ -67,7 +65,6 @@ export class OwnColor extends LitElement {
       border-radius: var(--radius-md);
       background: repeating-conic-gradient(var(--muted) 0 25%, var(--background) 0 50%) 0 0 / 8px 8px;
       box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 20%, transparent);
-      cursor: pointer;
       overflow: hidden;
     }
     .swatch > span {
@@ -75,7 +72,6 @@ export class OwnColor extends LitElement {
       inline-size: 100%;
       block-size: 100%;
     }
-    .swatch:focus-visible,
     .dropper:focus-visible {
       outline: 2px solid var(--ring);
       outline-offset: 2px;
@@ -158,26 +154,19 @@ export class OwnColor extends LitElement {
 
   override render() {
     const color = this.value && normalizeColor(this.value) ? this.value : null;
+    // With no color yet the picker opens on a pleasant blue, so the area is never empty. Nothing is chosen until it is touched.
+    const start = '#3b6cf0';
     return html`<shadcn-field>
       <shadcn-field-label for="field">${this.label}</shadcn-field-label>
       <div class="line">
-        <button
-          class="swatch"
-          type="button"
-          aria-label=${this.open ? 'Hide the color picker' : 'Show the color picker'}
-          aria-expanded=${this.open ? 'true' : 'false'}
-          aria-controls=${this.open ? 'picker' : nothing}
-          @click=${() => (this.open = !this.open)}
-        ><span style=${styleMap({ background: color ?? 'transparent' })}></span></button>
+        <span class="swatch" aria-hidden="true"><span style=${styleMap({ background: color ?? 'transparent' })}></span></span>
         <shadcn-input id="field" aria-label=${this.label} spellcheck="false" autocomplete="off" autocapitalize="off" .value=${this.text} placeholder=${this.placeholder} ?error=${Boolean(this.error)} aria-invalid=${this.error ? 'true' : 'false'} @input=${this.typed} @change=${this.settled}></shadcn-input>
         ${hasEyeDropper() ? html`<button class="dropper" type="button" aria-label="Pick a color from the screen" title="Pick a color from the screen" @click=${this.pick}>${icon('dropper')}</button>` : nothing}
       </div>
       ${this.error ? html`<shadcn-field-error role="alert">${this.error}</shadcn-field-error>` : nothing}
       ${this.words && !this.error ? html`<shadcn-field-description>${this.words}</shadcn-field-description>` : nothing}
     </shadcn-field>
-    ${this.open
-      ? html`<div class="picker" id="picker"><theme-designer-color-picker .value=${color ?? this.placeholder} ?alpha=${this.alpha}></theme-designer-color-picker></div>`
-      : nothing}`;
+    <div class="picker"><theme-designer-color-picker .value=${color ?? start} ?alpha=${this.alpha}></theme-designer-color-picker></div>`;
   }
 }
 customElements.define('theme-designer-own-color', OwnColor);

@@ -41,12 +41,11 @@ export function cssFor(design: DesignerState['committed'], code: string): string
     'Theme for @billy_mcdowell/shadcn-web-components',
     `Code: ${code}`,
     `Change it: ${siteUrl}theme/?code=${code}`,
-    'Written by the theme command. Edit freely: when you run it again, it asks first.',
   ].join('\n');
   return themeCss(design, { header, imports: fontsOf(design).packages });
 }
 
-/** Get the command: the command to run, the CSS it writes, and what it will do to the project. */
+/** Use this theme: the command to run, the CSS it writes, and what it will do to the project. */
 export class CommandDialog extends LitElement {
   static properties = { state: { attribute: false }, open: { type: Boolean }, manager: { state: true }, copied: { state: true }, tab: { state: true } };
   state!: DesignerState;
@@ -63,6 +62,13 @@ export class CommandDialog extends LitElement {
     shadcn-dialog-content::part(content) {
       inline-size: min(40rem, calc(100vw - 2rem));
       max-inline-size: none;
+      /* Never taller than the window: the code scrolls inside, and the buttons stay in view. */
+      max-block-size: calc(100dvh - 2rem);
+      overflow-y: auto;
+    }
+    .scroll {
+      max-block-size: max(8rem, calc(100dvh - 17rem));
+      overflow-y: auto;
     }
     .pane {
       display: flex;
@@ -80,6 +86,10 @@ export class CommandDialog extends LitElement {
     }
     shadcn-code-block {
       min-inline-size: 0;
+    }
+    /* The dialog fits the window: only the code scrolls, and the copy button stays below it. */
+    shadcn-code-block-content.css {
+      max-block-size: max(8rem, calc(100dvh - 22rem));
     }
     h4 {
       margin: 0;
@@ -156,7 +166,7 @@ export class CommandDialog extends LitElement {
     }}>
       <shadcn-dialog-content>
         <shadcn-dialog-header>
-          <shadcn-dialog-title>Get the command</shadcn-dialog-title>
+          <shadcn-dialog-title>Use this theme</shadcn-dialog-title>
           <shadcn-dialog-description>Run it in your project folder to put this theme in your project.</shadcn-dialog-description>
         </shadcn-dialog-header>
         <shadcn-tabs value=${this.tab} @tabs-value-change=${(event: CustomEvent<{ value: string }>) => (this.tab = event.detail.value)}>
@@ -174,7 +184,7 @@ export class CommandDialog extends LitElement {
               }}>
                 ${managers.map((name) => html`<shadcn-toggle-group-item value=${name}>${name}</shadcn-toggle-group-item>`)}
               </shadcn-toggle-group>
-              <shadcn-code-block><shadcn-code-block-content language="bash" .code=${command}></shadcn-code-block-content></shadcn-code-block>
+              <shadcn-code-block><shadcn-code-block-content language="bash" wrap .code=${command}></shadcn-code-block-content></shadcn-code-block>
               <div class="row">
                 <p>Needs Node 20 or newer. It works offline when nothing has to be installed.</p>
                 <shadcn-button @click=${() => void this.copy('command', command, 'Command copied')}>${said('command', 'Copy command')}</shadcn-button>
@@ -183,14 +193,14 @@ export class CommandDialog extends LitElement {
           </shadcn-tabs-content>
           <shadcn-tabs-content value="css">
             <div class="pane">
-              <shadcn-code-block><shadcn-code-block-content language="css" max-height="18rem" .code=${css}></shadcn-code-block-content></shadcn-code-block>
+              <shadcn-code-block><shadcn-code-block-content class="css" language="css" wrap .code=${css}></shadcn-code-block-content></shadcn-code-block>
               <div class="row">
                 <p>The same file the command writes. Paste it after <code>tokens.css</code>.</p>
                 <shadcn-button @click=${() => void this.copy('css', css, 'CSS copied')}>${said('css', 'Copy CSS')}</shadcn-button>
               </div>
             </div>
           </shadcn-tabs-content>
-          <shadcn-tabs-content value="changes"><div class="pane">${this.changes()}</div></shadcn-tabs-content>
+          <shadcn-tabs-content value="changes"><div class="pane scroll">${this.changes()}</div></shadcn-tabs-content>
         </shadcn-tabs>
       </shadcn-dialog-content>
     </shadcn-dialog>`;

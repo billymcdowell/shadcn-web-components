@@ -4,6 +4,7 @@ import '../../src/index.js';
 import './command-dialog.js';
 import type { CommandDialog } from './command-dialog.js';
 import { decodeDesign, defaultDesign, encodeDesign, type ThemeDesign } from './engine.js';
+import { icon } from './icons.js';
 import { designLines } from './labels.js';
 import './open-dialog.js';
 import type { OpenDialog } from './open-dialog.js';
@@ -63,7 +64,7 @@ export class Designer extends LitElement {
     }
     .app {
       display: grid;
-      grid-template-columns: 19rem minmax(0, 1fr);
+      grid-template-columns: 20rem minmax(0, 1fr);
       gap: var(--spacing-3);
       block-size: 100%;
       box-sizing: border-box;
@@ -92,6 +93,7 @@ export class Designer extends LitElement {
       flex: 1;
     }
     a.link {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: var(--spacing-1-5);
@@ -113,6 +115,30 @@ export class Designer extends LitElement {
       flex-shrink: 0;
     }
     @media (max-width: 48rem) {
+      .bar {
+        flex-wrap: nowrap;
+      }
+      .bar shadcn-tabs {
+        min-inline-size: 0;
+        overflow-x: auto;
+      }
+      /* Narrow: the link is an icon, and keeps its name for a screen reader and a long press. */
+      a.link {
+        flex-shrink: 0;
+        inline-size: 2.25rem;
+        block-size: 2.25rem;
+        justify-content: center;
+        padding: 0;
+        border: 1px solid var(--border);
+      }
+      a.link .name {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
       .app {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: minmax(0, 1fr) auto;
@@ -277,8 +303,8 @@ export class Designer extends LitElement {
               </shadcn-tabs>
               <span class="gap"></span>
               ${this.framed
-                ? html`<a class="link" href=${standalone} target="_blank" rel="noreferrer">Open on its own page</a>`
-                : html`<a class="link" href=${docs}>Back to the docs</a>`}
+                ? html`<a class="link" href=${standalone} target="_blank" rel="noreferrer" title="Open on its own page">${icon('external')}<span class="name">Open on its own page</span></a>`
+                : html`<a class="link" href=${docs} title="Back to the docs">${icon('back')}<span class="name">Back to the docs</span></a>`}
             </div>
             <theme-designer-preview .state=${state}></theme-designer-preview>
           </div>

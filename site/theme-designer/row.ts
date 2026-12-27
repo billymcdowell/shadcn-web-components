@@ -3,6 +3,12 @@ import { icon } from './icons.js';
 import type { RowId } from './shuffle.js';
 import type { DesignerState } from './state.js';
 
+/**
+ * A popover opens from the row, and the panel's edge is 9px beyond the row. This is 12px of air between
+ * the panel and the popover, counted from the row.
+ */
+export const popoverGap = 21;
+
 /** The look every row shares: a small label over the value, a swatch or sample on the right. */
 export const rowStyles = css`
   :host {
@@ -46,6 +52,8 @@ export const rowStyles = css`
     flex-direction: column;
     min-width: 0;
     line-height: 1.25;
+    /* Room for the lock that appears on hover, so the value never runs under it. */
+    padding-inline-end: 1.75rem;
   }
   .label {
     font-size: var(--font-size-xs);
@@ -63,7 +71,6 @@ export const rowStyles = css`
     align-items: center;
     gap: var(--spacing-1-5);
     flex-shrink: 0;
-    padding-inline-end: var(--spacing-6);
   }
   .swatch {
     inline-size: 1.25rem;
@@ -78,7 +85,8 @@ export const rowStyles = css`
   .lock {
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-end: var(--spacing-2);
+    /* Left of the swatch: the swatch keeps the right edge. */
+    inset-inline-end: calc(var(--spacing-3) + 1.25rem + var(--spacing-1-5));
     display: grid;
     place-items: center;
     inline-size: 1.5rem;
@@ -124,6 +132,11 @@ export const rowStyles = css`
     }
   }
   @media (max-width: 48rem) {
+    /* On a phone a popover takes the width of the page, as shadcn's does. */
+    shadcn-popover-content[side]::part(content) {
+      inline-size: calc(100dvw - 1rem);
+      max-inline-size: none;
+    }
     :host {
       flex: 0 0 auto;
     }
@@ -132,13 +145,16 @@ export const rowStyles = css`
       min-inline-size: 8.5rem;
       background: var(--card);
     }
-    .end {
-      padding-inline-end: var(--spacing-5);
+    .trigger {
+      padding-inline-end: var(--spacing-8);
+    }
+    .text {
+      padding-inline-end: 0;
     }
     .lock {
-      inset-block-start: var(--spacing-1);
-      inset-inline-end: var(--spacing-1);
-      margin: 0;
+      inset-block-start: 50%;
+      inset-inline-end: var(--spacing-1-5);
+      margin-block-start: -0.625rem;
       inline-size: 1.25rem;
       block-size: 1.25rem;
     }
@@ -221,7 +237,7 @@ export abstract class PickerRow extends LitElement {
   protected shell(): TemplateResult {
     return html`<shadcn-popover .open=${this.opened} @popover-open-change=${this.openChange}>
       <shadcn-popover-trigger>${this.trigger()}</shadcn-popover-trigger>
-      <shadcn-popover-content side=${this.phone ? 'top' : 'right'} align=${this.phone ? 'start' : 'start'} side-offset="10" collision-padding="8">${this.content()}</shadcn-popover-content>
+      <shadcn-popover-content side=${this.phone ? 'top' : 'right'} align=${this.phone ? 'start' : 'start'} side-offset=${popoverGap} collision-padding="8">${this.content()}</shadcn-popover-content>
     </shadcn-popover>`;
   }
 

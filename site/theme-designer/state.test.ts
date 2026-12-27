@@ -85,7 +85,7 @@ describe('history', () => {
     const seen: string[] = [];
     state.addEventListener('commit', (event) => seen.push((event as CustomEvent<{ code: string }>).detail.code));
     state.commit(blue);
-    expect(seen).toEqual([encodeDesign({ ...defaultDesign, ...blue })]);
+    expect(seen).toEqual([encodeDesign({ ...defaultDesign, ...blue, chart: 'brand' })]);
   });
 });
 
@@ -147,5 +147,31 @@ describe('a design from outside', () => {
     state.fail('That is not a code.', true);
     expect(state.committed.radius).toBe(0.625);
     expect(state.problem).toBe('That is not a code.');
+  });
+});
+
+describe('charts follow the brand', () => {
+  test('a brand takes unset charts with it, in one step, also when tried', () => {
+    vi.useFakeTimers();
+    const state = new DesignerState();
+    state.tryOut(blue);
+    vi.advanceTimersByTime(tryDelay);
+    expect(state.shown.chart).toBe('brand');
+    state.commit(blue);
+    expect(state.committed.chart).toBe('brand');
+    state.undo();
+    expect(state.committed.brand).toBe('base');
+    expect(state.committed.chart).toBe('default');
+  });
+
+  test('charts the person chose are left alone, the library default too', () => {
+    const state = new DesignerState();
+    state.commit({ chart: 'default' });
+    state.commit(blue);
+    expect(state.committed.chart).toBe('default');
+    const other = new DesignerState();
+    other.commit({ chart: 'rose' });
+    other.commit(blue);
+    expect(other.committed.chart).toBe('rose');
   });
 });

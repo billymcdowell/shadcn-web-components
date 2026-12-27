@@ -5,8 +5,11 @@ export type RowId = 'gray' | 'brand' | 'chart' | 'heading' | 'font' | 'mono' | '
 /** Rows a lock can hold. Spacing and the menu highlight are left out of shuffling: they change the feel of the layout, not the look. */
 export const shuffled: readonly RowId[] = ['gray', 'brand', 'chart', 'heading', 'font', 'mono', 'radius', 'shadow'];
 
+type Gray = ThemeDesign['base'];
+type Brand = ThemeDesign['brand'];
+
 /** A gray and a brand color that belong together. */
-const palettes: readonly (readonly [string, string])[] = [
+const palettes: readonly (readonly [Gray, Brand])[] = [
   ['neutral', 'blue'],
   ['neutral', 'emerald'],
   ['neutral', 'rose'],
@@ -28,6 +31,14 @@ const palettes: readonly (readonly [string, string])[] = [
   ['taupe', 'rose'],
   ['taupe', 'red'],
   ['taupe', 'orange'],
+  // Grays with a tint of their own, and brand colors that are not in the list: these make the designs look less alike.
+  [{ tint: '#5b6fa8' }, { light: '#2f5bea' }],
+  [{ tint: '#8a6a4f' }, { light: '#b4471f' }],
+  [{ tint: '#5a7d6c' }, { light: '#1f8a5b' }],
+  [{ tint: '#7a5f94' }, { light: '#7c3aed' }],
+  [{ tint: '#4f7f8f' }, { light: '#0e8aa8' }],
+  [{ tint: '#94705f' }, { light: '#d9467a' }],
+  [{ tint: '#6f7480' }, { light: '#e5a00d' }],
 ];
 
 interface Type {
@@ -38,7 +49,7 @@ interface Type {
   round?: boolean;
 }
 
-/** Fonts that work together: a text face, sometimes a serif for headings, sometimes a matching mono. */
+/** Fonts that work together: a text face, often a serif for headings, sometimes a matching mono. */
 const types: readonly Type[] = [
   { font: 'inter' },
   { font: 'geist', mono: 'geist-mono' },
@@ -46,12 +57,12 @@ const types: readonly Type[] = [
   { font: 'manrope' },
   { font: 'ibm-plex-sans' },
   { font: 'figtree', round: true },
-  { font: 'public-sans' },
+  { font: 'public-sans', heading: 'lora' },
   { font: 'space-grotesk', mono: 'jetbrains-mono' },
   { font: 'nunito-sans', heading: 'lora', round: true },
   { font: 'source-sans-3', heading: 'merriweather' },
   { font: 'outfit', round: true },
-  { font: 'raleway' },
+  { font: 'raleway', heading: 'playfair-display' },
   { font: 'inter', heading: 'playfair-display' },
   { font: 'instrument-sans', heading: 'instrument-serif' },
   { font: 'noto-sans', heading: 'noto-serif' },
@@ -59,11 +70,15 @@ const types: readonly Type[] = [
   { font: 'montserrat' },
   { font: 'oxanium', mono: 'jetbrains-mono' },
   { font: 'dm-sans', heading: 'eb-garamond' },
+  { font: 'manrope', heading: 'eb-garamond' },
+  { font: 'figtree', heading: 'instrument-serif' },
+  { font: 'ibm-plex-sans', heading: 'merriweather', mono: 'jetbrains-mono' },
 ];
 
-const sharp = [0, 0.25, 0.3, 0.45];
+/** Radius in three kinds, so a shuffle swings between square, soft and round instead of settling in the middle. */
+const sharp = [0, 0, 0.125, 0.25, 0.35];
 const medium = [0.5, 0.625, 0.75];
-const round = [0.875, 1, 1.25];
+const round = [1, 1.25, 1.5];
 
 type Random = () => number;
 const pick = <T>(list: readonly T[], random: Random): T => list[Math.floor(random() * list.length)] as T;
@@ -75,12 +90,11 @@ const pick = <T>(list: readonly T[], random: Random): T => list[Math.floor(rando
 export function shuffleDesign(current: ThemeDesign, locks: ReadonlySet<RowId>, random: Random = Math.random): ThemeDesign {
   const next: ThemeDesign = { ...current, colors: current.colors };
 
-  const grays = typeof current.base === 'string' ? current.base : null;
-  const fitting = palettes.filter(([gray]) => !locks.has('gray') || gray === grays);
+  const fitting = palettes.filter(([gray]) => !locks.has('gray') || (typeof gray === 'string' && gray === current.base));
   const [gray, brand] = pick(fitting.length ? fitting : palettes, random);
-  if (!locks.has('gray')) next.base = gray as ThemeDesign['base'];
-  if (!locks.has('brand')) next.brand = brand as ThemeDesign['brand'];
-  if (!locks.has('chart')) next.chart = random() < 0.5 ? 'brand' : 'default';
+  if (!locks.has('gray')) next.base = gray;
+  if (!locks.has('brand')) next.brand = brand;
+  if (!locks.has('chart')) next.chart = random() < 0.8 ? 'brand' : 'default';
 
   const type = pick(types, random);
   if (!locks.has('font')) next.font = type.font;
@@ -88,7 +102,9 @@ export function shuffleDesign(current: ThemeDesign, locks: ReadonlySet<RowId>, r
   if (!locks.has('mono')) next.mono = type.mono ?? (random() < 0.7 ? 'default-mono' : 'jetbrains-mono');
   if (!locks.has('radius')) {
     const serif = Boolean(type.heading) && !type.round;
-    next.radius = pick(type.round ? round : serif ? [...sharp, ...medium] : [...medium, ...medium, ...round, ...sharp], random);
+    // One kind first, then a value in it, so each kind is as likely as the others.
+    const kinds = type.round ? [round, medium] : serif ? [sharp, medium, sharp] : [sharp, medium, round];
+    next.radius = pick(pick(kinds, random), random);
   }
   if (!locks.has('shadow')) next.shadow = random() < 0.7 ? 'default' : pick(['none', 'soft', 'strong'] as const, random);
   return next;

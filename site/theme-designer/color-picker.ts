@@ -3,18 +3,29 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { oklch, parseColor, toHex } from './engine.js';
 import { oklchToSrgb } from './oklab.js';
 
-/** The most chroma the area shows: sRGB tops out near 0.32. */
-const maxChroma = 0.33;
-const width = 220;
-const height = 140;
+const width = 256;
+const height = 160;
+
+/** The most chroma sRGB allows at a lightness and hue, found by halving. */
+export function maxChroma(l: number, h: number): number {
+  if (l <= 0 || l >= 1) return 0;
+  let low = 0;
+  let high = 0.4;
+  for (let i = 0; i < 14; i++) {
+    const mid = (low + high) / 2;
+    if (oklchToSrgb(l, mid, h).inGamut) low = mid;
+    else high = mid;
+  }
+  return low;
+}
 
 interface Slider extends HTMLElement {
   value: number | number[];
 }
 
 /**
- * A color picker in OKLCH: an area of lightness against chroma at the current hue, and sliders for
- * lightness, chroma, hue and, if asked, opacity, each drawn with the colors it passes through.
+ * A color picker in OKLCH: a full rectangle of real colors at the current hue, lightness up the side and, across,
+ * the share of the most chroma sRGB allows there; under it a hue slider and, if asked, opacity.
  * `color-drag` fires while one is moved and `color-commit` when it is let go.
  */
 export class ColorPicker extends LitElement {
@@ -22,7 +33,7 @@ export class ColorPicker extends LitElement {
     value: {},
     alpha: { type: Boolean },
     l: { state: true },
-    c: { state: true },
+    x: { state: true },
     h: { state: true },
     a: { state: true },
   };
@@ -32,7 +43,8 @@ export class ColorPicker extends LitElement {
   /** Whether to show an opacity slider. */
   alpha = false;
   protected l = 0.5;
-  protected c = 0.2;
+  /** Share of the most chroma that fits at this lightness and hue, 0 to 1. */
+  protected x = 0.8;
   protected h = 260;
   protected a = 1;
 
@@ -47,10 +59,7 @@ export class ColorPicker extends LitElement {
     .area {
       position: relative;
       inline-size: 100%;
-      aspect-ratio: ${width} / ${height};
-      border-radius: var(--radius-md);
-      background: repeating-conic-gradient(var(--muted) 0 25%, var(--background) 0 50%) 0 0 / 10px 10px;
-      overflow: hidden;
+      aspect-ratio: 19 / 9;
       touch-action: none;
       cursor: crosshair;
       outline: none;
@@ -60,6 +69,7 @@ export class ColorPicker extends LitElement {
       outline-offset: 2px;
     }
     canvas {
+      border-radius: var(--radius-md);
       display: block;
       inline-size: 100%;
       block-size: 100%;
@@ -129,9 +139,10 @@ export class ColorPicker extends LitElement {
       const parsed = parseColor(this.value);
       if (parsed) {
         this.l = parsed.l;
-        this.c = parsed.c;
         // Gray has no hue; keep the one the person had.
         if (parsed.c > 0.002) this.h = parsed.h;
+        const most = maxChroma(this.l, this.h);
+        this.x = most > 0 ? Math.min(1, parsed.c / most) : 0;
         this.a = parsed.alpha;
       }
     }
@@ -139,6 +150,10 @@ export class ColorPicker extends LitElement {
 
   protected override updated(): void {
     this.draw();
+  }
+
+  private get c(): number {
+    return this.x * maxChroma(this.l, this.h);
   }
 
   private get color(): string {
@@ -161,13 +176,16 @@ export class ColorPicker extends LitElement {
     if (!context) return;
     const image = context.createImageData(width, height);
     for (let y = 0; y < height; y++) {
+      const l = 1 - y / (height - 1);
+      const most = maxChroma(l, this.h);
       for (let x = 0; x < width; x++) {
-        const { rgb, inGamut } = oklchToSrgb(1 - y / (height - 1), (x / (width - 1)) * maxChroma, this.h);
+        // Every pixel is inside sRGB by construction, so the rectangle is full.
+        const { rgb } = oklchToSrgb(l, (x / (width - 1)) * most, this.h);
         const at = (y * width + x) * 4;
         image.data[at] = rgb[0];
         image.data[at + 1] = rgb[1];
         image.data[at + 2] = rgb[2];
-        image.data[at + 3] = inGamut ? 255 : 0;
+        image.data[at + 3] = 255;
       }
     }
     context.putImageData(image, 0, 0);
@@ -177,7 +195,7 @@ export class ColorPicker extends LitElement {
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
     const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
     const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
-    this.c = x * maxChroma;
+    this.x = x;
     this.l = 1 - y;
     this.send('color-drag');
   }
@@ -201,48 +219,46 @@ export class ColorPicker extends LitElement {
   }
 
   private key(event: KeyboardEvent): void {
-    const big = event.shiftKey ? 5 : 1;
+    const big = event.shiftKey ? 10 : 1;
     const step: Record<string, [number, number]> = {
-      ArrowRight: [0.005 * big, 0],
-      ArrowLeft: [-0.005 * big, 0],
+      ArrowRight: [0.01 * big, 0],
+      ArrowLeft: [-0.01 * big, 0],
       ArrowUp: [0, 0.01 * big],
       ArrowDown: [0, -0.01 * big],
       PageUp: [0, 0.1],
       PageDown: [0, -0.1],
+      Home: [-1, 0],
+      End: [1, 0],
     };
     const move = step[event.key];
     if (!move) return;
     event.preventDefault();
-    this.c = Math.min(maxChroma, Math.max(0, this.c + move[0]));
+    this.x = Math.min(1, Math.max(0, this.x + move[0]));
     this.l = Math.min(1, Math.max(0, this.l + move[1]));
     this.send('color-drag');
     this.send('color-commit');
   }
 
-  private slide(which: 'l' | 'c' | 'h' | 'a', event: Event, commit: boolean): void {
+  private slide(which: 'h' | 'a', event: Event, commit: boolean): void {
     const value = Number((event.target as Slider).value);
-    if (which === 'l') this.l = value;
-    else if (which === 'c') this.c = value;
-    else if (which === 'h') this.h = value;
+    if (which === 'h') this.h = value;
     else this.a = value;
     this.send(commit ? 'color-commit' : 'color-drag');
   }
 
-  private stops(which: 'l' | 'c' | 'h' | 'a'): string {
+  private stops(which: 'h' | 'a'): string {
     const list: string[] = [];
     const steps = which === 'h' ? 12 : 10;
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      if (which === 'l') list.push(oklch(t, this.c, this.h));
-      else if (which === 'c') list.push(oklch(this.l, t * maxChroma, this.h));
-      else if (which === 'h') list.push(oklch(this.l, this.c, t * 360));
+      if (which === 'h') list.push(oklch(this.l, this.x * maxChroma(this.l, t * 360), t * 360));
       else list.push(oklch(this.l, this.c, this.h, t));
     }
     return `linear-gradient(to right, ${list.join(', ')})`;
   }
 
-  private slider(which: 'l' | 'c' | 'h' | 'a', label: string, min: number, max: number, step: number, readout: string) {
-    const value = which === 'l' ? this.l : which === 'c' ? this.c : which === 'h' ? this.h : this.a;
+  private slider(which: 'h' | 'a', label: string, min: number, max: number, step: number, readout: string) {
+    const value = which === 'h' ? this.h : this.a;
     return html`<div class="slider">
       <span aria-hidden="true">${label}</span>
       <div class="track ${which === 'a' ? 'opacity' : ''}">
@@ -263,12 +279,12 @@ export class ColorPicker extends LitElement {
   }
 
   override render() {
-    const reading = `Lightness ${Math.round(this.l * 100)} percent, chroma ${this.c.toFixed(2)}`;
+    const reading = `Lightness ${Math.round(this.l * 100)} percent, color strength ${Math.round(this.x * 100)} percent`;
     return html`<div
         class="area"
         role="slider"
         tabindex="0"
-        aria-label="Lightness and chroma"
+        aria-label="Color: lightness up and down, strength across"
         aria-valuemin="0"
         aria-valuemax="100"
         aria-valuenow=${Math.round(this.l * 100)}
@@ -281,11 +297,9 @@ export class ColorPicker extends LitElement {
         @keydown=${this.key}
       >
         <canvas width=${width} height=${height}></canvas>
-        <span class="marker" style=${styleMap({ left: `${(Math.min(this.c, maxChroma) / maxChroma) * 100}%`, top: `${(1 - this.l) * 100}%` })}></span>
+        <span class="marker" style=${styleMap({ left: `${this.x * 100}%`, top: `${(1 - this.l) * 100}%` })}></span>
       </div>
       <div class="sliders">
-        ${this.slider('l', 'Lightness', 0, 1, 0.005, `${Math.round(this.l * 100)}%`)}
-        ${this.slider('c', 'Chroma', 0, maxChroma, 0.002, this.c.toFixed(3))}
         ${this.slider('h', 'Hue', 0, 360, 1, `${Math.round(this.h)}°`)}
         ${this.alpha ? this.slider('a', 'Opacity', 0, 1, 0.01, `${Math.round(this.a * 100)}%`) : nothing}
       </div>`;

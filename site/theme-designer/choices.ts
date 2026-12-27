@@ -29,11 +29,14 @@ export class Choices extends LitElement {
     value: {},
     label: {},
     seen: { attribute: false },
+    columns: { type: Number },
   };
 
   options: Choice[] = [];
   value = '';
   label = '';
+  /** 1 for a list, 2 or more for a grid: then the arrow keys follow the grid. */
+  columns = 1;
   /** Called once for each choice that scrolls into view. */
   seen?: (id: string) => void;
 
@@ -48,11 +51,15 @@ export class Choices extends LitElement {
       display: block;
     }
     [role='listbox'] {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
       gap: 1px;
       padding: var(--spacing-1);
       outline: none;
+    }
+    .group,
+    .divider {
+      grid-column: 1 / -1;
     }
     .group {
       padding: var(--spacing-2) var(--spacing-2) var(--spacing-1);
@@ -67,7 +74,7 @@ export class Choices extends LitElement {
     [role='option'] {
       display: flex;
       align-items: center;
-      gap: var(--spacing-2-5);
+      gap: var(--spacing-2);
       min-height: 2rem;
       padding: var(--spacing-1-5) var(--spacing-2);
       border-radius: var(--radius-md);
@@ -168,9 +175,42 @@ export class Choices extends LitElement {
     this.emit('choice-try', id);
   }
 
+  /** Row and column of each option: a group heading or a divider starts a new row. */
+  private grid(): { row: number; col: number }[] {
+    let row = 0;
+    let col = 0;
+    let group: string | undefined;
+    return this.options.map((option, index) => {
+      const heading = option.group !== undefined && option.group !== group;
+      group = option.group ?? group;
+      if (index > 0 && (heading || option.divider) && col > 0) {
+        row++;
+        col = 0;
+      }
+      const place = { row, col };
+      col++;
+      if (col >= this.columns) {
+        row++;
+        col = 0;
+      }
+      return place;
+    });
+  }
+
+  /** The option one row up or down in the same column, or the last of a shorter row. */
+  private vertical(grid: { row: number; col: number }[], at: number, by: number): number {
+    const here = grid[at];
+    if (!here) return at;
+    const rows = grid.filter((place) => place.row === here.row + by);
+    if (rows.length === 0) return at;
+    const col = Math.min(here.col, rows.length - 1);
+    return grid.findIndex((place) => place.row === here.row + by && place.col === col);
+  }
+
   private keydown(event: KeyboardEvent, id: string): void {
     const ids = this.options.map((option) => option.id);
     const at = ids.indexOf(id);
+    const grid = this.grid();
     const go = (to: number) => {
       event.preventDefault();
       const target = ids[Math.max(0, Math.min(ids.length - 1, to))];
@@ -178,9 +218,15 @@ export class Choices extends LitElement {
     };
     switch (event.key) {
       case 'ArrowDown':
-        return go(at + 1);
+        return go(this.columns > 1 ? this.vertical(grid, at, 1) : at + 1);
       case 'ArrowUp':
-        return go(at - 1);
+        return go(this.columns > 1 ? this.vertical(grid, at, -1) : at - 1);
+      case 'ArrowRight':
+        if (this.columns > 1) return go(at + 1);
+        return;
+      case 'ArrowLeft':
+        if (this.columns > 1) return go(at - 1);
+        return;
       case 'Home':
         return go(0);
       case 'End':
@@ -216,7 +262,7 @@ export class Choices extends LitElement {
   override render() {
     const stop = this.tabStop();
     let group: string | undefined;
-    return html`<div role="listbox" aria-label=${this.label} @pointerleave=${() => this.emit('choice-clear')}>
+    return html`<div role="listbox" aria-label=${this.label} style=${styleMap({ '--columns': String(this.columns) })} @pointerleave=${() => this.emit('choice-clear')}>
       ${repeat(
         this.options,
         (option) => option.id,
