@@ -108,6 +108,12 @@ describe('check accepts', () => {
     assert.equal(run(['check'], { 'index.html': page }).status, 0);
   });
 
+  test("a copy of that script on the project's own server", () => {
+    const page = '<script type="module" src="./vendor/cdn.js"></script><shadcn-card></shadcn-card>';
+
+    assert.equal(run(['check'], { 'index.html': page }).status, 0);
+  });
+
   test("the classes of a project's own stylesheet", () => {
     assert.equal(run(['check'], { 'package.json': '{}', 'main.js': all, 'a.html': '<shadcn-button class="p-button">A</shadcn-button>' }).status, 0);
   });

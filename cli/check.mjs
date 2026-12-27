@@ -55,6 +55,8 @@ function whatIsLoaded(project) {
     // The import of a type is gone when the code runs.
     const text = withoutComments(readFileSync(file, 'utf8')).replace(/import\s+type\s[^'"]*['"][^'"]*['"]/g, '');
     loaded.tailwind ||= text.includes('tailwindcss');
+    // A copy of the script on the project's own server.
+    if (/["'][^"'\s]*\/cdn\.js["']/.test(text)) loaded.everything = loaded.tokens = true;
     for (const [, path = ''] of text.matchAll(new RegExp(`${name}(?:@[^/'"\\s]+)?(\\/[^'"\`)\\s]*)?(?=['"\`)])`, 'g'))) {
       const subpath = path.replace(/^\/(?:dist\/)?(?:components\/)?/, '').replace(/\/?(?:index\.js)?$/, '');
       if (/styles\/(?:tokens|tailwind)\.css$/.test(subpath)) loaded.tokens = true;
