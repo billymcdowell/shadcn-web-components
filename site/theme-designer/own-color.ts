@@ -157,6 +157,8 @@ export class OwnColor extends LitElement {
     const color = this.value && normalizeColor(this.value) ? this.value : null;
     // With no color yet the picker opens on a pleasant blue, so the area is never empty. Nothing is chosen until it is touched.
     const start = '#3b6cf0';
+    // While you type, the area and the hue follow each valid color at once, so a drag after typing starts from it.
+    const typed = this.editing ? normalizeColor(this.text) : null;
     return html`<shadcn-field>
       <shadcn-field-label for="field">${this.label}</shadcn-field-label>
       <div class="line">
@@ -167,7 +169,7 @@ export class OwnColor extends LitElement {
       ${this.error ? html`<shadcn-field-error role="alert">${this.error}</shadcn-field-error>` : nothing}
       ${this.words && !this.error ? html`<shadcn-field-description>${this.words}</shadcn-field-description>` : nothing}
     </shadcn-field>
-    <div class="picker"><theme-designer-color-picker .value=${color ?? start} ?alpha=${this.alpha}></theme-designer-color-picker></div>`;
+    <div class="picker"><theme-designer-color-picker .value=${typed ?? color ?? start} ?alpha=${this.alpha}></theme-designer-color-picker></div>`;
   }
 }
 customElements.define('theme-designer-own-color', OwnColor);

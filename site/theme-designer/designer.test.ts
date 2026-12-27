@@ -75,6 +75,22 @@ describe('picking', () => {
     expect(app.state.committed.chart).toBe('brand');
   });
 
+  test('typing a color moves the hue and the area at once, before Enter, so a drag starts from it', async () => {
+    const app = await mountDesigner();
+    const row = await openBrand(app);
+    const own = deep(row.shadowRoot!, 'theme-designer-own-color');
+    const picker = deep(own.shadowRoot!, 'theme-designer-color-picker');
+    const hue = () => Number.parseInt(deep(picker.shadowRoot!, 'input[type="range"]').getAttribute('aria-valuetext') ?? '', 10);
+    expect(hue()).toBe(265);
+    await type(own.shadowRoot!.querySelector('shadcn-input')!, '#e11d48');
+    await vi.waitFor(() => expect(Math.abs(hue() - 18)).toBeLessThan(2));
+    expect(app.state.committed.brand).toBe('base');
+    picker.shadowRoot!.querySelector<HTMLElement>('.area')!.focus();
+    await press('{ArrowUp}');
+    await wait(100);
+    expect(Math.abs(hue() - 18)).toBeLessThan(2);
+  });
+
   test('a color that is not one says so and changes nothing', async () => {
     const app = await mountDesigner();
     const row = await openBrand(app);
