@@ -125,6 +125,7 @@ export const rowStyles = css`
   shadcn-popover-content::part(content),
   shadcn-dropdown-menu-content::part(content) {
     padding: 0;
+    overscroll-behavior: contain;
   }
   /* A contrast theme drops the shadow that sets a popover apart from the page. */
   @media (forced-colors: active) {
