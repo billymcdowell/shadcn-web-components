@@ -27,6 +27,56 @@ error.errors = [{ message: 'At least 8 characters.' }, { message: 'At least one 
 
 The field does not validate. Mark the control with \`aria-invalid="true"\` and the field with \`data-invalid="true"\` or \`invalid\`; a field with an error message is coloured as invalid by itself.
 
+## A form with its own error messages
+
+The controls validate as native ones do. This puts the browser's message in the field instead of a bubble, for every control of the form:
+
+\`\`\`html
+<form>
+  <shadcn-field-group>
+    <shadcn-field>
+      <shadcn-field-label>Email</shadcn-field-label>
+      <shadcn-input type="email" name="email" required></shadcn-input>
+      <shadcn-field-error></shadcn-field-error>
+    </shadcn-field>
+    <shadcn-field>
+      <shadcn-field-label>Role</shadcn-field-label>
+      <shadcn-select name="role" placeholder="Choose a role" required>
+        <shadcn-select-trigger></shadcn-select-trigger>
+        <shadcn-select-content>
+          <shadcn-select-item value="admin">Administrator</shadcn-select-item>
+          <shadcn-select-item value="member">Member</shadcn-select-item>
+        </shadcn-select-content>
+      </shadcn-select>
+      <shadcn-field-error></shadcn-field-error>
+    </shadcn-field>
+    <shadcn-button type="submit">Invite</shadcn-button>
+  </shadcn-field-group>
+</form>
+
+<script type="module">
+  import '@billy_mcdowell/shadcn-web-components/button';
+  import '@billy_mcdowell/shadcn-web-components/select';
+
+  const form = document.querySelector('form');
+  const errorOf = (control) => control.closest('shadcn-field').querySelector('shadcn-field-error');
+
+  // \`invalid\` does not bubble, so listen while it goes down.
+  form.addEventListener('invalid', (event) => {
+    event.preventDefault();
+    errorOf(event.target).textContent = event.target.validationMessage;
+    if (event.target === form.querySelector(':invalid')) event.target.focus();
+  }, true);
+  form.addEventListener('input', ({ target }) => {
+    if (target.validity.valid) errorOf(target).textContent = '';
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    console.log(Object.fromEntries(new FormData(form))); // { email: 'ada@example.com', role: 'admin' }
+  });
+</script>
+\`\`\`
+
 ## Layout
 
 \`orientation="responsive"\` is vertical until its \`shadcn-field-group\` is at least 28rem wide. A \`shadcn-field-label\` around a whole field makes a card for a radio, checkbox or switch.
