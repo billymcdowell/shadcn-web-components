@@ -197,7 +197,12 @@ export class ChartRow extends ColorRow {
 
   protected value = () => chartTitle(this.state.shown.chart);
   protected chosen = () => (typeof this.state.committed.chart === 'string' ? this.state.committed.chart : '');
-  protected swatch = () => this.modeColors()['chart-3'] ?? 'transparent';
+  /** The first color when it is yours, since a one-series chart shows it; otherwise the middle one, as the list does. */
+  protected swatch = () => {
+    const { chart, brand } = this.state.shown;
+    const own = typeof chart === 'object' || (chart === 'brand' && typeof brand === 'object');
+    return this.modeColors()[own ? 'chart-1' : 'chart-3'] ?? 'transparent';
+  };
   protected patch = (id: string): Partial<ThemeDesign> => ({ chart: id as ThemeDesign['chart'] });
 
   protected options(): Choice[] {

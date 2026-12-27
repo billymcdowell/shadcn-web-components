@@ -279,7 +279,7 @@ export class Panel extends LitElement {
       </shadcn-scroll-area>
       <footer>
         <div class="code">
-          <output aria-label="Code of this design">${state.code}</output>
+          <output aria-label="Code of this design" aria-live="off">${state.code}</output>
           <shadcn-button size="sm" variant="ghost" aria-label=${this.copied === 'code' ? 'Code copied' : 'Copy the code'} @click=${() => void this.copy('code')}>${icon(this.copied === 'code' ? 'check' : 'copy')}</shadcn-button>
         </div>
         <div class="pair">

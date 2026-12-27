@@ -29,10 +29,25 @@ export function addressWith(code: string, href = location.href): string {
   return url.pathname + url.search.replace(/%3A/gi, ':').replace(/%3B/gi, ';') + url.hash;
 }
 
-/** Puts the code in the address. A step of its own in the history, unless `replace`. */
+/** Changes closer together than this share one step of the browser's history. */
+const burst = 400;
+let lastPush = 0;
+
+/**
+ * Puts the code in the address. A step of its own in the history, unless `replace`, or unless it comes
+ * right after another (a drag, a mashed Shuffle): that would flood Back, and Safari refuses more than
+ * 100 steps in 30 seconds. Undo and redo are the design's own history.
+ */
 export function writeAddress(code: string, replace = false): void {
   const target = addressWith(code);
   if (target === location.pathname + location.search + location.hash) return;
-  if (replace) history.replaceState(history.state, '', target);
-  else history.pushState(history.state, '', target);
+  const now = Date.now();
+  const same = replace || now - lastPush < burst;
+  lastPush = replace ? lastPush : now;
+  try {
+    if (same) history.replaceState(history.state, '', target);
+    else history.pushState(history.state, '', target);
+  } catch {
+    // The browser refused: the address keeps its last code, and the design is not affected.
+  }
 }

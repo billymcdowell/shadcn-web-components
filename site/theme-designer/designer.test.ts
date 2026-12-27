@@ -215,12 +215,28 @@ describe('the address', () => {
     await settle();
     const first = app.state.code;
     expect(new URLSearchParams(location.search).get('args')).toBe(`theme:${first}`);
+    await wait(500);
     app.state.commit({ radius: 0.3 });
     expect(new URLSearchParams(location.search).get('args')).toBe(`theme:${app.state.code}`);
     history.back();
     await vi.waitFor(() => expect(app.state.code).toBe(first));
     history.forward();
     await vi.waitFor(() => expect(app.state.committed.radius).toBe(0.3));
+  });
+
+  test('a burst of changes is one step of the browser history, and a refused step does not break the page', async () => {
+    const app = await mountDesigner();
+    await wait(500);
+    const before = history.length;
+    for (let radius = 0.1; radius < 1.2; radius += 0.025) app.state.commit({ radius });
+    expect(history.length - before).toBe(1);
+    expect(new URLSearchParams(location.search).get('args')).toBe(`theme:${app.state.code}`);
+    await wait(500);
+    vi.spyOn(history, 'pushState').mockImplementation(() => {
+      throw new DOMException('Too many calls', 'SecurityError');
+    });
+    expect(() => app.state.commit({ shadow: 'soft' })).not.toThrow();
+    expect(app.state.committed.shadow).toBe('soft');
   });
 
   test('a code that comes back through the story arguments is not applied twice', async () => {
@@ -530,6 +546,13 @@ describe('on a phone, the radius picker', () => {
     await settle();
     const content = inner(deep(row.shadowRoot!, 'shadcn-popover-content'), '[part="content"]');
     expect(content.scrollWidth).toBeLessThanOrEqual(content.clientWidth);
+  });
+});
+
+describe('for a screen reader', () => {
+  test('the code is not read out on every change', async () => {
+    const app = await mountDesigner();
+    expect(deep(deep(app, 'theme-designer-panel').shadowRoot!, 'output').getAttribute('aria-live')).toBe('off');
   });
 });
 
