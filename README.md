@@ -57,6 +57,21 @@ no stylesheet and no import map.
 `shadcn-web-components@x.y.z`, before you ship. To load only the components a
 page uses, see [Getting started](./src/getting-started.mdx#from-a-cdn).
 
+## With a coding agent
+
+The package has what an agent needs to get the markup right: a guide for each
+component, and a check for what a browser does not report.
+
+```bash
+npx @billy_mcdowell/shadcn-web-components docs dialog   # the guide of a component
+npx @billy_mcdowell/shadcn-web-components check         # wrong tags, attributes, values, events and imports
+```
+
+[Getting started](./src/getting-started.mdx#for-coding-agents) has the lines for
+your `AGENTS.md`, a skill, and the registry for shadcn's MCP server. An agent
+without the package can read
+[llms.txt](https://billymcdowell.github.io/shadcn-web-components/llms.txt).
+
 ## Components
 
 <!-- components:start (npm run generate) -->
@@ -84,14 +99,14 @@ Chromium, Firefox and WebKit, not in these old versions.
 ## Guides
 
 - [Getting started](./src/getting-started.mdx): styles, attributes, events and forms.
+- [Coming from shadcn/ui in React](./src/coming-from-react.mdx): what each part, prop and icon is here.
 - [React](./src/react.mdx), [Vue](./src/vue.mdx), [Svelte](./src/svelte.mdx), [Angular](./src/angular.mdx)
+- [Tailwind CSS](./src/tailwind.mdx)
 - [Theming](./src/theming.mdx)
 - [AI elements](./src/ai-elements.mdx)
 - [Server rendering](./src/server-rendering.mdx)
 - [Accessibility](./src/accessibility.mdx)
 - [Migrating to 0.3](./src/migrating-to-0.3.mdx)
-
-For coding agents, the package ships `llms.txt` and `custom-elements.json`.
 
 ## Work on the library
 
