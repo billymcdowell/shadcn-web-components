@@ -113,3 +113,22 @@ test('the code is found in a link, a flag or a whole command', () => {
     assert.equal(decodeDesign(text).font, 'inter', text);
   }
 });
+
+// Made with encodePreset of shadcn's own preset.ts, and checked field by field against its decodePreset.
+test('golden shadcn codes decode to what the real decoder reads from them', () => {
+  const pick = (code) => {
+    const { base, brand, chart, font, heading, radius, highlight } = decodeDesign(code);
+    return { base, brand, chart, font, heading, radius, highlight };
+  };
+  assert.deepEqual(pick('b4rIcSjjqa'), { base: 'zinc', brand: 'blue', chart: 'brand', font: 'geist', heading: 'playfair-display', radius: 0.875, highlight: 'bold' });
+  // Style lyra has square corners, whatever the radius field says.
+  assert.deepEqual(pick('b2CRUPOLI'), { base: 'taupe', brand: 'amber', chart: 'emerald', font: 'jetbrains-mono', heading: 'body', radius: 0, highlight: 'subtle' });
+  assert.deepEqual(pick('b7BFgTmuP'), { base: 'mist', brand: 'base', chart: 'base', font: 'lora', heading: 'body', radius: 0.45, highlight: 'subtle' });
+  assert.deepEqual(shadcnExtras('b2CRUPOLI'), ['style: lyra', 'icon library: tabler', 'menu color: default']);
+});
+
+test('a version a code takes its charts from the gray, as it did then', () => {
+  const code = `a${'b4rIcSjjqa'.slice(1, 8)}`;
+  assert.equal(decodeDesign(code).heading, 'body');
+  assert.equal(decodeDesign('a0').chart, 'blue');
+});
