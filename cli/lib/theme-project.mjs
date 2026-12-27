@@ -4,6 +4,7 @@
  * It reads files and never writes.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
 import path from 'node:path';
 import {
   cssImportSpecifiers,
@@ -28,6 +29,9 @@ const maxBytes = 1_000_000;
 /** First line of every theme file the command writes. */
 export const themeMarker = 'Theme for @billy_mcdowell/shadcn-web-components';
 
+/** An error with a message for people, which the command prints without a stack. */
+export class CommandError extends Error {}
+
 const posix = (file) => file.split(path.sep).join('/');
 const readText = (root, rel) => readFileSync(path.join(root, rel), 'utf8');
 const exists = (root, rel) => existsSync(path.join(root, rel)) && statSync(path.join(root, rel)).isFile();
@@ -44,7 +48,7 @@ export const usesLineComments = (file) => /\.(scss|sass|less)$/i.test(file);
 
 function readJson(file) {
   try {
-    return JSON.parse(readFileSync(file, 'utf8'));
+    return JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return null;
   }
@@ -55,7 +59,27 @@ function readJson(file) {
  * itself when that has an index.html and no package.json.
  * @returns {{ root: string, pkg: object | null, pkgText: string | null } | null}
  */
-export function findProject(cwd) {
+export function findProject(cwd, { home = homedir(), explicit = false } = {}) {
+  if (cwd.split(path.sep).includes('node_modules')) {
+    throw new CommandError('This folder is inside node_modules. Run the command in your project folder instead.');
+  }
+  const found = locate(cwd);
+  if (!found) return null;
+  const { root } = found;
+  if (!explicit && (root === path.parse(root).root || root === home) && root !== cwd) {
+    throw new CommandError(`The only project found is ${root}, above this folder. Run the command in your project folder, or pass --cwd.`);
+  }
+  if (found.pkgText !== null) {
+    try {
+      JSON.parse(found.pkgText.replace(/^\uFEFF/, ''));
+    } catch (error) {
+      throw new CommandError(`${path.join(root, 'package.json')} is not valid JSON (${error.message}). Fix it first. Nothing was changed.`);
+    }
+  }
+  return found;
+}
+
+function locate(cwd) {
   const here = path.join(cwd, 'package.json');
   if (!existsSync(here) && existsSync(path.join(cwd, 'index.html'))) return { root: cwd, pkg: null, pkgText: null };
   for (let dir = cwd; ; dir = path.dirname(dir)) {
@@ -85,7 +109,13 @@ export function detectPackageManager(root, env = process.env) {
     if (path.dirname(dir) === dir) break;
   }
   for (const dir of dirs) {
-    for (const [file, name] of lockFiles) if (existsSync(path.join(dir, file))) return { name, lockDir: dir };
+    const present = lockFiles.filter(([file]) => existsSync(path.join(dir, file)));
+    if (present.length === 0) continue;
+    const field = String(readJson(path.join(dir, 'package.json'))?.packageManager ?? '').split('@')[0];
+    // Two lock files: the one `packageManager` names, else the one written last.
+    const named = present.find(([, name]) => name === field);
+    const newest = [...present].sort((a, b) => statSync(path.join(dir, b[0])).mtimeMs - statSync(path.join(dir, a[0])).mtimeMs)[0];
+    return { name: (named ?? newest)[1], lockDir: dir };
   }
   for (const dir of dirs) {
     const field = readJson(path.join(dir, 'package.json'))?.packageManager;

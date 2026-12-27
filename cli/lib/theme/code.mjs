@@ -260,7 +260,7 @@ export function findCode(text) {
   const own = /(?<![0-9A-Za-z])w\d[0-9A-Za-z]*/.exec(trimmed);
   if (own) return own[0];
   if (looksLikeShadcnCode(trimmed)) return trimmed;
-  const preset = /(?:--preset[=\s]+|[?&]preset=)([ab][0-9A-Za-z]{1,9})(?![0-9A-Za-z])/.exec(trimmed);
+  const preset = /(?:--preset[=\s]+|[?&](?:preset|code)=)([ab][0-9A-Za-z]{1,9})(?![0-9A-Za-z])/.exec(trimmed);
   if (preset) return preset[1];
   throw notACode();
 }

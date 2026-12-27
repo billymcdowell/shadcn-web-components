@@ -167,7 +167,9 @@ const importPattern = /^([ \t]*)import(?:\s+(?:type\s+)?(?:[\w*${},\s]+?)\s+from
 
 /** Static `import` statements of a module or of a `<script>` block. */
 export function jsImports(text) {
-  return [...text.matchAll(importPattern)].map((match) => ({
+  // Block comments are blanked, with their line breaks kept, so an import inside one is not found.
+  const code = text.replace(/\/\*[^]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '));
+  return [...code.matchAll(importPattern)].map((match) => ({
     start: match.index,
     end: match.index + match[0].length,
     indent: match[1],
@@ -177,14 +179,21 @@ export function jsImports(text) {
   }));
 }
 
-/** Index of the first line of code after the directives (`'use client'`) and a shebang. */
+/** Index after the shebang, the leading comments and the directives (`'use client'`), where the first import may go. */
 function afterDirectives(text) {
   let index = 0;
-  for (const line of text.split('\n')) {
-    if (/^(#!|\s*(["'])use [\w ]+\2;?\s*$)/.test(line)) index += line.length + 1;
-    else break;
+  const patterns = [/^#![^\n]*\n?/, /^[ \t\r\n]+/, /^\/\*[^]*?\*\/[ \t]*\r?\n?/, /^\/\/[^\n]*\n?/, /^(["'])use [\w ]+\1[ \t]*;?[ \t]*\r?\n?/];
+  for (let found = true; found;) {
+    found = false;
+    for (const pattern of patterns) {
+      const match = pattern.exec(text.slice(index));
+      if (match && match[0] !== '') {
+        index += match[0].length;
+        found = true;
+      }
+    }
   }
-  return Math.min(index, text.length);
+  return index;
 }
 
 /**

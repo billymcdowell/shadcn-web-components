@@ -3,7 +3,7 @@
  * writes them all together. A failure while writing puts back what was already written.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
+import { accessSync, constants, existsSync, statSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
   addAfterTokensInArray,
@@ -18,6 +18,7 @@ import {
   splitBom,
 } from './theme-edit.mjs';
 import {
+  CommandError,
   detectFramework,
   detectPackageManager,
   exists,
@@ -35,7 +36,7 @@ export const themeFileName = 'shadcn-theme.css';
 export const libraryName = '@billy_mcdowell/shadcn-web-components';
 
 /** An error with a message for people, which the command prints without a stack. */
-export class CommandError extends Error {}
+export { CommandError };
 
 /* The theme file's header ------------------------------------------------------------------- */
 
@@ -103,7 +104,17 @@ export function insideProject(root, input) {
 /* The plan ----------------------------------------------------------------------------------- */
 
 const themeDirFor = (file) => path.posix.dirname(file);
+const noteFor = (kind) => (kind === 'html' ? 'links it' : /json|nuxt/.test(kind) ? 'lists it' : 'imports it');
 const importLine = (kind, spec) => (kind === 'css' ? `@import '${spec}';` : kind === 'html' ? `<link rel="stylesheet" href="${spec}">` : `import '${spec}';`);
+
+/** Where a theme file goes when there is no stylesheet: a styles folder, not the folder of a page or component. */
+function stylesFolder(root, framework, hostFile) {
+  const existing = ['src/styles', 'src/css', 'styles', 'css'].find((dir) => existsSync(path.join(root, dir)));
+  if (existing) return existing;
+  if (framework === 'sveltekit') return 'src';
+  if (framework === 'astro') return 'src/styles';
+  return themeDirFor(hostFile);
+}
 
 /**
  * @typedef {{ file: string, action: 'create' | 'update', text: string, old: string | null, note: string }} Change
@@ -134,6 +145,10 @@ export function buildPlan({ project, design, code, url, engine, file, env, cdnVe
   const preferred = [entries.mainCss, entries.entry, entries.html].filter(Boolean);
   const scan = scanFiles(root, files, preferred);
   const warnings = [];
+  if (framework === 'other' && !file && !entries.mainCss && !entries.entry && !entries.html && isWorkspaceRoot(root, pkg)) {
+    const apps = workspaceApps(root);
+    throw new CommandError(`This is the root of a workspace and has no page of its own.\nRun the command in the app's folder${apps.length ? `, for example ${apps.slice(0, 3).join(', ')}` : ''}, or pass --cwd.`);
+  }
 
   // Where the theme file lives: where you said, else where an earlier run put it, else next to the main stylesheet.
   let themeFile = file ? insideProject(root, file) : null;
@@ -165,7 +180,8 @@ export function buildPlan({ project, design, code, url, engine, file, env, cdnVe
     if (host?.kind === 'nuxt-new') dir = existsSync(path.join(root, 'app')) && exists(root, 'app/app.vue') ? 'app/assets/css' : 'assets/css';
     else if (tokens?.kind === 'css') dir = themeDirFor(tokens.file);
     else if (entries.mainCss) dir = themeDirFor(entries.mainCss);
-    else if (host) dir = themeDirFor(host.file);
+    else if (host?.kind === 'html') dir = themeDirFor(host.file);
+    else if (host) dir = stylesFolder(root, framework, host.file);
     else dir = existsSync(path.join(root, 'src')) ? 'src' : '.';
     themeFile = path.posix.normalize(path.posix.join(dir, themeFileName));
     insideProject(root, themeFile);
@@ -214,8 +230,11 @@ export function buildPlan({ project, design, code, url, engine, file, env, cdnVe
     // The page loads it already: nothing else to change.
   } else if (host) {
     const edit = hostEdit({ root, host, themeFile });
-    if (edit.text !== undefined) {
-      changes.push({ file: host.file, action: 'update', text: edit.text, old: readText(root, host.file), note: `import added ${edit.after}` });
+    const blocked = unwritable(root, host.file);
+    if (edit.text !== undefined && !blocked) {
+      changes.push({ file: host.file, action: 'update', text: edit.text, old: readText(root, host.file), note: noteFor(host.kind) });
+    } else if (edit.text !== undefined) {
+      manual = { ...manualLine(root, host, themeFile), where: `${host.file}, which ${blocked}` };
     } else if (!edit.same) {
       manual = { line: edit.line, where: edit.where };
     }
@@ -223,7 +242,10 @@ export function buildPlan({ project, design, code, url, engine, file, env, cdnVe
     const spec = relativeSpecifier(themeDirFor(themeFile), themeFile);
     manual = { line: importLine('js', spec), where: 'the file where your app starts, below the import of tokens.css' };
   }
-  for (const change of changes) if (change.old !== null) insideProject(root, change.file);
+  if (oldTheme !== null && state !== 'same') {
+    const blocked = unwritable(root, themeFile);
+    if (blocked) throw new CommandError(`${themeFile} ${blocked}. Nothing was changed.`);
+  }
 
   // What to install.
   const declared = new Set(Object.keys({ ...pkg?.dependencies, ...pkg?.devDependencies, ...pkg?.optionalDependencies }));
@@ -234,6 +256,53 @@ export function buildPlan({ project, design, code, url, engine, file, env, cdnVe
 
   const manager = pkg ? detectPackageManager(root, env).name : 'npm';
   return { root, framework, packageManager: manager, themeFile, state, changes, install, manual, unusedFonts, warnings, staticPage };
+}
+
+/** Why a file cannot be edited, or `null`. */
+function unwritable(root, file) {
+  try {
+    insideProject(root, file);
+  } catch {
+    return 'is outside the project folder (a link)';
+  }
+  try {
+    accessSync(path.join(root, file), constants.W_OK);
+    return null;
+  } catch {
+    return 'is read-only';
+  }
+}
+
+const isWorkspaceRoot = (root, pkg) => Boolean(pkg?.workspaces) || exists(root, 'pnpm-workspace.yaml');
+
+/** Folders one or two levels down in `apps/` and `packages/` that hold a project with a framework. */
+function workspaceApps(root) {
+  const found = [];
+  for (const group of ['apps', 'packages']) {
+    let names;
+    try {
+      names = readdirSync(path.join(root, group)).sort();
+    } catch {
+      continue;
+    }
+    for (const name of names) {
+      const dir = `${group}/${name}`;
+      const manifest = path.join(root, dir, 'package.json');
+      if (existsSync(manifest) && detectFramework(path.join(root, dir), JSON.parse(readFileSync(manifest, 'utf8').replace(/^\uFEFF/, '') || '{}')) !== 'other') found.push(dir);
+    }
+  }
+  return found;
+}
+
+/** The line to add by hand for `host`. */
+function manualLine(root, host, themeFile) {
+  const spec = relativeSpecifier(themeDirFor(host.file), themeFile);
+  const where = `${host.file}${host.after ? ', straight after tokens.css' : ''}`;
+  if (host.kind === 'css') return { line: `@import '${spec}';`, where };
+  if (host.kind === 'html') return { line: importLine('html', spec.replace(/^\.\//, '')), where };
+  if (host.kind === 'angular-json') return { line: `"${themeFile}",`, where };
+  if (host.kind === 'nuxt-config' || host.kind === 'nuxt-new') return { line: `'${nuxtAlias(root, themeFile)}',`, where: `${where}, in the css option` };
+  return { line: `import '${spec}';`, where };
 }
 
 /** The edit that makes `host` load the theme file. Returns `{ text, after }`, `{ same: true }`, or the line to add by hand. */
@@ -297,21 +366,22 @@ export function writeChanges(root, changes) {
   const madeDirs = [];
   try {
     for (const change of changes) {
-      const target = path.join(root, change.file);
       const missing = [];
-      for (let dir = path.dirname(target); !existsSync(dir); dir = path.dirname(dir)) missing.unshift(dir);
-      mkdirSync(path.dirname(target), { recursive: true });
+      for (let dir = path.dirname(path.join(root, change.file)); !existsSync(dir); dir = path.dirname(dir)) missing.unshift(dir);
+      mkdirSync(path.dirname(path.join(root, change.file)), { recursive: true });
       madeDirs.push(...missing);
+      // A link to a file is written through, so it stays a link.
+      const target = existsSync(path.join(root, change.file)) ? realpathSync(path.join(root, change.file)) : path.join(root, change.file);
+      const mode = change.old === null ? undefined : statSync(target).mode & 0o777;
       const temp = `${target}.${process.pid}.tmp`;
-      writeFileSync(temp, change.text);
+      writeFileSync(temp, change.text, mode === undefined ? undefined : { mode });
       renameSync(temp, target);
-      done.push(change);
+      done.push({ ...change, target });
     }
   } catch (error) {
     for (const change of done.reverse()) {
-      const target = path.join(root, change.file);
-      if (change.old === null) rmSync(target, { force: true });
-      else writeFileSync(target, change.old);
+      if (change.old === null) rmSync(change.target, { force: true });
+      else writeFileSync(change.target, change.old);
     }
     for (const dir of madeDirs.reverse()) {
       try {

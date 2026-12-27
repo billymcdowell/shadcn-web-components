@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, utimesSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
+import { setTimeout } from 'node:timers';
 import { afterEach, describe, it } from 'node:test';
 import * as realEngine from '../../cli/lib/theme/index.mjs';
 import { run } from '../../cli/theme.mjs';
@@ -26,9 +27,10 @@ afterEach(() => {
   for (const dir of folders.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-function project(files) {
-  const dir = realpathOf(mkdtempSync(path.join(tmpdir(), 'wc-theme-')));
-  folders.push(dir);
+function project(files, name = '') {
+  const base = realpathOf(mkdtempSync(path.join(tmpdir(), 'wc-theme-')));
+  folders.push(base);
+  const dir = path.join(base, name);
   for (const [name, content] of Object.entries(files)) {
     mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
     writeFileSync(path.join(dir, name), typeof content === 'object' ? `${JSON.stringify(content, null, 2)}\n` : content);
@@ -177,18 +179,18 @@ describe('where the import goes', () => {
         'package.json': { dependencies: lib, devDependencies: { '@sveltejs/kit': '2' } },
         'src/routes/+layout.svelte': "<script lang=\"ts\">\n  import favicon from '$lib/favicon.svg';\n  let { children } = $props();\n</script>\n\n{@render children()}\n",
       },
-      theme: 'src/routes/shadcn-theme.css',
+      theme: 'src/shadcn-theme.css',
       edited: 'src/routes/+layout.svelte',
-      expect: (text) => assert.match(text, /import favicon from '\$lib\/favicon.svg';\n {2}import '.\/shadcn-theme.css';/),
+      expect: (text) => assert.match(text, /import favicon from '\$lib\/favicon.svg';\n {2}import '..\/shadcn-theme.css';/),
     },
     'astro without a stylesheet: new frontmatter': {
       files: {
         'package.json': { dependencies: { astro: '6', ...lib } },
         'src/pages/index.astro': '<html><body>Hi</body></html>\n',
       },
-      theme: 'src/pages/shadcn-theme.css',
+      theme: 'src/styles/shadcn-theme.css',
       edited: 'src/pages/index.astro',
-      expect: (text) => assert.match(text, /^---\nimport '.\/shadcn-theme.css';\n---\n<html>/),
+      expect: (text) => assert.match(text, /^---\nimport '..\/styles\/shadcn-theme.css';\n---\n<html>/),
     },
     'nuxt without a stylesheet: the css option': {
       files: {
@@ -332,6 +334,31 @@ describe('running again', () => {
     writeFileSync(file, header.replace('Edit freely', 'Edit it') + body);
     const result = await theme(dir, [codeB, '--no-install']);
     assert.equal(result.code, 0, result.err);
+  });
+});
+
+describe('what it says', () => {
+  it('goes ahead without printing a plan first', async () => {
+    const result = await theme(project(vite()), [codeA, '--no-install']);
+    assert.doesNotMatch(result.out, /^\s+(write|edit|replace) /m);
+    assert.match(result.out, /^\+ src\/shadcn-theme.css created$/m);
+    assert.match(result.out, /^\+ src\/style.css imports it$/m);
+  });
+
+  it('says a hand edit once', async () => {
+    const dir = project(vite());
+    await theme(dir, [codeA, '--no-install']);
+    writeFileSync(path.join(dir, 'src/shadcn-theme.css'), ':root { --mine: 1; }\n');
+    const result = await theme(dir, [codeB, '--no-install']);
+    assert.equal(result.out, '');
+    assert.equal(result.err.match(/edited by hand/g).length, 1);
+  });
+
+  it('puts the theme file in an existing styles folder, not a page folder', async () => {
+    const files = { 'package.json': { dependencies: { astro: '6', ...lib } }, 'src/pages/index.astro': '<html></html>\n', 'src/css/other.css': 'a {}\n' };
+    const dir = project(files);
+    await theme(dir, [codeA, '--no-install']);
+    assert.match(read(dir, 'src/pages/index.astro'), /import '..\/css\/shadcn-theme.css';/);
   });
 });
 
@@ -487,7 +514,7 @@ describe('what you type', () => {
   it('no code: the designer link and the usage, exit 1', async () => {
     const result = await theme(project(vite()), []);
     assert.equal(result.code, 1);
-    assert.match(result.out, /theme-designer/);
+    assert.match(result.out, /shadcn-web-components\/theme\/\n/);
     assert.match(result.out, /Usage/);
   });
 
@@ -528,6 +555,18 @@ describe('what you type', () => {
     assert.match(read(dir, 'src/shadcn-theme.css'), new RegExp(`Code: ${codeA}`));
   });
 
+  it('a pasted short link works, and so does a link with a shadcn code', async () => {
+    const short = await theme(project(vite()), [`https://billymcdowell.github.io/shadcn-web-components/theme/?code=${codeA}`, '--css']);
+    assert.equal(short.code, 0, short.err);
+    assert.equal(realEngine.decodeDesign(`https://x.dev/theme/?code=${codeA}&a=1`).radius, 0.9);
+    assert.equal(realEngine.decodeDesign('https://x.dev/theme/?code=b27GcrRo').radius, realEngine.decodeDesign('b27GcrRo').radius);
+  });
+
+  it('the link in the output is the short one', async () => {
+    const result = await theme(project(vite()), [codeA, '--no-install']);
+    assert.match(result.out, new RegExp(`shadcn-web-components/theme/\\?code=${codeA}`));
+  });
+
   it('a pasted command works', async () => {
     const dir = project(vite());
     const result = await theme(dir, [`npx @billy_mcdowell/shadcn-web-components@latest theme ${codeA}`, '--no-install']);
@@ -546,5 +585,163 @@ describe('what you type', () => {
     const colored = await theme(project(vite()), [codeA, '--no-install'], { isTTY: true, env: { ...process.env, NO_COLOR: '1', LANG: 'C' } });
     assert.doesNotMatch(colored.out, ansi);
     assert.doesNotMatch(colored.out, /[✓→·]/);
+  });
+});
+
+describe('clumsy and hostile situations', () => {
+  it('a project path with spaces, quotes, $ and unicode', async () => {
+    const dir = project(vite({ 'package.json': { name: 'x', devDependencies: { vite: '7' } } }), `my app $HOME 'q' "d" é 日本`);
+    const result = await theme(dir, [codeA]);
+    assert.equal(result.code, 0, result.err);
+    assert.match(read(dir, 'src/style.css'), /shadcn-theme.css/);
+    assert.equal(result.installs.length, 1);
+  });
+
+  it('a read-only stylesheet is not touched: the line is printed', async () => {
+    const dir = project(vite());
+    chmodSync(path.join(dir, 'src/style.css'), 0o444);
+    const result = await theme(dir, [codeA, '--no-install']);
+    assert.equal(result.code, 0, result.err);
+    assert.equal(read(dir, 'src/style.css'), 'body { margin: 0; }\n');
+    assert.match(result.out, /One line is left to add, in src\/style.css, which is read-only/);
+    assert.match(read(dir, 'src/shadcn-theme.css'), /Code:/);
+  });
+
+  it('a read-only theme file stops everything', async () => {
+    const dir = project(vite());
+    await theme(dir, [codeA, '--no-install']);
+    chmodSync(path.join(dir, 'src/shadcn-theme.css'), 0o444);
+    const before = snapshot(dir);
+    const result = await theme(dir, [codeB, '--no-install']);
+    assert.equal(result.code, 1);
+    assert.match(result.err, /read-only/);
+    assert.equal(snapshot(dir), before);
+  });
+
+  it('a stylesheet that is a link inside the project stays a link', async () => {
+    const dir = project(vite({ 'shared/real.css': 'a {}\n' }));
+    rmSync(path.join(dir, 'src/style.css'));
+    symlinkSync('../shared/real.css', path.join(dir, 'src/style.css'));
+    await theme(dir, [codeA, '--no-install']);
+    assert.ok(lstatSync(path.join(dir, 'src/style.css')).isSymbolicLink());
+    assert.match(read(dir, 'shared/real.css'), /shadcn-theme.css/);
+  });
+
+  it('a stylesheet that is a link out of the project is not written', async () => {
+    const outside = project({ 'real.css': 'a {}\n' });
+    const dir = project(vite());
+    rmSync(path.join(dir, 'src/style.css'));
+    symlinkSync(path.join(outside, 'real.css'), path.join(dir, 'src/style.css'));
+    const result = await theme(dir, [codeA, '--no-install']);
+    assert.equal(result.code, 0, result.err);
+    assert.equal(read(outside, 'real.css'), 'a {}\n');
+    assert.match(result.out, /outside the project folder/);
+  });
+
+  it('two lock files: the one packageManager names, else the newest', async () => {
+    const files = { 'package.json': { name: 'x', packageManager: 'yarn@4.1.0', devDependencies: { vite: '7' } }, 'package-lock.json': '{}', 'yarn.lock': '' };
+    const named = await theme(project(vite(files)), [codeNoFont]);
+    assert.match(named.installs[0], /yarn add/);
+    const dir = project(vite({ ...files, 'package.json': { name: 'x', devDependencies: { vite: '7' } } }));
+    utimesSync(path.join(dir, 'yarn.lock'), new Date(2020, 1, 1), new Date(2020, 1, 1));
+    const newest = await theme(dir, [codeNoFont]);
+    assert.match(newest.installs[0], /npm install/);
+  });
+
+  it('a package.json that is not JSON: says so and changes nothing', async () => {
+    const dir = project(vite({ 'package.json': '{ "name": "x", ' }));
+    const before = snapshot(dir);
+    const result = await theme(dir, [codeA]);
+    assert.equal(result.code, 1);
+    assert.match(result.err, /package\.json is not valid JSON/);
+    assert.equal(snapshot(dir), before);
+  });
+
+  it('@import inside a comment is not an import', async () => {
+    const dir = project(vite({ 'src/style.css': `/* @import "${tokensImport}"; */\n@import "a.css";\nbody {}\n` }));
+    await theme(dir, [codeA, '--no-install']);
+    assert.equal(read(dir, 'src/style.css'), `/* @import "${tokensImport}"; */\n@import "a.css";\n@import "./shadcn-theme.css";\nbody {}\n`);
+    assert.match(read(dir, 'src/shadcn-theme.css'), /tokens\.css/);
+  });
+
+  it('an import inside a block comment of a script is not an import', async () => {
+    const dir = project(vite({ 'src/main.ts': `/*\nimport '${tokensImport}';\n*/\nimport './style.css';\n` }));
+    await theme(dir, [codeA, '--no-install']);
+    assert.match(read(dir, 'src/shadcn-theme.css'), /tokens\.css/);
+  });
+
+  it('a script with a shebang, a license and a directive keeps them first', async () => {
+    const head = "#!/usr/bin/env node\n/* Copyright */\n// more\n'use client'\n";
+    const dir = project({
+      'package.json': { dependencies: { next: '16', ...lib } },
+      'app/layout.tsx': `${head}export default function L() { return null; }\n`,
+    });
+    await theme(dir, [codeA, '--no-install']);
+    assert.equal(read(dir, 'app/layout.tsx'), `${head}import './shadcn-theme.css';\nexport default function L() { return null; }\n`);
+  });
+
+  it('a minified one-line index.html', async () => {
+    const dir = project({ 'index.html': '<!doctype html><html><head><title>x</title></head><body></body></html>' });
+    const result = await theme(dir, [codeA]);
+    assert.equal(result.code, 0, result.err);
+    assert.equal(read(dir, 'index.html'), '<!doctype html><html><head><title>x</title><link rel="stylesheet" href="shadcn-theme.css"></head><body></body></html>');
+  });
+
+  it('an HTML page without <head>: writes the file and prints the link', async () => {
+    const dir = project({ 'index.html': '<html><body>Hi</body></html>\n' });
+    const result = await theme(dir, [codeA]);
+    assert.equal(result.code, 0, result.err);
+    assert.equal(read(dir, 'index.html'), '<html><body>Hi</body></html>\n');
+    assert.match(result.out, /<link rel="stylesheet" href="shadcn-theme.css">/);
+  });
+
+  it('refuses a project found only in the home folder or the root, unless --cwd names it', async () => {
+    const home = project({ 'package.json': { name: 'stray' } });
+    const inner = project({}, 'x');
+    const nested = path.join(home, 'Downloads');
+    mkdirSync(nested);
+    const refused = await theme(nested, [codeA], { home });
+    assert.equal(refused.code, 1);
+    assert.match(refused.err, /above this folder/);
+    assert.equal(existsSync(path.join(home, 'src')), false);
+    const explicit = await theme(inner, [codeA, '--no-install', '--cwd', nested], { home });
+    assert.equal(explicit.code, 0, explicit.err);
+  });
+
+  it('refuses to run inside node_modules', async () => {
+    const dir = project(vite(), 'node_modules/pkg');
+    const result = await theme(dir, [codeA, '--no-install']);
+    assert.equal(result.code, 1);
+    assert.match(result.err, /node_modules/);
+  });
+
+  it('Ctrl+C during the install stops it, keeps the files and prints the command', async () => {
+    const dir = project(vite({ 'package.json': { name: 'x', devDependencies: { vite: '7' } } }));
+    const bin = fakeManager('sleep 20');
+    setTimeout(() => process.emit('SIGINT'), 500);
+    const result = await theme(dir, [codeA], { bin });
+    assert.equal(result.code, 130);
+    assert.match(read(dir, 'src/shadcn-theme.css'), /Code:/);
+    assert.match(result.err, /Stopped\. The files above are written\. To finish, run:\n {2}npm install/);
+  });
+
+  it('a workspace root without a page names the apps', async () => {
+    const dir = project({
+      'package.json': { name: 'root', private: true, workspaces: ['packages/*'] },
+      'packages/web/package.json': { name: 'web', dependencies: { next: '16' } },
+      'packages/lib/package.json': { name: 'lib' },
+    });
+    const before = snapshot(dir);
+    const result = await theme(dir, [codeA]);
+    assert.equal(result.code, 1);
+    assert.match(result.err, /packages\/web/);
+    assert.doesNotMatch(result.err, /packages\/lib/);
+    assert.equal(snapshot(dir), before);
+  });
+
+  it('--cwd to a folder that is not there', async () => {
+    const result = await theme(project(vite()), [codeA, '--cwd', 'nope']);
+    assert.equal(result.code, 1);
+    assert.match(result.err, /not a folder/);
   });
 });

@@ -3,8 +3,10 @@
  * symbols fall back to ASCII where the terminal may not show UTF-8.
  */
 
-export const designerUrl = (code) =>
-  `https://billymcdowell.github.io/shadcn-web-components/iframe.html?id=theme-designer--designer&viewMode=story&args=theme:${code}`;
+export const siteUrl = 'https://billymcdowell.github.io/shadcn-web-components/';
+
+/** The page that opens the designer, with a design when there is a code. */
+export const designerUrl = (code) => `${siteUrl}theme/${code ? `?code=${code}` : ''}`;
 
 const wraps = { bold: [1, 22], dim: [2, 22], red: [31, 39], green: [32, 39], yellow: [33, 39], cyan: [36, 39] };
 

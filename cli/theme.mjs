@@ -7,22 +7,24 @@
  * change), `lib/theme-edit.mjs` (the text edits) and `lib/theme-install.mjs`.
  */
 import { createInterface } from 'node:readline/promises';
+import { existsSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
 import path from 'node:path';
 import * as themeEngine from './lib/theme/index.mjs';
 import { buildPlan, CommandError, libraryName, writeChanges } from './lib/theme-files.mjs';
 import { installableVersion, installCommand, runInstall } from './lib/theme-install.mjs';
-import { createUi, designerUrl } from './lib/theme-output.mjs';
+import { createUi, designerUrl, siteUrl } from './lib/theme-output.mjs';
 import { detectPackageManager, findProject } from './lib/theme-project.mjs';
 
-export const usage = 'theme <code> [--dry-run] [--css] [--file <path>] [--cwd <dir>] [--overwrite] [--no-install]';
+export const usage = 'theme <code>';
 export const summary = 'Write a theme from the Theme Designer into this project.';
 
 const flagsWithValue = new Set(['--file', '--cwd']);
 const flagsWithoutValue = new Set(['--dry-run', '--css', '--overwrite', '--no-install', '--help', '-h']);
 
-const helpText = `Usage: npx @billy_mcdowell/shadcn-web-components@latest ${usage}
+const helpText = `Usage: npx @billy_mcdowell/shadcn-web-components@latest theme <code> [options]
 
-Design a theme at ${designerUrl('')}
+Design a theme at ${designerUrl()}
 then run the command it gives you. The code can also be a shadcn preset code
 (from ui.shadcn.com/create), the link of the designer, or a pasted command.
 
@@ -32,7 +34,9 @@ then run the command it gives you. The code can also be a shadcn preset code
   --cwd <dir>   the project folder (default: this one)
   --overwrite   replace a theme file you edited, without asking
   --no-install  do not install packages
-  --help        show this text`;
+  --help        show this text
+
+To copy the CSS by hand, use --css. Docs: ${siteUrl}`;
 
 /** @returns {{ code: string, file?: string, cwd?: string, dryRun: boolean, css: boolean, overwrite: boolean, install: boolean, help: boolean }} */
 function parseArgs(args) {
@@ -62,19 +66,20 @@ function parseArgs(args) {
 function defaultIo() {
   return {
     engine: themeEngine,
+    home: homedir(),
     cwd: process.cwd(),
     env: process.env,
     isTTY: Boolean(process.stdout.isTTY && process.stdin.isTTY),
     write: (text) => process.stdout.write(text),
     writeError: (text) => process.stderr.write(text),
-    async ask(question) {
+    ask(question) {
       const rl = createInterface({ input: process.stdin, output: process.stdout });
-      try {
-        const answer = (await rl.question(`${question} (Y/n) `)).trim().toLowerCase();
-        return answer === '' || answer === 'y' || answer === 'yes';
-      } finally {
-        rl.close();
-      }
+      return new Promise((resolve) => {
+        // Ctrl+C or Ctrl+D at the question means no.
+        rl.once('SIGINT', () => resolve(false));
+        rl.once('close', () => resolve(false));
+        rl.question(`${question} (Y/n) `).then((answer) => resolve(['', 'y', 'yes'].includes(answer.trim().toLowerCase())));
+      }).finally(() => rl.close());
     },
     version: (name) => installableVersion(name),
     install: (command, cwd, env) => runInstall(command, cwd, env),
@@ -108,7 +113,6 @@ async function execute(args, io, ui) {
     return 0;
   }
   if (!options.code) {
-    ui.line(`Design a theme, then paste its code here:\n  ${designerUrl('')}\n`);
     ui.line(helpText);
     return 1;
   }
@@ -124,7 +128,8 @@ async function execute(args, io, ui) {
   const url = designerUrl(code);
 
   const cwd = path.resolve(io.cwd, options.cwd ?? '.');
-  const project = findProject(cwd);
+  if (!existsSync(cwd) || !statSync(cwd).isDirectory()) throw new CommandError(`${cwd} is not a folder.`);
+  const project = findProject(cwd, { home: io.home, explicit: options.cwd !== undefined });
   if (!project) throw new CommandError(`No package.json or index.html in ${cwd} or above it. Run this in your project folder, or use --css.`);
 
   const input = { project, design, code, url, engine, file: options.file, env: io.env };
@@ -133,45 +138,53 @@ async function execute(args, io, ui) {
     plan = buildPlan({ ...input, cdnVersion: await io.version(libraryName) });
   }
 
-  if (plan.state === 'edited' && !options.overwrite) {
-    if (!io.isTTY || options.dryRun) {
-      ui.line(`${plan.themeFile} was edited by hand.`);
-      if (options.dryRun) ui.line('Running without --dry-run would ask before replacing it.');
-      else {
-        ui.fail('It was edited by hand since the command wrote it. Run again with --overwrite to replace it.');
-        return 1;
-      }
-    }
-  }
-
-  // Say what will happen.
   const manager = detectPackageManager(project.root, io.env);
   const toInstall = options.install ? plan.install : [];
-  ui.line(`${ui.bold(`Theme ${code}`)} ${ui.dim(`${ui.symbols.dot} ${plan.staticPage ? 'plain HTML page' : plan.framework} ${ui.symbols.dot} ${plan.packageManager}`)}`);
-  if (plan.changes.length === 0 && toInstall.length === 0 && !plan.manual) ui.line(`  ${plan.themeFile} already has this theme.`);
-  for (const change of plan.changes) {
-    ui.line(`  ${change.action === 'create' ? 'write ' : change.file === plan.themeFile ? 'replace' : 'edit  '} ${change.file}${change.file === plan.themeFile ? '' : ` (${change.note})`}`);
-  }
-  if (toInstall.length > 0) ui.line(`  install ${list(toInstall.map(short))} with ${manager.name}`);
-  if (plan.state === 'edited') ui.line(`  ${ui.symbols.warn} ${plan.themeFile} was edited by hand: its changes are replaced.`);
+  const edited = plan.state === 'edited' && !options.overwrite;
+
+  // The plan is printed for --dry-run, and before the question in a terminal.
+  const printPlan = () => {
+    ui.line(`${ui.bold(`Theme ${code}`)} ${ui.dim(`${ui.symbols.dot} ${plan.staticPage ? 'plain HTML page' : plan.framework} ${ui.symbols.dot} ${plan.packageManager}`)}`);
+    if (plan.changes.length === 0 && toInstall.length === 0 && !plan.manual) ui.line(`  ${plan.themeFile} already has this theme.`);
+    for (const change of plan.changes) {
+      const verb = change.action === 'create' ? 'write  ' : change.file === plan.themeFile ? 'replace' : 'edit   ';
+      ui.line(`  ${verb} ${change.file}${change.file === plan.themeFile ? '' : ` (${change.note})`}`);
+    }
+    if (toInstall.length > 0) ui.line(`  install ${list(toInstall.map(short))} with ${manager.name}`);
+    if (edited) ui.line(`  ${ui.symbols.warn} ${plan.themeFile} was edited by hand: its changes are replaced.`);
+  };
+
   if (options.dryRun) {
+    printPlan();
     ui.line('Dry run: nothing was changed.');
     if (plan.manual) ui.line(`Then add this line to ${plan.manual.where}:\n  ${plan.manual.line}`);
     return 0;
   }
-  if (plan.state === 'edited' && !options.overwrite && io.isTTY && !(await io.ask('Continue?'))) {
-    ui.line('Nothing was changed.');
-    return 1;
+  if (edited) {
+    if (!io.isTTY) {
+      ui.fail(`${plan.themeFile} was edited by hand. Run again with --overwrite to replace it.`);
+      return 1;
+    }
+    printPlan();
+    if (!(await io.ask('Continue?'))) {
+      ui.line('Nothing was changed.');
+      return 1;
+    }
   }
 
-  // Do it.
-  writeChanges(project.root, plan.changes);
-  for (const change of plan.changes) {
-    ui.ok(`${change.file} ${change.file === plan.themeFile ? change.note : change.note}`);
+  // A Ctrl+C while the files are written waits until they all are.
+  const hold = () => {};
+  process.on('SIGINT', hold);
+  try {
+    writeChanges(project.root, plan.changes);
+  } finally {
+    process.off('SIGINT', hold);
   }
+  for (const change of plan.changes) ui.ok(`${change.file} ${change.note}`);
   if (plan.changes.length === 0) ui.ok(`${plan.themeFile} is up to date`);
 
   let installFailed = false;
+  let interrupted = false;
   if (toInstall.length > 0) {
     const version = toInstall.includes(libraryName) ? await io.version(libraryName) : null;
     const packages = toInstall.map((name) => (name === libraryName ? `${name}@${version}` : name));
@@ -182,8 +195,9 @@ async function execute(args, io, ui) {
     if (result.ok) ui.ok(`installed ${list(toInstall.map(short))}`);
     else {
       installFailed = true;
-      ui.fail(`The install failed. The files above are written. Run this yourself:\n  ${shown}`);
-      if (result.tail) io.writeError(`${result.tail.replace(/^/gm, '    ')}\n`);
+      interrupted = Boolean(result.interrupted);
+      ui.fail(`${result.interrupted ? 'Stopped.' : 'The install failed.'} The files above are written. To finish, run:\n  ${shown}`);
+      if (result.tail && !result.interrupted) io.writeError(`${result.tail.replace(/^/gm, '    ')}\n`);
     }
   } else if (plan.install.length > 0) {
     const command = installCommand(manager, project.root, plan.install, project.pkg ?? {});
@@ -203,5 +217,5 @@ async function execute(args, io, ui) {
   const own = [design.font, design.heading, design.mono].filter((font) => font && typeof font === 'object' && font.source === 'own').map((font) => font.name);
   if (own.length > 0) ui.line(`  Your own font${own.length > 1 ? 's' : ''} ${list([...new Set(own)])}: add the @font-face (or a link) yourself.`);
   ui.line(`  Change this design: ${ui.link(url)}`);
-  return installFailed ? 1 : 0;
+  return interrupted ? 130 : installFailed ? 1 : 0;
 }

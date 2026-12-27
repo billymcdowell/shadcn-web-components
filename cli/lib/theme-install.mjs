@@ -58,18 +58,30 @@ function isYarnClassic(lockDir) {
   }
 }
 
-/** Runs an install and keeps the end of what it printed. @returns {Promise<{ ok: boolean, tail: string }>} */
+/** Runs an install and keeps the end of what it printed. Ctrl+C stops it. @returns {Promise<{ ok: boolean, tail: string, interrupted?: boolean }>} */
 export function runInstall({ command, args }, cwd, env = process.env) {
   return new Promise((resolve) => {
     let output = '';
+    let interrupted = false;
     const child = spawn(command, args, { cwd, env, shell: process.platform === 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
+    const stop = () => {
+      interrupted = true;
+      child.kill('SIGINT');
+    };
+    process.once('SIGINT', stop);
     const keep = (chunk) => {
       output = (output + chunk).slice(-8000);
     };
     child.stdout.on('data', keep);
     child.stderr.on('data', keep);
     const tail = () => output.trim().split(/\r?\n/).slice(-8).join('\n');
-    child.on('error', (error) => resolve({ ok: false, tail: error.code === 'ENOENT' ? `${command} is not installed or not on your PATH.` : error.message }));
-    child.on('close', (code) => resolve({ ok: code === 0, tail: tail() }));
+    child.on('error', (error) => {
+      process.off('SIGINT', stop);
+      resolve({ ok: false, tail: error.code === 'ENOENT' ? `${command} is not installed or not on your PATH.` : error.message });
+    });
+    child.on('close', (code) => {
+      process.off('SIGINT', stop);
+      resolve({ ok: code === 0 && !interrupted, tail: tail(), interrupted });
+    });
   });
 }
