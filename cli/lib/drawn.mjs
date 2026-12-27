@@ -32,6 +32,7 @@ export const drawnInside = [
     ),
   },
   { kinds: { surface, padding, height }, parts: own('select-content combobox-content') },
+  { kinds: { height }, parts: { chart: 'container' } },
 ];
 
 const byTag = new Map(

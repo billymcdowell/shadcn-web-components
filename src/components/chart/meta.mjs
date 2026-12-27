@@ -65,5 +65,5 @@ A chart has both. Add \`shadcn-chart-tooltip\` or \`shadcn-chart-legend\` inside
 
 ## Size
 
-The chart is as wide as its box and 16 by 9, or square and at most 250px high for round kinds. Set \`--chart-height\` for a fixed height, or \`--chart-aspect-ratio\`.`,
+The chart is as wide as its box and 16 by 9, or square and at most 250px high for round kinds. Set \`--chart-height\` for a fixed height, or \`--chart-aspect-ratio\`: a \`height\` on the element leaves the chart as tall as it was.`,
 };
