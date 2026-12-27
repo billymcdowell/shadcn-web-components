@@ -28,3 +28,6 @@ coverage/
 /src/components/*/guide.mdx
 /src/ai/*/llms.md
 /src/ai/*/guide.mdx
+
+# A copy for the package, written by `npm run build`
+/skills/

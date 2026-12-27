@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listComponents } from './lib/components.mjs';
@@ -22,3 +22,8 @@ for (const { path } of listComponents()) {
 const guidesDir = join(root, 'dist', 'guides');
 mkdirSync(guidesDir, { recursive: true });
 for (const { file, text } of listGuides()) writeFileSync(join(guidesDir, file), text);
+
+// Tools that read skills from node_modules look in `skills`. Here it is with the skills of the repository.
+const skill = 'use-shadcn-web-components';
+rmSync(join(root, 'skills'), { recursive: true, force: true });
+cpSync(join(root, '.agents', 'skills', skill), join(root, 'skills', skill), { recursive: true });

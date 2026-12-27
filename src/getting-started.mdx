@@ -327,10 +327,18 @@ elements and not React components. Before writing one, read its guide:
 `npx @billy_mcdowell/shadcn-web-components check` and fix what it finds.
 ```
 
-The repository also has a skill that teaches an agent the same and more:
+The package also has a skill that teaches an agent the same and more. This links
+it into the project, so it stays the one of the version you installed. Name your
+agent, such as `claude-code`, `cursor` or `codex`:
 
 ```bash
-npx skills add https://github.com/billymcdowell/shadcn-web-components --skill use-shadcn-web-components
+npx skills experimental_sync -a claude-code
+```
+
+To have it before you install the package, take it from the repository:
+
+```bash
+npx skills add billymcdowell/shadcn-web-components --skill use-shadcn-web-components
 ```
 
 Without the package, an agent can start at

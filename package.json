@@ -51,6 +51,7 @@
   "files": [
     "dist",
     "cli",
+    "skills",
     "custom-elements.json",
     "vscode.html-custom-data.json",
     "web-types.json",
