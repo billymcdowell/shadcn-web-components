@@ -266,6 +266,23 @@ email.addEventListener('input', () => {
 });
 ```
 
+## With htmx
+
+The elements work with [htmx](https://htmx.org) and need no extension. A button
+sends its request on a click, a form control is sent with its form, and an
+element that comes with a response starts by itself:
+
+```html
+<form hx-post="/invite" hx-target="#members">
+  <shadcn-input name="email" type="email" aria-label="Email" required></shadcn-input>
+  <shadcn-button type="submit">Invite</shadcn-button>
+</form>
+<div id="members"></div>
+```
+
+On a form control, say when to send. htmx knows only the native ones:
+`<shadcn-select name="role" hx-get="/members" hx-trigger="change" …>`.
+
 ## Waiting for elements
 
 An element works once its module has run. Before calling a method from a script
