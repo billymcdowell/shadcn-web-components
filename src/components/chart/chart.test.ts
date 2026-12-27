@@ -200,6 +200,16 @@ describe('shadcn-chart', () => {
     expect(chart.getBoundingClientRect().height).toBe(160);
   });
 
+  test('a height does not widen the grid it is in', async () => {
+    const page = await mount('<div style="display:grid;width:200px"><div><shadcn-chart style="--chart-height: 20rem"></shadcn-chart></div></div>');
+    const chart = get<Chart>(page, 'shadcn-chart');
+    chart.data = visitors();
+    await settle();
+
+    expect(chart.getBoundingClientRect().width).toBe(200);
+    expect(chart.getBoundingClientRect().height).toBe(320);
+  });
+
   test('a legend names the series', async () => {
     const { chart } = await setup({ children: '' });
     expect(legend(chart)).toEqual(['Desktop', 'Mobile']);

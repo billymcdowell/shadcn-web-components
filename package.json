@@ -238,7 +238,7 @@
     {
       "name": "chart",
       "path": "scripts/size-limit/chart.mjs",
-      "limit": "15.5 KB"
+      "limit": "16 KB"
     },
     {
       "name": "root",

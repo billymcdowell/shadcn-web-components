@@ -155,6 +155,12 @@ export class Chart extends LitElement {
         display: none;
       }
 
+      /* The container's height and ratio give it a least width, which stays in here. */
+      .root {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+
       .container {
         --_ratio: 16 / 9;
         display: flex;
