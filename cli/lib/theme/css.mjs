@@ -30,7 +30,7 @@ export function themeCss(design, { header, imports = [] } = {}) {
   const { light, dark, shared } = resolveTheme(design);
   const parts = [
     ...(header ? [`/*\n${header.replaceAll('*/', '* /').trim()}\n*/`] : []),
-    ...imports.map((spec) => `@import '${spec.replaceAll("'", '%27')}';`),
+    ...(imports.length ? [imports.map((spec) => `@import '${spec.replaceAll("'", '%27')}';`).join('\n')] : []),
     `:root {\n${declarations(shared)}\n}`,
     `:root,\n.light,\n[data-theme='light'] {\n${declarations(light)}\n}`,
     `.dark,\n[data-theme='dark'] {\n${declarations(dark)}\n}`,
@@ -150,9 +150,9 @@ export function parseThemeCss(text) {
   const rest = (/** @type {string} */ name) => all[name];
   const radius = /^([\d.]+)(rem|px|em)?$/.exec(rest('radius') ?? '');
   if (radius) design.radius = (Number(radius[1]) * (radius[2] === 'px' ? 1 / 16 : 1));
-  for (const [key, name, slot] of /** @type {const} */ ([['font', 'font-sans', 'sans'], ['mono', 'font-mono', 'mono'], ['heading', 'font-heading', 'sans']])) {
+  for (const [key, name] of /** @type {const} */ ([['font', 'font-sans'], ['mono', 'font-mono'], ['heading', 'font-heading']])) {
     const first = rest(name)?.split(/,(?=(?:[^'"]*['"][^'"]*['"])*[^'"]*$)/)[0].trim().replace(/^['"]|['"]$/g, '');
-    if (first && !first.startsWith('var(')) design[key] = fontFromFamily(first.replace(/ Variable$/, ''), slot);
+    if (first && !first.startsWith('var(')) design[key] = fontFromFamily(first);
   }
 
   const squash = (/** @type {string} */ value) => value.replace(/\s+/g, ' ').trim();
@@ -183,25 +183,29 @@ export function parseThemeCss(text) {
  */
 function closestDesign(parsed) {
   const brandIds = ['base', ...brandColors.map((brand) => brand.id)];
-  /** @type {{ misses: number, design: import('./design.mjs').ThemeDesign, theme: ReturnType<typeof resolveTheme> } | undefined} */
-  let best;
-  for (const base of baseColors.map((entry) => entry.id)) {
-    for (const brand of brandIds) {
-      for (const chart of /** @type {const} */ (['default', 'base', 'brand'])) {
-        for (const highlight of /** @type {const} */ (['subtle', 'bold'])) {
-          if (brand === 'base' && chart === 'brand') continue;
-          const design = normalizeDesign({ base, brand, chart, highlight });
-          const theme = resolveTheme(design);
-          let misses = 0;
-          for (const mode of /** @type {const} */ (['light', 'dark'])) {
-            for (const [name, value] of Object.entries(parsed[mode])) if (normalizeColor(theme[mode][name]) !== value) misses++;
-          }
-          if (!best || misses < best.misses) best = { misses, design, theme };
+  const grayTokens = ['background', 'foreground', 'card', 'popover', 'secondary', 'muted', 'muted-foreground', 'border', 'input', 'ring', 'sidebar', 'sidebar-border', 'sidebar-ring'];
+  /** The design in `choices` that agrees with most of the named colors; the first wins a tie. */
+  const closest = (/** @type {object[]} */ choices, /** @type {string[]} */ only = []) => {
+    let best = { misses: Infinity, design: normalizeDesign(choices[0]), theme: resolveTheme(choices[0]) };
+    for (const choice of choices) {
+      const design = normalizeDesign(choice);
+      const theme = resolveTheme(design);
+      let misses = 0;
+      for (const mode of /** @type {const} */ (['light', 'dark'])) {
+        for (const [name, value] of Object.entries(parsed[mode])) {
+          if ((!only.length || only.includes(name)) && normalizeColor(theme[mode][name]) !== value) misses++;
         }
       }
+      if (misses < best.misses) best = { misses, design, theme };
     }
-  }
-  const { design, theme } = /** @type {NonNullable<typeof best>} */ (best);
+    return best;
+  };
+  // One part at a time: the gray from the gray tokens, then the brand color, the charts, the accent.
+  const base = closest(baseColors.map((entry) => ({ base: entry.id })), grayTokens).design.base;
+  const brand = closest(brandIds.map((id) => ({ base, brand: id })), ['primary', 'primary-foreground', 'sidebar-primary', 'sidebar-primary-foreground']).design.brand;
+  const charts = brand === 'base' ? ['default', 'base'] : ['default', 'base', 'brand'];
+  const chart = closest(charts.map((id) => ({ base, brand, chart: id })), ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5']).design.chart;
+  const { design, theme } = closest([{ base, brand, chart }, { base, brand, chart, highlight: 'bold' }]);
   const colors = { light: /** @type {Record<string, string>} */ ({}), dark: /** @type {Record<string, string>} */ ({}) };
   for (const mode of /** @type {const} */ (['light', 'dark'])) {
     for (const [name, value] of Object.entries(parsed[mode])) if (normalizeColor(theme[mode][name]) !== value) colors[mode][name] = value;

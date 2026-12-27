@@ -31,11 +31,12 @@ export function randomColor(r) {
   }
 }
 
-const names = ['Space Mono', 'Fira Code', 'Źródło Sans', 'Inter', 'Anek Latin', 'Zen Kaku Gothic New'];
+const names = ['Space Mono', 'Fira Code', 'Źródło Sans', 'Anek Latin', 'Zen Kaku Gothic New'];
 
-function randomFont(r) {
+// A slot gets a font of its own kind, as the designer offers them.
+function randomFont(r, kind = 'sans') {
   if (r.int(4) === 0) return { name: r.pick(names), source: r.pick(['fontsource-variable', 'fontsource', 'own']) };
-  return r.pick(fonts).id;
+  return r.pick(fonts.filter((font) => (kind === 'mono') === (font.kind === 'mono'))).id;
 }
 
 function randomColors(r) {
@@ -55,7 +56,7 @@ export function randomDesign(seed) {
     chart: r.pick([() => 'default', () => 'brand', () => 'base', () => r.pick(brandColors).id, () => ({ color: randomColor(r) })])(),
     font: randomFont(r),
     heading: maybe('body', randomFont(r)),
-    mono: randomFont(r),
+    mono: randomFont(r, 'mono'),
     radius: r.int(61) * 0.025,
     shadow: r.pick(['default', 'none', 'soft', 'strong']),
     spacing: r.pick(['default', 'compact', 'roomy']),

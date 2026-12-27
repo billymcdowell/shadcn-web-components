@@ -98,16 +98,18 @@ export function fontCssUrl(font) {
 
 /**
  * The font a family name in CSS stands for: a known one by title or family, or
- * a font of your own. A generic family such as `sans-serif` gives the system font.
- * @param {string} name @param {'sans' | 'serif' | 'mono'} slot
+ * a font of your own. A generic family such as `sans-serif` gives the system font of that kind.
+ * @param {string} name
  * @returns {FontChoice}
  */
-export function fontFromFamily(name, slot) {
+export function fontFromFamily(name) {
   const lower = name.toLowerCase();
   const known = fonts.find((font) => font.family && (font.family.toLowerCase() === lower || font.title.toLowerCase() === lower));
   if (known) return known.id;
-  if (/^(ui-)?(sans-serif|serif|monospace)$|^system-ui$|^-apple-system$/.test(lower)) {
-    return slot === 'sans' ? 'system' : `system-${slot}`;
-  }
+  const variable = /^(.+) Variable$/i.exec(name);
+  if (variable) return { name: variable[1], source: 'fontsource-variable' };
+  if (/^(ui-)?serif$/.test(lower)) return 'system-serif';
+  if (/^(ui-)?monospace$/.test(lower)) return 'system-mono';
+  if (/^(ui-)?sans-serif$|^system-ui$|^-apple-system$/.test(lower)) return 'system';
   return { name, source: 'own' };
 }
