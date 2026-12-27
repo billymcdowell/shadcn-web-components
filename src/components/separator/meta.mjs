@@ -11,6 +11,6 @@ export default {
   <span>Docs</span>
 </div>`,
   guide:
-    'A horizontal separator is as wide as its container. A vertical one takes the height of the flex or grid row it is in; anywhere else, give it a height. `--separator-color` changes its colour.',
+    'A horizontal separator is as wide as its container. A vertical one takes the height of the flex or grid row it is in; anywhere else, give it a height. For a short line in a row, such as a header, set `height: 1rem; align-self: center`. `--separator-color` changes its colour.',
   accessibility: `It is announced as a separator. Set \`decorative\` when the line is only for looks.`,
 };
