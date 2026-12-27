@@ -11,6 +11,7 @@ import {
   htmlReferences,
   isTokensSpecifier,
   jsImports,
+  readThemeFile,
   scriptRange,
   splitBom,
   tokensPattern,
@@ -23,17 +24,20 @@ const skippedFolders = new Set([
 const styleExtensions = new Set(['.css', '.scss', '.sass', '.less']);
 const scriptExtensions = new Set(['.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs', '.mts', '.cts']);
 const componentKinds = { '.vue': 'vue', '.svelte': 'svelte', '.astro': 'astro' };
+/** Pages and scripts that already switch dark mode on. */
+const darkPattern = /class(?:Name)?\s*=\s*["'{][^"'>}]*\bdark\b|data-theme|classList[^\n;]{0,60}["']dark["']/;
 const maxFiles = 4000;
 const maxBytes = 1_000_000;
-
-/** First line of every theme file the command writes. */
-export const themeMarker = 'Theme for @billy_mcdowell/shadcn-web-components';
 
 /** An error with a message for people, which the command prints without a stack. */
 export class CommandError extends Error {}
 
-const posix = (file) => file.split(path.sep).join('/');
-const readText = (root, rel) => readFileSync(path.join(root, rel), 'utf8');
+/** The one way to read a file here: nothing over 1 MB is read. */
+export function readCapped(file) {
+  if (statSync(file).size > maxBytes) throw new CommandError(`${file} is larger than 1 MB, which is more than this command reads.`);
+  return readFileSync(file, 'utf8');
+}
+export const readText = (root, rel) => readCapped(path.join(root, rel));
 const exists = (root, rel) => existsSync(path.join(root, rel)) && statSync(path.join(root, rel)).isFile();
 
 export const kindOf = (file) => {
@@ -48,7 +52,7 @@ export const usesLineComments = (file) => /\.(scss|sass|less)$/i.test(file);
 
 function readJson(file) {
   try {
-    return JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+    return JSON.parse(readCapped(file).replace(/^\uFEFF/, ''));
   } catch {
     return null;
   }
@@ -85,7 +89,7 @@ function locate(cwd) {
   for (let dir = cwd; ; dir = path.dirname(dir)) {
     const file = path.join(dir, 'package.json');
     if (existsSync(file)) {
-      const pkgText = readFileSync(file, 'utf8');
+      const pkgText = readCapped(file);
       return { root: dir, pkg: readJson(file) ?? {}, pkgText };
     }
     if (path.dirname(dir) === dir) return null;
@@ -272,32 +276,27 @@ export function findEntries(root, framework) {
   return { framework, mainCss, entry, html };
 }
 
-/** First characters of a CSS file, to tell whether the command wrote it. */
-export const isThemeFile = (root, file) => {
-  if (kindOf(file) !== 'css') return false;
-  return readText(root, file).slice(0, 400).includes(themeMarker);
-};
-
 /**
  * Where the project already uses `tokens.css`, and which files are theme files.
- * @returns {{ tokens: { file: string, kind: string } | null, themeFiles: string[], files: string[] }}
+ * @returns {{ tokens: { file: string, kind: string } | null, themeFiles: string[], files: string[], darkMode: boolean }}
  */
 export function scanFiles(root, files, preferred = []) {
   const themeFiles = [];
   const refs = [];
+  let darkMode = false;
   for (const file of files) {
     let text;
     try {
-      if (statSync(path.join(root, file)).size > maxBytes) continue;
       text = readText(root, file);
     } catch {
       continue;
     }
     const kind = kindOf(file);
-    if (kind === 'css' && text.slice(0, 400).includes(themeMarker)) {
+    if (kind === 'css' && readThemeFile(text)) {
       themeFiles.push(file);
       continue;
     }
+    if (!darkMode && darkPattern.test(text)) darkMode = true;
     if (!tokensPattern.test(text)) continue;
     const body = splitBom(text).text;
     let found = null;
@@ -316,7 +315,7 @@ export function scanFiles(root, files, preferred = []) {
     return index === -1 ? 1000 + ref.file.split('/').length : index;
   };
   refs.sort((a, b) => rank(a) - rank(b));
-  return { tokens: refs[0] ?? null, themeFiles, files };
+  return { tokens: refs[0] ?? null, themeFiles, files, darkMode };
 }
 
 /**
@@ -359,4 +358,4 @@ export function findThemeImports(root, files, themeFile) {
   return found;
 }
 
-export { posix, readText, exists };
+export { exists };

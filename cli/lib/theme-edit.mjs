@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 /**
  * Small text edits for the `theme` command. Nothing here parses a language: each
  * function finds one place with a plain scan and makes the smallest insertion that
@@ -44,6 +46,46 @@ const lineIndent = (text, index) => {
   const start = text.lastIndexOf('\n', index - 1) + 1;
   return /^[ \t]*/.exec(text.slice(start, index))?.[0] ?? '';
 };
+
+/* The theme file's header ------------------------------------------------------------------- */
+
+/** First line of every theme file the command writes. */
+export const themeMarker = 'Theme for @billy_mcdowell/shadcn-web-components';
+
+/** A short hash of the part of the file under the header, ignoring line endings and trailing spaces. */
+export function checksum(body) {
+  const normal = body.replace(/\r\n/g, '\n').replace(/[ \t]+$/gm, '').trim();
+  return createHash('sha256').update(normal).digest('hex').slice(0, 8);
+}
+
+/** @param {{ code: string, url: string, body: string, eol?: string }} input */
+export function writeThemeFile({ code, url, body, eol = '\n' }) {
+  const header = [
+    '/*',
+    ` * ${themeMarker}`,
+    ` * Code: ${code}`,
+    ` * Change it: ${url}`,
+    ' * Written by the theme command. Edit freely: when you run it again, it asks first.',
+    ` * Checksum: ${checksum(body)}`,
+    ' */',
+  ];
+  return `${header.join(eol)}${eol}${body.replace(/\r\n/g, '\n').replace(/\n/g, eol)}`;
+}
+
+/**
+ * Reads a theme file the command wrote.
+ * @returns {{ code: string, edited: boolean, imports: string[] } | null} `null` when the file is not one of ours
+ */
+export function readThemeFile(text) {
+  const { text: body } = splitBom(text);
+  if (!body.slice(0, 600).includes(themeMarker)) return null;
+  const match = /^\/\*[^]*?\*\/[ \t]*\r?\n?/.exec(body);
+  if (!match || !match[0].includes(themeMarker)) return null;
+  const code = /Code: (\S+)/.exec(match[0])?.[1] ?? '';
+  const sum = /Checksum: ([0-9a-f]{8})/.exec(match[0])?.[1];
+  const rest = body.slice(match[0].length);
+  return { code, edited: sum !== checksum(rest), imports: cssImportSpecifiers(rest) };
+}
 
 /* CSS ---------------------------------------------------------------------------------------- */
 
@@ -148,10 +190,9 @@ export function addCssImport(text, spec, { lineComments = false } = {}) {
   const tokens = imports.find((item) => isTokensSpecifier(item.spec ?? ''));
   const anchor = tokens ?? items.filter((item) => item.kind !== 'comment').at(-1);
   if (anchor) {
-    const what = tokens ? 'after tokens.css' : anchor.kind === 'import' ? 'after the last import' : 'at the top';
-    return { text: bom + insertLineAfter(body, anchor.end, line, eol), after: what };
+    return { text: bom + insertLineAfter(body, anchor.end, line, eol) };
   }
-  return { text: bom + insertLineAt(body, 0, line, eol), after: 'at the top' };
+  return { text: bom + insertLineAt(body, 0, line, eol) };
 }
 
 /** Every `@import` specifier at the top of a stylesheet. */
@@ -163,20 +204,32 @@ export function cssImportSpecifiers(text, options) {
 
 /* Scripts ------------------------------------------------------------------------------------ */
 
-const importPattern = /^([ \t]*)import(?:\s+(?:type\s+)?(?:[\w*${},\s]+?)\s+from)?\s*(["'])([^"'\n]+)\2[ \t]*(;?)/gm;
+const importKeyword = /^([ \t]*)import(?![\w$])/gm;
+const clauseCharacters = /[\w*${},\s]/;
+const maxClause = 2000;
 
-/** Static `import` statements of a module or of a `<script>` block. */
+/** Static `import` statements of a module or of a `<script>` block. Linear: each statement is read once, with a cap on its clause. */
 export function jsImports(text) {
   // Block comments are blanked, with their line breaks kept, so an import inside one is not found.
   const code = text.replace(/\/\*[^]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '));
-  return [...code.matchAll(importPattern)].map((match) => ({
-    start: match.index,
-    end: match.index + match[0].length,
-    indent: match[1],
-    quote: match[2],
-    spec: match[3],
-    semi: match[4],
-  }));
+  const found = [];
+  for (const match of code.matchAll(importKeyword)) {
+    let i = match.index + match[0].length;
+    const limit = Math.min(code.length, i + maxClause);
+    while (i < limit && clauseCharacters.test(code[i])) i += 1;
+    const quote = code[i];
+    if (quote !== '"' && quote !== "'") continue;
+    const clause = code.slice(match.index + match[0].length, i);
+    if (clause.trim() !== '' && !/(?:^|[\s}*])from\s*$/.test(clause)) continue;
+    const close = code.indexOf(quote, i + 1);
+    const spec = close === -1 ? '' : code.slice(i + 1, close);
+    if (close === -1 || spec.includes('\n')) continue;
+    let end = close + 1;
+    while (code[end] === ' ' || code[end] === '\t') end += 1;
+    const semi = code[end] === ';' ? ';' : '';
+    found.push({ start: match.index, end: end + semi.length, indent: match[1], quote, spec, semi });
+  }
+  return found;
 }
 
 /** Index after the shebang, the leading comments and the directives (`'use client'`), where the first import may go. */
@@ -209,11 +262,11 @@ export function addJsImport(text, spec) {
   const anchor = tokens ?? imports.at(-1);
   if (anchor) {
     const line = `${anchor.indent}import ${anchor.quote}${spec}${anchor.quote}${anchor.semi}`;
-    return { text: bom + insertLineAfter(body, anchor.end, line, eol), after: tokens ? 'after tokens.css' : 'after the last import' };
+    return { text: bom + insertLineAfter(body, anchor.end, line, eol) };
   }
   const at = afterDirectives(body);
   const line = `import '${spec}';`;
-  return { text: bom + insertLineAt(body, at, line, eol), after: 'at the top' };
+  return { text: bom + insertLineAt(body, at, line, eol) };
 }
 
 /**
@@ -244,7 +297,7 @@ export function addComponentImport(text, spec, kind) {
   if (!range) {
     const line = `import '${spec}';`;
     const block = kind === 'astro' ? `---${eol}${line}${eol}---${eol}` : `<script${kind === 'vue' ? ' setup' : ''}>${eol}  ${line}${eol}</script>${eol}${eol}`;
-    return { text: bom + block + body, after: 'in a new script block' };
+    return { text: bom + block + body };
   }
   const inner = body.slice(range.start, range.end);
   const imports = jsImports(inner);
@@ -254,12 +307,12 @@ export function addComponentImport(text, spec, kind) {
   if (anchor) {
     const line = `${anchor.indent}import ${anchor.quote}${spec}${anchor.quote}${anchor.semi}`;
     const next = insertLineAfter(inner, anchor.end, line, eol);
-    return { text: bom + body.slice(0, range.start) + next + body.slice(range.end), after: tokens ? 'after tokens.css' : 'after the last import' };
+    return { text: bom + body.slice(0, range.start) + next + body.slice(range.end) };
   }
   const indent = kind === 'astro' ? '' : '  ';
   const lead = inner.startsWith('\n') || inner.startsWith('\r\n') ? inner.slice(0, inner.indexOf('\n') + 1) : '';
   const next = `${lead}${indent}import '${spec}';${eol}${inner.slice(lead.length)}`;
-  return { text: bom + body.slice(0, range.start) + next + body.slice(range.end), after: 'at the top of the script' };
+  return { text: bom + body.slice(0, range.start) + next + body.slice(range.end) };
 }
 
 /* HTML --------------------------------------------------------------------------------------- */
@@ -286,13 +339,13 @@ export function addHtmlLink(text, href) {
   const { bom, text: body } = splitBom(text);
   const eol = eolOf(body);
   const links = htmlReferences(body).filter((item) => item.kind === 'link');
-  if (links.some((item) => item.spec === href)) return { text, after: '', same: true };
+  if (links.some((item) => item.spec === href)) return { text, same: true };
   const tokens = links.find((item) => isTokensSpecifier(item.spec));
   if (tokens) {
     const quote = /href\s*=\s*(["'])/i.exec(tokens.tag)[1];
     const close = tokens.tag.endsWith('/>') ? ' />' : '>';
     const line = `${lineIndent(body, tokens.start)}<link rel=${quote}stylesheet${quote} href=${quote}${href}${quote}${close}`;
-    return { text: bom + insertLineAfter(body, tokens.end, line, eol), after: 'after tokens.css' };
+    return { text: bom + insertLineAfter(body, tokens.end, line, eol) };
   }
   const head = /<\/head\s*>/i.exec(body);
   if (!head) return null;
@@ -300,10 +353,10 @@ export function addHtmlLink(text, href) {
   const tag = `<link rel=${quote}stylesheet${quote} href=${quote}${href}${quote}>`;
   const before = body.slice(0, head.index);
   const lineStart = before.lastIndexOf('\n') + 1;
-  if (before.slice(lineStart).trim() !== '') return { text: bom + before + tag + body.slice(head.index), after: 'in <head>' };
+  if (before.slice(lineStart).trim() !== '') return { text: bom + before + tag + body.slice(head.index) };
   const previous = before.slice(0, Math.max(lineStart - 1, 0)).split('\n').at(-1) ?? '';
   const indent = previous.trim() === '' ? `${before.slice(lineStart)}  ` : /^[ \t]*/.exec(previous)[0];
-  return { text: bom + insertLineAt(body, lineStart, indent + tag, eol), after: 'at the end of <head>' };
+  return { text: bom + insertLineAt(body, lineStart, indent + tag, eol) };
 }
 
 /* Config arrays (angular.json `styles`, Nuxt `css`) ------------------------------------------ */

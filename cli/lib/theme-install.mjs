@@ -1,7 +1,7 @@
 /**
  * Installs the packages a theme needs, with the package manager of the project.
  */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -58,15 +58,29 @@ function isYarnClassic(lockDir) {
   }
 }
 
+/** Ends the process and what it started: the group on Linux and macOS, `taskkill /T` on Windows. */
+function endTree(child, signal) {
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  try {
+    if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', ...(signal === 'SIGKILL' ? ['/F'] : [])]);
+    else process.kill(-child.pid, signal);
+  } catch {
+    child.kill(signal);
+  }
+}
+
 /** Runs an install and keeps the end of what it printed. Ctrl+C stops it. @returns {Promise<{ ok: boolean, tail: string, interrupted?: boolean }>} */
 export function runInstall({ command, args }, cwd, env = process.env) {
   return new Promise((resolve) => {
     let output = '';
     let interrupted = false;
-    const child = spawn(command, args, { cwd, env, shell: process.platform === 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
+    const windows = process.platform === 'win32';
+    // Alone in its own process group, so that Ctrl+C can reach the package manager and everything it started.
+    const child = spawn(command, args, { cwd, env, shell: windows, detached: !windows, stdio: ['ignore', 'pipe', 'pipe'] });
     const stop = () => {
       interrupted = true;
-      child.kill('SIGINT');
+      endTree(child, 'SIGINT');
+      setTimeout(() => endTree(child, 'SIGKILL'), 5000).unref();
     };
     process.once('SIGINT', stop);
     const keep = (chunk) => {

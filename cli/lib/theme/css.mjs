@@ -30,7 +30,7 @@ export function themeCss(design, { header, imports = [] } = {}) {
   const { light, dark, shared } = resolveTheme(design);
   const parts = [
     ...(header ? [`/*\n${header.replaceAll('*/', '* /').trim()}\n*/`] : []),
-    ...(imports.length ? [imports.map((spec) => `@import '${spec.replaceAll("'", '%27')}';`).join('\n')] : []),
+    ...(imports.length ? [imports.map((spec) => `@import '${spec}';`).join('\n')] : []),
     `:root {\n${declarations(shared)}\n}`,
     `:root,\n.light,\n[data-theme='light'] {\n${declarations(light)}\n}`,
     `.dark,\n[data-theme='dark'] {\n${declarations(dark)}\n}`,
@@ -68,13 +68,41 @@ function closing(text, open) {
   return text.length;
 }
 
+const maxLength = 200_000;
+const maxDepth = 12;
+
+/** The text without its comments, in one pass. @param {string} text */
+function withoutComments(text) {
+  let result = '';
+  let from = 0;
+  for (let open = text.indexOf('/*'); open !== -1; open = text.indexOf('/*', from)) {
+    result += text.slice(from, open);
+    const close = text.indexOf('*/', open + 2);
+    if (close === -1) return result;
+    from = close + 2;
+  }
+  return result + text.slice(from);
+}
+
+/** The parts of a rule's body between top-level semicolons. @param {string} body */
+function declarationList(body) {
+  const parts = [];
+  for (let i = 0; i < body.length; ) {
+    const end = scan(body, i, ';');
+    parts.push(body.slice(i, end));
+    i = end + 1;
+  }
+  return parts;
+}
+
 /**
  * The style rules of a stylesheet, at any depth in `@layer` and the like.
  * `@theme` blocks are left out: they only point at the variables.
  * @param {string} css
  * @returns {{ selector: string, body: string }[]}
  */
-function rules(css) {
+function rules(css, depth = 0) {
+  if (depth > maxDepth) throw new ThemeCssError('This CSS is nested too deeply to be a theme. Paste only the :root and .dark blocks.');
   /** @type {{ selector: string, body: string }[]} */
   const found = [];
   let i = 0;
@@ -88,11 +116,14 @@ function rules(css) {
     const close = closing(css, end);
     const body = css.slice(end + 1, close);
     if (!prelude.startsWith('@')) found.push({ selector: prelude, body });
-    else if (!/^@theme\b/.test(prelude)) found.push(...rules(body));
+    else if (!/^@theme\b/.test(prelude)) found.push(...rules(body, depth + 1));
     i = close + 1;
   }
   return found;
 }
+
+/** The first family of a font stack. @param {string | undefined} stack */
+const firstFamily = (stack) => (stack === undefined ? undefined : stack.slice(0, scan(stack, 0, ',')).trim());
 
 const lightSelector = /^(:root|html|body|\.light|\[data-theme=['"]?light['"]?\]|:root\.light|html\.light)$/;
 const darkSelector = /^(\.dark|\[data-theme=['"]?dark['"]?\]|:root\.dark|html\.dark|:root\[data-theme=['"]?dark['"]?\])$/;
@@ -106,13 +137,14 @@ const channels = /^(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%$/;
  * @returns {{ design: import('./design.mjs').ThemeDesign, ignored: string[], notes: string[] }}
  */
 export function parseThemeCss(text) {
-  const css = String(text).replace(/\/\*[\s\S]*?\*\//g, '');
+  if (String(text).length > maxLength) throw new ThemeCssError('This is more than a theme. Paste only the :root and .dark blocks.');
+  const css = withoutComments(String(text));
   /** @type {Record<'light' | 'dark', Record<string, string>>} */
   const vars = { light: {}, dark: {} };
   for (const { selector, body } of rules(css)) {
     const selectors = selector.split(',').map((part) => part.trim());
     const modes = /** @type {const} */ (['light', 'dark']).filter((mode) => selectors.some((s) => (mode === 'light' ? lightSelector : darkSelector).test(s)));
-    for (const declaration of body.split(/;(?![^(]*\))/)) {
+    for (const declaration of declarationList(body)) {
       const match = /^\s*--([\w-]+)\s*:\s*([\s\S]+?)\s*$/.exec(declaration);
       for (const mode of modes) if (match) vars[mode][match[1]] = match[2].replace(/\s*!important$/, '');
     }
@@ -151,7 +183,7 @@ export function parseThemeCss(text) {
   const radius = /^([\d.]+)(rem|px|em)?$/.exec(rest('radius') ?? '');
   if (radius) design.radius = (Number(radius[1]) * (radius[2] === 'px' ? 1 / 16 : 1));
   for (const [key, name] of /** @type {const} */ ([['font', 'font-sans'], ['mono', 'font-mono'], ['heading', 'font-heading']])) {
-    const first = rest(name)?.split(/,(?=(?:[^'"]*['"][^'"]*['"])*[^'"]*$)/)[0].trim().replace(/^['"]|['"]$/g, '');
+    const first = firstFamily(rest(name))?.replace(/^['"]|['"]$/g, '');
     if (first && !first.startsWith('var(')) design[key] = fontFromFamily(first);
   }
 
@@ -211,4 +243,23 @@ function closestDesign(parsed) {
     for (const [name, value] of Object.entries(parsed[mode])) if (normalizeColor(theme[mode][name]) !== value) colors[mode][name] = value;
   }
   return { base: design.base, brand: design.brand, chart: design.chart, highlight: design.highlight, colors };
+}
+
+const themedSelector = /^(?::root|html)?(?:\.(?:dark|light)|\[data-theme[^\]]*\])*$/;
+
+/**
+ * The custom properties a stylesheet sets on `:root`, `html`, `.dark`, `.light` or `[data-theme]`,
+ * in the order they come. Empty when the text is too large or too deep to read.
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function themedVariables(text) {
+  if (text.length > 1_000_000) return [];
+  try {
+    return rules(withoutComments(text))
+      .filter(({ selector }) => selector.split(',').some((part) => part.trim() !== '' && themedSelector.test(part.trim())))
+      .flatMap(({ body }) => declarationList(body).map((declaration) => /^\s*--([\w-]+)\s*:/.exec(declaration)?.[1]).filter(Boolean));
+  } catch {
+    return [];
+  }
 }

@@ -18,9 +18,8 @@ export function createUi({ env, isTTY, platform = process.platform, write, write
   const locale = env.LC_ALL || env.LC_CTYPE || env.LANG || '';
   const unicode = /utf-?8/i.test(locale) || (platform === 'win32' && Boolean(env.WT_SESSION || env.TERM_PROGRAM));
   const paint = (name, text) => (color ? `\u001B[${wraps[name][0]}m${text}\u001B[${wraps[name][1]}m` : text);
-  const symbols = unicode ? { ok: '✓', warn: '!', fail: '✗', arrow: '→', dot: '·' } : { ok: '+', warn: '!', fail: 'x', arrow: '->', dot: '-' };
+  const symbols = unicode ? { ok: '✓', warn: '!', fail: '✗', dot: '·' } : { ok: '+', warn: '!', fail: 'x', dot: '-' };
   return {
-    color,
     symbols,
     bold: (text) => paint('bold', text),
     dim: (text) => paint('dim', text),
@@ -29,6 +28,5 @@ export function createUi({ env, isTTY, platform = process.platform, write, write
     warn: (text) => write(`${paint('yellow', symbols.warn)} ${text}\n`),
     fail: (text) => writeError(`${paint('red', symbols.fail)} ${text}\n`),
     link: (text) => paint('cyan', text),
-    heading: (text) => write(`${paint('bold', text)}\n`),
   };
 }

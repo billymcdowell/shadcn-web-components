@@ -2,8 +2,7 @@
  * Works out every change the `theme` command will make, as text in memory, and then
  * writes them all together. A failure while writing puts back what was already written.
  */
-import { createHash } from 'node:crypto';
-import { accessSync, constants, existsSync, statSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
+import { accessSync, constants, existsSync, mkdirSync, readdirSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
   addAfterTokensInArray,
@@ -12,10 +11,13 @@ import {
   addHtmlLink,
   addJsImport,
   addNuxtCssOption,
-  cssImportSpecifiers,
+  cssPrelude,
   eolOf,
+  jsImports,
+  readThemeFile,
   relativeSpecifier,
   splitBom,
+  writeThemeFile,
 } from './theme-edit.mjs';
 import {
   CommandError,
@@ -26,53 +28,16 @@ import {
   findThemeImports,
   kindOf,
   listFiles,
+  readCapped,
   readText,
   scanFiles,
-  themeMarker,
   usesLineComments,
 } from './theme-project.mjs';
 
 export const themeFileName = 'shadcn-theme.css';
 export const libraryName = '@billy_mcdowell/shadcn-web-components';
 
-/** An error with a message for people, which the command prints without a stack. */
 export { CommandError };
-
-/* The theme file's header ------------------------------------------------------------------- */
-
-/** A short hash of the part of the file under the header, ignoring line endings and trailing spaces. */
-export function checksum(body) {
-  const normal = body.replace(/\r\n/g, '\n').replace(/[ \t]+$/gm, '').trim();
-  return createHash('sha256').update(normal).digest('hex').slice(0, 8);
-}
-
-/** @param {{ code: string, url: string, body: string, eol?: string }} input */
-export function writeThemeFile({ code, url, body, eol = '\n' }) {
-  const header = [
-    '/*',
-    ` * ${themeMarker}`,
-    ` * Code: ${code}`,
-    ` * Change it: ${url}`,
-    ' * Written by the theme command. Edit freely: when you run it again, it asks first.',
-    ` * Checksum: ${checksum(body)}`,
-    ' */',
-  ];
-  return `${header.join(eol)}${eol}${body.replace(/\r\n/g, '\n').replace(/\n/g, eol)}`;
-}
-
-/**
- * Reads a theme file the command wrote earlier.
- * @returns {{ code: string, edited: boolean, imports: string[] } | null} `null` when the file is not one of ours
- */
-export function readThemeFile(text) {
-  const { text: body } = splitBom(text);
-  const match = /^\/\*[^]*?\*\/[ \t]*\r?\n?/.exec(body);
-  if (!match || !match[0].includes(themeMarker)) return null;
-  const code = /Code: (\S+)/.exec(match[0])?.[1] ?? '';
-  const sum = /Checksum: ([0-9a-f]{8})/.exec(match[0])?.[1];
-  const rest = body.slice(match[0].length);
-  return { code, edited: sum !== checksum(rest), imports: cssImportSpecifiers(rest) };
-}
 
 /* Paths -------------------------------------------------------------------------------------- */
 
@@ -91,21 +56,17 @@ function resolveReal(file) {
 
 /** Checks that a path stays inside the project, also through symlinks. @returns {string} the path relative to `root`, with forward slashes */
 export function insideProject(root, input) {
-  const absolute = path.resolve(root, input);
-  const base = realpathSync(root);
-  const relative = path.relative(base, resolveReal(absolute));
-  const lexical = path.relative(root, absolute);
-  if (relative.startsWith('..') || path.isAbsolute(relative) || lexical.startsWith('..') || path.isAbsolute(lexical)) {
+  const relative = path.relative(realpathSync(root), resolveReal(path.resolve(root, input)));
+  if (relative.startsWith('..') || path.isAbsolute(relative)) {
     throw new CommandError(`"${input}" is outside the project folder. Pick a path inside ${root}.`);
   }
-  return lexical.split(path.sep).join('/');
+  return relative.split(path.sep).join('/');
 }
 
 /* The plan ----------------------------------------------------------------------------------- */
 
 const themeDirFor = (file) => path.posix.dirname(file);
 const noteFor = (kind) => (kind === 'html' ? 'links it' : /json|nuxt/.test(kind) ? 'lists it' : 'imports it');
-const importLine = (kind, spec) => (kind === 'css' ? `@import '${spec}';` : kind === 'html' ? `<link rel="stylesheet" href="${spec}">` : `import '${spec}';`);
 
 /** Where a theme file goes when there is no stylesheet: a styles folder, not the folder of a page or component. */
 function stylesFolder(root, framework, hostFile) {
@@ -120,9 +81,10 @@ function stylesFolder(root, framework, hostFile) {
  * @typedef {{ file: string, action: 'create' | 'update', text: string, old: string | null, note: string }} Change
  * @typedef {{
  *   root: string, framework: string, packageManager: string, themeFile: string,
- *   state: 'new' | 'same' | 'replaced' | 'edited',
+ *   state: 'new' | 'same' | 'replaced' | 'edited' | 'foreign',
  *   changes: Change[], install: string[], manual: { line: string, where: string } | null,
- *   unusedFonts: string[], warnings: string[], staticPage: boolean,
+ *   unusedFonts: string[], staticPage: boolean, darkMode: boolean,
+ *   overrides: { file: string, tokens: string[] }[], library: { spec: string, tooOld: boolean } | null,
  * }} Plan
  */
 
@@ -144,7 +106,6 @@ export function buildPlan({ project, design, code, url, engine, file, env, cdnVe
   const staticPage = framework === 'html' || (framework === 'other' && Boolean(entries.html) && !entries.entry);
   const preferred = [entries.mainCss, entries.entry, entries.html].filter(Boolean);
   const scan = scanFiles(root, files, preferred);
-  const warnings = [];
   if (framework === 'other' && !file && !entries.mainCss && !entries.entry && !entries.html && isWorkspaceRoot(root, pkg)) {
     const apps = workspaceApps(root);
     throw new CommandError(`This is the root of a workspace and has no page of its own.\nRun the command in the app's folder${apps.length ? `, for example ${apps.slice(0, 3).join(', ')}` : ''}, or pass --cwd.`);
@@ -188,9 +149,14 @@ export function buildPlan({ project, design, code, url, engine, file, env, cdnVe
   }
 
   // The theme file itself.
-  const hostEol = host && exists(root, host.file) ? eolOf(readText(root, host.file)) : '\n';
+  let hostEol = '\n';
+  try {
+    if (host && exists(root, host.file)) hostEol = eolOf(readText(root, host.file));
+  } catch {
+    // too large to read: the theme file gets plain line breaks
+  }
   const absTheme = path.join(root, themeFile);
-  const oldTheme = existsSync(absTheme) ? readFileSync(absTheme, 'utf8') : null;
+  const oldTheme = exists(root, themeFile) ? readCapped(absTheme) : null;
   const eol = oldTheme ? eolOf(oldTheme) : hostEol;
   const previous = oldTheme ? readThemeFile(oldTheme) : null;
 
@@ -213,7 +179,8 @@ export function buildPlan({ project, design, code, url, engine, file, env, cdnVe
   /** @type {Plan['state']} */
   let state = 'new';
   if (oldTheme !== null) {
-    if (!previous || previous.edited) state = 'edited';
+    if (!previous) state = 'foreign';
+    else if (previous.edited) state = 'edited';
     else state = comparable(oldTheme) === text ? 'same' : 'replaced';
   }
 
@@ -226,21 +193,35 @@ export function buildPlan({ project, design, code, url, engine, file, env, cdnVe
 
   // The line that loads it.
   let manual = null;
+  const themeNames = new Set([...text.matchAll(/--([\w-]+)\s*:/g)].map((match) => match[1]));
+  const overrides = [];
+  const checkOverrides = (hostFile, hostText, spec) => {
+    const found = overridesAfter({ root, engine, hostFile, hostText, spec, themeNames });
+    overrides.push(...found);
+  };
   if (importers.length > 0) {
     // The page loads it already: nothing else to change.
+    for (const importer of importers) checkOverrides(importer.file, readText(root, importer.file), relativeSpecifier(themeDirFor(importer.file), themeFile));
   } else if (host) {
-    const edit = hostEdit({ root, host, themeFile });
-    const blocked = unwritable(root, host.file);
-    if (edit.text !== undefined && !blocked) {
+    let blocked = unwritable(root, host.file);
+    let edit = null;
+    if (!blocked) {
+      try {
+        edit = hostEdit({ root, host, themeFile });
+      } catch (error) {
+        if (!(error instanceof CommandError)) throw error;
+        blocked = 'is larger than 1 MB';
+      }
+    }
+    if (edit?.text !== undefined) {
       changes.push({ file: host.file, action: 'update', text: edit.text, old: readText(root, host.file), note: noteFor(host.kind) });
-    } else if (edit.text !== undefined) {
-      manual = { ...manualLine(root, host, themeFile), where: `${host.file}, which ${blocked}` };
-    } else if (!edit.same) {
-      manual = { line: edit.line, where: edit.where };
+      checkOverrides(host.file, edit.text, relativeSpecifier(themeDirFor(host.file), themeFile));
+    } else if (!edit?.same) {
+      manual = manualLine(root, host, themeFile);
+      if (blocked) manual.where = `${host.file}, which ${blocked}`;
     }
   } else {
-    const spec = relativeSpecifier(themeDirFor(themeFile), themeFile);
-    manual = { line: importLine('js', spec), where: 'the file where your app starts, below the import of tokens.css' };
+    manual = { line: `import './${path.posix.basename(themeFile)}';`, where: 'the file where your app starts, below the import of tokens.css' };
   }
   if (oldTheme !== null && state !== 'same') {
     const blocked = unwritable(root, themeFile);
@@ -255,7 +236,9 @@ export function buildPlan({ project, design, code, url, engine, file, env, cdnVe
     .filter((spec, index, all) => all.indexOf(spec) === index);
 
   const manager = pkg ? detectPackageManager(root, env).name : 'npm';
-  return { root, framework, packageManager: manager, themeFile, state, changes, install, manual, unusedFonts, warnings, staticPage };
+  const spec = pkg?.dependencies?.[libraryName] ?? pkg?.devDependencies?.[libraryName];
+  const library = typeof spec === 'string' ? { spec, tooOld: isOlderThanThemes(spec) } : null;
+  return { root, framework, packageManager: manager, themeFile, state, changes, install, manual, unusedFonts, staticPage, darkMode: scan.darkMode, overrides, library };
 }
 
 /** Why a file cannot be edited, or `null`. */
@@ -288,64 +271,114 @@ function workspaceApps(root) {
     for (const name of names) {
       const dir = `${group}/${name}`;
       const manifest = path.join(root, dir, 'package.json');
-      if (existsSync(manifest) && detectFramework(path.join(root, dir), JSON.parse(readFileSync(manifest, 'utf8').replace(/^\uFEFF/, '') || '{}')) !== 'other') found.push(dir);
+      if (existsSync(manifest) && detectFramework(path.join(root, dir), JSON.parse(readCapped(manifest).replace(/^\uFEFF/, '') || '{}')) !== 'other') found.push(dir);
     }
   }
   return found;
 }
 
-/** The line to add by hand for `host`. */
+/** The one place that spells the line which loads the theme file, for each kind of host. */
 function manualLine(root, host, themeFile) {
   const spec = relativeSpecifier(themeDirFor(host.file), themeFile);
   const where = `${host.file}${host.after ? ', straight after tokens.css' : ''}`;
-  if (host.kind === 'css') return { line: `@import '${spec}';`, where };
-  if (host.kind === 'html') return { line: importLine('html', spec.replace(/^\.\//, '')), where };
-  if (host.kind === 'angular-json') return { line: `"${themeFile}",`, where };
-  if (host.kind === 'nuxt-config' || host.kind === 'nuxt-new') return { line: `'${nuxtAlias(root, themeFile)}',`, where: `${where}, in the css option` };
-  return { line: `import '${spec}';`, where };
+  switch (host.kind) {
+    case 'css':
+      return { line: `@import '${spec}';`, where };
+    case 'html':
+      return { line: `<link rel="stylesheet" href="${spec.replace(/^\.\//, '')}">`, where };
+    case 'angular-json':
+      return { line: `"${themeFile}",`, where };
+    case 'nuxt-config':
+      return { line: `'${nuxtAlias(root, themeFile)}',`, where: `${where}, in the css option` };
+    case 'nuxt-new':
+      return { line: `css: ['${nuxtAlias(root, themeFile)}'],`, where: `${host.file}, in defineNuxtConfig({ … })` };
+    default:
+      return { line: `import '${spec}';`, where };
+  }
 }
 
-/** The edit that makes `host` load the theme file. Returns `{ text, after }`, `{ same: true }`, or the line to add by hand. */
+/** The edit that makes `host` load the theme file: `{ text }`, `{ same: true }`, or `null` when it is not certain where. */
 function hostEdit({ root, host, themeFile }) {
   const source = readText(root, host.file);
-  const dir = themeDirFor(host.file);
-  const spec = relativeSpecifier(dir, themeFile);
-  const manualFor = (kind, specifier = spec) => ({ line: importLine(kind, specifier), where: `${host.file}${host.after ? ', straight after tokens.css' : ''}` });
+  const spec = relativeSpecifier(themeDirFor(host.file), themeFile);
   let edit;
   switch (host.kind) {
     case 'css':
       edit = addCssImport(source, spec, { lineComments: usesLineComments(host.file) });
-      return edit ? { text: edit.text, after: edit.after } : { same: true };
+      break;
     case 'js':
       edit = addJsImport(source, spec);
-      return edit ? { text: edit.text, after: edit.after } : { same: true };
+      break;
     case 'vue':
     case 'svelte':
     case 'astro':
       edit = addComponentImport(source, spec, host.kind);
-      return edit ? { text: edit.text, after: edit.after } : { same: true };
-    case 'html': {
-      const href = spec.replace(/^\.\//, '');
-      edit = addHtmlLink(source, href);
-      if (!edit) return manualFor('html', href);
-      return edit.same ? { same: true } : { text: edit.text, after: edit.after };
-    }
+      break;
+    case 'html':
+      edit = addHtmlLink(source, spec.replace(/^\.\//, ''));
+      return edit?.same ? { same: true } : edit;
     case 'angular-json':
       edit = addAfterTokensInArray(source, themeFile);
-      return edit ? { text: edit.text, after: 'after tokens.css' } : manualFor('json', themeFile);
-    case 'nuxt-config': {
-      const value = nuxtAlias(root, themeFile);
-      edit = addAfterTokensInArray(source, value);
-      return edit ? { text: edit.text, after: 'after tokens.css' } : manualFor('json', value);
-    }
-    case 'nuxt-new': {
-      const value = nuxtAlias(root, themeFile);
-      edit = addNuxtCssOption(source, value);
-      return edit ? { text: edit.text, after: 'in the css option' } : { line: `css: ['${value}'],`, where: `${host.file}, in defineNuxtConfig({ … })` };
-    }
+      return edit;
+    case 'nuxt-config':
+      return addAfterTokensInArray(source, nuxtAlias(root, themeFile));
+    case 'nuxt-new':
+      return addNuxtCssOption(source, nuxtAlias(root, themeFile));
     default:
-      return manualFor('js');
+      return null;
   }
+  return edit ?? { same: true };
+}
+
+/** The oldest version of the library that reads a theme file like ours. */
+const firstThemeVersion = [0, 3];
+
+/** Whether a version range in package.json starts below the first version with this theme format. @param {string} spec */
+export function isOlderThanThemes(spec) {
+  const match = /(\d+)\.(\d+)/.exec(spec);
+  if (!match) return false;
+  const [major, minor] = [Number(match[1]), Number(match[2])];
+  return major < firstThemeVersion[0] || (major === firstThemeVersion[0] && minor < firstThemeVersion[1]);
+}
+
+/**
+ * The tokens the theme sets that a stylesheet sets again after the import of it, in that stylesheet or in
+ * a relative stylesheet it imports after it. Those win over the theme.
+ * @returns {{ file: string, tokens: string[] }[]}
+ */
+function overridesAfter({ root, engine, hostFile, hostText, spec, themeNames }) {
+  const kind = kindOf(hostFile);
+  const later = [];
+  let tail = '';
+  if (kind === 'css') {
+    const items = cssPrelude(splitBom(hostText).text, { lineComments: usesLineComments(hostFile) });
+    const index = items.findIndex((item) => item.kind === 'import' && item.spec === spec);
+    if (index === -1) return [];
+    const body = splitBom(hostText).text;
+    tail = body.slice(items[index].end);
+    later.push(...items.slice(index + 1).filter((item) => item.kind === 'import').map((item) => item.spec));
+  } else if (kind === 'js') {
+    const imports = jsImports(hostText);
+    const index = imports.findIndex((item) => item.spec === spec);
+    if (index === -1) return [];
+    later.push(...imports.slice(index + 1).map((item) => item.spec));
+  } else return [];
+  const sources = [{ file: hostFile, text: tail }];
+  for (const name of later) {
+    if (!name.startsWith('.') || kindOf(name) !== 'css') continue;
+    const file = path.posix.normalize(path.posix.join(path.posix.dirname(hostFile), name));
+    try {
+      if (exists(root, file)) sources.push({ file, text: readText(root, file) });
+    } catch {
+      // too large to read: skipped
+    }
+  }
+  const found = [];
+  for (const source of sources) {
+    const tokens = [...new Set(engine.themedVariables(source.text))].filter((name) => themeNames.has(name));
+    if (tokens.length > 0) found.push({ file: source.file, tokens });
+  }
+  return found;
 }
 
 /** `~` is the source folder of Nuxt: `app/` when it has one. */

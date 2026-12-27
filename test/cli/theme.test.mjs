@@ -7,6 +7,7 @@ import process from 'node:process';
 import { setTimeout } from 'node:timers';
 import { afterEach, describe, it } from 'node:test';
 import * as realEngine from '../../cli/lib/theme/index.mjs';
+import { isOlderThanThemes } from '../../cli/lib/theme-files.mjs';
 import { run } from '../../cli/theme.mjs';
 
 const ansi = new RegExp(`${String.fromCharCode(27)}\\[`);
@@ -348,7 +349,8 @@ describe('what it says', () => {
   it('says a hand edit once', async () => {
     const dir = project(vite());
     await theme(dir, [codeA, '--no-install']);
-    writeFileSync(path.join(dir, 'src/shadcn-theme.css'), ':root { --mine: 1; }\n');
+    const file = path.join(dir, 'src/shadcn-theme.css');
+    writeFileSync(file, `${readFileSync(file, 'utf8')}\n:root { --mine: 1; }\n`);
     const result = await theme(dir, [codeB, '--no-install']);
     assert.equal(result.out, '');
     assert.equal(result.err.match(/edited by hand/g).length, 1);
@@ -393,10 +395,16 @@ describe('a theme file edited by hand', () => {
     assert.equal(yes.code, 0);
   });
 
-  it('a file that is not ours counts as edited', async () => {
+  it('a file that is not ours is named for what it is, and --overwrite replaces it', async () => {
     const dir = project(vite({ 'src/shadcn-theme.css': ':root { --mine: 1; }\n' }));
+    const before = snapshot(dir);
     const result = await theme(dir, [codeA, '--no-install', '--file', 'src/shadcn-theme.css']);
     assert.equal(result.code, 1);
+    assert.equal(result.err.trim().replace(/^x /, ''), 'src/shadcn-theme.css exists and was not written by this command. Choose another path with --file, or replace it with --overwrite.');
+    assert.equal(snapshot(dir), before);
+    const forced = await theme(dir, [codeA, '--no-install', '--file', 'src/shadcn-theme.css', '--overwrite']);
+    assert.equal(forced.code, 0);
+    assert.match(read(dir, 'src/shadcn-theme.css'), /Code:/);
   });
 
   it('in a terminal, a clean file is replaced without asking', async () => {
@@ -585,6 +593,71 @@ describe('what you type', () => {
     const colored = await theme(project(vite()), [codeA, '--no-install'], { isTTY: true, env: { ...process.env, NO_COLOR: '1', LANG: 'C' } });
     assert.doesNotMatch(colored.out, ansi);
     assert.doesNotMatch(colored.out, /[✓→·]/);
+  });
+});
+
+describe('what the project says after our import', () => {
+  const own = ':root {\n  --primary: red;\n  --radius: 1rem;\n  --mine: 1;\n}\n.dark {\n  --background: black;\n}\n.card { --primary: blue; --accent: pink; }\n';
+
+  it('says that its own tokens win, once, and leaves the file alone', async () => {
+    const dir = project(vite({ 'src/style.css': own }));
+    const result = await theme(dir, [codeA, '--no-install']);
+    assert.match(result.out, /^ {2}src\/style\.css also sets --primary and 2 more tokens after the import, so those win\. Remove them to use the theme\.$/m);
+    assert.equal(read(dir, 'src/style.css'), `@import "./shadcn-theme.css";\n${own}`);
+  });
+
+  it('counts one token in the singular, and stylesheets imported after ours', async () => {
+    const dir = project(vite({ 'src/style.css': `@import "${tokensImport}";\n@import "./extra.css";\n`, 'src/extra.css': ':root { --ring: red; }\n' }));
+    const result = await theme(dir, [codeA, '--no-install']);
+    assert.match(result.out, /src\/extra\.css also sets --ring after the import, so it wins\. Remove it to use the theme\./);
+  });
+
+  it('is silent for rules that come before the import and for other selectors', async () => {
+    const dir = project(vite({ 'src/style.css': '@import "a.css";\n.card { --primary: blue; }\n' }));
+    const result = await theme(dir, [codeA, '--no-install']);
+    assert.doesNotMatch(result.out, /also sets/);
+  });
+});
+
+describe('the library version and the dark mode hint', () => {
+  it('an old library in package.json: one line with the command, nothing upgraded', async () => {
+    const dir = project(vite({ 'package.json': { name: 'x', dependencies: { '@billy_mcdowell/shadcn-web-components': '^0.2.1' } } }));
+    const result = await theme(dir, [codeNoFont]);
+    assert.equal(result.code, 0);
+    assert.match(result.out, /package\.json has @billy_mcdowell\/shadcn-web-components \^0\.2\.1\. The theme needs 0\.3 or newer: npm install @billy_mcdowell\/shadcn-web-components@0\.3\.0/);
+    assert.deepEqual(result.installs, []);
+    assert.equal(isOlderThanThemes('^0.3.0'), false);
+    assert.equal(isOlderThanThemes('latest'), false);
+    assert.equal(isOlderThanThemes('~0.2.9'), true);
+  });
+
+  it('the dark mode hint comes once, and not when the page already switches it', async () => {
+    const first = project(vite());
+    assert.match((await theme(first, [codeA, '--no-install'])).out, /Dark mode/);
+    assert.doesNotMatch((await theme(first, [codeB, '--no-install'])).out, /Dark mode/);
+    const html = vite()['index.html'].replace('<html>', '<html class="dark">');
+    assert.doesNotMatch((await theme(project(vite({ 'index.html': html })), [codeA, '--no-install'])).out, /Dark mode/);
+    const script = project(vite({ 'src/main.ts': "import './style.css';\ndocument.documentElement.classList.toggle('dark');\n" }));
+    assert.doesNotMatch((await theme(script, [codeA, '--no-install'])).out, /Dark mode/);
+    const attr = project(vite({ 'src/main.ts': "import './style.css';\ndocument.documentElement.dataset.x = 'data-theme';\n" }));
+    assert.doesNotMatch((await theme(attr, [codeA, '--no-install'])).out, /Dark mode/);
+  });
+});
+
+describe('limits', () => {
+  it('--file must end in .css', async () => {
+    const result = await theme(project(vite()), [codeA, '--no-install', '--file', 'src/theme.txt']);
+    assert.equal(result.code, 1);
+    assert.match(result.err, /must end in \.css/);
+  });
+
+  it('a stylesheet over 1 MB is not read: the line is printed, the file is left', async () => {
+    const big = 'a { color: red; }\n'.repeat(70_000);
+    const dir = project(vite({ 'src/style.css': big }));
+    const result = await theme(dir, [codeA, '--no-install']);
+    assert.equal(result.code, 0, result.err);
+    assert.equal(read(dir, 'src/style.css'), big);
+    assert.match(result.out, /One line is left to add, in src\/style\.css, which is larger than 1 MB/);
   });
 });
 

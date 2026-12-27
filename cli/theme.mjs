@@ -141,6 +141,7 @@ async function execute(args, io, ui) {
   const manager = detectPackageManager(project.root, io.env);
   const toInstall = options.install ? plan.install : [];
   const edited = plan.state === 'edited' && !options.overwrite;
+  const foreign = plan.state === 'foreign' && !options.overwrite;
 
   // The plan is printed for --dry-run, and before the question in a terminal.
   const printPlan = () => {
@@ -152,13 +153,20 @@ async function execute(args, io, ui) {
     }
     if (toInstall.length > 0) ui.line(`  install ${list(toInstall.map(short))} with ${manager.name}`);
     if (edited) ui.line(`  ${ui.symbols.warn} ${plan.themeFile} was edited by hand: its changes are replaced.`);
+    if (foreign) ui.line(`  ${ui.symbols.warn} ${foreignMessage}`);
   };
+
+  const foreignMessage = `${plan.themeFile} exists and was not written by this command. Choose another path with --file, or replace it with --overwrite.`;
 
   if (options.dryRun) {
     printPlan();
     ui.line('Dry run: nothing was changed.');
     if (plan.manual) ui.line(`Then add this line to ${plan.manual.where}:\n  ${plan.manual.line}`);
     return 0;
+  }
+  if (foreign) {
+    ui.fail(foreignMessage);
+    return 1;
   }
   if (edited) {
     if (!io.isTTY) {
@@ -204,6 +212,10 @@ async function execute(args, io, ui) {
     ui.line(`Not installed (--no-install). Run: ${command.command} ${command.args.join(' ')}`);
   }
 
+  if (plan.library?.tooOld) {
+    const command = installCommand(manager, project.root, [`${libraryName}@${await io.version(libraryName)}`], project.pkg ?? {});
+    ui.warn(`package.json has ${libraryName} ${plan.library.spec}. The theme needs 0.3 or newer: ${command.command} ${command.args.join(' ')}`);
+  }
   if (plan.manual) {
     ui.warn(`One line is left to add, in ${plan.manual.where}:`);
     ui.line(`    ${plan.manual.line}`);
@@ -213,7 +225,12 @@ async function execute(args, io, ui) {
 
   ui.line();
   ui.line('Next');
-  ui.line('  Dark mode: put class="dark" on <html> (or data-theme="dark").');
+  for (const { file, tokens } of plan.overrides) {
+    const [first, ...more] = tokens;
+    const what = more.length === 0 ? `--${first} after the import, so it wins. Remove it` : `--${first} and ${more.length} more token${more.length === 1 ? '' : 's'} after the import, so those win. Remove them`;
+    ui.line(`  ${file} also sets ${what} to use the theme.`);
+  }
+  if (plan.state === 'new' && !plan.darkMode) ui.line('  Dark mode: put class="dark" on <html> (or data-theme="dark").');
   const own = [design.font, design.heading, design.mono].filter((font) => font && typeof font === 'object' && font.source === 'own').map((font) => font.name);
   if (own.length > 0) ui.line(`  Your own font${own.length > 1 ? 's' : ''} ${list([...new Set(own)])}: add the @font-face (or a link) yourself.`);
   ui.line(`  Change this design: ${ui.link(url)}`);
