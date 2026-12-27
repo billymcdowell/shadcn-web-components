@@ -234,10 +234,13 @@ Each has a guide, linked above.
 /** A Storybook page that shows a component's llms.md. */
 export function renderStorybookGuide(component, meta) {
   const section = component.family === 'ai' ? 'AI Element Guides' : 'Component Guides';
+  const file = `dist/${component.path.replace(/^src\//, '')}/llms.md`;
   return `import { Markdown, Meta } from '@storybook/addon-docs/blocks';
 import guide from './llms.md?raw';
 
 <Meta title="${section}/${meta.title}" />
+
+For a coding agent: <a href="./${file}" target="_blank">this page as Markdown</a>.
 
 <Markdown>{guide}</Markdown>
 `;
