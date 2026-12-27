@@ -16,34 +16,48 @@ const rad = Math.PI / 180;
 /** @param {number} n @param {number} digits */
 const round = (n, digits) => Math.round(n * 10 ** digits) / 10 ** digits + 0;
 
-// Björn Ottosson's OKLab, between linear sRGB and polar form.
+// Björn Ottosson's OKLab, between linear sRGB and polar form. The way back is
+// the inverse of the way there, so a color of the screen returns to itself.
+const rgbToCone = [
+  [0.4122214708, 0.5363325363, 0.0514459929],
+  [0.2119034982, 0.6806995451, 0.1073969566],
+  [0.0883024619, 0.2817188376, 0.6299787005],
+];
+const coneToLab = [
+  [0.2104542553, 0.793617785, -0.0040720468],
+  [1.9779984951, -2.428592205, 0.4505937099],
+  [0.0259040371, 0.7827717662, -0.808675766],
+];
+
+/** @param {number[][]} m @returns {number[][]} */
+function invert([[a, b, c], [d, e, f], [g, h, i]]) {
+  const det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+  return [
+    [(e * i - f * h) / det, (c * h - b * i) / det, (b * f - c * e) / det],
+    [(f * g - d * i) / det, (a * i - c * g) / det, (c * d - a * f) / det],
+    [(d * h - e * g) / det, (b * g - a * h) / det, (a * e - b * d) / det],
+  ];
+}
+const labToCone = invert(coneToLab);
+const coneToRgb = invert(rgbToCone);
+
+/** @param {number[][]} m @param {number[]} v */
+const multiply = (m, v) => m.map((row) => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]);
+
 /** @param {Oklch} color @returns {number[]} */
 function oklchToLinear({ l, c, h }) {
-  const a = c * Math.cos(h * rad);
-  const b = c * Math.sin(h * rad);
-  const lp = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const mp = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const sp = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  return [
-    4.0767416621 * lp - 3.3077115913 * mp + 0.2309699292 * sp,
-    -1.2684380046 * lp + 2.6097574011 * mp - 0.3413193965 * sp,
-    -0.0041960863 * lp - 0.7034186147 * mp + 1.707614701 * sp,
-  ];
+  const cone = multiply(labToCone, [l, c * Math.cos(h * rad), c * Math.sin(h * rad)]);
+  return multiply(coneToRgb, cone.map((v) => v ** 3));
 }
 
 /** @param {number[]} rgb linear @param {number} alpha @returns {Oklch} */
-function linearToOklch([r, g, b], alpha) {
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-  const bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
-  const c = Math.hypot(a, bb);
-  const h = c < 1e-7 ? 0 : (Math.atan2(bb, a) / rad + 360) % 360;
-  return { l: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, c, h, alpha };
+function linearToOklch(rgb, alpha) {
+  const [l, a, b] = multiply(coneToLab, multiply(rgbToCone, rgb).map(Math.cbrt));
+  const c = Math.hypot(a, b);
+  const h = c < 1e-7 ? 0 : (Math.atan2(b, a) / rad + 360) % 360;
+  return { l, c, h, alpha };
 }
 
-/** @param {number} v */
 const toLinear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 /** @param {number} v */
 const toGamma = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
@@ -276,9 +290,7 @@ export function contrast(a, b, under = '#ffffff') {
  * @param {Color} color @param {Color} [under]
  */
 export function readableOn(color, under) {
-  const light = contrast('oklch(0.985 0 0)', color, under);
-  const dark = contrast('oklch(0.205 0 0)', color, under);
-  const useLight = light >= dark;
+  const useLight = contrast('#ffffff', color, under) >= contrast('#000000', color, under);
   for (let l = useLight ? 0.985 : 0.205; l >= 0 && l <= 1; l += useLight ? 0.01 : -0.01) {
     const candidate = oklch(l, 0, 0);
     if (contrast(candidate, color, under) >= 4.5) return candidate;
