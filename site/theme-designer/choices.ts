@@ -94,6 +94,7 @@ export class Choices extends LitElement {
       outline-offset: -2px;
     }
     .swatch {
+      forced-color-adjust: none;
       flex-shrink: 0;
       inline-size: 1rem;
       block-size: 1rem;

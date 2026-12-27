@@ -57,6 +57,7 @@ export class OwnColor extends LitElement {
       gap: var(--spacing-2);
     }
     .swatch {
+      forced-color-adjust: none;
       flex-shrink: 0;
       inline-size: 2.25rem;
       block-size: 2.25rem;

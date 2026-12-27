@@ -73,6 +73,7 @@ export const rowStyles = css`
     flex-shrink: 0;
   }
   .swatch {
+    forced-color-adjust: none;
     inline-size: 1.25rem;
     block-size: 1.25rem;
     border-radius: 50%;

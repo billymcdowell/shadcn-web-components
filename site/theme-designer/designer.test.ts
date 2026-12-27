@@ -581,4 +581,12 @@ describe('the look', () => {
     const swatch = deepAll(app, 'theme-designer-tokens')[0]!.shadowRoot!.querySelector('.swatch > span') as HTMLElement;
     expect(getComputedStyle(swatch).boxShadow).not.toBe('none');
   });
+
+  test.runIf(CSS.supports('forced-color-adjust', 'none'))('swatches keep their color in a Windows contrast theme', async () => {
+    const app = await mountDesigner();
+    const inTokens = deepAll(app, 'theme-designer-tokens')[0]!.shadowRoot!.querySelector('.swatch > span') as HTMLElement;
+    const inRow = inner(rowOf(app, 'theme-designer-brand-row'), '.swatch');
+    expect(getComputedStyle(inTokens).getPropertyValue('forced-color-adjust')).toBe('none');
+    expect(getComputedStyle(inRow).getPropertyValue('forced-color-adjust')).toBe('none');
+  });
 });

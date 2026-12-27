@@ -108,6 +108,7 @@ export class Tokens extends LitElement {
       outline-offset: -2px;
     }
     .swatch {
+      forced-color-adjust: none;
       flex-shrink: 0;
       inline-size: 1.5rem;
       block-size: 1.5rem;
