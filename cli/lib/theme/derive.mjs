@@ -74,6 +74,21 @@ export function tintedBase(tint) {
 }
 
 /**
+ * The text color moved away from its surface, in small steps of lightness,
+ * until it reads. A gray text that is a hair too faint stays a gray text.
+ * @param {string} text @param {string} surface @param {string} under
+ */
+function nudge(text, surface, under) {
+  const { l } = /** @type {NonNullable<ReturnType<typeof parseColor>>} */ (parseColor(text));
+  const direction = /** @type {NonNullable<ReturnType<typeof parseColor>>} */ (parseColor(surface)).l > l ? -1 : 1;
+  for (let step = 1; step <= 40; step++) {
+    const candidate = withLightness(text, Math.min(1, Math.max(0, l + (direction * step) / 200)));
+    if (contrast(candidate, surface, under) >= 4.5) return candidate;
+  }
+  return readableOn(surface, under);
+}
+
+/**
  * Gives every text color that falls under 4.5:1 on its surface one that does not.
  * @param {Tokens} tokens changed in place
  * @param {string} under what a see-through surface lies on
@@ -85,7 +100,7 @@ export function fixText(tokens, under, except = [], surfaces = undefined) {
   const only = surfaces && new Set(surfaces);
   for (const [surface, text] of textPairs) {
     if (text === 'destructive-foreground' || left.has(text) || (only && !only.has(surface))) continue;
-    if (contrast(tokens[text], tokens[surface], under) < 4.5) tokens[text] = readableOn(tokens[surface], under);
+    if (contrast(tokens[text], tokens[surface], under) < 4.5) tokens[text] = nudge(tokens[text], tokens[surface], under);
   }
 }
 

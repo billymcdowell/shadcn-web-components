@@ -280,7 +280,7 @@ const luminance = ([r, g, b]) => 0.2126 * toLinear(r / 255) + 0.7152 * toLinear(
  */
 export function contrast(a, b, under = '#ffffff') {
   const back = composite(b, under);
-  const front = composite(a, formatHex({ r: back[0], g: back[1], b: back[2], alpha: 1 }));
+  const front = composite(a, formatHex({ r: Math.round(back[0]), g: Math.round(back[1]), b: Math.round(back[2]), alpha: 1 }));
   const [x, y] = [luminance(front), luminance(back)];
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }

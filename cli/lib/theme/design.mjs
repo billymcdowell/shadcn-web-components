@@ -126,7 +126,6 @@ export function normalizeDesign(partial) {
  */
 function resolveMode(design, mode) {
   const { base, brand, chart, highlight, colors } = design;
-  const own = typeof brand === 'object';
   const gray = typeof base === 'object' ? tintedBase(base.tint)[mode] : /** @type {Record<string, string>} */ (baseColors.find((entry) => entry.id === base)?.[mode]);
   /** @type {Record<string, string>} */
   const tokens = { ...gray, 'destructive-foreground': destructiveForeground };
@@ -166,7 +165,9 @@ function resolveMode(design, mode) {
   Object.assign(tokens, byHand);
   // Text we chose must read on its surface, also on a surface you set by hand.
   // The text you set yourself is left alone, and the page warns about it.
-  const surfaces = typeof base === 'object' ? undefined : [...Object.keys(byHand), ...(own ? ['primary', 'sidebar-primary'] : [])];
+  // shadcn's own pairs for some brand colors are under 4.5:1 (its yellow sidebar button is 1.85:1), so those are checked too.
+  const brandSurfaces = brand !== 'base' || highlight === 'bold' ? ['primary', 'sidebar-primary', 'accent', 'sidebar-accent'] : [];
+  const surfaces = typeof base === 'object' ? undefined : [...Object.keys(byHand), ...brandSurfaces];
   fixText(tokens, tokens.background, Object.keys(byHand), surfaces);
   return tokens;
 }
