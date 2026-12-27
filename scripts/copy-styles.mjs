@@ -14,6 +14,9 @@ for (const file of publishedStyles) {
   copyFileSync(join(root, 'src', 'styles', file), join(stylesDir, file));
 }
 
+// TypeScript 6 and newer refuse `import '….css'` without a type, unless the project's bundler brings one.
+writeFileSync(join(stylesDir, 'css.d.ts'), 'export {};\n');
+
 // The guides, for coding agents that have only the package.
 for (const { path } of listComponents()) {
   copyFileSync(join(root, path, 'llms.md'), join(root, path.replace(/^src/, 'dist'), 'llms.md'));

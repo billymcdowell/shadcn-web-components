@@ -16,13 +16,34 @@
       "types": "./dist/styles/index.d.ts",
       "default": "./dist/styles/index.js"
     },
-    "./styles/tokens.css": "./dist/styles/tokens.css",
-    "./styles/reset.css": "./dist/styles/reset.css",
-    "./styles/scroll-fade.css": "./dist/styles/scroll-fade.css",
-    "./styles/shimmer.css": "./dist/styles/shimmer.css",
-    "./styles/typeset.css": "./dist/styles/typeset.css",
-    "./styles/no-scrollbar.css": "./dist/styles/no-scrollbar.css",
-    "./styles/tailwind.css": "./dist/styles/tailwind.css",
+    "./styles/tokens.css": {
+      "types": "./dist/styles/css.d.ts",
+      "default": "./dist/styles/tokens.css"
+    },
+    "./styles/reset.css": {
+      "types": "./dist/styles/css.d.ts",
+      "default": "./dist/styles/reset.css"
+    },
+    "./styles/scroll-fade.css": {
+      "types": "./dist/styles/css.d.ts",
+      "default": "./dist/styles/scroll-fade.css"
+    },
+    "./styles/shimmer.css": {
+      "types": "./dist/styles/css.d.ts",
+      "default": "./dist/styles/shimmer.css"
+    },
+    "./styles/typeset.css": {
+      "types": "./dist/styles/css.d.ts",
+      "default": "./dist/styles/typeset.css"
+    },
+    "./styles/no-scrollbar.css": {
+      "types": "./dist/styles/css.d.ts",
+      "default": "./dist/styles/no-scrollbar.css"
+    },
+    "./styles/tailwind.css": {
+      "types": "./dist/styles/css.d.ts",
+      "default": "./dist/styles/tailwind.css"
+    },
     "./dom": {
       "types": "./dist/frameworks/dom.d.ts"
     },
