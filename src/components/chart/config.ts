@@ -27,6 +27,18 @@ export interface ShadcnChartData extends Omit<ChartData, 'datasets'> {
   datasets: (ChartDataset & { key?: string })[];
 }
 
+/** Chart.js data from rows, the shape that the charts of shadcn/ui take. */
+export function fromRows(rows: readonly Record<string, unknown>[], config: ChartConfig): ShadcnChartData {
+  const columns = Object.keys(rows[0] ?? {});
+  const named = columns.filter((column) => column in config);
+  const category = columns.find((column) => !named.includes(column)) ?? '';
+  const series = named.length ? named : columns.filter((column) => column !== category);
+  return {
+    labels: rows.map((row) => row[category]),
+    datasets: series.map((key) => ({ key, data: rows.map((row) => row[key] as number) })),
+  };
+}
+
 /** Whether each slice, not each dataset, has its own colour and name. */
 export const isSegmented = (type: ChartKind): boolean =>
   type === 'pie' || type === 'doughnut' || type === 'polarArea' || type === 'radial';

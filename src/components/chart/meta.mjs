@@ -36,6 +36,15 @@ chart.data = {
 };
 \`\`\`
 
+Rows work too, like the \`chartData\` of a chart in shadcn/ui. The config names the columns to draw, and the first other column has the categories:
+
+\`\`\`js
+chart.data = [
+  { month: 'January', desktop: 186, mobile: 80 },
+  { month: 'February', desktop: 305, mobile: 200 },
+];
+\`\`\`
+
 In a pie, doughnut, radial or polar area chart the config is keyed by the labels of the slices. A series with no colour takes the next of \`--chart-1\` to \`--chart-5\`. A colour in \`data\` wins over the config, and may be a variable: each config key with a colour defines \`--color-<key>\`. An \`icon\`, a Lit template or a function that returns one or a node, replaces the colour square.
 
 The chart reads the data when the property is set. After changing it in place, call \`chart.requestUpdate()\`.
