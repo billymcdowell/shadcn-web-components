@@ -47,6 +47,7 @@ const preview: Preview = {
             storySort: {
                 order: [
                     'Getting Started',
+                    'Theme Designer',
                     'Guides',
                     [
                         'React',
