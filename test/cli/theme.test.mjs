@@ -499,15 +499,59 @@ describe('installing', () => {
     assert.match(result.installs[0], /npm install @billy_mcdowell\/shadcn-web-components@0.3.0$/);
   });
 
-  it('a failing install keeps the files, shows the end of the output and the command, exits 1', async () => {
+  it('installs before it writes: the install sees no theme file and no import yet', async () => {
     const dir = project(vite({ 'package.json': { name: 'x', devDependencies: { vite: '7' } } }));
+    let seen;
+    const result = await theme(dir, [codeA], {
+      install: async () => {
+        seen = { theme: existsSync(path.join(dir, 'src/shadcn-theme.css')), css: read(dir, 'src/style.css') };
+        return { ok: true, tail: '' };
+      },
+    });
+    assert.equal(result.code, 0, result.err);
+    assert.deepEqual(seen, { theme: false, css: 'body { margin: 0; }\n' });
+    assert.match(read(dir, 'src/style.css'), /shadcn-theme.css/);
+    assert.ok(result.out.indexOf('installed') < result.out.indexOf('src/shadcn-theme.css created'));
+  });
+
+  it('a failing install writes nothing, shows the end of the output and the command, exits 1', async () => {
+    const dir = project(vite({ 'package.json': { name: 'x', devDependencies: { vite: '7' } } }));
+    const before = snapshot(dir);
     const bin = fakeManager('echo "line one"; echo "ERR! no network" >&2; exit 1');
     const result = await theme(dir, [codeA], { bin });
     assert.equal(result.code, 1);
-    assert.match(read(dir, 'src/shadcn-theme.css'), /Code:/);
-    assert.match(read(dir, 'src/style.css'), /shadcn-theme.css/);
+    assert.equal(snapshot(dir), before);
+    assert.match(result.err, /Nothing was written/);
     assert.match(result.err, /no network/);
     assert.match(result.err, /npm install @billy_mcdowell\/shadcn-web-components@0.3.0 @fontsource-variable\/inter/);
+    assert.match(result.err, /--no-install/);
+  });
+
+  it('a stylesheet saved during the install keeps that change and gets the import', async () => {
+    const dir = project(vite({ 'package.json': { name: 'x', devDependencies: { vite: '7' } } }));
+    const result = await theme(dir, [codeA], {
+      install: async () => {
+        writeFileSync(path.join(dir, 'src/style.css'), 'body { margin: 0; }\n/* saved meanwhile */\n');
+        return { ok: true, tail: '' };
+      },
+    });
+    assert.equal(result.code, 0, result.err);
+    assert.equal(read(dir, 'src/style.css'), '@import "./shadcn-theme.css";\nbody { margin: 0; }\n/* saved meanwhile */\n');
+  });
+
+  it('a theme file edited during the install stops the write', async () => {
+    const dir = project(vite({ 'package.json': { name: 'x', devDependencies: { vite: '7' } } }));
+    await theme(dir, [codeB, '--no-install']);
+    const file = path.join(dir, 'src/shadcn-theme.css');
+    const result = await theme(dir, [codeA], {
+      install: async () => {
+        writeFileSync(file, `${readFileSync(file, 'utf8')}\n:root { --mine: 1; }\n`);
+        return { ok: true, tail: '' };
+      },
+    });
+    assert.equal(result.code, 1);
+    assert.match(result.err, /edited by hand/);
+    assert.match(read(dir, 'src/shadcn-theme.css'), /--mine/);
   });
 
   it('--no-install writes the files and prints the command', async () => {
@@ -788,14 +832,16 @@ describe('clumsy and hostile situations', () => {
     assert.match(result.err, /node_modules/);
   });
 
-  it('Ctrl+C during the install stops it, keeps the files and prints the command', async () => {
+  it('Ctrl+C during the install writes nothing, prints the command and returns 130', async () => {
     const dir = project(vite({ 'package.json': { name: 'x', devDependencies: { vite: '7' } } }));
+    const before = snapshot(dir);
     const bin = fakeManager('sleep 20');
     setTimeout(() => process.emit('SIGINT'), 500);
     const result = await theme(dir, [codeA], { bin });
     assert.equal(result.code, 130);
-    assert.match(read(dir, 'src/shadcn-theme.css'), /Code:/);
-    assert.match(result.err, /Stopped\. The files above are written\. To finish, run:\n {2}npm install/);
+    assert.equal(snapshot(dir), before);
+    assert.match(result.err, /Stopped while installing\. Nothing was written/);
+    assert.match(result.err, /npm install @billy_mcdowell/);
   });
 
   it('a workspace root without a page names the apps', async () => {

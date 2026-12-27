@@ -60,6 +60,11 @@ you gave it, and the designer says when it is hard to read.
 | `src/shadcn-theme.css` | New. Font imports, then `tokens.css` if nothing in your project imports it yet, then the theme. |
 | `src/style.css` | One import line for the theme file. |
 
+The command installs first and writes the files after, so a dev server that is
+running never meets an import of a package that is not there yet. If the install
+fails or you stop it, nothing is written; run it again, or add `--no-install` to
+write only the files.
+
 The paths depend on your project: the theme file goes next to your main
 stylesheet. It knows Vite, Next.js, SvelteKit, Nuxt, Astro, Angular, React Router
 and Laravel, and puts the line straight after `tokens.css` where you import it.

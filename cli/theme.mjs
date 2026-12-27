@@ -133,10 +133,15 @@ async function execute(args, io, ui) {
   if (!project) throw new CommandError(`No package.json or index.html in ${cwd} or above it. Run this in your project folder, or use --css.`);
 
   const input = { project, design, code, url, engine, file: options.file, env: io.env };
-  let plan = buildPlan(input);
-  if (plan.staticPage && plan.changes.some((change) => change.text.includes('/dist/styles/tokens.css'))) {
-    plan = buildPlan({ ...input, cdnVersion: await io.version(libraryName) });
-  }
+  // Built from the files as they are now, so it can be built again after an install.
+  const makePlan = async () => {
+    const built = buildPlan(input);
+    if (built.staticPage && built.changes.some((change) => change.text.includes('/dist/styles/tokens.css'))) {
+      return buildPlan({ ...input, cdnVersion: await io.version(libraryName) });
+    }
+    return built;
+  };
+  let plan = await makePlan();
 
   const manager = detectPackageManager(project.root, io.env);
   const toInstall = options.install ? plan.install : [];
@@ -147,11 +152,11 @@ async function execute(args, io, ui) {
   const printPlan = () => {
     ui.line(`${ui.bold(`Theme ${code}`)} ${ui.dim(`${ui.symbols.dot} ${plan.staticPage ? 'plain HTML page' : plan.framework} ${ui.symbols.dot} ${plan.packageManager}`)}`);
     if (plan.changes.length === 0 && toInstall.length === 0 && !plan.manual) ui.line(`  ${plan.themeFile} already has this theme.`);
+    if (toInstall.length > 0) ui.line(`  install ${list(toInstall.map(short))} with ${manager.name}`);
     for (const change of plan.changes) {
       const verb = change.action === 'create' ? 'write  ' : change.file === plan.themeFile ? 'replace' : 'edit   ';
       ui.line(`  ${verb} ${change.file}${change.file === plan.themeFile ? '' : ` (${change.note})`}`);
     }
-    if (toInstall.length > 0) ui.line(`  install ${list(toInstall.map(short))} with ${manager.name}`);
     if (edited) ui.line(`  ${ui.symbols.warn} ${plan.themeFile} was edited by hand: its changes are replaced.`);
     if (foreign) ui.line(`  ${ui.symbols.warn} ${foreignMessage}`);
   };
@@ -180,6 +185,34 @@ async function execute(args, io, ui) {
     }
   }
 
+  const confirmedEdit = options.overwrite || edited;
+
+  // Install first: a dev server that sees an import of a package which is not there yet shows an error it does not recover from.
+  if (toInstall.length > 0) {
+    const version = toInstall.includes(libraryName) ? await io.version(libraryName) : null;
+    const packages = toInstall.map((name) => (name === libraryName ? `${name}@${version}` : name));
+    const command = installCommand(manager, project.root, packages, project.pkg ?? {});
+    const shown = `${command.command} ${command.args.join(' ')}`;
+    ui.line(ui.dim(`$ ${shown}`));
+    const result = await io.install(command, project.root, io.env);
+    if (!result.ok) {
+      ui.fail(`${result.interrupted ? 'Stopped while installing.' : 'The install failed.'} Nothing was written, so your project works as before.\nThe command was:\n  ${shown}\nFix the problem and run this again, or run it with --no-install to write only the files.`);
+      if (result.tail && !result.interrupted) io.writeError(`${result.tail.replace(/^/gm, '    ')}\n`);
+      return result.interrupted ? 130 : 1;
+    }
+    ui.ok(`installed ${list(toInstall.map(short))}`);
+    // Someone may have saved files while it ran: plan again from what is on disk now.
+    plan = await makePlan();
+    if (plan.state === 'foreign' && !options.overwrite) {
+      ui.fail(foreignMessage);
+      return 1;
+    }
+    if (plan.state === 'edited' && !confirmedEdit) {
+      ui.fail(`${plan.themeFile} was edited by hand. Run again with --overwrite to replace it.`);
+      return 1;
+    }
+  }
+
   // A Ctrl+C while the files are written waits until they all are.
   const hold = () => {};
   process.on('SIGINT', hold);
@@ -191,23 +224,7 @@ async function execute(args, io, ui) {
   for (const change of plan.changes) ui.ok(`${change.file} ${change.note}`);
   if (plan.changes.length === 0) ui.ok(`${plan.themeFile} is up to date`);
 
-  let installFailed = false;
-  let interrupted = false;
-  if (toInstall.length > 0) {
-    const version = toInstall.includes(libraryName) ? await io.version(libraryName) : null;
-    const packages = toInstall.map((name) => (name === libraryName ? `${name}@${version}` : name));
-    const command = installCommand(manager, project.root, packages, project.pkg ?? {});
-    const shown = `${command.command} ${command.args.join(' ')}`;
-    ui.line(ui.dim(`$ ${shown}`));
-    const result = await io.install(command, project.root, io.env);
-    if (result.ok) ui.ok(`installed ${list(toInstall.map(short))}`);
-    else {
-      installFailed = true;
-      interrupted = Boolean(result.interrupted);
-      ui.fail(`${result.interrupted ? 'Stopped.' : 'The install failed.'} The files above are written. To finish, run:\n  ${shown}`);
-      if (result.tail && !result.interrupted) io.writeError(`${result.tail.replace(/^/gm, '    ')}\n`);
-    }
-  } else if (plan.install.length > 0) {
+  if (toInstall.length === 0 && plan.install.length > 0) {
     const command = installCommand(manager, project.root, plan.install, project.pkg ?? {});
     ui.line(`Not installed (--no-install). Run: ${command.command} ${command.args.join(' ')}`);
   }
@@ -234,5 +251,5 @@ async function execute(args, io, ui) {
   const own = [design.font, design.heading, design.mono].filter((font) => font && typeof font === 'object' && font.source === 'own').map((font) => font.name);
   if (own.length > 0) ui.line(`  Your own font${own.length > 1 ? 's' : ''} ${list([...new Set(own)])}: add the @font-face (or a link) yourself.`);
   ui.line(`  Change this design: ${ui.link(url)}`);
-  return interrupted ? 130 : installFailed ? 1 : 0;
+  return 0;
 }
