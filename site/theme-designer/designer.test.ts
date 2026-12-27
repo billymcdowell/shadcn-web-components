@@ -584,6 +584,39 @@ describe('for a screen reader', () => {
   });
 });
 
+describe('scrolling', () => {
+  afterEach(async () => {
+    document.body.style.margin = '';
+    await page.viewport(1280, 800);
+  });
+
+  test('on a small window the page is never taller than the window, on every tab, and the preview scrolls to its end', async () => {
+    await page.viewport(1024, 600);
+    document.body.style.margin = '0';
+    const app = document.createElement('theme-designer-app') as Awaited<ReturnType<typeof mountDesigner>>;
+    document.body.append(app);
+    await settle();
+    try {
+      for (const tab of ['cards', 'dashboard', 'chat', 'components'] as const) {
+        app.state.setTab(tab);
+        await wait(400);
+        expect(document.scrollingElement!.scrollHeight, tab).toBeLessThanOrEqual(innerHeight);
+        const box = previewBox(app);
+        // Some pieces measure themselves as they come into view, so scroll until the end stops moving.
+        for (let i = 0; i < 6; i++) {
+          box.scrollTop = box.scrollHeight;
+          await wait(150);
+        }
+        expect(box.scrollHeight, tab).toBeGreaterThan(box.clientHeight);
+        expect(Math.abs(box.scrollTop + box.clientHeight - box.scrollHeight), tab).toBeLessThan(2);
+        expect(window.scrollY, tab).toBe(0);
+      }
+    } finally {
+      app.remove();
+    }
+  });
+});
+
 describe('what Copy gives', () => {
   test('a choice tried by hovering is never what Copy takes, and the preview is back when you copy', async () => {
     const written: string[] = [];

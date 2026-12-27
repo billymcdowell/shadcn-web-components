@@ -54,6 +54,9 @@ export class Designer extends LitElement {
 
   static styles = css`
     :host {
+      /* The page is exactly one window high. Hidden pieces placed with position: absolute (screen reader text, inputs of sliders) must never make the document taller. */
+      position: relative;
+      overflow: clip;
       display: block;
       block-size: 100dvh;
       box-sizing: border-box;

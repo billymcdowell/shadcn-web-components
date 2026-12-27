@@ -50,6 +50,8 @@ export class Preview extends LitElement {
       background: var(--muted);
     }
     .box {
+      /* The containing block of every absolutely placed piece in the preview, so none of them reaches the document. */
+      position: relative;
       block-size: 100%;
       overflow: auto;
       background: var(--background);

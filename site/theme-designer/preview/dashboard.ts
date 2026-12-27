@@ -23,7 +23,7 @@ const dashboardStyles = `
 }
 .pv-dash-bar shadcn-separator { align-self: center; flex-shrink: 0; height: 1rem; }
 .pv-dash-bar shadcn-breadcrumb { min-width: 0; flex: 1; }
-.pv-dash-scroll { height: calc(100% - 3.25rem); overflow: auto; container: dash / inline-size; }
+.pv-dash-scroll { position: relative; height: calc(100% - 3.25rem); overflow: auto; container: dash / inline-size; }
 .pv-dash-body { display: flex; flex-direction: column; gap: var(--spacing-4); padding: var(--spacing-4); }
 .pv-dash-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-3); }
 .pv-dash-stats { display: grid; grid-template-columns: 1fr; gap: var(--spacing-3); }
