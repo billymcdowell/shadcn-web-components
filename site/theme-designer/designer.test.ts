@@ -435,7 +435,9 @@ describe('fonts', () => {
     );
     const app = await mountDesigner();
     const row = await ownFont(app, 'Bricolage Grotesque');
-    expect(app.state.committed.font).toEqual({ name: 'Bricolage Grotesque', source: 'fontsource-variable' });
+    // The font itself comes over the network, and is waited for up to 2.5 seconds before it is chosen.
+    await vi.waitFor(() => expect(app.state.committed.font).toEqual({ name: 'Bricolage Grotesque', source: 'fontsource-variable' }), { timeout: 5000 });
+    await settle();
     expect(row.shadowRoot!.textContent).toContain('Found on Fontsource');
     expect(row.shadowRoot!.textContent).toContain('@fontsource-variable/bricolage-grotesque');
   });
