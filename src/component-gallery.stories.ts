@@ -20,7 +20,7 @@ type Story = StoryObj<typeof meta>;
 
 export const AllComponents: Story = {
     render: (_args, { globals }) => {
-        const theme = globals.backgrounds?.value === 'light' ? 'light' : 'dark';
+        const theme = globals.theme === 'dark' ? 'dark' : 'light';
         const themedGalleryUrl = `${galleryUrl}?theme=${theme}`;
 
         return html`

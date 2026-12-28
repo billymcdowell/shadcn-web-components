@@ -1,0 +1,59 @@
+<section class="demo">
+  <h3>Message</h3>
+  <div class="message-demo">
+    <shadcn-message align="end">
+      <shadcn-message-avatar><shadcn-avatar><shadcn-avatar-fallback>ME</shadcn-avatar-fallback></shadcn-avatar></shadcn-message-avatar>
+      <shadcn-message-content>
+        <shadcn-bubble><shadcn-bubble-content>Deploying to prod real quick.</shadcn-bubble-content></shadcn-bubble>
+      </shadcn-message-content>
+    </shadcn-message>
+    <shadcn-message-group>
+      <shadcn-message>
+        <shadcn-message-avatar></shadcn-message-avatar>
+        <shadcn-message-content>
+          <shadcn-message-header>Rabbit</shadcn-message-header>
+          <shadcn-bubble variant="muted"><shadcn-bubble-content>It's 4:55 PM. On a Friday.</shadcn-bubble-content></shadcn-bubble>
+        </shadcn-message-content>
+      </shadcn-message>
+      <shadcn-message>
+        <shadcn-message-avatar><shadcn-avatar><shadcn-avatar-fallback>R</shadcn-avatar-fallback></shadcn-avatar></shadcn-message-avatar>
+        <shadcn-message-content>
+          <shadcn-bubble variant="muted">
+            <shadcn-bubble-content>Please do not.</shadcn-bubble-content>
+            <shadcn-bubble-reactions aria-label="Reactions: thumbs up"><span>👍</span></shadcn-bubble-reactions>
+          </shadcn-bubble>
+        </shadcn-message-content>
+      </shadcn-message>
+    </shadcn-message-group>
+    <shadcn-message align="end">
+      <shadcn-message-content>
+        <shadcn-bubble><shadcn-bubble-content>It's a one-line change.</shadcn-bubble-content></shadcn-bubble>
+        <shadcn-message-footer>Delivered</shadcn-message-footer>
+      </shadcn-message-content>
+    </shadcn-message>
+    <shadcn-message>
+      <shadcn-message-avatar><shadcn-avatar><shadcn-avatar-fallback>AI</shadcn-avatar-fallback></shadcn-avatar></shadcn-message-avatar>
+      <shadcn-message-content>
+        <shadcn-bubble variant="ghost"><shadcn-bubble-content>The install failure is coming from the workspace package.</shadcn-bubble-content></shadcn-bubble>
+        <shadcn-attachment>
+          <shadcn-attachment-media><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v5h5M9 13h6M9 17h6" /></svg></shadcn-attachment-media>
+          <shadcn-attachment-content>
+            <shadcn-attachment-title>install.log</shadcn-attachment-title>
+            <shadcn-attachment-description>Text · 12 KB</shadcn-attachment-description>
+          </shadcn-attachment-content>
+        </shadcn-attachment>
+        <shadcn-message-footer>
+          <shadcn-button variant="ghost" size="icon" aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2" /></svg></shadcn-button>
+          <shadcn-button variant="ghost" size="icon" aria-label="Retry" title="Retry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg></shadcn-button>
+        </shadcn-message-footer>
+      </shadcn-message-content>
+    </shadcn-message>
+    <shadcn-marker role="status">
+      <shadcn-marker-content shimmer>Oliver is typing...</shadcn-marker-content>
+    </shadcn-marker>
+  </div>
+</section>
+<style>
+  .message-demo { display: flex; flex-direction: column; gap: 1.5rem; max-width: 24rem; }
+  .message-demo :not(:defined) { display: block; }
+</style>

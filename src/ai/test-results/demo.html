@@ -1,0 +1,13 @@
+<section class="demo">
+  <h3>Test Results</h3>
+  <div class="test-results-demo">
+    <shadcn-trace>
+      <shadcn-ai-test-results duration="3.4" suites='[{"name":"auth.test.ts","tests":[{"name":"logs in with valid credentials","status":"passed","duration":0.012},{"name":"rejects an invalid password","status":"passed","duration":0.008}]},{"name":"user-api.test.ts","tests":[{"name":"creates a user","status":"passed"},{"name":"updates a user profile","status":"failed","open":true,"error":"Expected status 200, received 500\n\n  at Object.<anonymous> (src/user-api.test.ts:45:12)"},{"name":"deletes a user","status":"skipped"}]}]'></shadcn-ai-test-results>
+      <shadcn-ai-test-results status="running" command="pnpm test checkout" open suites='[{"tests":[{"name":"adds an item","status":"passed"},{"name":"charges the saved card","status":"running"},{"name":"retries a declined card"}]}]'></shadcn-ai-test-results>
+    </shadcn-trace>
+  </div>
+</section>
+<style>
+  .test-results-demo { max-width: 24rem; }
+  shadcn-ai-test-results:not(:defined) { display: none; }
+</style>

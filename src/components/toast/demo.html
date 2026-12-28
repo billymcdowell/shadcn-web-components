@@ -1,0 +1,43 @@
+<section class="demo stack">
+  <h3>Toast</h3>
+  <div class="row">
+    <shadcn-button variant="outline" id="toast-demo-default">Show toast</shadcn-button>
+    <shadcn-button variant="outline" id="toast-demo-success">Success</shadcn-button>
+    <shadcn-button variant="outline" id="toast-demo-error">Error</shadcn-button>
+    <shadcn-button variant="outline" id="toast-demo-promise">Promise</shadcn-button>
+  </div>
+  <p class="muted">F6 moves to the notifications.</p>
+  <shadcn-toaster id="toast-demo-toaster" position="bottom-left"></shadcn-toaster>
+  <shadcn-toast type="info" style="max-width: 24rem">
+    <shadcn-toast-content>
+      <shadcn-toast-title>A toast built from its parts</shadcn-toast-title>
+      <shadcn-toast-description>It stays in the page.</shadcn-toast-description>
+      <shadcn-toast-action>Action</shadcn-toast-action>
+      <shadcn-toast-close></shadcn-toast-close>
+    </shadcn-toast-content>
+  </shadcn-toast>
+</section>
+<script>
+  // Its own toasts, apart from those of `toast()`, which other demos show.
+  const demoToast = library.createToastManager();
+  document.querySelector('#toast-demo-toaster').manager = demoToast;
+  document.querySelector('#toast-demo-default').addEventListener('click', () => {
+    const id = demoToast('Event created', {
+      description: 'Sunday, December 3 at 9:00 AM',
+      actionProps: { children: 'Undo', onClick: () => demoToast.close(id) },
+    });
+  });
+  document.querySelector('#toast-demo-success').addEventListener('click', () => {
+    demoToast.success('Event has been created.');
+  });
+  document.querySelector('#toast-demo-error').addEventListener('click', () => {
+    demoToast.error('The event could not be created.');
+  });
+  document.querySelector('#toast-demo-promise').addEventListener('click', () => {
+    demoToast.promise(new Promise((resolve) => setTimeout(() => resolve('Event'), 2000)), {
+      loading: 'Creating event…',
+      success: (name) => `${name} created.`,
+      error: 'Could not create event.',
+    });
+  });
+</script>

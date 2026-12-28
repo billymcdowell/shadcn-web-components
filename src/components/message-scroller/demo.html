@@ -1,0 +1,101 @@
+<section class="demo">
+  <h3>Message Scroller</h3>
+  <div class="scroller-demo">
+    <shadcn-message-scroller-provider id="scroller-demo" auto-scroll default-scroll-position="last-anchor">
+      <div class="scroller-demo-box">
+        <shadcn-message-scroller>
+          <shadcn-message-scroller-viewport aria-label="Build help">
+            <shadcn-message-scroller-content>
+              <shadcn-message-scroller-item message-id="q1" scroll-anchor>
+                <shadcn-message align="end">
+                  <shadcn-message-content>
+                    <shadcn-bubble><shadcn-bubble-content>The install step fails on CI but not on my machine. Where do I start?</shadcn-bubble-content></shadcn-bubble>
+                  </shadcn-message-content>
+                </shadcn-message>
+              </shadcn-message-scroller-item>
+              <shadcn-message-scroller-item message-id="a1">
+                <shadcn-message>
+                  <shadcn-message-content>
+                    <shadcn-bubble variant="ghost"><shadcn-bubble-content>Start with the versions. A runner often has an older package manager than your machine, and it reads the lock file differently.</shadcn-bubble-content></shadcn-bubble>
+                  </shadcn-message-content>
+                </shadcn-message>
+              </shadcn-message-scroller-item>
+              <shadcn-message-scroller-item>
+                <shadcn-marker variant="separator"><shadcn-marker-content>Today</shadcn-marker-content></shadcn-marker>
+              </shadcn-message-scroller-item>
+              <shadcn-message-scroller-item message-id="q2" scroll-anchor>
+                <shadcn-message align="end">
+                  <shadcn-message-content>
+                    <shadcn-bubble><shadcn-bubble-content>Same versions. The log stops at the workspace package.</shadcn-bubble-content></shadcn-bubble>
+                  </shadcn-message-content>
+                </shadcn-message>
+              </shadcn-message-scroller-item>
+              <shadcn-message-scroller-item message-id="a2">
+                <shadcn-message>
+                  <shadcn-message-content>
+                    <shadcn-bubble variant="ghost"><shadcn-bubble-content>Then the runner cannot see that package. Check that its folder is listed in the workspace file, and that the file is committed.</shadcn-bubble-content></shadcn-bubble>
+                  </shadcn-message-content>
+                </shadcn-message>
+              </shadcn-message-scroller-item>
+            </shadcn-message-scroller-content>
+          </shadcn-message-scroller-viewport>
+          <shadcn-message-scroller-button></shadcn-message-scroller-button>
+        </shadcn-message-scroller>
+      </div>
+    </shadcn-message-scroller-provider>
+    <div class="scroller-demo-actions">
+      <shadcn-button size="sm" id="scroller-demo-send">Send a message</shadcn-button>
+      <shadcn-button size="sm" variant="outline" id="scroller-demo-earlier">Load earlier</shadcn-button>
+      <shadcn-button size="sm" variant="outline" id="scroller-demo-jump">Go to the first question</shadcn-button>
+    </div>
+  </div>
+</section>
+<style>
+  .scroller-demo { display: flex; flex-direction: column; gap: 0.75rem; max-width: 24rem; }
+  .scroller-demo-box { height: 22rem; border: 1px solid var(--border); border-radius: var(--radius-xl); overflow: hidden; }
+  .scroller-demo shadcn-message-scroller-content::part(content) { padding: 1rem; }
+  .scroller-demo-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .scroller-demo :not(:defined) { display: block; }
+</style>
+<script>
+  const scrollerDemo = document.querySelector('#scroller-demo');
+  const scrollerDemoList = scrollerDemo.querySelector('shadcn-message-scroller-content');
+  let scrollerDemoCount = 0;
+  const scrollerDemoRow = (id, mine, text) => {
+    const row = document.createElement('shadcn-message-scroller-item');
+    row.setAttribute('message-id', id);
+    if (mine) row.setAttribute('scroll-anchor', '');
+    row.innerHTML = `<shadcn-message align="${mine ? 'end' : 'start'}"><shadcn-message-content>
+      <shadcn-bubble variant="${mine ? 'default' : 'ghost'}"><shadcn-bubble-content></shadcn-bubble-content></shadcn-bubble>
+    </shadcn-message-content></shadcn-message>`;
+    row.querySelector('shadcn-bubble-content').textContent = text;
+    return row;
+  };
+  document.querySelector('#scroller-demo-send').addEventListener('click', () => {
+    scrollerDemoCount += 1;
+    const words = 'It is committed. Run the install with the same flags as the runner, from a fresh clone, and compare the two logs line by line. The first line that differs is the one to follow. A cache that an earlier run left behind is the usual cause when only the runner fails.'.split(' ');
+    scrollerDemoList.append(scrollerDemoRow(`q-new-${scrollerDemoCount}`, true, 'The file is committed. What next?'));
+    const reply = scrollerDemoRow(`a-new-${scrollerDemoCount}`, false, words[0]);
+    scrollerDemoList.append(reply);
+    scrollerDemoList.setAttribute('aria-busy', 'true');
+    const text = reply.querySelector('shadcn-bubble-content');
+    let next = 1;
+    const timer = setInterval(() => {
+      text.textContent += ` ${words[next]}`;
+      next += 1;
+      if (next < words.length && reply.isConnected) return;
+      clearInterval(timer);
+      scrollerDemoList.removeAttribute('aria-busy');
+    }, 60);
+  });
+  document.querySelector('#scroller-demo-earlier').addEventListener('click', () => {
+    scrollerDemoCount += 1;
+    scrollerDemoList.prepend(
+      scrollerDemoRow(`q-old-${scrollerDemoCount}`, true, 'Can you help me set up the pipeline?'),
+      scrollerDemoRow(`a-old-${scrollerDemoCount}`, false, 'Yes. Start with one job that installs and runs the tests, then add the rest once it passes.'),
+    );
+  });
+  document.querySelector('#scroller-demo-jump').addEventListener('click', () => {
+    scrollerDemo.scrollToMessage('q1', { behavior: 'smooth' });
+  });
+</script>

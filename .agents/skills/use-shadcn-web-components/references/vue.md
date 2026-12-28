@@ -1,45 +1,31 @@
 # Vue
 
-For npm delivery, import registration once from the application entry or the consuming SFC. For CDN delivery, load the import map and direct module from the application HTML shell and omit the npm registration import. Never combine both. See [HTML and CDN](html-cdn.md) for the full import map and dependency matrix. Configure Vue's template compiler to treat `shadcn-*` tags as custom elements. With Vite:
+Tell the compiler that `shadcn-` tags are custom elements. With Vite:
 
 ```ts
 import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [
-    vue({
-      template: {
-        compilerOptions: {
-          isCustomElement: (tag) => tag.startsWith('shadcn-'),
-        },
-      },
-    }),
-  ],
+  plugins: [vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('shadcn-') } } })],
 });
 ```
 
-For in-browser template compilation, set `app.config.compilerOptions.isCustomElement`. Prefer the narrow `shadcn-` predicate over treating every hyphenated tag as external.
-
-Use literal attributes for static values, `:` bindings for dynamic primitives, `.prop` when a value must be assigned as a DOM property, and `@exact-event-name` for documented custom events:
-
 ```vue
 <script setup lang="ts">
+import type {} from '@billy_mcdowell/shadcn-web-components/vue';
 import '@billy_mcdowell/shadcn-web-components/checkbox';
+import '@billy_mcdowell/shadcn-web-components/input';
+import { ref } from 'vue';
 
-const checked = defineModel<boolean>({ default: false });
-const onChange = (event: CustomEvent<{ checked: boolean }>) => {
-  checked.value = event.detail.checked;
-};
+const name = ref('');
+const updates = ref(false);
 </script>
 
 <template>
-  <shadcn-checkbox
-    :checked.prop="checked"
-    @checkbox-change="onChange"
-  />
+  <shadcn-input v-model="name" aria-label="Name" />
+  <shadcn-checkbox :checked="updates" @change="updates = $event.currentTarget.checked" />
 </template>
 ```
 
-Confirm `detail` from the component guide. If Vue/TypeScript lacks template types for a tag, add narrow declarations derived from package types or `custom-elements.json`. For Nuxt or SSR, import registration in a client-only plugin or client boundary when server evaluation is not browser-safe.
-
-For Lit, use `.property=${value}`, `?boolean=${value}`, and `@event=${handler}`. For Svelte and other frameworks, consult current official custom-element interop syntax, then apply the same public contract and platform rules.
+`v-model` works on `shadcn-input` and `shadcn-textarea` only. The [Vue guide](https://billymcdowell.github.io/shadcn-web-components/?path=/docs/guides-vue--docs) covers types, refs, forms and server rendering.

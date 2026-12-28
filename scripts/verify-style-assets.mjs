@@ -1,12 +1,10 @@
 import { existsSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { publishedStyles } from './lib/styles.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const requiredStyleAssets = [
-  join(root, 'dist', 'styles', 'tokens.css'),
-  join(root, 'dist', 'styles', 'reset.css'),
-];
+const requiredStyleAssets = publishedStyles.map((file) => join(root, 'dist', 'styles', file));
 
 const missing = requiredStyleAssets.filter((filePath) => !existsSync(filePath));
 const empty = requiredStyleAssets.filter((filePath) => existsSync(filePath) && statSync(filePath).size === 0);

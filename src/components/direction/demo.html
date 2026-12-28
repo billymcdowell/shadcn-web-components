@@ -1,0 +1,24 @@
+<section class="demo">
+  <h3>Direction</h3>
+  <div class="direction-demo">
+    <shadcn-button variant="outline" size="sm" class="direction-demo-toggle">Change direction</shadcn-button>
+    <shadcn-direction-provider direction="rtl" class="direction-demo-provider">
+      <div class="direction-demo-form" lang="ar">
+        <strong>تسجيل الدخول إلى حسابك</strong>
+        <shadcn-input type="email" aria-label="البريد الإلكتروني" placeholder="البريد الإلكتروني"></shadcn-input>
+        <shadcn-button>تسجيل الدخول</shadcn-button>
+      </div>
+    </shadcn-direction-provider>
+  </div>
+</section>
+<style>
+  .direction-demo { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .direction-demo-form { display: flex; flex-direction: column; gap: 0.75rem; width: 16rem; font-size: var(--font-size-sm); }
+  shadcn-direction-provider:not(:defined) { display: contents; direction: rtl; }
+</style>
+<script>
+  document.querySelector('.direction-demo-toggle').addEventListener('click', () => {
+    const provider = document.querySelector('.direction-demo-provider');
+    provider.direction = provider.direction === 'rtl' ? 'ltr' : 'rtl';
+  });
+</script>

@@ -1,0 +1,22 @@
+<section class="demo">
+  <h3>AI Suggestion</h3>
+  <div class="ai-suggestion-demo">
+    <shadcn-ai-suggestion-group>
+      <shadcn-ai-suggestion>Add a dark mode toggle</shadcn-ai-suggestion>
+      <shadcn-ai-suggestion>Fix the failing build</shadcn-ai-suggestion>
+      <shadcn-ai-suggestion>Write tests for the form</shadcn-ai-suggestion>
+      <shadcn-ai-suggestion>Upgrade to Next.js 16</shadcn-ai-suggestion>
+      <shadcn-ai-suggestion>Add a loading state</shadcn-ai-suggestion>
+      <shadcn-ai-suggestion>Find unused dependencies</shadcn-ai-suggestion>
+    </shadcn-ai-suggestion-group>
+    <p id="ai-suggestion-demo-result" role="status"></p>
+  </div>
+</section>
+<style>
+  .ai-suggestion-demo { display: flex; flex-direction: column; gap: 0.5rem; max-width: 30rem; min-width: 0; font-size: var(--font-size-sm); }
+</style>
+<script>
+  document.querySelector('.ai-suggestion-demo').addEventListener('ai-suggestion-select', (event) => {
+    document.querySelector('#ai-suggestion-demo-result').textContent = `You sent: ${event.detail.value}`;
+  });
+</script>

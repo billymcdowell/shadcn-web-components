@@ -1,0 +1,10 @@
+<section class="demo">
+  <h3>Queue</h3>
+  <div class="queue-demo">
+    <shadcn-ai-queue aria-label="Todos" open completed-open todos='[{"title":"Update the header","status":"running","description":"Use the new logo and keep the links in the same order."},{"title":"Fix the footer links"},{"title":"Add a dark theme","description":"Follow the system setting."},{"title":"Read the brief","status":"done"}]'></shadcn-ai-queue>
+  </div>
+</section>
+<style>
+  .queue-demo { max-width: 24rem; }
+  shadcn-ai-queue:not(:defined) { display: none; }
+</style>

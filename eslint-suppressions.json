@@ -1,0 +1,12 @@
+{
+  "src/components/item/item.ts": {
+    "lit-a11y/click-events-have-key-events": {
+      "count": 1
+    }
+  },
+  "src/components/typography/typography.ts": {
+    "lit-a11y/list": {
+      "count": 1
+    }
+  }
+}

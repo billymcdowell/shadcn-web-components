@@ -1,88 +1,42 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
+import '../input/input.js';
 import './label.js';
 
 const meta: Meta = {
-    title: 'Components/Label',
-    component: 'shadcn-label',
-    tags: ['autodocs'],
-    parameters: {
-        docs: {
-            description: {
-                component: 'An accessible form label component for labeling form controls.',
-            },
-        },
+  title: 'Components/Label',
+  component: 'shadcn-label',
+  tags: ['autodocs'],
+  parameters: {
+    docs: {
+      description: {
+        component: 'A visible label for a native or shadcn form control. It names the control and focuses it.',
+      },
     },
+  },
 };
 
 export default meta;
 type Story = StoryObj;
 
 export const Default: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); color: var(--foreground);">
-      <shadcn-label for="email">Email Address</shadcn-label>
+  render: () => html`
+    <div style="display: grid; gap: 0.5rem; max-width: 20rem;">
+      <shadcn-label for="story-username">Username</shadcn-label>
+      <shadcn-input id="story-username" placeholder="shadcn"></shadcn-input>
     </div>
   `,
 };
 
-export const WithInput: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); color: var(--foreground); display: flex; flex-direction: column; gap: 0.5rem;">
-      <shadcn-label for="username">Username</shadcn-label>
-      <input 
-        id="username" 
-        type="text" 
-        placeholder="Enter username"
-        style="padding: 0.5rem; background: var(--background); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--foreground);"
-      />
-    </div>
-  `,
-    parameters: {
-        docs: {
-            description: {
-                story: 'Label paired with an input field using the `for` attribute.',
-            },
-        },
-    },
+export const AroundACheckbox: Story = {
+  render: () => html`<shadcn-label><input type="checkbox" /> Accept terms and conditions</shadcn-label>`,
 };
 
-export const MultipleLabels: Story = {
-    render: () => html`
-    <div style="padding: 1rem; background: var(--background); color: var(--foreground); display: flex; flex-direction: column; gap: 1rem;">
-      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-        <shadcn-label for="name">Full Name</shadcn-label>
-        <input 
-          id="name" 
-          type="text"
-          style="padding: 0.5rem; background: var(--background); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--foreground);"
-        />
-      </div>
-      
-      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-        <shadcn-label for="email">Email</shadcn-label>
-        <input 
-          id="email" 
-          type="email"
-          style="padding: 0.5rem; background: var(--background); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--foreground);"
-        />
-      </div>
-      
-      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-        <shadcn-label for="password">Password</shadcn-label>
-        <input 
-          id="password" 
-          type="password"
-          style="padding: 0.5rem; background: var(--background); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--foreground);"
-        />
-      </div>
+export const Disabled: Story = {
+  render: () => html`
+    <div style="display: grid; gap: 0.5rem; max-width: 20rem;">
+      <shadcn-label for="story-disabled">Email</shadcn-label>
+      <shadcn-input id="story-disabled" type="email" disabled></shadcn-input>
     </div>
   `,
-    parameters: {
-        docs: {
-            description: {
-                story: 'Multiple form fields with labels.',
-            },
-        },
-    },
 };

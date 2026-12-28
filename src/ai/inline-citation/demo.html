@@ -1,0 +1,24 @@
+<section class="demo">
+  <h3>AI Inline Citation</h3>
+  <div class="ai-citation-demo">
+    <p>
+      Next.js streams a route in chunks, so the page shows up before every request finishes.
+      <shadcn-ai-inline-citation
+        url="https://nextjs.org/docs/app/getting-started/linking-and-navigating#streaming"
+        heading="Linking and Navigating"
+        description="How the App Router streams a route to the browser."
+      ></shadcn-ai-inline-citation>
+    </p>
+    <p>
+      Wrap a slow part of the page in a Suspense boundary and React sends the fallback first.
+      <shadcn-ai-inline-citation
+        url="https://react.dev/reference/react/Suspense"
+        heading="&lt;Suspense&gt;"
+        description="Display a fallback until its children have finished loading."
+      ></shadcn-ai-inline-citation>
+    </p>
+  </div>
+</section>
+<style>
+  .ai-citation-demo { display: flex; flex-direction: column; gap: 0.75rem; max-width: 24rem; font-size: var(--font-size-sm); line-height: 1.625; }
+</style>

@@ -1,0 +1,43 @@
+<section class="demo">
+  <h3>Scroll Area</h3>
+  <div class="scroll-area-demo">
+    <shadcn-scroll-area class="scroll-area-demo-tags" aria-label="Versions">
+      <div class="scroll-area-demo-padded">
+        <h4>Tags</h4>
+      </div>
+    </shadcn-scroll-area>
+    <shadcn-scroll-area class="scroll-area-demo-tags" type="hover" scroll-fade dir="rtl" aria-label="العلامات">
+      <div class="scroll-area-demo-padded">
+        <h4>العلامات</h4>
+      </div>
+    </shadcn-scroll-area>
+  </div>
+  <shadcn-scroll-area class="scroll-area-demo-strip" aria-label="Artwork">
+    <div class="scroll-area-demo-works">
+      <figure><div></div><figcaption>Photo by <b>Ornella Binni</b></figcaption></figure>
+      <figure><div></div><figcaption>Photo by <b>Tom Byrom</b></figcaption></figure>
+      <figure><div></div><figcaption>Photo by <b>Vladimir Malyavko</b></figcaption></figure>
+    </div>
+    <shadcn-scroll-bar orientation="horizontal"></shadcn-scroll-bar>
+  </shadcn-scroll-area>
+</section>
+<style>
+  .scroll-area-demo { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+  .scroll-area-demo-tags { width: 12rem; height: 18rem; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: var(--font-size-sm); }
+  .scroll-area-demo-padded { padding: 1rem; }
+  .scroll-area-demo-padded h4 { margin-bottom: 1rem; font-weight: var(--font-medium); }
+  .scroll-area-demo-padded div { padding-block: 0.375rem; border-bottom: 1px solid var(--border); }
+  .scroll-area-demo-strip { width: 24rem; max-width: 100%; border: 1px solid var(--border); border-radius: var(--radius-md); }
+  .scroll-area-demo-works { display: flex; width: max-content; gap: 1rem; padding: 1rem; }
+  .scroll-area-demo-works figure { flex: none; }
+  .scroll-area-demo-works figure div { width: 9rem; height: 12rem; border-radius: var(--radius-md); background: linear-gradient(160deg, var(--muted), var(--border)); }
+  .scroll-area-demo-works figcaption { padding-top: 0.5rem; font-size: var(--font-size-xs); color: var(--muted-foreground); }
+  .scroll-area-demo-works b { color: var(--foreground); font-weight: var(--font-semibold); }
+</style>
+<script>
+  document.querySelectorAll('.scroll-area-demo-padded').forEach((list) => {
+    for (let number = 50; number > 0; number -= 1) {
+      list.insertAdjacentHTML('beforeend', `<div><bdi>v1.2.0-beta.${number}</bdi></div>`);
+    }
+  });
+</script>

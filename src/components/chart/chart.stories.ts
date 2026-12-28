@@ -1,109 +1,66 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import type { ChartData, ChartOptions } from './chart.js';
 import './chart.js';
+import type { ChartConfig } from './config.js';
 
-const monthlyData: ChartData<'bar'> = {
-    labels: ['January', 'February', 'March', 'April', 'May', 'June'],
-    datasets: [
-        { label: 'Desktop', data: [186, 305, 237, 73, 209, 214], borderRadius: 6 },
-        { label: 'Mobile', data: [80, 200, 120, 190, 130, 140], borderRadius: 6 },
-    ],
+const months = ['January', 'February', 'March', 'April', 'May', 'June'];
+const devices = () => ({
+  labels: months,
+  datasets: [
+    { key: 'desktop', data: [186, 305, 237, 73, 209, 214] },
+    { key: 'mobile', data: [80, 200, 120, 190, 130, 140] },
+  ],
+});
+const config: ChartConfig = {
+  desktop: { label: 'Desktop', color: 'var(--chart-1)' },
+  mobile: { label: 'Mobile', color: 'var(--chart-2)' },
 };
-
-const commonOptions: ChartOptions = {
-    plugins: {
-        legend: { position: 'bottom' },
-    },
-    scales: {
-        y: { beginAtZero: true },
-    },
-};
+const browsers = () => ({
+  labels: ['Chrome', 'Safari', 'Firefox', 'Edge', 'Other'],
+  datasets: [{ label: 'Visitors', data: [275, 200, 187, 173, 90] }],
+});
 
 const meta: Meta = {
-    title: 'Components/Chart',
-    component: 'shadcn-chart',
-    tags: ['autodocs'],
-    argTypes: {
-        type: {
-            control: 'select',
-            options: ['bar', 'line', 'pie', 'doughnut', 'radar', 'polarArea', 'bubble', 'scatter'],
-            description: 'Chart.js chart type.',
-        },
-        data: {
-            control: 'object',
-            description: 'Chart.js data configuration, set as a JavaScript property.',
-        },
-        options: {
-            control: 'object',
-            description: 'Chart.js options. Responsive sizing is enabled by default.',
-        },
-        label: {
-            control: 'text',
-            description: 'Accessible name for the canvas visualization.',
-        },
-        emptyMessage: {
-            control: 'text',
-            description: 'Message displayed when no datasets are supplied.',
-        },
+  title: 'Components/Chart',
+  component: 'shadcn-chart',
+  tags: ['autodocs'],
+  argTypes: {
+    type: {
+      control: 'select',
+      options: ['bar', 'line', 'area', 'pie', 'doughnut', 'radar', 'radial', 'polarArea', 'bubble', 'scatter'],
     },
-    parameters: {
-        docs: {
-            description: {
-                component: 'A responsive Chart.js canvas that uses the shadcn chart palette by default.',
-            },
-        },
-    },
+    grid: { control: 'select', options: ['solid', 'dashed', 'none'] },
+    indicator: { control: 'select', options: ['dot', 'line', 'dashed'] },
+    showData: { control: 'boolean' },
+  },
+  args: { type: 'bar', grid: 'solid', indicator: 'dot', showData: false },
+  render: (args) => {
+    const slices = ['pie', 'doughnut', 'radial', 'polarArea'].includes(args.type);
+    return html`<div style="max-width:32rem">
+      <shadcn-chart
+        type=${args.type}
+        grid=${args.grid}
+        ?show-data=${args.showData}
+        aria-label="Visitors"
+        .config=${slices ? {} : config}
+        .data=${slices ? browsers() : devices()}
+      >
+        <shadcn-chart-tooltip indicator=${args.indicator}></shadcn-chart-tooltip>
+      </shadcn-chart>
+    </div>`;
+  },
 };
 
 export default meta;
 type Story = StoryObj;
 
-export const Default: Story = {
-    render: () => html`
-        <shadcn-chart
-            aria-label="Monthly visitors by device"
-            .data=${monthlyData}
-            .options=${commonOptions}
-        ></shadcn-chart>
-    `,
-};
-
-export const Line: Story = {
-    render: () => html`
-        <shadcn-chart
-            type="line"
-            aria-label="Revenue over six months"
-            .data=${{
-                labels: ['January', 'February', 'March', 'April', 'May', 'June'],
-                datasets: [{ label: 'Revenue', data: [1200, 1900, 1500, 2500, 2200, 3100], tension: 0.35 }],
-            }}
-            .options=${commonOptions}
-        ></shadcn-chart>
-    `,
-};
-
-export const Doughnut: Story = {
-    render: () => html`
-        <shadcn-chart
-            type="doughnut"
-            aria-label="Traffic sources"
-            style="--chart-height: 24rem"
-            .data=${{
-                labels: ['Direct', 'Search', 'Social', 'Referral'],
-                datasets: [{ label: 'Visitors', data: [42, 31, 18, 9] }],
-            }}
-            .options=${{ plugins: { legend: { position: 'bottom' } } }}
-        ></shadcn-chart>
-    `,
-};
-
+export const Bar: Story = {};
+export const Line: Story = { args: { type: 'line', indicator: 'line' } };
+export const Area: Story = { args: { type: 'area', indicator: 'dashed', grid: 'dashed' } };
+export const Pie: Story = { args: { type: 'pie' } };
+export const Radar: Story = { args: { type: 'radar' } };
+export const Radial: Story = { args: { type: 'radial' } };
+export const WithTable: Story = { args: { showData: true } };
 export const Empty: Story = {
-    render: () => html`
-        <shadcn-chart
-            aria-label="Visitors"
-            empty-message="Visitor data has not loaded yet"
-            .data=${{ datasets: [] }}
-        ></shadcn-chart>
-    `,
+  render: () => html`<shadcn-chart aria-label="Visitors" empty-message="No visits yet"></shadcn-chart>`,
 };

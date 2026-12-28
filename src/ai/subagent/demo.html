@@ -1,0 +1,25 @@
+<section class="demo">
+  <h3>Subagent</h3>
+  <div class="subagent-demo">
+    <shadcn-trace>
+      <shadcn-ai-subagent name="the research agent" model="anthropic/claude-sonnet-4.5" tools='["runCommand"]' duration="48" open>
+        <p>Find out why image optimization reruns on every deploy.</p>
+        <shadcn-trace>
+          <shadcn-ai-tool name="grep -rn cacheKey scripts" output="scripts/optimize-images.ts:14:  const cacheKey = process.env.COMMIT_SHA"></shadcn-ai-tool>
+          <shadcn-ai-tool name="ls public/images | wc -l" output="1240"></shadcn-ai-tool>
+        </shadcn-trace>
+        <p>The cache is keyed on the commit SHA.</p>
+      </shadcn-ai-subagent>
+      <shadcn-ai-subagent name="the test agent" status="running" open>
+        <shadcn-trace>
+          <shadcn-ai-tool name="pnpm test" status="running"></shadcn-ai-tool>
+        </shadcn-trace>
+      </shadcn-ai-subagent>
+      <shadcn-ai-subagent name="the review agent" status="error"></shadcn-ai-subagent>
+    </shadcn-trace>
+  </div>
+</section>
+<style>
+  .subagent-demo { max-width: 24rem; }
+  shadcn-ai-subagent:not(:defined) { display: none; }
+</style>

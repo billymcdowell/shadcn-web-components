@@ -1,0 +1,58 @@
+<section class="demo stack">
+  <h3>Questionnaire</h3>
+  <form id="questionnaire-demo-form" style="max-width: 28rem; width: 100%">
+    <shadcn-questionnaire shortcuts="letters">
+      <shadcn-questionnaire-progress></shadcn-questionnaire-progress>
+      <shadcn-questionnaire-item name="direction" required>
+        <shadcn-questionnaire-title>What should we prototype next?</shadcn-questionnaire-title>
+        <shadcn-questionnaire-description>Choose a direction or write your own.</shadcn-questionnaire-description>
+        <shadcn-questionnaire-choices>
+          <shadcn-questionnaire-choice value="delegation">
+            <span>Delegation</span>
+            <shadcn-questionnaire-choice-description>
+              Show how work moves to a specialist.
+            </shadcn-questionnaire-choice-description>
+          </shadcn-questionnaire-choice>
+          <shadcn-questionnaire-choice value="questions">
+            <span>Question prompts</span>
+            <shadcn-questionnaire-choice-description>
+              Show choices while the interface waits.
+            </shadcn-questionnaire-choice-description>
+          </shadcn-questionnaire-choice>
+          <shadcn-questionnaire-choice value="both">Both together</shadcn-questionnaire-choice>
+          <shadcn-questionnaire-input
+            aria-label="Another answer"
+            placeholder="Type another answer…"
+          ></shadcn-questionnaire-input>
+        </shadcn-questionnaire-choices>
+        <shadcn-questionnaire-error></shadcn-questionnaire-error>
+      </shadcn-questionnaire-item>
+      <shadcn-questionnaire-item name="signals" multiple>
+        <shadcn-questionnaire-title>Which signals should it show?</shadcn-questionnaire-title>
+        <shadcn-questionnaire-description>Skip this if you are not sure yet.</shadcn-questionnaire-description>
+        <shadcn-questionnaire-choices>
+          <shadcn-questionnaire-choice value="progress">Progress</shadcn-questionnaire-choice>
+          <shadcn-questionnaire-choice value="decisions">Decisions</shadcn-questionnaire-choice>
+          <shadcn-questionnaire-choice value="errors">Errors</shadcn-questionnaire-choice>
+        </shadcn-questionnaire-choices>
+        <shadcn-questionnaire-error></shadcn-questionnaire-error>
+      </shadcn-questionnaire-item>
+      <shadcn-questionnaire-actions>
+        <shadcn-questionnaire-previous></shadcn-questionnaire-previous>
+        <shadcn-questionnaire-skip></shadcn-questionnaire-skip>
+        <shadcn-questionnaire-next></shadcn-questionnaire-next>
+        <shadcn-questionnaire-submit>Save plan</shadcn-questionnaire-submit>
+      </shadcn-questionnaire-actions>
+    </shadcn-questionnaire>
+  </form>
+  <p class="muted" id="questionnaire-demo-result" role="status"></p>
+</section>
+<script>
+  document.querySelector('#questionnaire-demo-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const answers = new FormData(event.target);
+    const signals = answers.getAll('signals').join(', ') || 'none';
+    document.querySelector('#questionnaire-demo-result').textContent =
+      `Direction: ${answers.get('direction')}. Signals: ${signals}.`;
+  });
+</script>

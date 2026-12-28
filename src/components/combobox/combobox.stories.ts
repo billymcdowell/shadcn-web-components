@@ -7,71 +7,79 @@ const meta: Meta = {
   component: 'shadcn-combobox',
   tags: ['autodocs'],
   argTypes: {
-    value: { control: 'text', description: 'Selected item value.' },
-    placeholder: { control: 'text', description: 'Text shown without a selection.' },
-    open: { control: 'boolean', description: 'Whether the popup is open.' },
-    disabled: { control: 'boolean', description: 'Whether interaction is disabled.' },
-    readonly: { control: 'boolean', description: 'Whether the value is read-only.' },
-    required: { control: 'boolean', description: 'Whether a selection is required.' },
+    value: { control: 'text', description: 'The chosen value.' },
+    placeholder: { control: 'text', description: 'Shown in the empty field.' },
+    disabled: { control: 'boolean', description: 'Whether it can be used.' },
+    readonly: { control: 'boolean', description: 'Whether the value is fixed.' },
+    required: { control: 'boolean', description: 'Whether the form needs a value.' },
   },
 };
 export default meta;
 type Story = StoryObj;
 
+const frameworks = html`
+  <shadcn-combobox-item value="next.js" keywords="react">Next.js</shadcn-combobox-item>
+  <shadcn-combobox-item value="sveltekit">SvelteKit</shadcn-combobox-item>
+  <shadcn-combobox-item value="nuxt.js" keywords="vue">Nuxt.js</shadcn-combobox-item>
+  <shadcn-combobox-item value="remix" disabled>Remix (unavailable)</shadcn-combobox-item>
+  <shadcn-combobox-item value="astro">Astro</shadcn-combobox-item>
+`;
+
+const content = (items: unknown) => html`
+  <shadcn-combobox-content>
+    <shadcn-combobox-empty>No framework found.</shadcn-combobox-empty>
+    <shadcn-combobox-list>${items}</shadcn-combobox-list>
+  </shadcn-combobox-content>
+`;
+
 const render = (args: Record<string, unknown>) => html`
   <shadcn-combobox
+    aria-label="Framework"
     .value=${String(args.value ?? '')}
     placeholder=${String(args.placeholder ?? 'Select a framework')}
-    ?open=${args.open}
     ?disabled=${args.disabled}
     ?readonly=${args.readonly}
     ?required=${args.required}
   >
-    <shadcn-combobox-input></shadcn-combobox-input>
-    <shadcn-combobox-content>
-      <shadcn-combobox-empty>No framework found.</shadcn-combobox-empty>
-      <shadcn-combobox-item value="next.js" keywords="react">Next.js</shadcn-combobox-item>
-      <shadcn-combobox-item value="sveltekit">SvelteKit</shadcn-combobox-item>
-      <shadcn-combobox-item value="nuxt.js" keywords="vue">Nuxt.js</shadcn-combobox-item>
-      <shadcn-combobox-item value="remix" disabled>Remix (unavailable)</shadcn-combobox-item>
-      <shadcn-combobox-item value="astro">Astro</shadcn-combobox-item>
-    </shadcn-combobox-content>
+    <shadcn-combobox-input show-clear></shadcn-combobox-input>
+    ${content(frameworks)}
   </shadcn-combobox>
 `;
 
-export const Default: Story = { args: { value: '', placeholder: 'Select a framework', open: false }, render };
+export const Default: Story = { args: { value: '', placeholder: 'Select a framework' }, render };
 export const WithValue: Story = { args: { value: 'sveltekit' }, render };
-export const Open: Story = { args: { value: 'next.js', open: true }, render };
 export const Disabled: Story = { args: { disabled: true }, render };
 export const ReadOnly: Story = { args: { value: 'astro', readonly: true }, render };
 
-export const Groups: Story = {
+export const Multiple: Story = {
   render: () => html`
-    <shadcn-combobox placeholder="Select a food">
-      <shadcn-combobox-input></shadcn-combobox-input>
+    <shadcn-combobox multiple placeholder="Add a framework">
+      <shadcn-combobox-chips>
+        <shadcn-combobox-chips-input aria-label="Frameworks"></shadcn-combobox-chips-input>
+      </shadcn-combobox-chips>
+      ${content(frameworks)}
+    </shadcn-combobox>
+  `,
+};
+
+export const Popup: Story = {
+  render: () => html`
+    <shadcn-combobox placeholder="Select a framework">
+      <shadcn-combobox-trigger aria-label="Framework"></shadcn-combobox-trigger>
       <shadcn-combobox-content>
-        <shadcn-combobox-empty>No food found.</shadcn-combobox-empty>
-        <shadcn-combobox-group>
-          <shadcn-combobox-label>Fruit</shadcn-combobox-label>
-          <shadcn-combobox-item value="apple">Apple</shadcn-combobox-item>
-          <shadcn-combobox-item value="banana">Banana</shadcn-combobox-item>
-        </shadcn-combobox-group>
-        <shadcn-combobox-separator></shadcn-combobox-separator>
-        <shadcn-combobox-group>
-          <shadcn-combobox-label>Vegetables</shadcn-combobox-label>
-          <shadcn-combobox-item value="carrot">Carrot</shadcn-combobox-item>
-          <shadcn-combobox-item value="broccoli">Broccoli</shadcn-combobox-item>
-        </shadcn-combobox-group>
+        <shadcn-combobox-input aria-label="Search frameworks" show-trigger="false"></shadcn-combobox-input>
+        <shadcn-combobox-empty>No framework found.</shadcn-combobox-empty>
+        <shadcn-combobox-list>${frameworks}</shadcn-combobox-list>
       </shadcn-combobox-content>
     </shadcn-combobox>
   `,
 };
 
-export const Empty: Story = {
+export const FreeText: Story = {
   render: () => html`
-    <shadcn-combobox open placeholder="No options available">
+    <shadcn-combobox aria-label="Framework" allow-custom-value placeholder="Choose or type a framework">
       <shadcn-combobox-input></shadcn-combobox-input>
-      <shadcn-combobox-content><shadcn-combobox-empty visible>No items found.</shadcn-combobox-empty></shadcn-combobox-content>
+      <shadcn-combobox-content>${frameworks}</shadcn-combobox-content>
     </shadcn-combobox>
   `,
 };

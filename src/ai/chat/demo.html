@@ -1,0 +1,76 @@
+<section class="demo">
+  <h3>AI Chat</h3>
+  <shadcn-ai-chat id="gallery-ai-chat" placeholder="Ask the agent..." style="height: 32rem">
+    <div slot="header" class="ai-chat-demo-header">
+      <div>
+        <div class="ai-chat-demo-title">New thread</div>
+        <div class="ai-chat-demo-hint">Ask the agent to change your code.</div>
+      </div>
+      <shadcn-button id="gallery-ai-chat-reset" variant="outline" size="sm">Reset</shadcn-button>
+    </div>
+    <shadcn-message-scroller-content>
+      <shadcn-message-scroller-item message-id="1" scroll-anchor>
+        <shadcn-ai-message from="user">Add a dark mode toggle to the settings page.</shadcn-ai-message>
+      </shadcn-message-scroller-item>
+      <shadcn-message-scroller-item message-id="2">
+        <shadcn-ai-message>
+          <p>next-themes is already set up in <code dir="ltr">app/layout.tsx</code>, so the toggle only has to call <code dir="ltr">setTheme</code>.</p>
+          <p>I added <code dir="ltr">components/mode-toggle.tsx</code> and put it next to the Appearance heading.</p>
+        </shadcn-ai-message>
+      </shadcn-message-scroller-item>
+    </shadcn-message-scroller-content>
+    <shadcn-empty slot="empty">
+      <shadcn-empty-header>
+        <shadcn-empty-title>What should we build?</shadcn-empty-title>
+        <shadcn-empty-description>The agent can read your code, run commands and make changes.</shadcn-empty-description>
+      </shadcn-empty-header>
+    </shadcn-empty>
+  </shadcn-ai-chat>
+</section>
+<style>
+  .ai-chat-demo-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .ai-chat-demo-title { font-weight: var(--font-medium); }
+  .ai-chat-demo-hint { font-size: var(--font-size-sm); color: var(--muted-foreground); }
+</style>
+<script>
+  (() => {
+    const chat = document.querySelector('#gallery-ai-chat');
+    const content = chat.querySelector('shadcn-message-scroller-content');
+    let timer;
+    let turn = 3;
+
+    const add = (from) => {
+      const item = document.createElement('shadcn-message-scroller-item');
+      item.setAttribute('message-id', String(turn++));
+      if (from === 'user') item.setAttribute('scroll-anchor', '');
+      const message = document.createElement('shadcn-ai-message');
+      message.setAttribute('from', from);
+      item.append(message);
+      content.append(item);
+      return message;
+    };
+
+    const end = () => {
+      clearInterval(timer);
+      content.querySelector('shadcn-ai-message[status]')?.removeAttribute('status');
+      chat.status = '';
+    };
+
+    chat.addEventListener('ai-prompt-input-submit', (event) => {
+      add('user').textContent = event.detail.text;
+      const reply = add('assistant');
+      reply.setAttribute('status', 'running');
+      chat.status = 'running';
+      const words = 'This is a scripted reply, streamed word by word. The thread follows it while you stay at the end, and keeps your place when you scroll up.'.split(' ');
+      timer = setInterval(() => {
+        reply.textContent += `${words.shift()} `;
+        if (!words.length) end();
+      }, 80);
+    });
+    chat.addEventListener('ai-prompt-input-stop', end);
+    document.querySelector('#gallery-ai-chat-reset').addEventListener('click', () => {
+      end();
+      content.replaceChildren();
+    });
+  })();
+</script>

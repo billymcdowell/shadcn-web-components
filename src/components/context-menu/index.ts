@@ -1,8 +1,22 @@
 export {
-    ContextMenu,
-    ContextMenuContent,
-    ContextMenuItem,
-    ContextMenuSeparator,
-    ContextMenuLabel,
-    ContextMenuCheckboxItem
+  ContextMenu,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuLabel,
+  ContextMenuItem,
+  ContextMenuCheckboxItem,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubTrigger,
+  ContextMenuSubContent,
+  type CheckedChangeDetail,
+  type ValueChangeDetail,
+  type MenuItemVariant,
+  type OpenChangeDetail,
+  type OpenChangeReason,
 } from './context-menu.js';
+export type { Align, Side } from '../_internal/floating.js';

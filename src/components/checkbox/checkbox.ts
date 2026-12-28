@@ -1,187 +1,125 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
-import { tokensBase } from '../../styles/index.js';
+import { css, html, nothing, type PropertyValues } from 'lit';
+import { property } from 'lit/decorators.js';
+import { customElement, defineElements } from '../_internal/define.js';
+import { CheckedControl, choiceBoxStyles, choiceStyles } from '../_internal/choice.js';
+import { checkIcon, minusIcon } from '../_internal/icons.js';
 
-/**
- * A checkbox input component.
- * 
- * @element shadcn-checkbox
- * 
- * @fires checkbox-change - Fired when the checked state changes
- * 
- * @cssprop --checkbox-bg - Background color override
- * @cssprop --checkbox-border - Border color override
- */
-@customElement('shadcn-checkbox')
-export class Checkbox extends LitElement {
-    static styles = [
-        tokensBase,
-        css`
-      :host {
-        display: inline-block;
-      }
-
-      .checkbox-wrapper {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--spacing-2);
-      }
-
-      .checkbox {
-        flex-shrink: 0;
-        width: 1rem;
-        height: 1rem;
-        border: 1px solid var(--checkbox-border, var(--primary));
-        border-radius: var(--radius-sm);
-        background-color: var(--checkbox-bg, transparent);
-        cursor: pointer;
-        transition: background-color var(--transition-fast), border-color var(--transition-fast);
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .checkbox:hover:not(.checkbox--disabled) {
-        background-color: var(--accent);
-      }
-
-      .checkbox:focus-visible {
-        outline: 2px solid var(--ring);
-        outline-offset: 2px;
-      }
-
-      .checkbox--checked {
-        background-color: var(--primary);
-        border-color: var(--primary);
-      }
-
-      .checkbox--disabled {
-        cursor: not-allowed;
-        opacity: 0.5;
-      }
-
-      .checkbox__icon {
-        color: var(--primary-foreground);
-        width: 0.75rem;
-        height: 0.75rem;
-        opacity: 0;
-        transform: scale(0);
-        transition: opacity var(--transition-fast), transform var(--transition-fast);
-      }
-
-      .checkbox--checked .checkbox__icon {
-        opacity: 1;
-        transform: scale(1);
-      }
-
-      .checkbox__input {
-        position: absolute;
-        opacity: 0;
-        pointer-events: none;
-      }
-    `,
-    ];
-
-    @query('.checkbox__input') inputElement!: HTMLInputElement;
-
-    /**
-     * Whether the checkbox is checked
-     */
-    @property({ type: Boolean }) checked = false;
-
-    /**
-     * Whether the checkbox is disabled
-     */
-    @property({ type: Boolean }) disabled = false;
-
-    /**
-     * Whether the checkbox is required
-     */
-    @property({ type: Boolean }) required = false;
-
-    /**
-     * Name attribute
-     */
-    @property({ type: String }) name = '';
-
-    /**
-     * Value attribute
-     */
-    @property({ type: String }) value = '';
-
-    render() {
-        return html`
-      <div class="checkbox-wrapper">
-        <div
-          part="checkbox"
-          class="checkbox ${this.checked ? 'checkbox--checked' : ''} ${this.disabled ? 'checkbox--disabled' : ''}"
-          role="checkbox"
-          aria-checked=${this.checked}
-          aria-disabled=${this.disabled}
-          tabindex=${this.disabled ? '-1' : '0'}
-          @click=${this._handleClick}
-          @keydown=${this._handleKeyDown}
-        >
-          <svg class="checkbox__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-          <input
-            class="checkbox__input"
-            type="checkbox"
-            .checked=${this.checked}
-            ?disabled=${this.disabled}
-            ?required=${this.required}
-            name=${this.name}
-            value=${this.value}
-            aria-hidden="true"
-            tabindex="-1"
-          />
-        </div>
-        <slot></slot>
-      </div>
-    `;
-    }
-
-    private _handleClick(e: MouseEvent) {
-        if (this.disabled) {
-            e.preventDefault();
-            return;
-        }
-        this._toggle();
-    }
-
-    private _handleKeyDown(e: KeyboardEvent) {
-        if (this.disabled) return;
-
-        if (e.key === ' ' || e.key === 'Enter') {
-            e.preventDefault();
-            this._toggle();
-        }
-    }
-
-    private _toggle() {
-        this.checked = !this.checked;
-
-        this.dispatchEvent(
-            new CustomEvent('checkbox-change', {
-                bubbles: true,
-                composed: true,
-                detail: { checked: this.checked, value: this.value },
-            })
-        );
-    }
-
-    /**
-     * Focus the checkbox
-     */
-    focus() {
-        this.shadowRoot?.querySelector<HTMLElement>('.checkbox')?.focus();
-    }
+export interface CheckboxChangeDetail {
+  checked: boolean;
+  value: string;
 }
 
+/**
+ * A checkbox around a native one. It takes part in forms: it is submitted under
+ * `name` with `value` (default `on`) while checked, validates `required`, and
+ * resets to its `checked` attribute.
+ *
+ * Name it with the text inside it, a `<label>`, a `shadcn-label`, `aria-label`
+ * or `aria-labelledby`. Space toggles it, and Enter presses the form's submit
+ * button.
+ *
+ * @element shadcn-checkbox
+ *
+ * @slot - Label text. A click on it toggles the box.
+ *
+ * @fires input - The native event, when the user toggles it.
+ * @fires change - The native event, after `input`.
+ * @fires {CustomEvent<CheckboxChangeDetail>} checkbox-change - Deprecated: use `change`.
+ *
+ * @csspart checkbox - The native checkbox, drawn as the box.
+ * @csspart indicator - The check or dash over the box.
+ * @csspart label - What holds the slotted text.
+ *
+ * @cssprop --checkbox-bg - Background color of the unchecked box
+ * @cssprop --checkbox-border - Border color of the unchecked box
+ */
+@customElement('shadcn-checkbox')
+export class Checkbox extends CheckedControl {
+  static styles = [
+    choiceStyles,
+    choiceBoxStyles,
+    css`
+      input {
+        border-radius: min(4px, var(--radius-sm));
+      }
+
+      input:indeterminate {
+        border-color: var(--primary);
+        background-color: var(--primary);
+      }
+
+      .indicator svg {
+        width: 0.875rem;
+        height: 0.875rem;
+      }
+
+      input:indeterminate ~ .indicator {
+        visibility: visible;
+      }
+
+      input:indeterminate ~ .indicator .check,
+      input:not(:indeterminate) ~ .indicator .dash {
+        display: none;
+      }
+
+      .indicator span {
+        display: flex;
+      }
+
+      @media (forced-colors: active) {
+        input:indeterminate {
+          border-color: Highlight;
+          background-color: Highlight;
+        }
+      }
+    `,
+  ];
+
+  /**
+   * Shows the box as neither checked nor unchecked, until the user clicks it.
+   * It does not change what is submitted.
+   */
+  @property({ type: Boolean }) indeterminate = false;
+
+  protected override writeControl(): void {
+    super.writeControl();
+    this.control!.indeterminate = this.indeterminate;
+  }
+
+  protected override readControl(): void {
+    super.readControl();
+    this.indeterminate = this.control!.indeterminate;
+  }
+
+  protected override userChange(): void {
+    const detail: CheckboxChangeDetail = { checked: this.checked, value: this.value };
+    this.dispatchEvent(new CustomEvent('checkbox-change', { bubbles: true, composed: true, detail }));
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    this.toggleAttribute('data-indeterminate', this.indeterminate);
+  }
+
+  protected renderControl() {
+    return html`<input
+        part="checkbox"
+        type="checkbox"
+        name=${this.name || nothing}
+        ?disabled=${this.isDisabled}
+        ?required=${this.required}
+        @keydown=${this.handleKeydown}
+      />
+      <span part="indicator" class="indicator" aria-hidden="true"
+        ><span class="check">${checkIcon()}</span><span class="dash">${minusIcon()}</span></span
+      >`;
+  }
+}
+
+defineElements();
+
 declare global {
-    interface HTMLElementTagNameMap {
-        'shadcn-checkbox': Checkbox;
-    }
+  interface HTMLElementTagNameMap {
+    'shadcn-checkbox': Checkbox;
+  }
 }
