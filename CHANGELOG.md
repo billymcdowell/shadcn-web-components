@@ -1,5 +1,41 @@
 # shadcn-web-components
 
+## 0.4.0
+
+### Minor Changes
+
+- 3af63ae: `npx @billy_mcdowell/shadcn-web-components check` finds the mistakes a browser says nothing about: an element, attribute, value or event that does not exist, a boolean turned on by `="false"`, a dialog or an icon button without a name, a Tailwind class that does not reach what the component draws, a component that is used but never imported, and missing tokens. It reads HTML, Lit, JSX, Vue, Svelte, Angular and Astro files, says what to write instead, and exits with 1 if it finds any.
+- 51e8893: `npx @billy_mcdowell/shadcn-web-components docs dialog` prints the guide of a component, for the version that is installed. It takes the name of a part too, such as `DialogTitle`, or of a subject, such as `react` or `theming`. Without a name it lists them all.
+- 2382dc3: The package has its skill for coding agents, in `skills/use-shadcn-web-components`, so it is of the version that is installed. Tools that read skills from `node_modules`, such as TanStack Intent and `npx skills experimental_sync`, find it there.
+- 845838e: A chart takes rows as its `data`, such as `[{ month: 'May', desktop: 209 }]`, the shape that the charts of shadcn/ui use. The config names the columns to draw. In TypeScript, `chart.data` is now Chart.js data or an array.
+- 08584ee: Add the Theme Designer to the docs site. Set a gray, a brand color of your own, fonts, radius, shadow and spacing, and see the components change as you do.
+  
+  Add `theme <code>` to the package's command. It writes the design into your project: one `shadcn-theme.css`, one import line after `tokens.css`, and the font packages it needs. Run it again to change the design. If you edited the file, it asks first, or needs `--overwrite`. It works in Vite, Next.js, SvelteKit, Nuxt, Astro, Angular, React Router, Laravel and plain HTML pages, and takes preset codes from ui.shadcn.com/create.
+  
+  ```bash
+  npx @billy_mcdowell/shadcn-web-components@latest theme <code>
+  ```
+  
+  `--dry-run` shows what would change, and `--css` prints the CSS only.
+- 336a4fb: One script is enough on a page without a build step. `dist/cdn.js` has every element, what they depend on and the tokens, so the page needs no stylesheet and no import map:
+  
+  ```html
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/cdn.js"></script>
+  ```
+  
+  It also names, in the browser's console, any `<shadcn-…>` tag that does not exist. Loading single components with an import map still works.
+- 67a4e9e: `styles/tailwind.css` is for projects with Tailwind CSS 4. Import it after `tailwindcss`, in place of `tokens.css`. It adds a class for each color token, such as `bg-primary` and `text-muted-foreground`, and a `dark:` variant that follows the theme. The new Tailwind guide says which classes reach what a component draws.
+
+### Patch Changes
+
+- 493f718: A Card with a table or a code block in it stays as narrow as the grid column it is in, and what is inside scrolls. It made the grid as wide as its content.
+- 137358f: A chart with `--chart-height` stays as narrow as the grid column it is in. The height gave it a least width of 16/9 of that height, which pushed a page of cards wider than a phone.
+- be3bb4e: The package says on npm what it is, in words that people and agents search for, and links to the site.
+- ac5e34b: The guide of each component, `llms.md`, is a fifth shorter and says only what is particular to that component. What holds for all of them is in `llms.txt`, once. The imports above an example now load everything in the example.
+- 1f34352: The guides of the site, such as React, Theming and AI elements, are in the package as Markdown, in `dist/guides`. `llms.txt` links to them and to the guide of each component, and the site serves it at `/llms.txt`.
+- 4a20149: `import '@billy_mcdowell/shadcn-web-components/styles/tokens.css'` passes the type check of TypeScript 6 and newer in a project whose bundler has no types for stylesheets.
+- 6b92a35: Table and Data Table scroll inside themselves in a CSS grid too. They made the grid as wide as their widest row, and the page with it.
+
 ## 0.3.0
 
 ### Minor Changes
