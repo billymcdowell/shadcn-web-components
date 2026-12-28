@@ -260,6 +260,7 @@ export class AiMessageAction extends LitElement {
   /** The name a `copy` action has for two seconds after copying. */
   @property({ type: String, attribute: 'copied-label' }) copiedLabel = 'Copied';
 
+  /** Whether it cannot be pressed. */
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   @state() private copied = false;

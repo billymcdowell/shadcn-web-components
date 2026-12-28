@@ -596,6 +596,8 @@ export class ResizableHandle extends LitElement {
       }
 
       :host(:focus-visible) {
+        /* Forced colours drop box shadows but paint this outline. */
+        outline: 2px solid transparent;
         box-shadow: 0 0 0 1px var(--ring);
       }
 
@@ -619,6 +621,14 @@ export class ResizableHandle extends LitElement {
       :host([orientation='horizontal']) .grip {
         width: 1.5rem;
         height: 0.25rem;
+      }
+
+      /* Forced colours drop the background, and the line with it. */
+      @media (forced-colors: active) {
+        :host,
+        .grip {
+          background: CanvasText;
+        }
       }
     `,
   ];

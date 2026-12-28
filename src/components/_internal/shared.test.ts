@@ -37,7 +37,7 @@ describe('focus and invalid styles', () => {
     expect(style.borderTopColor).not.toBe(before);
   });
 
-  test.each(['light', 'dark'])('in the %s theme, invalid shows without focus and wins over it', async (theme) => {
+  test.each(['light', 'dark'])('in the %s theme, invalid shows without focus and keeps its red with it', async (theme) => {
     const [plain, wrong] = await inputs(theme);
     const resting = { shadow: getComputedStyle(wrong).boxShadow, border: getComputedStyle(wrong).borderTopColor };
     expect(resting.shadow).toContain('0px 0px 0px 3px');
@@ -47,8 +47,9 @@ describe('focus and invalid styles', () => {
     await press('{Shift>}{Tab}{/Shift}{Tab}');
 
     expect(wrong.matches(':focus-visible')).toBe(true);
-    expect(getComputedStyle(wrong).boxShadow).toBe(resting.shadow);
-    expect(getComputedStyle(wrong).borderTopColor).toBe(resting.border);
+    expect(getComputedStyle(wrong).boxShadow).not.toBe(resting.shadow);
+    wrong.style.color = 'var(--destructive)';
+    expect(getComputedStyle(wrong).borderTopColor).toBe(getComputedStyle(wrong).color);
   });
 
   test('invalid differs between the themes', async () => {

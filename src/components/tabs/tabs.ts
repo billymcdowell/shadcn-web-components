@@ -4,7 +4,7 @@ import { customElement, defineElements } from '../_internal/define.js';
 import { isRtl } from '../_internal/direction.js';
 import { closestOfType, flatDescendants, rendered, tabbableElements } from '../_internal/focus.js';
 import { mirrorAttribute, NamingController } from '../_internal/naming.js';
-import { focusStyle } from '../_internal/state-styles.js';
+import { chosenStyle, focusStyle } from '../_internal/state-styles.js';
 
 export type TabsOrientation = 'horizontal' | 'vertical';
 export type TabsActivationMode = 'automatic' | 'manual';
@@ -452,6 +452,13 @@ export class TabsTrigger extends LitElement {
       height: 1rem;
       pointer-events: none;
     }
+
+    @media (forced-colors: active) {
+      button[data-active],
+      .line[data-active] {
+        ${chosenStyle}
+      }
+    }
   `;
 
   /** The panel this tab shows has the same value. */
@@ -582,6 +589,8 @@ export class TabsContent extends LitElement {
     }
 
     .content:focus-visible {
+      /* Forced colours drop box shadows but paint this outline. */
+      outline: 2px solid transparent;
       box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
     }
   `;

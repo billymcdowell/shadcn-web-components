@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './sources.js';
 
 const meta: Meta = {
-  title: 'Components/Sources',
+  title: 'AI/Sources',
   component: 'shadcn-ai-sources',
   tags: ['autodocs'],
 };

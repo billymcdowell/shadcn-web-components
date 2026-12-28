@@ -1,5 +1,6 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
+import { isComposing } from '../_internal/composing.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { FormControl, type FormValue } from '../_internal/form-control.js';
 import { blocksImplicitSubmission, submitImplicitly } from '../_internal/implicit-submission.js';
@@ -361,7 +362,7 @@ export class Input extends FormControl {
   }
 
   private _handleKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Enter' || event.isComposing || this.type === 'file') return;
+    if (event.key !== 'Enter' || isComposing(event) || this.type === 'file') return;
     // Once the event is over: any listener on the way out may still cancel it.
     setTimeout(() => {
       if (!event.defaultPrevented && this.form) submitImplicitly(this.form);

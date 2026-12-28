@@ -5,6 +5,7 @@ import { customElement, defineElements } from '../_internal/define.js';
 import { inlineStyle } from '../_internal/inline-style.js';
 import { knownLocale } from '../_internal/known-locale.js';
 import { NamingController, observeRoot, ownPart } from '../_internal/naming.js';
+import { printedStyle } from '../_internal/state-styles.js';
 
 interface ProgressContextValue {
   /** The formatted value, or nothing while the progress is indeterminate. */
@@ -65,6 +66,7 @@ export class Progress extends LitElement {
       overflow: hidden;
       background: var(--progress-track, var(--muted));
       border-radius: var(--radius-full);
+      ${printedStyle}
     }
 
     .track:dir(rtl) {

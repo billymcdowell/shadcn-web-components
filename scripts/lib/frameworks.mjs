@@ -1,7 +1,7 @@
 /** Writes the element types that src/frameworks turns into types for React, Vue and Svelte. */
 
 /** Something markup can set. The manifest also lists the fields of an element's helpers, which have no description. */
-const isSettable = (member) =>
+export const isSettable = (member) =>
   member.kind === 'field' &&
   !(member.privacy || member.static || member.readonly) &&
   Boolean(member.attribute || (member.description && member.type));
@@ -9,7 +9,7 @@ const isSettable = (member) =>
 const union = (names) => (names.length ? names.map((name) => `'${name}'`).join(' | ') : 'never');
 
 /** A name of the component's own that an event's type mentions, such as `OpenChangeDetail`. */
-const detailNames = (type) => (type.match(/\b[A-Z]\w*/g) ?? []).filter((name) => !['CustomEvent', 'Event', 'Record', 'Date'].includes(name));
+const detailNames = (type) => (type.match(/\b[A-Z]\w*/g) ?? []).filter((name) => !['CustomEvent', 'Event', 'MouseEvent', 'Record', 'Date'].includes(name));
 
 function renderElement(declaration) {
   const fields = (declaration.members ?? []).filter(isSettable);

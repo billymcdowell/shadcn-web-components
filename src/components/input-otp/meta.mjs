@@ -2,7 +2,7 @@ export default {
   title: 'Input OTP',
   summary: 'A form control for fixed-length one-time codes, shown as separate slots.',
   useWhen: 'verification, authentication, or recovery codes',
-  avoidWhen: 'passwords, PIN setup, or arbitrary numeric input',
+  avoidWhen: 'asking for a password, a new PIN or a number that is not a code',
   category: 'Forms',
   gallery: 'Actions and forms',
   example: `<shadcn-input-otp name="code" aria-label="Verification code" required>

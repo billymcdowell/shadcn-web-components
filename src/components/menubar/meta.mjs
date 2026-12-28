@@ -2,7 +2,7 @@ export default {
   title: 'Menubar',
   summary: 'A desktop-style row of command menus.',
   useWhen: 'dense application commands organized under persistent top-level categories',
-  avoidWhen: 'ordinary site navigation; use Navigation Menu',
+  avoidWhen: 'linking to the pages of a site; use Navigation Menu',
   category: 'Navigation',
   gallery: 'Navigation',
   example: `<shadcn-menubar aria-label="Editor">
@@ -40,5 +40,4 @@ Menus work as in Dropdown Menu. A shortcut is text only: bind the key yourself.`
     do: 'Name the bar with `aria-label`, and give a trigger that holds only an icon its own.',
     dont: 'Do not use a menubar for links between pages.',
   },
-  dependencies: `Menubar uses \`@floating-ui/dom\`. npm installs it automatically. On a CDN, add it to your import map (see [Getting Started: Dependencies](../../getting-started.mdx#dependencies)).`,
 };

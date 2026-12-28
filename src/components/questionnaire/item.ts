@@ -55,6 +55,8 @@ const keys: Record<QuestionnaireShortcutMode, string> = {
  *
  * @element shadcn-questionnaire-item
  *
+ * @attr {boolean} data-invalid - There while the error shows. To show it yourself, set `invalid`.
+ *
  * @slot - A `shadcn-questionnaire-title`, a description, the choices and an
  * error. They can sit inside your own layout, such as the parts of a card.
  *

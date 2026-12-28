@@ -28,4 +28,4 @@ const updates = ref(false);
 </template>
 ```
 
-`v-model` works on `shadcn-input` and `shadcn-textarea` only. The [Vue guide](https://billymcdowell.github.io/shadcn-web-components/?path=/docs/guides-vue--docs) covers types, refs, forms and server rendering.
+`v-model` works on `shadcn-input` and `shadcn-textarea` only. The Vue guide, `dist/guides/vue.md` in the package, covers types, refs, forms and server rendering.

@@ -416,6 +416,8 @@ export class BubbleContent extends LitElement {
  *
  * @element shadcn-bubble-reactions
  *
+ * @attr {string} role - Your own role, in place of the image or group that its label makes it.
+ *
  * @slot - Emoji and counts, or buttons.
  *
  * @csspart reactions - The pill.

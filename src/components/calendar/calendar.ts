@@ -4,6 +4,7 @@ import { customElement, defineElements } from '../_internal/define.js';
 import { onByDefault } from '../_internal/boolean-converter.js';
 import { isRtl } from '../_internal/direction.js';
 import { NamingController } from '../_internal/naming.js';
+import { printedStyle } from '../_internal/state-styles.js';
 import '../button/button.js';
 import type { ButtonVariant } from '../button/button.js';
 import {
@@ -258,6 +259,8 @@ export class Calendar extends LitElement {
     }
 
     .dropdown:focus-within {
+      /* Forced colours drop box shadows but paint this outline. */
+      outline: 2px solid transparent;
       border-color: var(--ring);
       box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
     }
@@ -381,6 +384,7 @@ export class Calendar extends LitElement {
       background: var(--primary);
       color: var(--primary-foreground);
       border-radius: var(--_radius);
+      ${printedStyle}
     }
 
     .day.range-middle,

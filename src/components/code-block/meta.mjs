@@ -20,7 +20,7 @@ export default {
     </script>
   </shadcn-code-block-content>
 </shadcn-code-block>`,
-  dependencies: `Highlighting needs \`shiki\`, an optional peer: \`npm install shiki\`. It is imported only when a code block has a \`language\`. Without it the code is shown plain and the console says why. On a CDN, add \`shiki\` and \`shiki/\` to your import map.`,
+  dependencies: `Highlighting needs \`shiki\`, an optional peer: \`npm install shiki\`. It is imported only when a code block has a \`language\`. Without it the code is shown plain and the console says why. \`dist/cdn.js\` loads it by itself.`,
   guide: `## The code
 
 Set \`code\` as a property or an attribute, or write it inside \`shadcn-code-block-content\`: as text, in a \`<pre>\`, in a \`<script type="text/plain">\`, or as a \`shadcn-code-block-line\` for each line. It is always shown as text. The indentation that a \`<script>\` or plain text shares with the markup around it is removed; a \`<pre>\` is taken as it is.

@@ -159,6 +159,7 @@ export class DataTable<TData extends object = Record<string, unknown>> extends L
     :host {
       display: block;
       width: 100%;
+      min-width: 0;
       color: var(--foreground);
       font-family: var(--font-sans);
       font-size: var(--font-size-sm);

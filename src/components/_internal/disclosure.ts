@@ -99,7 +99,7 @@ export abstract class DisclosurePanel extends LitElement {
 
   private async show(panel: HTMLElement, open: boolean, animate: boolean): Promise<void> {
     const generation = (this.generation += 1);
-    const from = panel.hasAttribute('hidden') ? 0 : panel.getBoundingClientRect().height;
+    const from = !animate || panel.hasAttribute('hidden') ? 0 : panel.getBoundingClientRect().height;
 
     if (open) {
       panel.removeAttribute('hidden');

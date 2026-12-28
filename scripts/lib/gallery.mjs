@@ -41,16 +41,18 @@ function importMap(pkg) {
 }
 
 export function renderGallery(template, entries, pkg) {
-  const demos = entries.map(({ component, meta, demo }) => ({
-    group: meta.gallery,
-    ...parseDemo(demo, `${component.path}/demo.html`),
-  }));
+  const demos = entries.map(({ component, meta, demo }) => {
+    const { section, ...rest } = parseDemo(demo, `${component.path}/demo.html`);
+    const element = `${component.tagPrefix}${component.name}`;
+    return { group: meta.gallery, section: section.replace('<section', `<section data-element="${element}"`), ...rest };
+  });
 
   const sections = galleryGroups
     .map((group) => {
       const inGroup = demos.filter((demo) => demo.group === group);
       if (!inGroup.length) return '';
-      const body = inGroup.map((demo) => indent(demo.section, 6)).join('\n');
+      // Not indented: some demos hold text whose spaces show, such as a log.
+      const body = inGroup.map((demo) => demo.section).join('\n');
       return `    <h2>${group}</h2>\n    <div class="grid">\n${body}\n    </div>`;
     })
     .filter(Boolean)

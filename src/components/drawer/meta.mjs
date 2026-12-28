@@ -2,7 +2,7 @@ export default {
   title: 'Drawer',
   summary: 'A modal panel that enters from an edge, optimized for compact screens.',
   useWhen: 'mobile-first supporting tasks, filters, or details',
-  avoidWhen: 'persistent navigation or desktop utility panels; use Sidebar or Sheet',
+  avoidWhen: 'showing persistent navigation or desktop utility panels; use Sidebar or Sheet',
   category: 'Overlays and disclosure',
   gallery: 'Menus and overlays',
   example: `<shadcn-drawer show-swipe-handle>

@@ -41,35 +41,7 @@ const preview: Preview = {
             disable: true,
         },
         docs: {
-            toc: true,
-        },
-        options: {
-            storySort: {
-                order: [
-                    'Getting Started',
-                    'Theme Designer',
-                    'Guides',
-                    [
-                        'React',
-                        'Vue',
-                        'Svelte',
-                        'Angular',
-                        'Theming',
-                        'Server rendering',
-                        'Accessibility',
-                        'AI elements',
-                        'Migrating to 0.3',
-                    ],
-                    'Component Status',
-                    'Components',
-                    'AI',
-                    'Examples',
-                    '*',
-                    'Component Guides',
-                    ['Overview'],
-                    'AI Element Guides',
-                ],
-            },
+            toc: { headingSelector: 'h2, h3' },
         },
     },
 

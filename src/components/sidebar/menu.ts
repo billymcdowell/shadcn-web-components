@@ -7,6 +7,7 @@ import { customElement, defineElements } from '../_internal/define.js';
 import { FormElement } from '../_internal/form-element.js';
 import { inlineStyle } from '../_internal/inline-style.js';
 import { mirrorAttribute } from '../_internal/naming.js';
+import { chosenStyle } from '../_internal/state-styles.js';
 import type { Tooltip } from '../tooltip/tooltip.js';
 import { ActionElement, actionStyles } from './action.js';
 import { menuItemContext, SidebarController, type MenuItemState } from './context.js';
@@ -237,8 +238,7 @@ const linkButtonStyles = css`
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    outline: 2px solid transparent;
-    outline-offset: -2px;
+    outline: none;
   }
 
   .control:active {
@@ -254,6 +254,9 @@ const linkButtonStyles = css`
   }
 
   .control:focus-visible {
+    /* Forced colours drop box shadows but paint this outline. */
+    outline: 2px solid transparent;
+    outline-offset: -2px;
     box-shadow: 0 0 0 2px var(--sidebar-ring);
   }
 
@@ -286,7 +289,7 @@ const linkButtonStyles = css`
  *
  * @element shadcn-sidebar-menu-button
  *
- * @fires click - The native event.
+ * @fires {MouseEvent} click - The native event.
  *
  * @slot - Icon and label.
  *
@@ -323,6 +326,9 @@ export class SidebarMenuButton extends LinkButton {
       .outline {
         background: var(--background);
         box-shadow: 0 0 0 1px var(--sidebar-border);
+        /* Forced colours drop box shadows but paint this outline. */
+        outline: 1px solid transparent;
+        outline-offset: -1px;
       }
 
       @media (hover: hover) {
@@ -363,6 +369,12 @@ export class SidebarMenuButton extends LinkButton {
 
       :host([data-collapsible='icon']) .lg {
         padding: 0;
+      }
+
+      @media (forced-colors: active) {
+        :host([active]) .control {
+          ${chosenStyle}
+        }
       }
     `,
   ];
@@ -459,7 +471,7 @@ const rowStyles = css`
  *
  * @element shadcn-sidebar-menu-action
  *
- * @fires click - The native event.
+ * @fires {MouseEvent} click - The native event.
  *
  * @slot - An icon.
  *
@@ -749,7 +761,7 @@ export class SidebarMenuSubItem extends LitElement {
  *
  * @element shadcn-sidebar-menu-sub-button
  *
- * @fires click - The native event.
+ * @fires {MouseEvent} click - The native event.
  *
  * @slot - Label, and perhaps an icon before it.
  *
@@ -783,6 +795,16 @@ export class SidebarMenuSubButton extends LinkButton {
 
       ::slotted(svg) {
         color: var(--sidebar-accent-foreground);
+      }
+
+      @media (forced-colors: active) {
+        :host([active]) .control {
+          ${chosenStyle}
+        }
+
+        ::slotted(svg) {
+          color: inherit;
+        }
       }
     `,
   ];

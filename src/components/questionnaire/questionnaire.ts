@@ -1,5 +1,6 @@
 import { css, html, LitElement, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
+import { isComposing } from '../_internal/composing.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { isRtl } from '../_internal/direction.js';
 import { closestOfType, deepActiveElement, flatContains, flatDescendants } from '../_internal/focus.js';
@@ -310,7 +311,7 @@ export class Questionnaire extends LitElement implements ActionOwner, ItemOwner 
 
   private handleKeydown = (event: KeyboardEvent): void => {
     const item = this.active;
-    if (event.defaultPrevented || event.isComposing || !item) return;
+    if (event.defaultPrevented || isComposing(event) || !item) return;
     const { key } = event;
 
     if (key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) {

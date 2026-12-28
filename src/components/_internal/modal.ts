@@ -98,7 +98,8 @@ export const modalStyles = css`
   .panel {
     position: relative;
     box-sizing: border-box;
-    outline: none;
+    /* Forced colours drop box shadows but paint this outline. */
+    outline: 1px solid transparent;
     text-align: start;
     white-space: normal;
   }

@@ -8,9 +8,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { listComponents, rootDir } from './lib/components.mjs';
+import { listComponents, registeredBy, rootDir } from './lib/components.mjs';
 import { categories, renderGuide, renderIndex, renderStorybookGuide } from './lib/docs.mjs';
+import { listGuides } from './lib/guides.mjs';
+import { renderRegistry } from './lib/registry.mjs';
 import { renderElementTypes } from './lib/frameworks.mjs';
+import { renderVsCodeData, renderWebTypes } from './lib/editors.mjs';
 import { galleryGroups, renderGallery } from './lib/gallery.mjs';
 import { catalog, reviewed } from './shadcn-catalog.mjs';
 
@@ -63,6 +66,8 @@ function committedFiles(entries) {
       "export * from './components/index.js';",
       ...family('ai').map(({ component }) => `export * from './ai/${component.name}/index.js';`),
       "export { tokens, tokensBase, tokensMotion, focusRing } from './styles/index.js';",
+      '// The types of the events, for addEventListener.',
+      "export type {} from './frameworks/dom.js';",
     ]),
     'README.md': readme.replace(marked, (_, start, end) => `${start}${readmeList}${end}`),
   };
@@ -102,6 +107,14 @@ ${rows.map(([name, yes]) => `| ${name} | ${yes ? 'Yes' : 'No'} |`).join('\n')}
 ${extra.length ? `\n## Not on the list\n\n${extra.map(({ meta }) => `- ${meta.title}`).join('\n')}\n` : ''}${ai.length ? `\n## AI elements\n\n${ai.map(({ meta }) => `- ${meta.title}`).join('\n')}\n` : ''}`;
 }
 
+/** The subpaths that a component's example needs. */
+function importsFor({ component, meta }, entries) {
+  const registered = registeredBy(component);
+  const tags = new Set([...meta.example.matchAll(/<(shadcn-[a-z0-9-]+)/g)].map(([, tag]) => tag));
+  const others = entries.filter((entry) => !registered.has(entry.component.dir) && entry.component.tags.some((tag) => tags.has(tag)));
+  return [component.subpath, ...others.map((entry) => entry.component.subpath)];
+}
+
 /** Files that only the package, Storybook and the gallery need. They are not committed. */
 function builtFiles(entries) {
   const manifest = JSON.parse(read('custom-elements.json'));
@@ -116,21 +129,26 @@ function builtFiles(entries) {
     }
   }
 
+  const pkg = JSON.parse(read('package.json'));
   const files = {
-    'llms.txt': renderIndex(entries),
+    'llms.txt': renderIndex(entries, { version: pkg.version, guides: listGuides() }),
     'src/component-status.mdx': componentStatus(entries),
-    'examples/example.html': renderGallery(read('scripts/gallery.template.html'), entries, JSON.parse(read('package.json'))),
+    'examples/example.html': renderGallery(read('scripts/gallery.template.html'), entries, pkg),
   };
-  for (const { component, meta } of entries) {
+  const components = entries.map(({ component, meta }) => ({ component, meta, imports: importsFor({ component, meta }, entries) }));
+  Object.assign(files, renderRegistry(components));
+  for (const { component, meta, imports } of components) {
     const declared = elements.get(component.path);
     if (!declared) throw new Error(`custom-elements.json lists nothing for ${component.path}; run "npm run generate"`);
     // The family's own element comes first, whichever file declares it.
     const own = `${component.tagPrefix}${component.name}`;
     declared.sort((a, b) => Number(b.tagName === own) - Number(a.tagName === own));
-    files[`${component.path}/llms.md`] = renderGuide(component, meta, declared);
+    files[`${component.path}/llms.md`] = renderGuide(component, meta, declared, imports);
     files[`${component.path}/guide.mdx`] = renderStorybookGuide(component, meta);
   }
   files['src/frameworks/elements.ts'] = renderElementTypes(entries, elements);
+  files['vscode.html-custom-data.json'] = renderVsCodeData(entries, elements);
+  files['web-types.json'] = renderWebTypes(entries, elements, pkg);
   return files;
 }
 
@@ -149,7 +167,7 @@ if (check) {
   let written = 0;
   for (const [path, content] of Object.entries(files)) {
     if (existsSync(join(rootDir, path)) && read(path) === content) continue;
-    // examples/ holds nothing but the generated gallery.
+    // examples/ and registry/ hold nothing but generated files.
     mkdirSync(join(rootDir, dirname(path)), { recursive: true });
     writeFileSync(join(rootDir, path), content);
     written += 1;

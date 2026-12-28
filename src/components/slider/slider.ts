@@ -5,6 +5,7 @@ import { isRtl } from '../_internal/direction.js';
 import { FormControl, type FormValue } from '../_internal/form-control.js';
 import { inlineStyle } from '../_internal/inline-style.js';
 import { mirrorAttribute, NamingController } from '../_internal/naming.js';
+import { printedStyle } from '../_internal/state-styles.js';
 
 export type SliderOrientation = 'horizontal' | 'vertical';
 
@@ -117,6 +118,7 @@ export class Slider extends FormControl {
       height: var(--spacing-1);
       border-radius: var(--radius-full);
       background-color: var(--slider-track-bg, var(--muted));
+      ${printedStyle}
     }
 
     .vertical .track {

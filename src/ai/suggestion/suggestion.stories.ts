@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './suggestion.js';
 
 const meta: Meta = {
-  title: 'Components/AI Suggestion',
+  title: 'AI/Suggestion',
   component: 'shadcn-ai-suggestion',
   tags: ['autodocs'],
 };

@@ -142,6 +142,14 @@ describe('shadcn-card', () => {
     expect(box(page).scrollWidth).toBeLessThanOrEqual(160);
   });
 
+  test('content that is too wide does not widen the grid the card is in', async () => {
+    const page = await mount(
+      `<div style="display: grid; width: 160px"><shadcn-card><shadcn-card-content><div style="overflow: auto"><div style="width: 400px">Wide</div></div></shadcn-card-content></shadcn-card></div>`,
+    );
+
+    expect(rect(page, 'shadcn-card').width).toBe(160);
+  });
+
   test('passes axe in light and dark', async () => {
     const page = await mount(
       parts().replace('Choose plan</shadcn-button>', 'Choose plan</shadcn-button><shadcn-card-description>Billed monthly</shadcn-card-description>'),

@@ -20,7 +20,6 @@ Name the select with a \`<label>\`, \`shadcn-label\`, \`shadcn-field\` or \`aria
 Closed: Enter, Space, Up and Down open the list at the chosen option, Home and End at the first and last. Typing chooses the option that starts with what you type.
 
 Open: Up and Down move, Home and End jump, Page Up and Page Down move ten, typing moves to an option. Enter, Space and Alt+Up choose. Escape closes. Tab closes, chooses nothing and moves on. Disabled options are skipped.`,
-  dependencies: `Select uses \`@floating-ui/dom\`. npm installs it automatically. On a CDN, add it to your import map (see [Getting Started: Dependencies](../../getting-started.mdx#dependencies)).`,
   rules: {
     do: 'Give every item its own `value`, and name the select with a label.',
     dont: 'Do not put buttons, links or fields inside an option.',

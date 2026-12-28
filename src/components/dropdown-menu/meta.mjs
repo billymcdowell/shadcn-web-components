@@ -37,5 +37,4 @@ In the menu: Up and Down move and wrap, Home and End jump, typing finds an item 
 A text field inside the menu keeps its keys, except Escape, Tab, and Up and Down in a single-line field.
 
 An item that holds only an icon needs an \`aria-label\`. Icons beside text should be \`aria-hidden="true"\`.`,
-  dependencies: `Dropdown Menu uses \`@floating-ui/dom\`. npm installs it automatically. On a CDN, add it to your import map (see [Getting Started: Dependencies](../../getting-started.mdx#dependencies)).`,
 };

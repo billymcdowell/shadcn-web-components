@@ -171,6 +171,16 @@ export class PaginationLink extends LitElement {
           --button-color: var(--pagination-hover-color, var(--pagination-color));
         }
       }
+
+      /* Forced colours drop the background that says what is chosen. */
+      @media (forced-colors: active) {
+        :host([current]) shadcn-button {
+          forced-color-adjust: none;
+          --button-bg: Highlight;
+          --button-border: Highlight;
+          --button-color: HighlightText;
+        }
+      }
     `,
   ];
 

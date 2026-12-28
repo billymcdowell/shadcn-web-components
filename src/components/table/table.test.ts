@@ -231,6 +231,12 @@ describe('shadcn-table', () => {
     expect(await axeViolations(page)).toEqual([]);
   });
 
+  test('one that is too wide does not widen the grid it is in', async () => {
+    const page = await mount(`<div style="display: grid; width: 180px">${invoices()}</div>`);
+
+    expect(rect(table(page)).width).toBe(180);
+  });
+
   test('passes axe in light and dark while it scrolls', async () => {
     const page = await mount(`<div style="width: 180px">${invoices()}</div>`);
     await vi.waitFor(() => expect(container(page).tabIndex).toBe(0));

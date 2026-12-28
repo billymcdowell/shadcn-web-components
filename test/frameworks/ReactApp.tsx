@@ -55,6 +55,14 @@ export function ClientOnly({ children }: { children?: ReactNode }) {
   return inBrowser ? children : null;
 }
 
+/** Events that say what they hold. */
+export const events = () => [
+  <shadcn-alert-dialog onalert-dialog-open-change={(event) => event.detail.reason} />,
+  <shadcn-drawer ondrawer-open-change={(event) => event.detail.open} />,
+  <shadcn-sheet onsheet-open-change={(event) => event.detail.open} />,
+  <shadcn-input-otp oninput-otp-complete={(event) => event.detail.value.length} />,
+];
+
 // What the types must refuse.
 export const mistakes = () => [
   // @ts-expect-error -- no such variant

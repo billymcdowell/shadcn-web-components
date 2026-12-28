@@ -2,7 +2,7 @@
   "name": "@billy_mcdowell/shadcn-web-components",
   "version": "0.2.1",
   "private": false,
-  "description": "A professional web component library built with Lit, following shadcn design principles",
+  "description": "shadcn/ui's components and AI Elements as custom elements, for HTML, React, Vue, Svelte, Angular and Lit",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -16,12 +16,37 @@
       "types": "./dist/styles/index.d.ts",
       "default": "./dist/styles/index.js"
     },
-    "./styles/tokens.css": "./dist/styles/tokens.css",
-    "./styles/reset.css": "./dist/styles/reset.css",
-    "./styles/scroll-fade.css": "./dist/styles/scroll-fade.css",
-    "./styles/shimmer.css": "./dist/styles/shimmer.css",
-    "./styles/typeset.css": "./dist/styles/typeset.css",
-    "./styles/no-scrollbar.css": "./dist/styles/no-scrollbar.css",
+    "./styles/tokens.css": {
+      "types": "./dist/styles/css.d.ts",
+      "default": "./dist/styles/tokens.css"
+    },
+    "./styles/reset.css": {
+      "types": "./dist/styles/css.d.ts",
+      "default": "./dist/styles/reset.css"
+    },
+    "./styles/scroll-fade.css": {
+      "types": "./dist/styles/css.d.ts",
+      "default": "./dist/styles/scroll-fade.css"
+    },
+    "./styles/shimmer.css": {
+      "types": "./dist/styles/css.d.ts",
+      "default": "./dist/styles/shimmer.css"
+    },
+    "./styles/typeset.css": {
+      "types": "./dist/styles/css.d.ts",
+      "default": "./dist/styles/typeset.css"
+    },
+    "./styles/no-scrollbar.css": {
+      "types": "./dist/styles/css.d.ts",
+      "default": "./dist/styles/no-scrollbar.css"
+    },
+    "./styles/tailwind.css": {
+      "types": "./dist/styles/css.d.ts",
+      "default": "./dist/styles/tailwind.css"
+    },
+    "./dom": {
+      "types": "./dist/frameworks/dom.d.ts"
+    },
     "./react": {
       "types": "./dist/frameworks/react.d.ts"
     },
@@ -47,7 +72,10 @@
   "files": [
     "dist",
     "cli",
+    "skills",
     "custom-elements.json",
+    "vscode.html-custom-data.json",
+    "web-types.json",
     "llms.txt",
     "LICENSE",
     "THIRD-PARTY-NOTICES.md"
@@ -65,9 +93,10 @@
     "node": ">=20"
   },
   "customElements": "custom-elements.json",
+  "web-types": "web-types.json",
   "scripts": {
     "dev": "npm run generate && vite",
-    "build": "npm run generate && npm run clean && tsc && vite build && node scripts/copy-styles.mjs && npm run verify:style-assets",
+    "build": "npm run generate && npm run clean && tsc && vite build && node scripts/copy-styles.mjs && node scripts/build-cdn.mjs && npm run verify:style-assets",
     "build:analyze": "ANALYZE=true npm run build",
     "size-limit": "size-limit",
     "verify:style-assets": "node scripts/verify-style-assets.mjs",
@@ -85,19 +114,33 @@
     "check:docs": "node scripts/check-docs.mjs",
     "check:package": "node scripts/check-package.mjs",
     "lint": "eslint . --pass-on-unpruned-suppressions",
-    "check": "npm run lint && npm run check:generated && npm run type-check && npm run check:docs && npm run build && npm run verify:exports && npm run check:package && npm run test:cli && npm run size-limit && npm test && npm run build-storybook",
-    "test": "vitest run",
-    "test:cli": "node --test test/cli/*.test.mjs",
+    "check": "npm run lint && npm run check:generated && npm run type-check && npm run check:docs && npm run build && npm run verify:exports && npm run check:package && npm run size-limit && npm test && npm run build-storybook",
+    "test": "npm run test:cli && vitest run",
+    "test:cli": "node --test \"test/cli/*.test.mjs\"",
     "test:watch": "vitest",
     "generate": "npm run analyze && node scripts/generate.mjs",
     "check:generated": "node scripts/generate.mjs --check"
   },
   "keywords": [
-    "web-components",
-    "lit",
-    "design-system",
     "shadcn",
-    "ui-components"
+    "shadcn-ui",
+    "web-components",
+    "webcomponents",
+    "custom-elements",
+    "lit",
+    "ui-components",
+    "component-library",
+    "design-system",
+    "ai-elements",
+    "ai-chat",
+    "chat-ui",
+    "tailwindcss",
+    "vanilla-js",
+    "html",
+    "accessibility",
+    "agent-skills",
+    "llms-txt",
+    "tanstack-intent"
   ],
   "author": "Billy McDowell",
   "license": "MIT",
@@ -108,7 +151,7 @@
   "bugs": {
     "url": "https://github.com/billymcdowell/shadcn-web-components/issues"
   },
-  "homepage": "https://github.com/billymcdowell/shadcn-web-components#readme",
+  "homepage": "https://billymcdowell.github.io/shadcn-web-components/",
   "dependencies": {
     "@floating-ui/dom": "^1.8.1",
     "@lit/context": "^1.1.6",
@@ -195,11 +238,16 @@
     {
       "name": "chart",
       "path": "scripts/size-limit/chart.mjs",
-      "limit": "15.5 KB"
+      "limit": "16 KB"
     },
     {
       "name": "root",
       "path": "scripts/size-limit/root.mjs",
+      "limit": "172 KB"
+    },
+    {
+      "name": "one file for a CDN",
+      "path": "dist/cdn.js",
       "limit": "172 KB"
     }
   ],

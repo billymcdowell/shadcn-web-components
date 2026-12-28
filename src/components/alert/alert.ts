@@ -101,7 +101,7 @@ export class Alert extends LitElement {
   /** Visual style */
   @property({ type: String, reflect: true }) variant: AlertVariant = 'default';
 
-  // Observed, so that the inner role gives way to one the page sets.
+  /** A quieter role than `alert`, such as `status` or `note`. The inner role gives way to it. */
   @property({ attribute: 'role' }) private _hostRole: string | null = null;
 
   @state() private _icon = false;

@@ -17,7 +17,7 @@ Translate \`summary-label\`, \`points-label\`, \`category-label\`, \`series-labe
     do: `Set \`data\`, \`options\` and \`config\` as properties. Name every chart.`,
     dont: `Do not set colours in \`options\` or \`data\` that only suit one theme; use the theme variables.`,
   },
-  dependencies: `Chart requires \`chart.js\`. With npm, run \`npm install chart.js\` in addition to the main package. On a CDN, add \`chart.js\` and \`chart.js/\` to your import map (see [Getting Started: Dependencies](../../getting-started.mdx#dependencies)). It is loaded when a chart has data. Without it the chart shows its data as a table and says so in the console.`,
+  dependencies: `Install \`chart.js\` as well: \`npm install chart.js\`. \`dist/cdn.js\` loads it by itself. It is loaded when a chart has data. Without it the chart shows its data as a table and says so in the console.`,
   guide: `## Data and config
 
 \`data\` is Chart.js data. \`config\` says how each series is named and coloured, keyed by the dataset's \`key\`, or else its \`label\`.
@@ -34,6 +34,15 @@ chart.data = {
     { key: 'mobile', data: [80, 200, 120] },
   ],
 };
+\`\`\`
+
+Rows work too, like the \`chartData\` of a chart in shadcn/ui. The config names the columns to draw, and the first other column has the categories:
+
+\`\`\`js
+chart.data = [
+  { month: 'January', desktop: 186, mobile: 80 },
+  { month: 'February', desktop: 305, mobile: 200 },
+];
 \`\`\`
 
 In a pie, doughnut, radial or polar area chart the config is keyed by the labels of the slices. A series with no colour takes the next of \`--chart-1\` to \`--chart-5\`. A colour in \`data\` wins over the config, and may be a variable: each config key with a colour defines \`--color-<key>\`. An \`icon\`, a Lit template or a function that returns one or a node, replaces the colour square.
@@ -65,5 +74,5 @@ A chart has both. Add \`shadcn-chart-tooltip\` or \`shadcn-chart-legend\` inside
 
 ## Size
 
-The chart is as wide as its box and 16 by 9, or square and at most 250px high for round kinds. Set \`--chart-height\` for a fixed height, or \`--chart-aspect-ratio\`.`,
+The chart is as wide as its box and 16 by 9, or square and at most 250px high for round kinds. Set \`--chart-height\` for a fixed height, or \`--chart-aspect-ratio\`: a \`height\` on the element leaves the chart as tall as it was.`,
 };

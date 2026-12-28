@@ -1,7 +1,7 @@
 export default {
   title: 'AI Context',
   summary: 'How much of the context window a conversation has used, with tokens and cost in a hover card.',
-  useWhen: 'a chat shows how full the model’s context window is',
+  useWhen: 'showing how full the model’s context window is',
   avoidWhen: 'showing the progress of a task; use Progress',
   category: 'AI elements',
   gallery: 'AI elements',

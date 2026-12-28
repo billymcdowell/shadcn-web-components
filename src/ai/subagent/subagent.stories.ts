@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './subagent.js';
 
 const meta: Meta = {
-  title: 'Components/Subagent',
+  title: 'AI/Subagent',
   component: 'shadcn-ai-subagent',
   tags: ['autodocs'],
 };

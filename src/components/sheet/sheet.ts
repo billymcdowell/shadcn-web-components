@@ -18,8 +18,8 @@ export type SheetSide = 'top' | 'right' | 'bottom' | 'left' | 'inline-start' | '
  *
  * @slot - The trigger and the content.
  *
- * @fires sheet-open-change - Before a user action opens or closes it.
- * Cancelable. Detail `{ open, reason }`.
+ * @fires {CustomEvent<OpenChangeDetail>} sheet-open-change - Before a
+ * user action opens or closes it. Cancelable. Detail `{ open, reason }`.
  * @fires open - Deprecated: use `sheet-open-change`. Does not bubble.
  * @fires close - Deprecated: use `sheet-open-change`. Does not bubble.
  */

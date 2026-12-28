@@ -43,8 +43,8 @@ elements are under `/ai/`, such as `/ai/chat`. Importing
 
 ## From a CDN
 
-A page without a build step needs an import map, which tells the browser where
-the dependencies are. It must come before the first module script.
+`dist/cdn.js` is the whole library in one file, about 170 kB compressed: every
+element, what they depend on, and the tokens.
 
 ```html
 <!doctype html>
@@ -53,23 +53,7 @@ the dependencies are. It must come before the first module script.
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>First button</title>
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/tokens.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/reset.css">
-
-    <script type="importmap">
-      {
-        "imports": {
-          "lit": "https://esm.sh/lit@3",
-          "lit/": "https://esm.sh/lit@3/",
-          "@lit/context": "https://esm.sh/@lit/context@1",
-          "@floating-ui/dom": "https://esm.sh/@floating-ui/dom@1",
-          "chart.js": "https://esm.sh/chart.js@4",
-          "shiki/": "https://esm.sh/shiki@4/"
-        }
-      }
-    </script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/components/button/index.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/cdn.js"></script>
   </head>
   <body>
     <shadcn-button>Save changes</shadcn-button>
@@ -77,13 +61,56 @@ the dependencies are. It must come before the first module script.
 </html>
 ```
 
-- Add one script for each component, at `dist/components/<name>/index.js`, or
-  `dist/ai/<name>/index.js` for an AI element. `dist/index.js` loads them all.
-- The `chart.js` and `shiki/` lines matter only to Chart and Code Block.
 - `@latest` follows each release. Replace it with the version you tested, as in
   `shadcn-web-components@x.y.z`, before you ship.
-- Do not load an element from both the CDN and your bundle. A tag can be
-  registered only once.
+- Your own theme wins over the tokens in the file, wherever it is on the page.
+- What the library exports, such as `toast`, is imported from the same address.
+  Another address loads it twice, and a tag can be registered only once.
+- Charts and code highlighting download Chart.js and Shiki from jsDelivr when a
+  page first shows one.
+- Until the file is there, the page shows its text without styles. Add
+  `blocking="render"` to the script to keep the page blank instead, in browsers
+  that support it.
+- An element that does not exist, such as a misspelled one, is named in the
+  browser's console.
+
+```html
+<shadcn-toaster></shadcn-toaster>
+<script type="module">
+  import { toast } from 'https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/cdn.js';
+
+  toast.success('Changes saved');
+</script>
+```
+
+### Only the components you use
+
+A page can load single components from a CDN instead. It then needs the
+stylesheet, and an import map that tells the browser where the dependencies are.
+The map must come before the first module script.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/tokens.css">
+<script type="importmap">
+  {
+    "imports": {
+      "lit": "https://esm.sh/lit@3",
+      "lit/": "https://esm.sh/lit@3/",
+      "@lit/context": "https://esm.sh/@lit/context@1",
+      "@floating-ui/dom": "https://esm.sh/@floating-ui/dom@1",
+      "chart.js": "https://esm.sh/chart.js@4",
+      "shiki/": "https://esm.sh/shiki@4/"
+    }
+  }
+</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/components/button/index.js"></script>
+```
+
+- Add one script for each component, at `dist/components/<name>/index.js`, or
+  `dist/ai/<name>/index.js` for an AI element.
+- The `chart.js` and `shiki/` lines matter only to Chart and Code Block.
+- Do not load an element in two ways: from here and from `cdn.js`, or from a CDN
+  and from your bundle.
 
 ## Styles
 
@@ -104,6 +131,9 @@ use, from `styles/`:
 | `shimmer.css` | `shimmer`: text that is still coming |
 | `typeset.css` | `typeset`: spacing and sizes for long text |
 | `no-scrollbar.css` | `no-scrollbar`: hide the scrollbar |
+
+With Tailwind CSS 4, load `tailwind.css` in place of `tokens.css`. See
+[Tailwind CSS](?path=/docs/guides-tailwind-css--docs).
 
 The page is light by default. `class="dark"` on an element makes it and its
 contents dark. See [Theming](?path=/docs/guides-theming--docs).
@@ -171,15 +201,12 @@ dialog.addEventListener('dialog-open-change', (event) => {
 });
 ```
 
-In TypeScript, `addEventListener` takes these for a plain `Event`. Cast the event
-to read its `detail`:
+In TypeScript, `addEventListener` knows these events and what their `detail`
+holds. If you import single components, load the types once, anywhere in the
+project:
 
 ```ts
-import type { OpenChangeDetail } from '@billy_mcdowell/shadcn-web-components/dialog';
-
-dialog.addEventListener('dialog-open-change', (event) => {
-  const { open, reason } = (event as CustomEvent<OpenChangeDetail>).detail;
-});
+import type {} from '@billy_mcdowell/shadcn-web-components/dom';
 ```
 
 **A script's change fires nothing.** Setting `dialog.open = false` or
@@ -250,6 +277,23 @@ email.addEventListener('input', () => {
 });
 ```
 
+## With htmx
+
+The elements work with [htmx](https://htmx.org) and need no extension. A button
+sends its request on a click, a form control is sent with its form, and an
+element that comes with a response starts by itself:
+
+```html
+<form hx-post="/invite" hx-target="#members">
+  <shadcn-input name="email" type="email" aria-label="Email" required></shadcn-input>
+  <shadcn-button type="submit">Invite</shadcn-button>
+</form>
+<div id="members"></div>
+```
+
+On a form control, say when to send. htmx knows only the native ones:
+`<shadcn-select name="role" hx-get="/members" hx-trigger="change" …>`.
+
 ## Waiting for elements
 
 An element works once its module has run. Before calling a method from a script
@@ -262,20 +306,99 @@ await customElements.whenDefined('shadcn-dialog');
 Elements render after a change, not during it. Await `element.updateComplete`
 before you measure or read what an element draws.
 
-## For coding agents
+## Check your markup
 
-The package ships `llms.txt` and `custom-elements.json`. The repository also has
-a skill that teaches an agent to use the library in your app:
+A browser says nothing about an element or a value that does not exist: the page
+shows plain text, or the default look. This command finds such mistakes and says
+what to write instead:
 
 ```bash
-npx skills add https://github.com/billymcdowell/shadcn-web-components --skill use-shadcn-web-components
+npx @billy_mcdowell/shadcn-web-components check
 ```
+
+It reads the HTML, Lit, JSX, Vue, Svelte, Angular and Astro files of the project,
+or those you name, and finds:
+
+- elements, attributes, values and events that do not exist
+- `="false"` on a boolean, which turns it on
+- `<shadcn-input />` in HTML, which closes nothing
+- dialogs without a title, and buttons with only an icon and no `aria-label`
+- Tailwind classes and styles that do not reach what a component draws
+- components that are used but never imported, and a missing `tokens.css`
+
+It exits with 1 if there are any, so it can run in CI.
+
+## In your editor
+
+VS Code completes the tags, their attributes and the values these take in HTML
+files, and explains them on hover, once you add the package's data to
+`.vscode/settings.json`:
+
+```json
+{
+  "html.customData": ["./node_modules/@billy_mcdowell/shadcn-web-components/vscode.html-custom-data.json"]
+}
+```
+
+JetBrains editors find the same in the package's `web-types.json`, without a
+setting.
+
+## For coding agents
+
+The package has everything an agent needs to read, in the version you installed.
+Put this in the project's `AGENTS.md` or `CLAUDE.md`:
+
+```md
+The UI is built with @billy_mcdowell/shadcn-web-components, which are custom
+elements and not React components. Before writing one, read its guide:
+`npx @billy_mcdowell/shadcn-web-components docs dialog button`. Without a name,
+`docs` lists them all. Afterwards, run
+`npx @billy_mcdowell/shadcn-web-components check` and fix what it finds.
+```
+
+The package also has a skill that teaches an agent the same and more. This links
+it into the project, so it stays the one of the version you installed. Name your
+agent, such as `claude-code`, `cursor` or `codex`:
+
+```bash
+npx skills experimental_sync -a claude-code
+```
+
+To have it before you install the package, take it from the repository:
+
+```bash
+npx skills add billymcdowell/shadcn-web-components --skill use-shadcn-web-components
+```
+
+shadcn's MCP server and command line find the components too. This installs the
+package and prints the imports and an example. The project needs no
+`components.json`:
+
+```bash
+npx shadcn@latest add https://billymcdowell.github.io/shadcn-web-components/r/dialog.json
+```
+
+For the MCP server, name the registry in `components.json`:
+
+```json
+{
+  "registries": {
+    "@shadcn-wc": "https://billymcdowell.github.io/shadcn-web-components/r/{name}.json"
+  }
+}
+```
+
+Without the package, an agent can start at
+[llms.txt](https://billymcdowell.github.io/shadcn-web-components/llms.txt). It
+links to the guides and to `custom-elements.json`.
 
 ## Next
 
+- [Coming from shadcn/ui in React](?path=/docs/guides-coming-from-react--docs)
 - [React](?path=/docs/guides-react--docs), [Vue](?path=/docs/guides-vue--docs),
   [Svelte](?path=/docs/guides-svelte--docs) and
   [Angular](?path=/docs/guides-angular--docs)
+- [Tailwind CSS](?path=/docs/guides-tailwind-css--docs)
 - [Theming](?path=/docs/guides-theming--docs)
 - [Server rendering](?path=/docs/guides-server-rendering--docs)
 - [AI elements](?path=/docs/guides-ai-elements--docs)

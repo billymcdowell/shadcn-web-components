@@ -557,7 +557,7 @@ export class TraceCollapsibleTrigger extends LitElement {
       font-size: var(--font-size-sm);
       text-align: start;
       cursor: pointer;
-      outline: 2px solid transparent;
+      outline: none;
       transition: color var(--transition-fast);
     }
 
@@ -571,6 +571,8 @@ export class TraceCollapsibleTrigger extends LitElement {
     }
 
     button:focus-visible {
+      /* Forced colours drop box shadows but paint this outline. */
+      outline: 2px solid transparent;
       box-shadow: 0 0 0 3px ${ring};
     }
 

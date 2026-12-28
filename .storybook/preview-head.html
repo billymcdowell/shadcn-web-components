@@ -4,4 +4,18 @@
     background: var(--background);
     color: var(--foreground);
   }
+
+  /* The values of an attribute can be many. On one line they push the table under the contents list. */
+  .sbdocs-content :is(p, li, h3, td) code {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  /* On a phone, a wide table scrolls by itself, not the whole page. */
+  @media (max-width: 768px) {
+    .sbdocs-content table {
+      display: block;
+      overflow-x: auto;
+    }
+  }
 </style>

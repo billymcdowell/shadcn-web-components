@@ -20,5 +20,4 @@ It does not take focus. Write the content after the trigger, so that Tab goes fr
 
 Place it with \`side\` (\`bottom\` by default; also \`top\`, \`left\`, \`right\`, \`inline-start\`, \`inline-end\`), \`align\`, \`side-offset\` and \`align-offset\` on the content. Set its width with \`--hover-card-width\`.`,
   accessibility: 'The trigger must be focusable, such as a link, so that keyboard users can open the card. The card adds nothing to the trigger\'s name or description, so do not put required information or actions only in it.',
-  dependencies: `Hover Card uses \`@floating-ui/dom\` and \`@lit/context\`. npm installs them automatically. On a CDN, add both to your import map (see [Getting Started: Dependencies](../../getting-started.mdx#dependencies)).`,
 };

@@ -10,6 +10,7 @@
  * A layer is never closed by the stack. It is asked, through `dismiss`, and may
  * refuse.
  */
+import { isComposing } from './composing.js';
 import { flatContains } from './focus.js';
 import type { OpenChangeReason } from './overlay-root.js';
 
@@ -194,7 +195,7 @@ function onKeyDownFirst(event: KeyboardEvent): void {
 
 function onKeyDown(event: KeyboardEvent): void {
   if (event.key !== 'Escape' || event.defaultPrevented) return;
-  const composing = event.isComposing || event.keyCode === 229;
+  const composing = isComposing(event);
   // Cancels the browser's own close request, which does not know this order.
   if (!composing || stack.some((layer) => layer.modal)) event.preventDefault();
   if (!composing) topLayer()?.dismiss('escape-key');

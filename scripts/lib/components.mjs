@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const rootDir = fileURLToPath(new URL('../..', import.meta.url));
@@ -43,4 +43,18 @@ function registeredTags(dir) {
     .filter((file) => file.endsWith('.ts') && !/\.(stories|test)\.ts$/.test(file))
     .flatMap((file) => [...readFileSync(join(dir, file), 'utf8').matchAll(/@customElement\(['"]([^'"]+)['"]\)/g)])
     .map((match) => match[1]);
+}
+
+/** The paths of the component folders that importing `component` registers: its own, and those it is made of. */
+export function registeredBy(component) {
+  const visited = new Set();
+  const visit = (file) => {
+    if (visited.has(file)) return;
+    visited.add(file);
+    for (const [, path] of readFileSync(file, 'utf8').matchAll(/^\s*(?:import|export)(?!\s+type\b)[^'"]*?['"](\.[^'"]+)\.js['"]/gm)) {
+      visit(join(dirname(file), `${path}.ts`));
+    }
+  };
+  visit(join(component.dir, 'index.ts'));
+  return new Set([...visited].map((file) => dirname(file)));
 }

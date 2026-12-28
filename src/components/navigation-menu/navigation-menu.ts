@@ -16,6 +16,7 @@ import { closestOfType, deepActiveElement, flatContains, flatDescendants, tabbab
 import { chevronDownIcon } from '../_internal/icons.js';
 import { NamingController } from '../_internal/naming.js';
 import { OverlayRoot, type OpenChangeReason, type TriggerElement } from '../_internal/overlay-root.js';
+import { chosenStyle } from '../_internal/state-styles.js';
 
 export type { OpenChangeReason };
 
@@ -461,8 +462,7 @@ export class NavigationMenuTrigger extends LitElement implements TriggerElement 
       line-height: 1.25rem;
       white-space: nowrap;
       cursor: pointer;
-      outline: 2px solid transparent;
-      outline-offset: -2px;
+      outline: none;
     }
 
     .trigger[aria-expanded='true'] {
@@ -475,6 +475,9 @@ export class NavigationMenuTrigger extends LitElement implements TriggerElement 
     }
 
     .trigger:focus-visible {
+      /* Forced colours drop box shadows but paint this outline. */
+      outline: 2px solid transparent;
+      outline-offset: -2px;
       box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
     }
 
@@ -893,8 +896,7 @@ export class NavigationMenuLink extends LitElement {
       font-size: var(--font-size-sm);
       line-height: 1.25rem;
       text-decoration: none;
-      outline: 2px solid transparent;
-      outline-offset: -2px;
+      outline: none;
     }
 
     :host([data-top]) .link {
@@ -916,6 +918,9 @@ export class NavigationMenuLink extends LitElement {
     }
 
     .link:focus-visible {
+      /* Forced colours drop box shadows but paint this outline. */
+      outline: 2px solid transparent;
+      outline-offset: -2px;
       box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
     }
 
@@ -926,6 +931,12 @@ export class NavigationMenuLink extends LitElement {
     ::slotted(svg:not([class*='size-'])) {
       width: 1rem;
       height: 1rem;
+    }
+
+    @media (forced-colors: active) {
+      :host([active]) .link {
+        ${chosenStyle}
+      }
     }
   `;
 

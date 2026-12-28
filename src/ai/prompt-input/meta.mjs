@@ -1,8 +1,8 @@
 export default {
   title: 'AI Prompt Input',
   summary: 'The field a person writes to a model in, with attachments and a send button that stops a reply.',
-  useWhen: 'a person writes a message to a model or an agent, with or without files',
-  avoidWhen: 'an ordinary text field of a form; use Textarea or Input Group',
+  useWhen: 'writing a message to a model or an agent, with or without files',
+  avoidWhen: 'it is an ordinary text field of a form; use Textarea or Input Group',
   category: 'AI elements',
   gallery: 'AI elements',
   example: `<form>

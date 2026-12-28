@@ -115,6 +115,13 @@ export const listSeparatorStyles = css`
     margin-inline: calc(-1 * var(--spacing-1));
     background: var(--border);
   }
+
+  /* Forced colours drop the background, and the line with it. */
+  @media (forced-colors: active) {
+    .separator {
+      background: CanvasText;
+    }
+  }
 `;
 
 /** The box of a popup list, for the `.surface` of floating content. */

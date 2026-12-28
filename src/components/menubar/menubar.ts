@@ -291,8 +291,7 @@ export class MenubarTrigger extends LitElement implements TriggerElement {
       -webkit-user-select: none;
       user-select: none;
       cursor: default;
-      outline: 2px solid transparent;
-      outline-offset: -2px;
+      outline: none;
     }
 
     .trigger:hover,
@@ -301,6 +300,9 @@ export class MenubarTrigger extends LitElement implements TriggerElement {
     }
 
     .trigger:focus-visible {
+      /* Forced colours drop box shadows but paint this outline. */
+      outline: 2px solid transparent;
+      outline-offset: -2px;
       background: var(--muted);
       box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
     }

@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './confirmation.js';
 
 const meta: Meta = {
-  title: 'Components/AI Confirmation',
+  title: 'AI/Confirmation',
   component: 'shadcn-ai-confirmation',
   tags: ['autodocs'],
 };

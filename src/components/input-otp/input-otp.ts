@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
+import { isComposing } from '../_internal/composing.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { FormControl, type FormValue, type Validity } from '../_internal/form-control.js';
 import { submitImplicitly } from '../_internal/implicit-submission.js';
@@ -262,7 +263,8 @@ export class InputOTPSeparator extends LitElement {
  *
  * @fires input - The native event, as the user edits.
  * @fires change - The native event, when the user commits a value.
- * @fires input-otp-complete - When the user completes the code, or changes a complete one. Detail `{ value }`.
+ * @fires {CustomEvent<{ value: string }>} input-otp-complete - When the user
+ * completes the code, or changes a complete one. Detail `{ value }`.
  * @fires input-otp-change - Deprecated: use `input`. Detail `{ value }`.
  *
  * @slot - Groups, slots and separators, when the default slots will not do.
@@ -314,6 +316,8 @@ export class InputOTP extends FormControl {
       font-size: var(--input-otp-slot-size, 2rem);
       color: transparent;
       caret-color: transparent;
+      /* The slots show the text. Forced colours would show it here as well. */
+      forced-color-adjust: none;
       background: transparent;
       border: 0;
       outline: none;
@@ -633,7 +637,7 @@ export class InputOTP extends FormControl {
   }
 
   private _handleKeydown(event: KeyboardEvent): void {
-    if (event.isComposing) return;
+    if (isComposing(event)) return;
     if (event.key === 'Enter') {
       setTimeout(() => {
         if (!event.defaultPrevented && this.form) submitImplicitly(this.form);

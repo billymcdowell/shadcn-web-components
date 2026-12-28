@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './terminal.js';
 
 const meta: Meta = {
-  title: 'Components/Terminal',
+  title: 'AI/Terminal',
   component: 'shadcn-ai-terminal',
   tags: ['autodocs'],
 };

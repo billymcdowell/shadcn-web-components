@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './tool.js';
 
 const meta: Meta = {
-  title: 'Components/Tool',
+  title: 'AI/Tool',
   component: 'shadcn-ai-tool',
   tags: ['autodocs'],
 };

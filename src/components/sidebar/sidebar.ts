@@ -175,6 +175,8 @@ export class Sidebar extends LitElement {
       box-shadow:
         0 0 0 1px var(--sidebar-border),
         var(--shadow-sm);
+      /* Forced colours drop box shadows but paint this outline. */
+      outline: 1px solid transparent;
     }
 
     /* Collapsed to icons. */

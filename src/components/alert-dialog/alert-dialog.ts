@@ -22,8 +22,8 @@ const alertDialogContext = createContext<{ size: AlertDialogSize }>('shadcn-aler
  *
  * @slot - The trigger and the content.
  *
- * @fires alert-dialog-open-change - Before a user action opens or closes it.
- * Cancelable. Detail `{ open, reason }`.
+ * @fires {CustomEvent<OpenChangeDetail>} alert-dialog-open-change - Before a
+ * user action opens or closes it. Cancelable. Detail `{ open, reason }`.
  * @fires open - Deprecated: use `alert-dialog-open-change`. Does not bubble.
  * @fires close - Deprecated: use `alert-dialog-open-change`. Does not bubble.
  */

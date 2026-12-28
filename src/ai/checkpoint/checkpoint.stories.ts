@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './checkpoint.js';
 
 const meta: Meta = {
-  title: 'Components/AI Checkpoint',
+  title: 'AI/Checkpoint',
   component: 'shadcn-ai-checkpoint',
   tags: ['autodocs'],
   argTypes: { restorable: { control: 'boolean' } },

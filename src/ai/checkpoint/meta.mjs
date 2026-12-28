@@ -1,7 +1,7 @@
 export default {
   title: 'AI Checkpoint',
   summary: 'A point in a conversation to go back to: a separator with a label and a Restore button.',
-  useWhen: 'an agent changed something and the person may want to return to the state after an earlier turn',
+  useWhen: 'letting the person go back to the state after an earlier turn, when an agent changed something',
   avoidWhen: 'the line only says what happened; use Marker',
   category: 'AI elements',
   gallery: 'AI elements',

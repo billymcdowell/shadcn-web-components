@@ -20,7 +20,6 @@ export default {
 The first item is active. Up and Down move, stopping at the ends unless \`loop\`; Home and End jump; Alt with Up or Down moves by group; Enter chooses. Ctrl+N, J, P and K move too unless \`vim-bindings="false"\`. Disabled items are skipped.
 
 \`shadcn-command-dialog\` is a modal dialog named "Command menu"; set \`aria-label\` to name it. Escape closes it and returns focus.`,
-  dependencies: `Command Dialog uses Dialog. Command itself needs nothing extra.`,
   rules: {
     do: 'Give every item a `value` with the words people will type, add `keywords` for other words, and add `shadcn-command-empty`.',
     dont: 'Do not put buttons, links or fields inside an item.',

@@ -22,7 +22,7 @@
   </shadcn-select-content>
 </shadcn-select>
 
-<shadcn-button data-testid="open" onclick={() => (open = true)}>Open</shadcn-button>
+<shadcn-button data-testid="open" onclick={(event) => (open = !event.metaKey)}>Open</shadcn-button>
 <shadcn-dialog {open} ondialog-open-change={(event) => (open = event.detail.open)}>
   <shadcn-dialog-content showCloseButton={false}>
     <shadcn-dialog-title>Hello {name}</shadcn-dialog-title>

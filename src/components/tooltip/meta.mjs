@@ -21,5 +21,4 @@ Place it with \`side\` (\`top\`, \`bottom\`, \`left\`, \`right\`, \`inline-start
 
 A disabled control still shows its tooltip on hover, but cannot take focus. Use \`aria-disabled="true"\` on a native button if keyboard users need to reach it. \`disabled\` on the trigger element turns the tooltip off.`,
   accessibility: 'The text describes the control (`aria-describedby`), shown or not. It does not name it: an icon button still needs `aria-label`. The bubble has `role="tooltip"` and never takes focus.',
-  dependencies: `Tooltip uses \`@floating-ui/dom\` and \`@lit/context\`. npm installs them automatically. On a CDN, add both to your import map (see [Getting Started: Dependencies](../../getting-started.mdx#dependencies)).`,
 };

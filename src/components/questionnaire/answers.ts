@@ -8,7 +8,7 @@ import { property } from 'lit/decorators.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { checkIcon } from '../_internal/icons.js';
 import { NamingController } from '../_internal/naming.js';
-import { focusStyle, invalidStyle } from '../_internal/state-styles.js';
+import { focusStyle, invalidStyle, printedStyle } from '../_internal/state-styles.js';
 
 export type QuestionnaireInputType =
   | 'date'
@@ -156,6 +156,7 @@ export class QuestionnaireChoice extends LitElement {
       border-radius: min(4px, var(--radius-sm));
       background-color: light-dark(transparent, color-mix(in oklab, var(--input) 30%, transparent));
       color: var(--primary-foreground);
+      ${printedStyle}
     }
 
     :host([data-described]) .indicator {

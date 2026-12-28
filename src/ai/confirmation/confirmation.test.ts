@@ -47,6 +47,24 @@ describe('shadcn-ai-confirmation', () => {
     expect(element(page).approval).toBe('requested');
   });
 
+  test('shows all of a long command and of what it does', async () => {
+    const page = await mount(`<div style="width: 420px">
+      <shadcn-ai-confirmation>
+        <span slot="title">Run <code dir="ltr">npm run build && rm -rf node_modules dist && git push --force origin main</code>?</span>
+        <span id="effect">${'It runs in this project and may change files outside of it. '.repeat(4)}</span>
+      </shadcn-ai-confirmation>
+    </div>`);
+    const box = element(page).getBoundingClientRect();
+    const [title, description] = ['item-title', 'item-description'].map(
+      (name) => element(page).shadowRoot!.querySelector(`shadcn-${name}`)!,
+    );
+    const text = part(description, 'description');
+
+    expect(title.scrollHeight).toBe(title.clientHeight);
+    expect(text.scrollHeight).toBe(text.clientHeight);
+    expect(get(page, '#effect').getBoundingClientRect().bottom).toBeLessThan(box.bottom);
+  });
+
   test('takes no focus when it appears, not even with autofocus', async () => {
     const before = await mount('<button>Other</button>');
     get(before, 'button').focus();

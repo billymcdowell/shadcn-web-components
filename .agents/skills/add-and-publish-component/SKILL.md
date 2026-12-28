@@ -1,6 +1,8 @@
 ---
 name: add-and-publish-component
 description: Add, change, test, document, version and publish components in the shadcn-web-components repository. Use whenever creating a component, porting a shadcn/ui component to Lit, fixing or finishing a component, preparing a component pull request, or releasing to npm.
+metadata:
+  internal: true
 ---
 
 # Add and Publish a Component
@@ -14,7 +16,7 @@ A component is one folder. Elements in `src/components/` are tagged `shadcn-<nam
 | `<name>.ts` | The elements, built with Lit |
 | `index.ts` | Every public class and type |
 | `<name>.test.ts` | Browser tests |
-| `<name>.stories.ts` | Storybook stories, `title: 'Components/<Title>'`, `tags: ['autodocs']` |
+| `<name>.stories.ts` | Storybook stories, `title: 'Components/<Title>'`, or `'AI/<Title>'` for an AI element, `tags: ['autodocs']` |
 | `demo.html` | The gallery section |
 | `meta.mjs` | Text for the generated docs and lists |
 
@@ -27,6 +29,7 @@ Write the failing test, watch it fail for the right reason, then write the code.
 - Import helpers from `../../../test/helpers.js`: mount markup, real keys and clicks, names, roles and descriptions from the accessibility tree, and `axeViolations` in light and dark.
 - Test what a user meets: clicks, keys, focus, form data, accessible names. Not private fields or class names.
 - Cover light, dark, right-to-left, reduced motion, disabled and an `overflow: hidden` parent where they apply.
+- The contrast themes of Windows drop every background and shadow. A state, an edge or a line drawn with one needs something else: `chosenStyle` from `_internal/state-styles.ts`, or a transparent outline. Add it to `test/forced-colors.test.ts`.
 - A `test.fails` test records a known bug. When your change fixes it, change it to `test`. Never delete or weaken a test.
 - While working, run `npx vitest run <name> --project chromium`. Run `npx vitest run <name>` once at the end. A browser that cannot start locally is skipped with a warning; CI runs all three.
 

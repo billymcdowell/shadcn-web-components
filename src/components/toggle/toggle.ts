@@ -2,7 +2,7 @@ import { css, html, nothing } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { customElement, defineElements } from '../_internal/define.js';
 import { FormElement } from '../_internal/form-element.js';
-import { focusStyle, invalidStyle } from '../_internal/state-styles.js';
+import { chosenStyle, focusStyle, invalidStyle, printedStyle } from '../_internal/state-styles.js';
 
 export type ToggleVariant = 'default' | 'outline';
 export type ToggleSize = 'default' | 'sm' | 'lg';
@@ -104,6 +104,7 @@ export class Toggle extends FormElement {
 
     .toggle[aria-pressed='true'] {
       background-color: var(--muted);
+      ${printedStyle}
     }
 
     @media (hover: hover) {
@@ -158,6 +159,12 @@ export class Toggle extends FormElement {
       height: var(--_icon-size);
       flex-shrink: 0;
       pointer-events: none;
+    }
+
+    @media (forced-colors: active) {
+      .toggle[aria-pressed='true'] {
+        ${chosenStyle}
+      }
     }
   `;
 

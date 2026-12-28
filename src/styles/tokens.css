@@ -216,6 +216,29 @@
   color: var(--foreground);
 }
 
+/*
+ * What opens over the page starts closed, but until its component has started
+ * the browser shows its text as part of the page.
+ */
+shadcn-alert-dialog-content:not(:defined),
+shadcn-combobox-content:not(:defined),
+shadcn-context-menu-content:not(:defined),
+shadcn-context-menu-sub-content:not(:defined),
+shadcn-dialog-content:not(:defined),
+shadcn-drawer-content:not(:defined),
+shadcn-dropdown-menu-content:not(:defined),
+shadcn-dropdown-menu-sub-content:not(:defined),
+shadcn-hover-card-content:not(:defined),
+shadcn-menubar-content:not(:defined),
+shadcn-menubar-sub-content:not(:defined),
+shadcn-navigation-menu-content:not(:defined),
+shadcn-popover-content:not(:defined),
+shadcn-select-content:not(:defined),
+shadcn-sheet-content:not(:defined),
+shadcn-tooltip-content:not(:defined) {
+  display: none;
+}
+
 /* Important, so that a page's own transition tokens do not bring motion back. */
 @media (prefers-reduced-motion: reduce) {
   :root {

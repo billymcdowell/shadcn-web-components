@@ -154,6 +154,15 @@ export class AiFileTree extends LitElement {
         display: none;
       }
 
+      /* Forced colours drop the background that says what is chosen. */
+      @media (forced-colors: active) {
+        .row[aria-selected='true'] {
+          forced-color-adjust: none;
+          --button-bg: Highlight;
+          --button-color: HighlightText;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .row,
         .row[aria-expanded] .chevron {

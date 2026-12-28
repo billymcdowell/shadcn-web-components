@@ -28,6 +28,8 @@ const linkLook = css`
  *
  * @element shadcn-marker
  *
+ * @attr {string} role - `status` has a change announced. None by default.
+ *
  * @slot - The icon and content, or a button or link around them.
  *
  * @csspart marker - The row, or the link when `href` is set.
@@ -93,6 +95,14 @@ export class Marker extends LitElement {
       min-width: 0;
       height: 1px;
       background: var(--border);
+    }
+
+    /* Forced colours drop the background, and the line with it. */
+    @media (forced-colors: active) {
+      .separator::before,
+      .separator::after {
+        background: CanvasText;
+      }
     }
 
     .separator::before {

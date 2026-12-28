@@ -1,7 +1,7 @@
 export default {
   title: 'AI Model Selector',
   summary: 'A small button with the model’s name, and a searchable menu of models by provider.',
-  useWhen: 'the reader of a chat picks which model answers, or how hard it thinks',
+  useWhen: 'picking which model answers in a chat, or how hard it thinks',
   avoidWhen: 'the list is part of an ordinary form; use Select or Combobox',
   category: 'AI elements',
   gallery: 'AI elements',

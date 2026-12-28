@@ -6,4 +6,5 @@ export const publishedStyles = [
   'shimmer.css',
   'typeset.css',
   'no-scrollbar.css',
+  'tailwind.css',
 ];

@@ -136,6 +136,21 @@ export type { ${baseline.types.join(', ')} } from '${packageName}';
   'the root entry no longer exports every 0.2.1 name',
 );
 
+compile('styles.ts', `import '${packageName}/styles/tokens.css';\n`, 'TypeScript refuses to import the stylesheets');
+
+for (const [file, entry] of [
+  ['dom.ts', `import type { Dialog } from '${packageName}';`],
+  ['dom-one.ts', `import type { Dialog } from '${packageName}/dialog';\nimport type {} from '${packageName}/dom';`],
+]) {
+  compile(
+    file,
+    `${entry}
+export const listen = (dialog: Dialog) => dialog.addEventListener('dialog-open-change', ({ detail }) => detail.open);
+`,
+    'addEventListener does not know the events',
+  );
+}
+
 compile(
   'react.tsx',
   `import type {} from '${packageName}/react';

@@ -7,7 +7,7 @@ import { css, html, type PropertyValues, type ReactiveController, type ReactiveC
 import { property } from 'lit/decorators.js';
 import { FormControl, type FormValue } from './form-control.js';
 import { submitImplicitly } from './implicit-submission.js';
-import { focusStyle, invalidStyle } from './state-styles.js';
+import { focusStyle, invalidStyle, printedStyle } from './state-styles.js';
 
 /** What in the text keeps its own click, as it does inside a native label. */
 const interactive =
@@ -44,6 +44,7 @@ export const choiceStyles = css`
     position: relative;
     display: inline-flex;
     flex: none;
+    ${printedStyle}
   }
 
   /* The hit area. It reaches no further than the usual gap between two things. */

@@ -1,7 +1,7 @@
 export default {
   title: 'Queue',
   summary: 'The agent’s todo list, split into what is left and what is done, each with its count.',
-  useWhen: 'the agent keeps a list it adds to and ticks off as it works',
+  useWhen: 'a list that the agent adds to and ticks off as it works',
   avoidWhen: 'the steps are fixed and their order matters; use Plan',
   category: 'Data and content',
   gallery: 'AI elements',

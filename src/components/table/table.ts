@@ -53,6 +53,7 @@ export class Table extends LitElement {
       display: block;
       position: relative;
       width: 100%;
+      min-width: 0;
       font-family: var(--font-sans);
       font-size: var(--font-size-sm);
       line-height: 1.25rem;
@@ -330,9 +331,8 @@ export class TableRow extends LitElement {
 
       @media (forced-colors: active) {
         :host([data-state='selected']) {
-          forced-color-adjust: none;
-          color: HighlightText;
-          background-color: Highlight;
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
         }
       }
     `,

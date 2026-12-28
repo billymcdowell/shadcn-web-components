@@ -1,7 +1,7 @@
 export default {
   title: 'AI Confirmation',
   summary: 'Asks for approval before a tool runs, and says what was answered.',
-  useWhen: 'an agent needs a yes or no from the person before it does something',
+  useWhen: 'getting a yes or no from the person before an agent does something',
   avoidWhen: 'the decision must block the page; use Alert Dialog',
   category: 'AI elements',
   gallery: 'AI elements',

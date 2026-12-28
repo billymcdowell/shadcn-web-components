@@ -516,6 +516,13 @@ describe('shadcn-data-table', () => {
     expect(await accessibleNames(page, 'region')).toEqual(['Payments']);
   });
 
+  test('a wide table does not widen the grid it is in', async () => {
+    const { page, table } = await make();
+    get<HTMLElement>(page, 'div').style.cssText = 'display: grid; width: 240px';
+
+    expect(table.getBoundingClientRect().width).toBe(240);
+  });
+
   test('sorts and filters 1,000 rows without a visible delay', async () => {
     const data = Array.from({ length: 1000 }, (_, index) => ({
       id: String(index),

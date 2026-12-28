@@ -1,7 +1,7 @@
 export default {
   title: 'Scroll Area',
   summary: 'A native scroller with scroll bars drawn over its content.',
-  useWhen: 'a list, a menu of tags or a strip of pictures needs the same scroll bars in every browser',
+  useWhen: 'a list, a menu of tags or a strip of pictures that needs the same scroll bars in every browser',
   avoidWhen: 'the whole page scrolls, or the browser’s own scroll bar is fine',
   category: 'Data and content',
   gallery: 'Layout and data',

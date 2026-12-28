@@ -2,7 +2,7 @@ export default {
   title: 'Pagination',
   summary: 'Navigation links for moving between paged result sets.',
   useWhen: 'splitting long lists or tables across numbered pages with previous and next controls',
-  avoidWhen: 'in-table paging with built-in controls; use Data Table',
+  avoidWhen: 'a table needs paging with built-in controls; use Data Table',
   category: 'Navigation',
   gallery: 'Navigation',
   example: `<shadcn-pagination>

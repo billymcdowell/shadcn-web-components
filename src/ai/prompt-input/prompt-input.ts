@@ -6,6 +6,7 @@ import '../../components/input-group/input-group.js';
 import type { InputGroupButton, InputGroupTextarea } from '../../components/input-group/input-group.js';
 import '../../components/spinner/spinner.js';
 import { onByDefault } from '../../components/_internal/boolean-converter.js';
+import { isComposing } from '../../components/_internal/composing.js';
 import { customElement, defineElements } from '../../components/_internal/define.js';
 import { FormControl, type FormValue, type Validity } from '../../components/_internal/form-control.js';
 import { requestSubmit } from '../../components/_internal/form-methods.js';
@@ -147,11 +148,13 @@ export class AiPromptInput extends FormControl {
   /** `running` or `pending` while a reply is on its way: the send button stops it. */
   @property({ type: String, reflect: true }) status: AiPromptInputStatus = '';
 
+  /** Placeholder text */
   @property({ type: String }) placeholder = '';
 
   /** The name of the textarea. */
   @property({ type: String }) label = 'Message';
 
+  /** Longest value the user can type */
   @property({ type: Number }) maxlength?: number;
 
   /** Whether files can be attached. Turn it off with `attachments="false"`. */
@@ -400,7 +403,7 @@ export class AiPromptInput extends FormControl {
   private handleKeyDown(event: KeyboardEvent): void {
     if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.defaultPrevented) return;
     // Enter that ends an input method's composition. Safari reports it by the code alone.
-    if (event.isComposing || event.keyCode === 229) return;
+    if (isComposing(event)) return;
     event.preventDefault();
     if (!event.repeat) this.submit();
   }

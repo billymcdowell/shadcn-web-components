@@ -25,7 +25,7 @@ const submitterAttributes = ['formaction', 'formenctype', 'formmethod', 'formnov
  *
  * @element shadcn-button
  *
- * @fires click - The native event.
+ * @fires {MouseEvent} click - The native event.
  * @fires button-click - Deprecated: use `click`. Detail `{ originalEvent }`.
  *
  * @slot - Button content. Mark an icon beside text with `data-icon="inline-start"` or `"inline-end"`.

@@ -1,5 +1,5 @@
 import { css, html, LitElement } from 'lit';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { page as screen } from 'vitest/browser';
 import { get, mount, settle } from '../../../test/helpers.js';
 import '../field/index.js';
@@ -58,7 +58,10 @@ class Responsive extends LitElement {
   }
 }
 
+class Plain extends LitElement {}
+
 customElement('x-responsive')(Responsive);
+customElement('x-plain')(Plain);
 defineElements();
 
 const { innerWidth, innerHeight } = window;
@@ -77,6 +80,18 @@ test('an element added after the window was resized has the layout of its new si
   const widths: string[] = [];
   for (const size of [800, 400, 800, 400]) widths.push(await widthAt(size));
   expect(widths).toEqual(['100px', '50px', '100px', '50px']);
+});
+
+test('elements added together ask for the size of the window once, and only if their styles depend on it', async () => {
+  await settle();
+  const width = vi.spyOn(window, 'innerWidth', 'get');
+
+  await mount('<x-plain></x-plain>'.repeat(20));
+  expect(width).not.toHaveBeenCalled();
+
+  await mount('<x-responsive></x-responsive>'.repeat(20));
+  expect(width).toHaveBeenCalledTimes(1);
+  width.mockRestore();
 });
 
 test('a property set before the element is registered goes through its accessor', async () => {

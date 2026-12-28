@@ -46,6 +46,13 @@ export class Separator extends LitElement {
       flex: 1;
       background-color: var(--separator-color, var(--border));
     }
+
+    /* Forced colours drop the background, and the line with it. */
+    @media (forced-colors: active) {
+      .separator {
+        background: CanvasText;
+      }
+    }
   `;
 
   /** Which way the line runs. */

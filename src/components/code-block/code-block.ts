@@ -128,6 +128,8 @@ export class CodeBlock extends LitElement {
     }
 
     .focused {
+      /* Forced colours drop box shadows but paint this outline. */
+      outline: 2px solid transparent;
       box-shadow: ${ring};
     }
 
@@ -235,6 +237,8 @@ export class CodeBlockHeader extends LitElement {
     }
 
     ::slotted(a:focus-visible) {
+      /* Forced colours drop box shadows but paint this outline. */
+      outline: 2px solid transparent;
       box-shadow: ${ring};
     }
   `;
@@ -442,6 +446,7 @@ export class CodeBlockCopyButton extends LitElement {
   /** The size of the button, as on `shadcn-button`. */
   @property({ type: String }) size: ButtonSize = 'icon-xs';
 
+  /** Whether it cannot be pressed. */
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   /** The name of the button. */

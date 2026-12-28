@@ -2,7 +2,7 @@ export default {
   title: 'Navigation Menu',
   summary: 'Site navigation: links, and buttons that show panels of links.',
   useWhen: 'top-level product or marketing navigation with grouped destinations',
-  avoidWhen: 'application commands; use Menubar or Dropdown Menu',
+  avoidWhen: 'listing application commands; use Menubar or Dropdown Menu',
   category: 'Navigation',
   gallery: 'Navigation',
   example: `<shadcn-navigation-menu>
@@ -31,5 +31,4 @@ Hover only adds to this: keyboard and touch users need none. Set \`active\` on t
     do: 'Set `active` on the link to the page being shown, and set a width on what lays out a panel.',
     dont: 'Do not put actions in it. It is for going places.',
   },
-  dependencies: `Navigation Menu uses \`@floating-ui/dom\`. npm installs it automatically. On a CDN, add it to your import map (see [Getting Started: Dependencies](../../getting-started.mdx#dependencies)).`,
 };

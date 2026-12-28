@@ -65,6 +65,13 @@ export class Checkbox extends CheckedControl {
       .indicator span {
         display: flex;
       }
+
+      @media (forced-colors: active) {
+        input:indeterminate {
+          border-color: Highlight;
+          background-color: Highlight;
+        }
+      }
     `,
   ];
 
