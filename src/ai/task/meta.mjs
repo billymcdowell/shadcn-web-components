@@ -1,7 +1,7 @@
 export default {
   title: 'Task',
   summary: 'A piece of work the agent is doing, with each step appearing under it as the agent takes it.',
-  useWhen: 'the agent only knows the next step once it has taken the last, such as when finding files',
+  useWhen: 'work where the agent only knows the next step once it has taken the last, such as finding files',
   avoidWhen: 'the steps are decided up front; use Plan',
   category: 'Data and content',
   gallery: 'AI elements',

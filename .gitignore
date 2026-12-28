@@ -22,9 +22,13 @@ coverage/
 /vscode.html-custom-data.json
 /web-types.json
 /examples/example.html
+/registry/
 /src/component-status.mdx
 /src/frameworks/elements.ts
 /src/components/*/llms.md
 /src/components/*/guide.mdx
 /src/ai/*/llms.md
 /src/ai/*/guide.mdx
+
+# A copy for the package, written by `npm run build`
+/skills/

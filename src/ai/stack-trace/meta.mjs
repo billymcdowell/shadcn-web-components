@@ -1,7 +1,7 @@
 export default {
   title: 'Stack Trace',
   summary: 'A failed call: the error on the line, and its stack frames under it.',
-  useWhen: 'a tool or command failed and returned a stack',
+  useWhen: 'a stack that a failed tool or command returned',
   avoidWhen: 'the failure has no stack; use Tool with its error, or Terminal for what a command printed',
   category: 'Data and content',
   gallery: 'AI elements',

@@ -1,7 +1,7 @@
 export default {
   title: 'AI File Tree',
   summary: 'The files of a project, or those an agent changed, as folders that open.',
-  useWhen: 'a reply or an agent run touches several files that the reader picks from',
+  useWhen: 'the files that a reply or an agent run touched, for the reader to pick from',
   avoidWhen: 'there is one file; show a tool call or a line of text',
   category: 'AI elements',
   gallery: 'AI elements',

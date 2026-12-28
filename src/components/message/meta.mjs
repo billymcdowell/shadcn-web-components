@@ -17,7 +17,6 @@ export default {
     <shadcn-message-footer>Read yesterday</shadcn-message-footer>
   </shadcn-message-content>
 </shadcn-message>`,
-  dependencies: 'Bubble for the surface, and Avatar. Import them too.',
   guide:
     '`align="end"` puts a message on the reader’s own side. `shadcn-message` lays out the row only: put a `shadcn-bubble`, an `shadcn-attachment` or your own element in the content. Stack messages of one sender in a `shadcn-message-group`, with an empty `shadcn-message-avatar` on all but the last. The avatar stays level with the message when there is a footer, and beside a `ghost` bubble the header and footer are not indented. For a scrolling conversation use Message Scroller.',
   accessibility:

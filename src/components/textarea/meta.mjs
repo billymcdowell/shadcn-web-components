@@ -2,7 +2,7 @@ export default {
   title: 'Textarea',
   summary: 'A multi-line text form control.',
   useWhen: 'messages, descriptions, notes, or other free-form prose',
-  avoidWhen: 'short single-line values; use Input',
+  avoidWhen: 'the value is short and has one line; use Input',
   category: 'Forms',
   gallery: 'Actions and forms',
   example: `<shadcn-field>

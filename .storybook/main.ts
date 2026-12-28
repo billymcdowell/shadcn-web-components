@@ -2,12 +2,17 @@ import { existsSync } from 'node:fs';
 import type { StorybookConfig } from '@storybook/web-components-vite';
 import remarkGfm from 'remark-gfm';
 
-const config: StorybookConfig = {
+const config: StorybookConfig & { title: string } = {
+    title: 'shadcn Web Components',
     stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
     // The published gallery loads the library from here. Locally it uses the source, and needs no build.
     staticDirs: [
         { from: '../examples', to: '/examples' },
         ...(existsSync('dist') ? [{ from: '../dist', to: '/dist' }] : []),
+        // For coding agents, which cannot read a Storybook page.
+        { from: '../llms.txt', to: '/llms.txt' },
+        { from: '../custom-elements.json', to: '/custom-elements.json' },
+        { from: '../registry', to: '/r' },
     ],
     addons: ['@storybook/addon-a11y', {
         name: '@storybook/addon-docs',
@@ -31,10 +36,12 @@ const config: StorybookConfig = {
                 'Getting Started',
                 'Guides',
                 [
+                    'Coming from React',
                     'React',
                     'Vue',
                     'Svelte',
                     'Angular',
+                    'Tailwind CSS',
                     'Theming',
                     'Server rendering',
                     'Accessibility',

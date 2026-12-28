@@ -2,7 +2,7 @@ export default {
   title: 'Calendar',
   summary: 'A month grid for choosing one date, several dates or a range.',
   useWhen: 'choosing dates from a grid that stays on the page, or inside your own popover or dialog',
-  avoidWhen: 'a labelled form field with validation; use Date Picker',
+  avoidWhen: 'it is a labelled form field with validation; use Date Picker',
   category: 'Forms',
   gallery: 'Layout and data',
   example: '<shadcn-calendar mode="range" value="2026-06-08/2026-06-12" number-of-months="2" aria-label="Stay"></shadcn-calendar>',

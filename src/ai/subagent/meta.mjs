@@ -1,7 +1,7 @@
 export default {
   title: 'Subagent',
   summary: 'Work the agent hands to a subagent, with its model, tools, calls and result.',
-  useWhen: 'one agent ran another and the reader may want to see what it did',
+  useWhen: 'showing that one agent ran another, and what it did',
   avoidWhen: 'it is a single tool call; use Tool',
   category: 'Data and content',
   gallery: 'AI elements',

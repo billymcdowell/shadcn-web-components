@@ -35,8 +35,8 @@ needs `shiki` to highlight code.
 
 ## Use it from a CDN
 
-This page needs no build step. The import map tells the browser where the
-library's dependencies are.
+One script brings every component and the tokens. The page needs no build step,
+no stylesheet and no import map.
 
 ```html
 <!doctype html>
@@ -45,18 +45,7 @@ library's dependencies are.
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>First button</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/styles/tokens.css">
-    <script type="importmap">
-      {
-        "imports": {
-          "lit": "https://esm.sh/lit@3",
-          "lit/": "https://esm.sh/lit@3/",
-          "@lit/context": "https://esm.sh/@lit/context@1",
-          "@floating-ui/dom": "https://esm.sh/@floating-ui/dom@1"
-        }
-      }
-    </script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/components/button/index.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@latest/dist/cdn.js"></script>
   </head>
   <body>
     <shadcn-button>Save changes</shadcn-button>
@@ -65,9 +54,23 @@ library's dependencies are.
 ```
 
 `@latest` follows each release. Pin the version you tested, as in
-`shadcn-web-components@x.y.z`, before you ship.
-[Getting started](./src/getting-started.mdx#from-a-cdn) has the rest of the
-import map.
+`shadcn-web-components@x.y.z`, before you ship. To load only the components a
+page uses, see [Getting started](./src/getting-started.mdx#from-a-cdn).
+
+## With a coding agent
+
+The package has what an agent needs to get the markup right: a guide for each
+component, and a check for what a browser does not report.
+
+```bash
+npx @billy_mcdowell/shadcn-web-components docs dialog   # the guide of a component
+npx @billy_mcdowell/shadcn-web-components check         # wrong tags, attributes, values, events and imports
+```
+
+[Getting started](./src/getting-started.mdx#for-coding-agents) has the lines for
+your `AGENTS.md`, a skill, and the registry for shadcn's MCP server. An agent
+without the package can read
+[llms.txt](https://billymcdowell.github.io/shadcn-web-components/llms.txt).
 
 ## Components
 
@@ -96,14 +99,14 @@ Chromium, Firefox and WebKit, not in these old versions.
 ## Guides
 
 - [Getting started](./src/getting-started.mdx): styles, attributes, events and forms.
+- [Coming from shadcn/ui in React](./src/coming-from-react.mdx): what each part, prop and icon is here.
 - [React](./src/react.mdx), [Vue](./src/vue.mdx), [Svelte](./src/svelte.mdx), [Angular](./src/angular.mdx)
+- [Tailwind CSS](./src/tailwind.mdx)
 - [Theming](./src/theming.mdx)
 - [AI elements](./src/ai-elements.mdx)
 - [Server rendering](./src/server-rendering.mdx)
 - [Accessibility](./src/accessibility.mdx)
 - [Migrating to 0.3](./src/migrating-to-0.3.mdx)
-
-For coding agents, the package ships `llms.txt` and `custom-elements.json`.
 
 ## Work on the library
 

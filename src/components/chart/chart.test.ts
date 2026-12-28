@@ -29,7 +29,14 @@ const config: ChartConfig = {
 };
 
 async function setup(
-  { attributes = '', children = '', width = 400, data = visitors(), options = {}, settings = config } = {},
+  {
+    attributes = '',
+    children = '',
+    width = 400,
+    data = visitors() as Chart['data'],
+    options = {},
+    settings = config,
+  } = {},
 ) {
   const page = await mount(
     `<div style="width:${width}px"><shadcn-chart aria-label="Visitors" ${attributes}>${children}</shadcn-chart></div>`,
@@ -84,13 +91,46 @@ describe('shadcn-chart', () => {
     expect(chart.chart!.config).toHaveProperty('type', 'bar');
     expect(fill(chart, 0)).toBe('rgb(200, 0, 0)');
     expect(fill(chart, 1)).toBe(color('var(--chart-2)'));
-    expect(chart.data.datasets[0]).not.toHaveProperty('backgroundColor');
+    expect((chart.data as ShadcnChartData).datasets[0]).not.toHaveProperty('backgroundColor');
   });
 
   test('without a config the series take the theme colours in turn', async () => {
     const { chart } = await setup({ settings: {} });
     expect(fill(chart, 0)).toBe(color('var(--chart-1)'));
     expect(fill(chart, 1)).toBe(color('var(--chart-2)'));
+  });
+
+  test('rows are drawn as the datasets the config names', async () => {
+    const rows = [
+      { month: 'January', desktop: 186, mobile: 80, tablet: 5 },
+      { month: 'February', desktop: 305, mobile: 200, tablet: 6 },
+    ];
+    const { chart } = await setup({ data: rows });
+
+    expect(cells(chart)).toEqual([
+      ['Category', 'Desktop', 'Mobile'],
+      ['January', '186', '80'],
+      ['February', '305', '200'],
+    ]);
+    expect(fill(chart, 0)).toBe('rgb(200, 0, 0)');
+
+    chart.config = {};
+    await chart.updateComplete;
+    expect(cells(chart)[1]).toEqual(['January', '186', '80', '5']);
+  });
+
+  test('the rows of a pie name its slices', async () => {
+    const { chart } = await setup({
+      attributes: 'type="pie"',
+      data: [
+        { browser: 'chrome', visitors: 275, fill: 'var(--color-chrome)' },
+        { browser: 'safari', visitors: 200, fill: 'var(--color-safari)' },
+      ],
+      settings: { visitors: { label: 'Visitors' }, chrome: { label: 'Chrome', color: 'rgb(9, 9, 9)' }, safari: { label: 'Safari' } },
+    });
+
+    expect(fill(chart, 0)).toEqual(['rgb(9, 9, 9)', color('var(--chart-2)')]);
+    expect(cells(chart)).toEqual([['Category', 'Visitors'], ['Chrome', '275'], ['Safari', '200']]);
   });
 
   test("a dataset's own colour wins, and may be a variable", async () => {
@@ -198,6 +238,16 @@ describe('shadcn-chart', () => {
     expect(chart.getBoundingClientRect().height).toBe(180);
     chart.style.setProperty('--chart-height', '10rem');
     expect(chart.getBoundingClientRect().height).toBe(160);
+  });
+
+  test('a height does not widen the grid it is in', async () => {
+    const page = await mount('<div style="display:grid;width:200px"><div><shadcn-chart style="--chart-height: 20rem"></shadcn-chart></div></div>');
+    const chart = get<Chart>(page, 'shadcn-chart');
+    chart.data = visitors();
+    await settle();
+
+    expect(chart.getBoundingClientRect().width).toBe(200);
+    expect(chart.getBoundingClientRect().height).toBe(320);
   });
 
   test('a legend names the series', async () => {

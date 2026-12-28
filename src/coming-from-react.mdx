@@ -1,0 +1,156 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Coming from React" />
+
+# Coming from shadcn/ui in React
+
+The look, the names, the variants and the theme variables are those of shadcn/ui.
+What differs is how you write them: these are elements of HTML, so they work in
+React, in another framework and in none.
+
+## Side by side
+
+React:
+
+```tsx
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogTrigger asChild>
+    <Button variant="outline">Invite</Button>
+  </DialogTrigger>
+  <DialogContent className="sm:max-w-md">
+    <DialogHeader>
+      <DialogTitle>Invite a member</DialogTitle>
+    </DialogHeader>
+    <Select defaultValue="viewer" onValueChange={setRole}>
+      <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+      <SelectContent>
+        <SelectItem value="viewer">Viewer</SelectItem>
+        <SelectItem value="editor">Editor</SelectItem>
+      </SelectContent>
+    </Select>
+  </DialogContent>
+</Dialog>
+```
+
+Here:
+
+```html
+<shadcn-dialog>
+  <shadcn-dialog-trigger>
+    <shadcn-button variant="outline">Invite</shadcn-button>
+  </shadcn-dialog-trigger>
+  <shadcn-dialog-content class="sm:[&::part(content)]:max-w-md">
+    <shadcn-dialog-header>
+      <shadcn-dialog-title>Invite a member</shadcn-dialog-title>
+    </shadcn-dialog-header>
+    <shadcn-select id="role" value="viewer">
+      <shadcn-select-trigger class="w-full"><shadcn-select-value></shadcn-select-value></shadcn-select-trigger>
+      <shadcn-select-content>
+        <shadcn-select-item value="viewer">Viewer</shadcn-select-item>
+        <shadcn-select-item value="editor">Editor</shadcn-select-item>
+      </shadcn-select-content>
+    </shadcn-select>
+  </shadcn-dialog-content>
+</shadcn-dialog>
+
+<script type="module">
+  document.querySelector('#role').addEventListener('select-value-change', (event) => {
+    console.log(event.detail.value);
+  });
+</script>
+```
+
+## Names
+
+A component's name in dashes, after `shadcn-`, is its tag: `DropdownMenuItem` is
+`<shadcn-dropdown-menu-item>`. Import a component by its folder in shadcn/ui:
+`@/components/ui/dropdown-menu` is
+`@billy_mcdowell/shadcn-web-components/dropdown-menu`. In HTML, every element
+needs its closing tag.
+
+These have another name, or none:
+
+| In shadcn/ui | Here |
+| --- | --- |
+| `RadioGroupItem` | `<shadcn-radio>` |
+| `NativeSelectOption`, `NativeSelectOptGroup` | `<option>`, `<optgroup>` |
+| `Form`, `FormControl` | a `<form>`, and nothing |
+| `FormField`, `FormItem` | `<shadcn-field>` |
+| `FormLabel`, `FormDescription`, `FormMessage` | `<shadcn-field-label>`, `<shadcn-field-description>`, `<shadcn-field-error>` |
+| `ChartContainer` | `<shadcn-chart>`, with your `chartData` as `data` and `chartConfig` as `config`. It draws the axes, tooltip and legend |
+| `ToastProvider`, `ToastViewport` | `<shadcn-toaster>` |
+| `…Portal`, `…Overlay`, `PopoverAnchor`, `SelectScrollUpButton` | nothing: the content does this itself |
+
+## Props
+
+| In React | Here |
+| --- | --- |
+| `asChild` or `render` | nothing: put your button or link inside the trigger |
+| `<Button asChild><a href="/docs">` | `<shadcn-button href="/docs">` |
+| `defaultValue`, `defaultOpen`, `defaultChecked` | `value`, `open`, `checked`. The attribute is the first state, and the element keeps its own from there |
+| `showCloseButton={false}` | `show-close-button="false"` |
+| `onOpenChange`, `onValueChange`, `onPressedChange` | an event with the name of the component: `dialog-open-change`, `tabs-value-change`, `toggle-pressed-change`. The new state is in `event.detail` |
+| `onCheckedChange` | `change` of a checkbox or a switch, and `dropdown-menu-checked-change` in a menu |
+| `onSelect` of a menu item | `dropdown-menu-select`, `context-menu-select` or `menubar-select` |
+| `className` | `class`, with [some differences](?path=/docs/guides-tailwind-css--docs#classes-on-what-it-draws) for what is drawn inside |
+| `cn()`, `buttonVariants()` | not needed: use `variant` and `size` |
+| `useSidebar()`, `useCarousel()` | methods, properties and events of the element |
+
+A script opens a dialog with `dialog.open = true` and reads a field with
+`input.value`. In React, see [React](?path=/docs/guides-react--docs).
+
+## Icons
+
+There is no icon element and no icon package. Put an `<svg>` where React has
+`<CheckIcon />`. Every component gives it the right size and distance, and
+`stroke="currentColor"` the right color:
+
+```html
+<shadcn-button>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+  Save
+</shadcn-button>
+```
+
+[Lucide](https://lucide.dev/icons), which shadcn/ui uses, copies an icon as SVG.
+Its packages for React, Vue and Svelte render an `<svg>` too, so
+`<shadcn-button><CheckIcon /> Save</shadcn-button>` works there. A button with
+only an icon needs an `aria-label`.
+
+## Forms
+
+There is no `react-hook-form` and no `zod` to wire up. The controls take part in
+a `<form>` under their `name`, check `required` and the like, and are read with
+`FormData`. See [Forms](?path=/docs/getting-started--docs#forms).
+
+## Data tables
+
+`<shadcn-data-table>` does what shadcn/ui's guide builds with TanStack Table, and
+needs no library. Its columns look the same but `cell` gets other arguments:
+
+| In TanStack Table | Here |
+| --- | --- |
+| `accessorKey`, `accessorFn`, `id`, `header: 'Amount'` | the same |
+| `cell: ({ row }) => row.getValue('amount')` | `cell: (value) => value` |
+| `cell: ({ row }) => row.original.name` | `cell: (value, row) => row.name` |
+| `header: ({ column }) => …`, to sort | `sortable: true` |
+| `<div className="text-right">` in a cell | `align: 'end'` |
+| `header: () => …`, for your own content | `headerContent: () => …`, with a text in `header` |
+| `enableHiding: false` | `hideable: false` |
+| the `select` column | `selectable` on the element |
+| the `actions` column | `rowActions` on the element |
+| `getSortedRowModel()`, `getFilteredRowModel()`, `getPaginationRowModel()` | nothing: they are built in |
+
+`cell` returns text, an element or a Lit template, not JSX. The guide of Data
+Table has the rest.
+
+## Toasts
+
+`toast()`, `toast.success()`, `toast.promise()` and the others of Sonner work the
+same, with one `<shadcn-toaster>` on the page:
+
+```js
+import { toast } from '@billy_mcdowell/shadcn-web-components/toast';
+
+toast.success('Changes saved');
+```

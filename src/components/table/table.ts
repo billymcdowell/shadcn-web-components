@@ -53,6 +53,7 @@ export class Table extends LitElement {
       display: block;
       position: relative;
       width: 100%;
+      min-width: 0;
       font-family: var(--font-sans);
       font-size: var(--font-size-sm);
       line-height: 1.25rem;

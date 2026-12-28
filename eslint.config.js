@@ -97,7 +97,7 @@ export default [
   { ...lit.configs['flat/recommended'], files: ['src/**/*.ts'] },
   { ...litA11y.configs.recommended, files: ['src/**/*.ts'] },
   {
-    files: ['scripts/**/*.mjs', '*.{js,mjs}'],
+    files: ['{cli,scripts}/**/*.mjs', '*.{js,mjs}'],
     languageOptions: { globals: globals.node },
   },
   {

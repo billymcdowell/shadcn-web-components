@@ -2,7 +2,7 @@ export default {
   title: 'Date Picker',
   summary: 'A form field that opens a calendar, for one date or a range.',
   useWhen: 'choosing a date or a range in a form, with min, max and required validation',
-  avoidWhen: 'a month grid that stays on the page; use Calendar',
+  avoidWhen: 'the month grid stays on the page; use Calendar',
   category: 'Forms',
   gallery: 'Actions and forms',
   example: `<shadcn-field label="Start date" required>

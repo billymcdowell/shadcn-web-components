@@ -2,7 +2,7 @@ export default {
   title: 'Resizable',
   summary: 'An accessible split layout with draggable panel handles.',
   useWhen: 'IDE-style sidebars, split editors, or adjustable multi-pane layouts',
-  avoidWhen: 'temporary modal panels; use Sheet or Drawer',
+  avoidWhen: 'showing a temporary modal panel; use Sheet or Drawer',
   category: 'Data and content',
   gallery: 'Layout and data',
   example: `<shadcn-resizable-panel-group style="height: 12.5rem; max-width: 48rem;">

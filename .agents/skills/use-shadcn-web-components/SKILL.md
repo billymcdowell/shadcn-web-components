@@ -22,7 +22,7 @@ Integrate the published library as standards-based custom elements: `shadcn-*`, 
 5. Load the design-token stylesheet once. Add the reset only when the application's existing reset does not conflict. Register each component family once, preferably through tree-shakeable package subpaths.
 6. Implement the documented element hierarchy. Use attributes for static primitive values, DOM properties for live or non-string values, exact DOM event names for changes, slots for composition, and supported CSS custom properties for theming.
 7. Preserve accessibility semantics and documented keyboard behavior. Supply visible or accessible names, labels, descriptions, and meaningful focus order. Do not reach into shadow roots.
-8. Verify registration, styling, interaction, keyboard use, events and `event.detail`, controlled updates, disabled/error/open states, form submission when relevant, TypeScript, and the production build.
+8. Run `npx @billy_mcdowell/shadcn-web-components check` and fix what it finds. Then verify styling, interaction, keyboard use, events and `event.detail`, controlled updates, disabled/error/open states, form submission when relevant, TypeScript, and the production build.
 
 ## Installation Rules
 
@@ -46,11 +46,15 @@ Use the root import only when the application deliberately needs most or all com
 import '@billy_mcdowell/shadcn-web-components';
 ```
 
-Load default tokens at application level; components have no colors or spacing without them. Pin the URL to the installed package version for production reproducibility:
+Load the default tokens once, at application level; components have no colors or spacing without them:
 
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@billy_mcdowell/shadcn-web-components@<version>/dist/styles/tokens.css">
+```ts
+import '@billy_mcdowell/shadcn-web-components/styles/tokens.css';
 ```
+
+With Tailwind CSS 4, import `styles/tailwind.css` after `tailwindcss` in its place. It loads the tokens and adds classes for them, such as `bg-primary`. A class on an element sets its margin, width and place. What the component draws takes a part: `class="[&::part(button)]:rounded-full"`, `class="[&::part(content)]:max-w-lg"` on a dialog's content. The Tailwind guide, `dist/guides/tailwind.md` in the package, has the rest.
+
+Without a build step, one script from a CDN brings the components and the tokens. See [HTML and CDN](references/html-cdn.md).
 
 Treat `reset.css` as optional. The `/styles` export is JavaScript containing Lit `CSSResult` helpers; never use it as a browser stylesheet.
 
@@ -60,6 +64,7 @@ Treat `reset.css` as optional. The `/styles` export is JavaScript containing Lit
 - Set objects, arrays and live values as element properties.
 - Listen to the exact event name and read `event.detail`. Events named `…-open-change`, `…-value-change`, `…-checked-change` and `…-pressed-change` fire before a user's change, and `preventDefault()` refuses it. Setting a property from a script fires nothing.
 - Form controls are submitted with their form under `name`, and fire native `input` and `change`.
+- There is no icon element. Put an inline `<svg>` with `stroke="currentColor"` in the component, which sizes it. An icon package of the framework, such as `lucide-react`, works too.
 - Preserve the documented parent-child hierarchy of compound families such as cards, dialogs, menus, selects, tabs, and accordions.
 - Do not query, mutate, or style private shadow-root nodes. Use public properties, events, slots, parts, and CSS custom properties.
 - Components read every token from the page, so override tokens on `:root` or a container, with complete values such as `oklch(...)`.
@@ -73,6 +78,7 @@ Treat `reset.css` as optional. The `/styles` export is JavaScript containing Lit
 
 Do not call the integration complete until:
 
+- `npx @billy_mcdowell/shadcn-web-components check` finds no mistakes. It reads every template syntax of the project and names each element, attribute, value and event that does not exist, and each import that is missing. A browser reports none of these.
 - The delivery method, version, token stylesheet, and imports agree.
 - Every tag, property, event, slot, and hierarchy is supported by the manifest or component guide.
 - The consumer framework recognizes custom elements and uses its correct property/event syntax.

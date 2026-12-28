@@ -2,7 +2,7 @@ export default {
   title: 'Data Table',
   summary: 'A table that sorts, filters, pages, chooses rows, hides columns and has a menu for each row.',
   useWhen: 'rows of data the user sorts, filters, pages through or chooses from, in the browser or on a server',
-  avoidWhen: 'a table the user only reads; use Table',
+  avoidWhen: 'the user only reads the table; use Table',
   category: 'Data and content',
   gallery: 'Layout and data',
   example: `<shadcn-data-table aria-label="Payments" page-size="10" selectable></shadcn-data-table>

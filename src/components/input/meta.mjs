@@ -2,7 +2,7 @@ export default {
   title: 'Input',
   summary: 'A single-line form control for text, numbers, dates and files.',
   useWhen: 'short text, email, password, number, date, search, file, or related scalar values',
-  avoidWhen: 'multi-line prose; use Textarea',
+  avoidWhen: 'the text has several lines; use Textarea',
   category: 'Forms',
   gallery: 'Actions and forms',
   example: `<shadcn-label for="email">Email</shadcn-label>

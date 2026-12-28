@@ -9,6 +9,7 @@ import {
   categoryOf,
   colorProperty,
   formatValue,
+  fromRows,
   isSegmented,
   segmentOf,
   seriesOf,
@@ -153,6 +154,12 @@ export class Chart extends LitElement {
 
       :host([hidden]) {
         display: none;
+      }
+
+      /* The container's height and ratio give it a least width, which stays in here. */
+      .root {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .container {
@@ -382,8 +389,11 @@ export class Chart extends LitElement {
   /** The kind of chart. */
   @property({ type: String, reflect: true }) type: ChartKind = 'bar';
 
-  /** Chart.js data. */
-  @property({ attribute: false }) data: ShadcnChartData = { datasets: [] };
+  /**
+   * Chart.js data, or rows such as `{ month: 'May', desktop: 209 }`. `config` names the columns of
+   * the rows to draw, and the first other column has the categories.
+   */
+  @property({ attribute: false }) data: ShadcnChartData | readonly object[] = { datasets: [] };
 
   /** Chart.js options, laid over the chart's own. */
   @property({ attribute: false }) options: ChartOptions = {};
@@ -422,6 +432,7 @@ export class Chart extends LitElement {
   @state() private tooltip: Tooltip | null = null;
   @state() private announcement = '';
 
+  private plotted: ShadcnChartData = { datasets: [] };
   private instance?: ChartJS;
   private drawing?: Promise<void>;
   private stale = false;
@@ -479,7 +490,7 @@ export class Chart extends LitElement {
   }
 
   private get hasData(): boolean {
-    return this.data.datasets.length > 0;
+    return this.plotted.datasets.length > 0;
   }
 
   private get legendElement(): ChartLegend | null {
@@ -499,13 +510,13 @@ export class Chart extends LitElement {
 
   /** The CSS colour of one value, for the parts drawn in HTML. */
   private colorOf(dataset: number, index: number): string {
-    const source = this.data.datasets[dataset] as { backgroundColor?: unknown; borderColor?: unknown };
+    const source = this.plotted.datasets[dataset] as { backgroundColor?: unknown; borderColor?: unknown };
     const line = this.type === 'line' || this.type === 'area' || this.type === 'radar';
     const own = line ? (source.borderColor ?? source.backgroundColor) : (source.backgroundColor ?? source.borderColor);
     const color: unknown = Array.isArray(own) ? own[index % own.length] : own;
     if (typeof color === 'string') return color;
     const segmented = isSegmented(this.type);
-    const entry = segmented ? segmentOf(this.data, this.config, index) : seriesOf(this.data, this.config, dataset);
+    const entry = segmented ? segmentOf(this.plotted, this.config, index) : seriesOf(this.plotted, this.config, dataset);
     if (entry.config?.color || entry.config?.theme) return `var(${colorProperty(entry.key)})`;
     return `var(--chart-${((segmented ? index : dataset) % 5) + 1})`;
   }
@@ -522,7 +533,7 @@ export class Chart extends LitElement {
       container.style.setProperty(name, value);
       this.colors.push(name);
     }
-    const own = this.data.datasets.flatMap((dataset) => {
+    const own = this.plotted.datasets.flatMap((dataset) => {
       const { backgroundColor, borderColor } = dataset as { backgroundColor?: unknown; borderColor?: unknown };
       return [backgroundColor, borderColor].flat().filter((each): each is string => typeof each === 'string');
     });
@@ -554,7 +565,7 @@ export class Chart extends LitElement {
     const palette = readPalette(probe);
     const plan = planChart({
       type: this.type,
-      data: this.data,
+      data: this.plotted,
       config: this.config,
       options: this.options,
       palette,
@@ -616,7 +627,7 @@ export class Chart extends LitElement {
     const before = this.theme;
     const rtl = this.instance.canvas.dir === 'rtl';
     const palette = readPalette(probe);
-    const colors = this.data.datasets.map((dataset, d) =>
+    const colors = this.plotted.datasets.map((dataset, d) =>
       dataset.data.map((_, i) => resolveColor(probe, this.colorOf(d, i))),
     );
     const [was, drawn] = JSON.parse(before) as [ChartPalette, string[][]];
@@ -663,10 +674,10 @@ export class Chart extends LitElement {
   }
 
   private itemOf(dataset: number, index: number): Tooltip['items'][number] {
-    const series = seriesOf(this.data, this.config, dataset);
-    const entry = isSegmented(this.type) ? segmentOf(this.data, this.config, index) : series;
+    const series = seriesOf(this.plotted, this.config, dataset);
+    const entry = isSegmented(this.type) ? segmentOf(this.plotted, this.config, index) : series;
     const named = this.tooltipElement?.nameKey;
-    const value = this.data.datasets[dataset].data[index];
+    const value = this.plotted.datasets[dataset].data[index];
     return {
       key: entry.key,
       name: (named ? this.config[named]?.label : undefined) ?? entry.label,
@@ -687,8 +698,8 @@ export class Chart extends LitElement {
       if (callbacks?.label) items.forEach((item, i) => (item.text = model.body[i]?.lines.join(' ') ?? item.text));
       const [first] = points;
       const key = this.tooltipElement?.labelKey;
-      const series = seriesOf(this.data, this.config, first.dataset).label;
-      let title = isSegmented(this.type) ? series : categoryOf(this.data, first.index);
+      const series = seriesOf(this.plotted, this.config, first.dataset).label;
+      let title = isSegmented(this.type) ? series : categoryOf(this.plotted, first.index);
       if (key) title = this.config[key]?.label ?? title;
       if (callbacks?.title) title = model.title.join(' ');
       next = { title, items, x: model.caretX, y: model.caretY };
@@ -700,7 +711,7 @@ export class Chart extends LitElement {
   }
 
   private stops(): ChartStop[] {
-    return stopsOf(this.type, this.data, (dataset) => this.instance?.isDatasetVisible(dataset) === false);
+    return stopsOf(this.type, this.plotted, (dataset) => this.instance?.isDatasetVisible(dataset) === false);
   }
 
   private read(position: number): void {
@@ -726,12 +737,12 @@ export class Chart extends LitElement {
 
     const [first] = values;
     const category = isSegmented(this.type)
-      ? segmentOf(this.data, this.config, first.index).label
+      ? segmentOf(this.plotted, this.config, first.index).label
       : stops[this.stop].category;
     const said = values
       .map(({ dataset, index }) => {
-        const name = seriesOf(this.data, this.config, dataset).label;
-        return `${name} ${formatValue(this.data.datasets[dataset].data[index])}`.trim();
+        const name = seriesOf(this.plotted, this.config, dataset).label;
+        return `${name} ${formatValue(this.plotted.datasets[dataset].data[index])}`.trim();
       })
       .join(', ');
     this.announcement = category ? `${category}: ${said}` : said;
@@ -769,6 +780,10 @@ export class Chart extends LitElement {
     if (!(event.key in moves)) return;
     event.preventDefault();
     this.read(moves[event.key]);
+  }
+
+  protected override willUpdate(): void {
+    this.plotted = 'datasets' in this.data ? this.data : fromRows(this.data as Record<string, unknown>[], this.config);
   }
 
   protected override updated(changed: PropertyValues): void {
@@ -816,9 +831,9 @@ export class Chart extends LitElement {
 
   private summary(): string {
     const series = isSegmented(this.type)
-      ? (this.data.labels ?? []).map((_, i) => segmentOf(this.data, this.config, i).label)
-      : this.data.datasets.map((_, i) => seriesOf(this.data, this.config, i).label);
-    const count = Math.max(0, ...this.data.datasets.map((dataset) => dataset.data.length));
+      ? (this.plotted.labels ?? []).map((_, i) => segmentOf(this.plotted, this.config, i).label)
+      : this.plotted.datasets.map((_, i) => seriesOf(this.plotted, this.config, i).label);
+    const count = Math.max(0, ...this.plotted.datasets.map((dataset) => dataset.data.length));
     return this.summaryLabel
       .replace('{count}', String(count))
       .replace('{series}', () => series.filter(Boolean).join(', '));
@@ -832,8 +847,8 @@ export class Chart extends LitElement {
 
     const segmented = isSegmented(this.type);
     const entries = segmented
-      ? (this.data.labels ?? []).map((_, i) => ({ ...segmentOf(this.data, this.config, i), color: this.colorOf(0, i) }))
-      : this.data.datasets.map((_, d) => ({ ...seriesOf(this.data, this.config, d), color: this.colorOf(d, 0) }));
+      ? (this.plotted.labels ?? []).map((_, i) => ({ ...segmentOf(this.plotted, this.config, i), color: this.colorOf(0, i) }))
+      : this.plotted.datasets.map((_, d) => ({ ...seriesOf(this.plotted, this.config, d), color: this.colorOf(d, 0) }));
     const named = element?.nameKey;
 
     return html`<div part="legend" class="legend ${position}">
@@ -885,8 +900,8 @@ export class Chart extends LitElement {
   private renderTable() {
     if (!this.hasData) return nothing;
     const points = this.type === 'scatter' || this.type === 'bubble';
-    const datasets = this.data.datasets;
-    const name = (d: number) => seriesOf(this.data, this.config, d).label;
+    const datasets = this.plotted.datasets;
+    const name = (d: number) => seriesOf(this.plotted, this.config, d).label;
     let head: unknown[];
     let rows: unknown[][];
     if (points) {
@@ -900,10 +915,10 @@ export class Chart extends LitElement {
       );
     } else {
       const segmented = isSegmented(this.type);
-      const length = Math.max(this.data.labels?.length ?? 0, ...datasets.map((dataset) => dataset.data.length));
+      const length = Math.max(this.plotted.labels?.length ?? 0, ...datasets.map((dataset) => dataset.data.length));
       head = [this.categoryLabel, ...datasets.map((_, d) => name(d))];
       rows = Array.from({ length }, (_, i) => [
-        segmented ? segmentOf(this.data, this.config, i).label : categoryOf(this.data, i),
+        segmented ? segmentOf(this.plotted, this.config, i).label : categoryOf(this.plotted, i),
         ...datasets.map((dataset) => formatValue(dataset.data[i])),
       ]);
     }

@@ -1,0 +1,90 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Tailwind CSS" />
+
+# Tailwind CSS
+
+The components do not need Tailwind. In a project that has it, version 4, load
+one stylesheet after it, in place of `tokens.css`:
+
+```css
+@import 'tailwindcss';
+@import '@billy_mcdowell/shadcn-web-components/styles/tailwind.css';
+```
+
+It brings the tokens, and what `shadcn init` writes into a project:
+
+- classes for every color token, such as `bg-card`, `text-muted-foreground` and
+  `border-input`
+- `rounded-md`, `shadow-sm` and `font-sans` with the values of the components
+- `dark:`, which follows `class="dark"` or `data-theme="dark"` instead of the
+  operating system
+- the border color, and the colors of `body`
+
+A [theme copied from ui.shadcn.com](?path=/docs/guides-theming--docs#using-a-shadcn-theme)
+goes after both imports. Its `:root` and `.dark` blocks are enough.
+
+## Classes on an element
+
+A class on an element reaches its outer box, and the text in it that the
+component does not size or color itself:
+
+```html
+<shadcn-button class="mt-4 w-full">Save</shadcn-button>
+<shadcn-card class="max-w-sm">
+  <shadcn-card-header>
+    <shadcn-card-title class="text-2xl">Plans</shadcn-card-title>
+  </shadcn-card-header>
+</shadcn-card>
+```
+
+Margin, width, position, `hidden`, `sr-only` and a place in a grid or a flex row
+work this way.
+
+## Classes on what it draws
+
+The background, border, corners, shadow, padding and height of a button belong to
+the button inside it. `bg-red-500` on the element is painted behind that one.
+Name the part to reach it:
+
+```html
+<shadcn-button class="[&::part(button)]:rounded-full [&::part(button)]:bg-red-600">Stop</shadcn-button>
+<shadcn-input class="[&::part(input)]:h-12"></shadcn-input>
+```
+
+What opens over the page is drawn somewhere else altogether, so its width goes on
+the part as well:
+
+```html
+<shadcn-dialog>
+  <shadcn-dialog-trigger><shadcn-button>Edit</shadcn-button></shadcn-dialog-trigger>
+  <shadcn-dialog-content class="[&::part(content)]:max-w-lg">
+    <shadcn-dialog-title>Edit profile</shadcn-dialog-title>
+  </shadcn-dialog-content>
+</shadcn-dialog>
+```
+
+`hover:`, `dark:` and `md:` work with it: `hover:[&::part(button)]:bg-red-700`.
+The guide of each component lists its parts. To change every button at once,
+[override a token](?path=/docs/guides-theming--docs#overriding-tokens) instead.
+
+## Laying out what is inside
+
+`grid` or `flex` on `shadcn-card-content` does not reach your elements, which sit
+one level deeper. Put a `div` around them:
+
+```html
+<shadcn-card-content>
+  <div class="grid gap-4">
+    <shadcn-input aria-label="Name"></shadcn-input>
+    <shadcn-input aria-label="Email"></shadcn-input>
+  </div>
+</shadcn-card-content>
+```
+
+`space-y-4` works without one.
+
+## Check the classes
+
+`npx @billy_mcdowell/shadcn-web-components check` finds the classes that have no
+effect, and says what to write instead.

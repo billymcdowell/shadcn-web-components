@@ -1,7 +1,7 @@
 export default {
   title: 'Direction',
   summary: 'Sets the reading direction, left to right or right to left, for part of a page.',
-  useWhen: 'part of a page reads the other way, or a script sets the direction and needs to follow it',
+  useWhen: 'a part of the page that reads the other way, or a script that sets the direction',
   avoidWhen: 'the whole page reads one way; put `dir` on `<html>`',
   category: 'Data and content',
   gallery: 'Layout and data',
