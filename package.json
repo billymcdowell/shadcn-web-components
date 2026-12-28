@@ -102,7 +102,7 @@
     "verify:style-assets": "node scripts/verify-style-assets.mjs",
     "verify:exports": "node scripts/verify-exports.mjs",
     "preview": "vite preview",
-    "type-check": "npm run generate && tsc --noEmit && tsc -p tsconfig.test.json && npm run type-check:templates",
+    "type-check": "npm run generate && tsc --noEmit && tsc -p tsconfig.test.json && tsc -p tsconfig.engine.json && npm run type-check:templates",
     "type-check:templates": "node scripts/vue-tsc.mjs --noEmit -p tsconfig.vue.json && svelte-check --tsconfig ./tsconfig.svelte.json --threshold error",
     "analyze": "cem analyze --litelement --outdir .",
     "storybook": "npm run generate && node scripts/storybook-dev.mjs -p 6006",

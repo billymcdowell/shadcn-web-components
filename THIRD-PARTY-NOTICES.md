@@ -5,7 +5,10 @@ Parts of this package are adapted from the projects below.
 ## shadcn/ui
 
 The look and the parts of the components, `tokens.css`, `scroll-fade.css`,
-`shimmer.css`, `typeset.css` and `no-scrollbar.css`. <https://ui.shadcn.com>
+`shimmer.css`, `typeset.css` and `no-scrollbar.css`. The theme command and
+designer also take its theme colors and font list (`cli/lib/theme/palettes.mjs`,
+`fonts.mjs`) and read its preset codes (`cli/lib/theme/shadcn.mjs`, adapted from
+`packages/registry/src/preset/preset.ts`). <https://ui.shadcn.com>
 
 ```text
 MIT License

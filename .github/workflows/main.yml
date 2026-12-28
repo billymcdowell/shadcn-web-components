@@ -41,6 +41,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Test the command line
+        run: npm run test:cli
+
       - name: Package checks
         run: |
           npm run verify:exports

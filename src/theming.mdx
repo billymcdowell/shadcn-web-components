@@ -20,6 +20,107 @@ With a bundler, import `@billy_mcdowell/shadcn-web-components/styles/tokens.css`
 The `/styles` JavaScript subpath is something else: Lit styles for your own
 components.
 
+## Design a theme
+
+The [Theme Designer](https://billymcdowell.github.io/shadcn-web-components/theme/)
+(also "Theme Designer" in the sidebar) shows the components in your theme as you
+change it. A command then writes the result into your project, so you do not
+copy CSS.
+
+- Set what you want in the designer. The address bar always holds the design.
+- Press "Use this theme" and copy the command for your package manager.
+- Run it in your project folder:
+
+```bash
+npx @billy_mcdowell/shadcn-web-components@latest theme w1Nu3VR3DAnlcHOxYO6B8
+```
+
+The letters and digits at the end are the code of the design. This one is a
+`#0057ff` brand color, Inter and a radius of `0.5rem`.
+
+| Setting | Choices |
+| --- | --- |
+| Gray | Seven families, or a tint of your own color |
+| Brand color | Seventeen colors, or your own, with a separate dark value if you want one |
+| Chart colors | The library's, the brand's, the gray's, or another color |
+| Heading, body and mono fonts | The 26 of shadcn, system fonts, or any [Fontsource](https://fontsource.org/) font by name |
+| Radius, shadow, spacing | 0 to 1.5rem; default, none, soft or strong; default, compact or roomy |
+| Menu highlight | Subtle, or bold, where hovered items use the primary color |
+| Any color token | One by one, in light and dark. These win over everything above. |
+
+A text color the designer picks, such as `--primary-foreground` on your brand
+color, has 4.5:1 contrast with its surface. A color you set by hand is left as
+you gave it, and the designer says when it is hard to read.
+
+### What the command does
+
+| File | Change |
+| --- | --- |
+| `package.json` and the lock file | Adds the library and the font packages that are missing, with the package manager it finds. `--no-install` skips this and prints the command. |
+| `src/shadcn-theme.css` | New. Font imports, then `tokens.css` if nothing in your project imports it yet, then the theme. |
+| `src/style.css` | One import line for the theme file. |
+
+The command installs first and writes the files after, so a dev server that is
+running never meets an import of a package that is not there yet. If the install
+fails or you stop it, nothing is written; run it again, or add `--no-install` to
+write only the files.
+
+The paths depend on your project: the theme file goes next to your main
+stylesheet. It knows Vite, Next.js, SvelteKit, Nuxt, Astro, Angular, React Router
+and Laravel, and puts the line straight after `tokens.css` where you import it.
+Nuxt gets the file in its `css` option, and Angular in the main stylesheet, or in
+`angular.json` if that lists `tokens.css`. In a monorepo, run it in the app's
+folder or pass `--cwd`.
+
+On a plain HTML page nothing is installed. The file is linked in `<head>` and
+loads `tokens.css` and the fonts from a CDN, pinned to the latest release. In a
+project it does not know, the command writes the file and prints the one line to
+add, which goes after the import of `tokens.css`.
+
+It ends with what is left for you. The theme has both modes, and the page is
+light until you set `class="dark"` or `data-theme="dark"`: see
+[Light and dark](#light-and-dark). If your brand color has less than 3:1 on the
+dark background, the dark mode gets a lighter step of it.
+
+### Change it later
+
+The header of the theme file holds the code and a link to the designer with that
+code in it. Open it, change the design and run the new command. The run replaces
+`shadcn-theme.css` and nothing else, and names a font package the theme no longer
+uses without removing it.
+
+You can edit the file too. Its header holds a checksum, so when you run the
+command again over an edited file, it asks first, or stops if there is no
+terminal. `--overwrite` replaces the file. To keep edits across runs, put them in
+a stylesheet that loads after the theme file.
+
+### Your own font
+
+A name that Fontsource has installs as a package, or is linked from a CDN on a
+plain page. A font on your computer or one you dropped into the designer is only
+named in the CSS, so add its `@font-face` yourself. The command says so.
+
+### A code from ui.shadcn.com
+
+The command and the designer also take a preset code from
+[ui.shadcn.com/create](https://ui.shadcn.com/create). The gray, theme color,
+chart color, fonts, radius and menu accent carry over. The style, icon library
+and menu color do not, and the command lists them.
+
+### Other options
+
+`--dry-run` prints the files and packages it would change and changes nothing.
+`--css` prints the CSS and nothing else, and reads no project. `--file <path>`
+sets the theme file's path.
+
+### Without the designer
+
+The command takes only a code, and only the designer makes one. If you cannot
+open it, as a coding agent cannot, set the tokens yourself, as
+[Using a shadcn theme](#using-a-shadcn-theme) shows. For a brand color, set
+`--primary` and `--primary-foreground` on `:root` and under `.dark`, with 4.5:1
+between them, and the same for `--sidebar-primary` if you use the sidebar.
+
 ## Light and dark
 
 The page is light unless you say otherwise.
@@ -54,7 +155,8 @@ document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-sch
 ## Using a shadcn theme
 
 Copy a theme from [ui.shadcn.com](https://ui.shadcn.com/themes) into a
-stylesheet that loads after `tokens.css`:
+stylesheet that loads after `tokens.css`. The Theme Designer also reads pasted
+CSS and picks its nearest choices, so check the preview.
 
 ```css
 :root {
@@ -134,11 +236,11 @@ Each surface has a matching `-foreground` for the text on it.
 | --- | --- |
 | `--background`, `--foreground` | The page and its text |
 | `--card`, `--card-foreground` | Cards |
-| `--popover`, `--popover-foreground` | Menus, popovers and other floating surfaces |
+| `--popover`, `--popover-foreground` | Menus and popovers |
 | `--primary`, `--primary-foreground` | The main action |
 | `--secondary`, `--secondary-foreground` | Quieter actions |
 | `--muted`, `--muted-foreground` | Subtle surfaces and secondary text |
-| `--accent`, `--accent-foreground` | Hover and highlighted items |
+| `--accent`, `--accent-foreground` | Hover and highlights |
 | `--destructive` | Destructive actions and errors |
 | `--border`, `--input` | Borders, and the borders of form controls |
 | `--ring` | Focus |

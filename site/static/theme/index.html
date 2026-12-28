@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Theme designer</title>
+    <script>
+      // Only letters and digits are taken from the code, so nothing else reaches the address.
+      var code = (new URLSearchParams(location.search).get('code') || '').replace(/[^0-9A-Za-z]/g, '');
+      location.replace('../iframe.html?id=theme-designer--designer&viewMode=story' + (code ? '&args=theme:' + code : ''));
+    </script>
+  </head>
+  <body style="font-family: system-ui, sans-serif; margin: 2rem">
+    <p><a href="../iframe.html?id=theme-designer--designer&amp;viewMode=story">Open the theme designer</a></p>
+  </body>
+</html>

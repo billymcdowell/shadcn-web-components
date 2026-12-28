@@ -90,6 +90,15 @@ The page is light by default. `class="dark"` or `data-theme="dark"` on any
 element makes it and everything inside it dark. The
 [theming guide](./src/theming.mdx) has the tokens.
 
+To use your own colors, font and radius, design them in the
+[Theme Designer](https://billymcdowell.github.io/shadcn-web-components/theme/),
+then run the command it gives you. It writes one CSS file into your project and
+one import line.
+
+```bash
+npx @billy_mcdowell/shadcn-web-components@latest theme <code>
+```
+
 ## Browser support
 
 Chrome and Edge 123, Firefox 125 and Safari 17.5, or newer. The minimums follow

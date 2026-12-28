@@ -2,15 +2,18 @@
     "extends": "./tsconfig.json",
     "compilerOptions": {
         "noEmit": true,
+        "lib": ["ES2022", "DOM", "DOM.Iterable"],
         "allowImportingTsExtensions": true,
         "rootDir": ".",
         "types": ["vite/client", "node"],
         "jsx": "react-jsx",
+        "allowJs": true,
+        "checkJs": false,
         "paths": {
             "@billy_mcdowell/shadcn-web-components": ["./src/index.ts"],
             "@billy_mcdowell/shadcn-web-components/*": ["./src/frameworks/*.ts"]
         }
     },
-    "include": ["src/**/*", "test/**/*", "vitest.config.ts"],
+    "include": ["src/**/*", "test/**/*", "site/**/*", "cli/lib/theme/**/*.mjs", "vitest.config.ts"],
     "exclude": ["node_modules", "dist", "**/*.stories.ts"]
 }
