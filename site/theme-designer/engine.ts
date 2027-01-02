@@ -16,7 +16,10 @@ export {
   defaultDesign,
   encodeDesign,
   fontCssUrl,
+  fontCssUrls,
   fontFamily,
+  fontImports,
+  fontManifestUrl,
   fontPackage,
   fontStack,
   fonts,
@@ -36,6 +39,8 @@ export {
   ThemeCssError,
   toHex,
   toOklch,
+  weightedPackage,
+  weightsInManifest,
 } from '../../cli/lib/theme/index.mjs';
 
 export type FontChoice = string | CustomFont;

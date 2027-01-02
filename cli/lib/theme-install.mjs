@@ -2,8 +2,9 @@
  * Installs the packages a theme needs, with the package manager of the project.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { extraWeights, fontManifestUrl, weightsInManifest } from './theme/index.mjs';
 
 const registry = 'https://registry.npmjs.org';
 
@@ -17,6 +18,27 @@ export async function installableVersion(name, version = ownVersion, fetchImpl =
     return response.ok ? version : 'latest';
   } catch {
     return 'latest';
+  }
+}
+
+/**
+ * The extra weights a font package has: read from the project when it is
+ * installed there, else asked of jsDelivr. An import of a file that is not
+ * there would break the build.
+ * @param {string} name
+ * @param {string | null} root the project folder, or `null` for a page that loads the font from the CDN
+ * @returns {Promise<number[] | null>} `null` when nobody could say
+ */
+export async function fontWeights(name, root, fetchImpl = globalThis.fetch) {
+  for (let dir = root; dir !== null; dir = path.dirname(dir) === dir ? null : path.dirname(dir)) {
+    const folder = path.join(dir, 'node_modules', name);
+    if (existsSync(path.join(folder, 'package.json'))) return extraWeights.filter((weight) => existsSync(path.join(folder, `${weight}.css`)));
+  }
+  try {
+    const response = await fetchImpl(fontManifestUrl(name), { signal: AbortSignal.timeout(4000) });
+    return response.ok ? weightsInManifest(await response.json()) : null;
+  } catch {
+    return null;
   }
 }
 

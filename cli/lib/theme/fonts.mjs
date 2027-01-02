@@ -90,10 +90,49 @@ export function fontPackage(font) {
   return `${source === 'fontsource' ? '@fontsource' : '@fontsource-variable'}/${slug(name)}`;
 }
 
-/** The CSS file on jsDelivr, pinned to a major version. @param {FontChoice} font */
-export function fontCssUrl(font) {
+/**
+ * The weights the components use besides the regular one: `--font-medium`,
+ * `--font-semibold` and `--font-bold`.
+ */
+export const extraWeights = [500, 600, 700];
+
+/**
+ * The package of a font that has a CSS file for each weight, with only the
+ * regular one in `index.css`. `null` for a variable font, which has them all in
+ * one file, and for a font that needs no package.
+ * @param {FontChoice} font
+ */
+export function weightedPackage(font) {
+  return typeof font === 'object' && font.source === 'fontsource' ? fontPackage(font) : null;
+}
+
+/** Where jsDelivr has the package.json of a font package. @param {string} name */
+export const fontManifestUrl = (name) => `https://cdn.jsdelivr.net/npm/${name}@${fontsourceMajor}/package.json`;
+
+/** The extra weights that a font package has a CSS file for. @param {{ exports?: Record<string, unknown> }} manifest */
+export const weightsInManifest = (manifest) => extraWeights.filter((weight) => manifest.exports?.[`./${weight}.css`] !== undefined);
+
+/**
+ * What a stylesheet imports for a font: its package, and the file of each extra weight.
+ * @param {FontChoice} font @param {readonly number[]} [weights] of `extraWeights`, those the package has
+ * @returns {string[]}
+ */
+export function fontImports(font, weights = []) {
   const name = fontPackage(font);
-  return name && `https://cdn.jsdelivr.net/npm/${name}@${fontsourceMajor}/index.css`;
+  return name ? [name, ...weights.map((weight) => `${name}/${weight}.css`)] : [];
+}
+
+/** The CSS file on jsDelivr, pinned to a major version. @param {FontChoice} font */
+export const fontCssUrl = (font) => fontCssUrls(font)[0] ?? null;
+
+/**
+ * The same for every weight.
+ * @param {FontChoice} font @param {readonly number[]} [weights]
+ * @returns {string[]}
+ */
+export function fontCssUrls(font, weights = []) {
+  const name = fontPackage(font);
+  return name ? ['index', ...weights].map((file) => `https://cdn.jsdelivr.net/npm/${name}@${fontsourceMajor}/${file}.css`) : [];
 }
 
 /**

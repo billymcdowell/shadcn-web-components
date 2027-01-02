@@ -1,6 +1,7 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { copyText } from './copy.js';
 import { fontPackage, themeCss, type FontChoice } from './engine.js';
+import { fontEvents, importsOf } from './fonts.js';
 import type { DesignerState } from './state.js';
 
 const library = '@billy_mcdowell/shadcn-web-components';
@@ -22,17 +23,19 @@ function remembered(): Manager {
   }
 }
 
-/** The packages a design asks the command to install, and the fonts it cannot. */
-function fontsOf(design: DesignerState['committed']): { packages: string[]; own: string[] } {
+/** The packages a design asks the command to install, what the theme file imports of them, and the fonts it cannot install. */
+function fontsOf(design: DesignerState['committed']): { packages: string[]; imports: string[]; own: string[] } {
   const packages = new Set<string>();
+  const imports = new Set<string>();
   const own: string[] = [];
   for (const font of [design.font, design.heading, design.mono] as FontChoice[]) {
     if (font === 'body') continue;
     const name = fontPackage(font);
+    importsOf(font).forEach((spec) => imports.add(spec));
     if (name) packages.add(name);
     else if (typeof font === 'object') own.push(font.name);
   }
-  return { packages: [...packages], own };
+  return { packages: [...packages], imports: [...imports], own };
 }
 
 /** The CSS the command writes, as it would read in the project. */
@@ -42,7 +45,7 @@ export function cssFor(design: DesignerState['committed'], code: string): string
     `Code: ${code}`,
     `Change it: ${siteUrl}theme/?code=${code}`,
   ].join('\n');
-  return themeCss(design, { header, imports: fontsOf(design).packages });
+  return themeCss(design, { header, imports: fontsOf(design).imports });
 }
 
 /** Use this theme: the command to run, the CSS it writes, and what it will do to the project. */
@@ -120,6 +123,19 @@ export class CommandDialog extends LitElement {
       color: var(--muted-foreground);
     }
   `;
+
+  /** The CSS names the weights of a font, which are known once it has loaded. */
+  private readonly sync = () => this.requestUpdate();
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    fontEvents.addEventListener('ready', this.sync);
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    fontEvents.removeEventListener('ready', this.sync);
+  }
 
   private choose(manager: Manager): void {
     this.manager = manager;

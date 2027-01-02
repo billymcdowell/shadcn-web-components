@@ -119,30 +119,36 @@ export function darkBrand(color, background) {
   return withLightness(color, 1);
 }
 
-/** Five lightness steps from a pale tint to a deep tone, evenly spread. */
-const chartSteps = [0.42, 0.525, 0.63, 0.735, 0.84];
+/** The lightness, in thousandths, that chart colors worked out here take: a deep tone to a pale tint. */
+const chartRange = { from: 420, to: 840 };
+
+/** How far in lightness, in thousandths, each chart color is at least from the one before it. */
+const neighborGap = 105;
 
 /**
  * Five chart colors for a color of your own: the first is the color itself, so
  * a chart of one series shows it, and the others are in its hue. Each next one
- * is as far in lightness from the one before as the steps allow (light, dark,
- * middle light, and so on), so neighbors in a chart differ clearly in both
- * modes. Listed colors keep shadcn's ramps instead.
+ * has the lightness farthest from all before it, so the first two or three,
+ * which most charts use, differ most. Listed colors keep shadcn's ramps instead.
  * @param {string} color
  * @returns {string[]}
  */
 export function chartRamp(color) {
   const { l, c, h } = /** @type {NonNullable<ReturnType<typeof parseColor>>} */ (parseColor(color));
-  const nearest = chartSteps.reduce((best, step, index) => (Math.abs(step - l) < Math.abs(chartSteps[best] - l) ? index : best), 0);
-  const left = chartSteps.filter((_, index) => index !== nearest);
-  const colors = [/** @type {string} */ (normalizeColor(color))];
-  for (let previous = l; left.length; ) {
-    const far = left.reduce((best, step) => (Math.abs(step - previous) > Math.abs(best - previous) ? step : best));
-    left.splice(left.indexOf(far), 1);
-    colors.push(oklch(far, Math.min(c, 0.25) * (far > 0.75 ? 0.75 : 1), h));
-    previous = far;
+  const steps = [Math.round(l * 1000)];
+  while (steps.length < 5) {
+    const previous = steps[steps.length - 1];
+    let best = { step: 0, gap: -1, fromPrevious: 0 };
+    for (let step = chartRange.from; step <= chartRange.to; step++) {
+      const gap = Math.min(...steps.map((used) => Math.abs(used - step)));
+      const fromPrevious = Math.abs(previous - step);
+      if (fromPrevious < neighborGap) continue;
+      if (gap > best.gap || (gap === best.gap && fromPrevious > best.fromPrevious)) best = { step, gap, fromPrevious };
+    }
+    steps.push(best.step);
   }
-  return colors;
+  const rest = steps.slice(1).map((step) => oklch(step / 1000, Math.min(c, 0.25) * (step > 750 ? 0.75 : 1), h));
+  return [/** @type {string} */ (normalizeColor(color)), ...rest];
 }
 
 /**

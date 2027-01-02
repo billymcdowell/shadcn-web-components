@@ -77,6 +77,20 @@ test('a brand color of your own is exactly the primary, with readable text and a
   assert.equal(resolveTheme({ brand: { light: '#0a0a0a' } }).dark.primary.startsWith('oklch('), true);
 });
 
+test('the first three chart colors from a color of your own are easy to tell apart', () => {
+  const lightness = (color) => parseColor(color).l;
+  // A dark green, as a brand, had a third color 0.065 away from the first.
+  const colors = ['#0f6b4a', ...Array.from({ length: 101 }, (_, step) => `oklch(${step / 100} 0.1 160)`)];
+  for (const color of colors) {
+    const { light } = resolveTheme({ chart: { color } });
+    const steps = [1, 2, 3, 4, 5].map((n) => lightness(light[`chart-${n}`]));
+    const apart = (a, b) => Math.abs(steps[a] - steps[b]);
+    for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) assert.ok(apart(a, b) >= 0.135, `${color}: chart-${a + 1} and chart-${b + 1} are ${apart(a, b)} apart`);
+    for (let i = 1; i < 5; i++) assert.ok(apart(i, i - 1) >= 0.0999, `${color}: chart-${i} and chart-${i + 1} are ${apart(i, i - 1)} apart`);
+    for (let a = 0; a < 5; a++) for (let b = 0; b < a; b++) assert.ok(apart(a, b) >= 0.065, `${color}: chart-${b + 1} and chart-${a + 1} are ${apart(a, b)} apart`);
+  }
+});
+
 function normalizedForm(color) {
   return color.startsWith('#') ? color : normalizeDesign({ brand: { light: color } }).brand.light;
 }
