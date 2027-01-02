@@ -245,6 +245,28 @@ describe('shadcn-scroll-area', () => {
     expect(element.scrollWidth).toBe(200);
   });
 
+  test('a line cut short with an ellipsis stays as wide as the area', async () => {
+    const line = `<div class="line" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">${'word '.repeat(200)}</div>`;
+    const { page, element } = await mounted(area('', line));
+    expect(box(get(page, '.line')).width).toBe(200);
+    expect(element.scrollWidth).toBe(200);
+    expect(element.hasAttribute('data-overflow-x')).toBe(false);
+  });
+
+  test('content that is too wide can still be reached without a horizontal bar', async () => {
+    const { element } = await mounted(area('', wide));
+    expect(element.scrollWidth).toBe(600);
+    expect(element.hasAttribute('data-overflow-x')).toBe(true);
+  });
+
+  test('with a horizontal bar its content is as wide as its widest line', async () => {
+    const line = `<div class="line" style="white-space: nowrap; width: fit-content">${'word '.repeat(200)}</div><div class="rule">Rule</div>`;
+    const { page, element } = await mounted(area('', line + horizontal));
+    await vi.waitFor(() => expect(box(get(page, '.rule')).width).toBeCloseTo(box(get(page, '.line')).width, 0));
+    get(element, 'shadcn-scroll-bar').remove();
+    await vi.waitFor(() => expect(box(get(page, '.rule')).width).toBe(200));
+  });
+
   test('takes its height from a max-height too', async () => {
     const short = await mounted(area('', rows(3), 'max-height: 200px'));
     expect(box(short.element).height).toBe(60);

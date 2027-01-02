@@ -129,8 +129,8 @@ export class DatePicker extends FormControl {
     css`
       :host {
         display: inline-block;
-        width: 17.5rem;
         min-width: 0;
+        max-width: 100%;
         vertical-align: middle;
       }
 
@@ -138,8 +138,12 @@ export class DatePicker extends FormControl {
         display: none;
       }
 
+      /* Asks for a width of its own and takes the one the host gets, in a field or from a style. */
       .box {
         display: flex;
+        width: 17.5rem;
+        min-width: 100%;
+        max-width: 100%;
       }
 
       .box > * {

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { axeViolations, deepActiveElement, press, settle, userEvent } from '../../test/helpers.ts';
+import { cssFor } from './command-dialog.ts';
 import { brandColors, defaultDesign, encodeDesign, normalizeDesign } from './engine.ts';
 import {
   codeShown,
@@ -440,6 +441,27 @@ describe('fonts', () => {
     await settle();
     expect(row.shadowRoot!.textContent).toContain('Found on Fontsource');
     expect(row.shadowRoot!.textContent).toContain('@fontsource-variable/bricolage-grotesque');
+  });
+
+  test('a font with a file for each weight loads those it has, and the CSS imports them', async () => {
+    const cdn = 'https://cdn.jsdelivr.net/npm/@fontsource/weighted-test@6';
+    const real = window.fetch.bind(window);
+    vi.spyOn(window, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url === `${cdn}/index.css`) return new Response('');
+      if (url === `${cdn}/package.json`) return Response.json({ exports: { '.': {}, './400.css': {}, './500.css': {}, './700.css': {}, './900.css': {} } });
+      return url.includes('weighted-test') ? new Response('', { status: 404 }) : real(input, init);
+    });
+    const app = await mountDesigner();
+    await ownFont(app, 'Weighted Test');
+    await vi.waitFor(() => expect(app.state.committed.font).toEqual({ name: 'Weighted Test', source: 'fontsource' }), { timeout: 5000 });
+    const sheets = [...document.head.querySelectorAll<HTMLLinkElement>('link[href*="weighted-test"]')].map((link) => link.href);
+    expect(sheets).toEqual(['index', '500', '700'].map((file) => `${cdn}/${file}.css`));
+    expect(cssFor(app.state.committed, app.state.code).match(/@import .*/g)).toEqual([
+      "@import '@fontsource/weighted-test';",
+      "@import '@fontsource/weighted-test/500.css';",
+      "@import '@fontsource/weighted-test/700.css';",
+    ]);
   });
 
   test('a font Fontsource does not have is kept as the name, and says what is left to you', async () => {

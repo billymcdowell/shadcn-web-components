@@ -49,7 +49,7 @@ function setData(element: Element, name: string, value: string | null): void {
  *
  * Size the element itself (`height`, `max-height`, `width`). It has a vertical
  * bar; add `<shadcn-scroll-bar orientation="horizontal">` for content that is
- * wider than the area.
+ * wider than the area. Without one, text that does not wrap can end in an ellipsis.
  *
  * The viewport is in the Tab order when it scrolls and nothing in it can take
  * focus. `aria-label` or `aria-labelledby` on the element names it, as a region.
@@ -102,9 +102,13 @@ export class ScrollArea extends LitElement {
         isolation: isolate;
       }
 
-      /* As wide as what is in it, so that a wider child is noticed. */
+      /* No wider than the area, so that a child can cut its text short. */
       .content {
         display: flow-root;
+      }
+
+      /* As wide as what is in it, so that a wider child is noticed. */
+      .content.sideways {
         min-width: fit-content;
       }
 
@@ -154,6 +158,7 @@ export class ScrollArea extends LitElement {
   @state() private named = false;
   @state() private corner = false;
   @state() private ownVertical = true;
+  @state() private sideways = false;
 
   private frame = 0;
   private resize?: ResizeObserver;
@@ -311,6 +316,7 @@ export class ScrollArea extends LitElement {
     setData(this, 'data-overflow-x', overflowX ? '' : null);
     this.named = this.hasAttribute('aria-label') || this.hasAttribute('aria-labelledby');
     this.ownVertical = !this.slottedBars.some((bar) => bar.orientation !== 'horizontal');
+    this.sideways = this.slottedBars.some((bar) => bar.orientation === 'horizontal');
 
     // The viewport takes focus only if nothing in it can, so that there is
     // always a way to scroll it with the keyboard and never a wasted stop.
@@ -425,7 +431,7 @@ export class ScrollArea extends LitElement {
         role=${this.named ? 'region' : nothing}
         @scroll=${this.handleScroll}
       >
-        <div class="content"><slot @slotchange=${this.handleSlotChange}></slot></div>
+        <div class="content ${this.sideways ? 'sideways' : ''}"><slot @slotchange=${this.handleSlotChange}></slot></div>
       </div>
       <div class="ring"></div>
       <slot name="scrollbar" @slotchange=${this.handleSlotChange}></slot>

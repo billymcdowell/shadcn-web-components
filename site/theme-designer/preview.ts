@@ -34,7 +34,6 @@ export class Preview extends LitElement {
   state!: DesignerState;
 
   private readonly applied: Record<string, string> = {};
-  private fontsDrawn = '{}';
   private readonly sync = () => this.requestUpdate();
 
   static styles = css`
@@ -95,17 +94,6 @@ export class Preview extends LitElement {
       if (this.applied[name]) vars[`--${name}`] = this.applied[name];
     }
     return vars;
-  }
-
-  /**
-   * A chart paints its labels on a canvas in the font it finds when it draws, and does not draw
-   * again when a font arrives later. A bare requestUpdate() is the chart's own way to say "draw again".
-   */
-  protected override updated(): void {
-    const fonts = JSON.stringify(this.applied);
-    if (fonts === this.fontsDrawn) return;
-    this.fontsDrawn = fonts;
-    for (const chart of this.renderRoot.querySelectorAll('shadcn-chart')) chart.requestUpdate();
   }
 
   override render() {

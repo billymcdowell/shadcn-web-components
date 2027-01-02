@@ -1,5 +1,5 @@
 import { html } from 'lit';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, onTestFinished, test, vi } from 'vitest';
 import {
   accessibleNames,
   accessibleNodes,
@@ -140,6 +140,35 @@ describe('shadcn-chart', () => {
     const { chart } = await setup({ data });
     expect(fill(chart, 0)).toBe(color('var(--chart-2)'));
     expect(fill(chart, 1)).toBe('rgb(1, 2, 3)');
+  });
+
+  test('draws its labels again when their font loads late or changes', async () => {
+    const options = { animation: false } as const;
+    document.documentElement.style.setProperty('--font-sans', '"Late Arrival", monospace');
+    const sheet = document.createElement('style');
+    onTestFinished(() => {
+      document.documentElement.style.removeProperty('--font-sans');
+      sheet.remove();
+    });
+    const { chart } = await setup({ options });
+    const picture = (each: Chart) => part<HTMLCanvasElement>(each, 'canvas').toDataURL();
+    const before = picture(chart);
+    const axis = chart.chart!.scales.y.width;
+
+    const file = new URL('../../../node_modules/storybook/assets/browser/nunito-sans-bold.woff2', import.meta.url).href;
+    sheet.textContent = `@font-face { font-family: "Late Arrival"; src: url("${file}"); }`;
+    document.head.append(sheet);
+    expect(await document.fonts.load('12px "Late Arrival"', '0')).toHaveLength(1);
+    await vi.waitFor(() => expect(picture(chart)).not.toBe(before));
+
+    // The same as a chart that had the font from the start, with room for its letters.
+    const { chart: fresh } = await setup({ options });
+    expect(chart.chart!.scales.y.width).toBe(fresh.chart!.scales.y.width);
+    expect(chart.chart!.scales.y.width).not.toBe(axis);
+    expect(picture(chart)).toBe(picture(fresh));
+
+    document.documentElement.style.setProperty('--font-sans', 'monospace');
+    await vi.waitFor(() => expect(picture(chart)).toBe(before));
   });
 
   test('labels and grid are the theme colours, and follow a change of theme on screen', async () => {

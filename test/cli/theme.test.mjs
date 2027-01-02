@@ -8,6 +8,7 @@ import { setTimeout } from 'node:timers';
 import { afterEach, describe, it } from 'node:test';
 import * as realEngine from '../../cli/lib/theme/index.mjs';
 import { isOlderThanThemes } from '../../cli/lib/theme-files.mjs';
+import { fontWeights } from '../../cli/lib/theme-install.mjs';
 import { run } from '../../cli/theme.mjs';
 
 const ansi = new RegExp(`${String.fromCharCode(27)}\\[`);
@@ -81,6 +82,7 @@ async function theme(dir, args, extra = {}) {
     write: (text) => (out += text),
     writeError: (text) => (err += text),
     version: async () => '0.3.0',
+    fontWeights: async () => [],
     ...extra,
   });
   const installs = (() => {
@@ -474,6 +476,85 @@ describe('paths stay inside the project', () => {
     const result = await theme(dir, [codeA, '--no-install', '--file', 'link/x.css']);
     assert.equal(result.code, 1);
     assert.deepEqual(readdirSync(outside), []);
+  });
+});
+
+describe('a font with one file per weight', () => {
+  const barlow = { name: 'Barlow', source: 'fontsource' };
+  const code = realEngine.encodeDesign(realEngine.normalizeDesign({ font: barlow, heading: barlow }));
+  const declared = { ...lib, '@fontsource/barlow': '^6' };
+  const packaged = (weights, prefix = 'node_modules') =>
+    Object.fromEntries(['package.json', 'index.css', ...weights.map((weight) => `${weight}.css`)].map((file) => [`${prefix}/@fontsource/barlow/${file}`, '{}']));
+
+  it('imports the weights the components use, once each', async () => {
+    const dir = project(vite({ 'package.json': { name: 'x', dependencies: declared }, ...packaged([300, 400, 500, 600, 700, 900]) }));
+    const result = await theme(dir, [code], { fontWeights });
+    assert.equal(result.code, 0, result.err);
+    const imports = [...read(dir, 'src/shadcn-theme.css').matchAll(/@import '(@fontsource[^']+)'/g)].map((match) => match[1]);
+    assert.deepEqual(imports, ['@fontsource/barlow', '@fontsource/barlow/500.css', '@fontsource/barlow/600.css', '@fontsource/barlow/700.css']);
+
+    const again = await theme(dir, [code], { fontWeights });
+    assert.match(again.out, /is up to date/);
+    assert.doesNotMatch(again.out, /does not use/);
+  });
+
+  it('imports no weight the font does not have', async () => {
+    const dir = project(vite({ 'package.json': { name: 'x', dependencies: declared }, ...packaged([400, 700]) }));
+    await theme(dir, [code], { fontWeights });
+    const css = read(dir, 'src/shadcn-theme.css');
+    assert.match(css, /barlow\/700\.css/);
+    assert.doesNotMatch(css, /barlow\/[56]00\.css/);
+  });
+
+  it('looks after the install, when the files are there', async () => {
+    const dir = project(vite());
+    const result = await theme(dir, [code], {
+      fontWeights: (name, root) => fontWeights(name, root, async () => ({ ok: false })),
+      install: async () => {
+        for (const file of ['package.json', 'index.css', '500.css', '600.css', '700.css']) {
+          mkdirSync(path.join(dir, 'node_modules/@fontsource/barlow'), { recursive: true });
+          writeFileSync(path.join(dir, 'node_modules/@fontsource/barlow', file), '{}');
+        }
+        return { ok: true, tail: '' };
+      },
+    });
+    assert.equal(result.code, 0, result.err);
+    assert.match(read(dir, 'src/shadcn-theme.css'), /barlow\/600\.css/);
+    assert.doesNotMatch(result.err, /weights/);
+  });
+
+  it('names the package once when a later theme leaves the font', async () => {
+    const dir = project(vite({ 'package.json': { name: 'x', dependencies: declared }, ...packaged([400, 500, 600, 700]) }));
+    await theme(dir, [code], { fontWeights });
+    const result = await theme(dir, [codeNoFont], { fontWeights });
+    assert.match(result.out, /does not use \(not removed\): @fontsource\/barlow\n/);
+  });
+
+  it('links each weight on a plain page', async () => {
+    const dir = project({ 'index.html': '<!doctype html><html><head><title>x</title></head><body></body></html>' });
+    await theme(dir, [code], { fontWeights: async (name, root) => (assert.equal(root, null), [500, 700]) });
+    const css = read(dir, 'shadcn-theme.css');
+    for (const file of ['index', '500', '700']) assert.ok(css.includes(`https://cdn.jsdelivr.net/npm/@fontsource/barlow@6/${file}.css`), file);
+    assert.doesNotMatch(css, /600\.css/);
+  });
+
+  it('asks the CDN what the package has when it is not installed, and says so when it cannot', async () => {
+    const dir = project(vite({ 'package.json': { name: 'x', dependencies: declared } }));
+    const asked = [];
+    const answer = async (url) => (asked.push(url), { ok: true, json: async () => ({ exports: { './400.css': {}, './500.css': {}, './500-italic.css': {} } }) });
+    assert.deepEqual(await fontWeights('@fontsource/barlow', dir, answer), [500]);
+    assert.deepEqual(asked, ['https://cdn.jsdelivr.net/npm/@fontsource/barlow@6/package.json']);
+    assert.equal(await fontWeights('@fontsource/barlow', dir, async () => Promise.reject(new Error('offline'))), null);
+
+    const result = await theme(dir, [code], { fontWeights: async () => null });
+    assert.equal(result.code, 0);
+    assert.match(result.out + result.err, /only the regular weight of @fontsource\/barlow/);
+  });
+
+  it('a variable font needs no more than its one file', async () => {
+    const dir = project(vite());
+    await theme(dir, [codeA, '--no-install'], { fontWeights: async () => assert.fail('asked') });
+    assert.match(read(dir, 'src/shadcn-theme.css'), /@import '@fontsource-variable\/inter';/);
   });
 });
 

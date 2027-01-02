@@ -56,6 +56,15 @@ function heard(target: EventTarget) {
   return events;
 }
 
+test('the track, the range and the thumb take a gradient as well as a color', async () => {
+  const gradient = 'linear-gradient(90deg, rgb(255, 0, 0), rgb(0, 0, 255))';
+  const page = await sized(`value="40" style="--slider-track-bg: ${gradient}; --slider-range-bg: ${gradient}; --slider-thumb-bg: ${gradient}"`);
+  for (const name of ['track', 'range', 'thumb']) expect(getComputedStyle(part(host(page), name)).backgroundImage, name).toBe(gradient);
+
+  const plain = await sized('value="40" style="--slider-track-bg: rgb(1, 2, 3)"');
+  expect(getComputedStyle(part(host(plain), 'track')).backgroundColor).toBe('rgb(1, 2, 3)');
+});
+
 test('fills a row that gives its items only the width they ask for', async () => {
   const page = await mount('<div style="display: flex; width: 320px"><shadcn-slider aria-label="Volume"></shadcn-slider></div>');
   expect(host(page).getBoundingClientRect().width).toBe(320);

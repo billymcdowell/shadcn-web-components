@@ -1,4 +1,4 @@
-import { fontCssUrl, fontFamily, normalizeDesign, type FontChoice } from './engine.js';
+import { fontCssUrl, fontCssUrls, fontFamily, fontImports, fontManifestUrl, normalizeDesign, weightedPackage, weightsInManifest, type FontChoice } from './engine.js';
 
 const sheets = new Map<string, Promise<void>>();
 const ready = new Set<string>();
@@ -34,6 +34,26 @@ function addSheet(url: string): Promise<void> {
   return sheet;
 }
 
+/** The extra weights of each font package that has a file for each, as far as they are known. */
+const weights = new Map<string, number[]>();
+
+async function findWeights(font: FontChoice): Promise<number[]> {
+  const name = weightedPackage(font);
+  if (!name) return [];
+  if (!weights.has(name)) {
+    try {
+      const response = await fetch(fontManifestUrl(name));
+      if (response.ok) weights.set(name, weightsInManifest(await response.json()));
+    } catch {
+      // Offline: the regular weight is all there is to try.
+    }
+  }
+  return weights.get(name) ?? [];
+}
+
+/** What the theme file imports for a font. All its weights are in it once the font has loaded here. */
+export const importsOf = (font: FontChoice): string[] => fontImports(font, weights.get(weightedPackage(font) ?? ''));
+
 /**
  * Loads a font from jsDelivr, once, and says when it can be drawn. It gives up waiting after
  * `timeout` so a slow network never holds the page: the font then shows whenever it arrives.
@@ -45,8 +65,11 @@ export async function loadFont(font: FontChoice, timeout = 2500): Promise<void> 
   const family = fontFamily(font);
   let done = loading.get(url);
   if (!done) {
-    done = addSheet(url)
-      .then(() => document.fonts.load(`1em "${family}"`, 'Aa'))
+    done = findWeights(font)
+      .then(async (extra) => {
+        await Promise.all(fontCssUrls(font, extra).map(addSheet));
+        await Promise.all([400, ...extra].map((weight) => document.fonts.load(`${weight} 1em "${family}"`, 'Aa')));
+      })
       .then(() => {
         ready.add(url);
         fontEvents.dispatchEvent(new Event('ready'));

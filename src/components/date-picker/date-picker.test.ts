@@ -105,6 +105,22 @@ describe('shadcn-date-picker button', () => {
     expect(trigger(host).textContent!.trim()).toBe('21. Juni 2026');
   });
 
+  test('is as wide as its field, and has a width of its own in a line of text', async () => {
+    const width = (element: Element) => element.getBoundingClientRect().width;
+    for (const size of [600, 200]) {
+      const page = await mount(`<div style="width: ${size}px"><shadcn-field label="Day">${picker()}</shadcn-field></div>`);
+      const host = get(page, 'shadcn-date-picker');
+      expect(width(host), `in ${size}px`).toBe(size);
+      expect(width(trigger(host)), `in ${size}px`).toBe(size);
+    }
+
+    const line = await mount(`<div style="width: 600px">${picker()}${picker('editable')}</div><div style="width: 200px">${picker()}</div>`);
+    expect([...line.querySelectorAll('shadcn-date-picker')].map(width)).toEqual([280, 280, 200]);
+
+    const set = await mount(`<div style="width: 600px">${picker('style="width: 150px"')}</div>`);
+    expect(width(trigger(get(set, 'shadcn-date-picker')))).toBe(150);
+  });
+
   test('is a combobox that opens a dialog', async () => {
     const { host, page } = await setup('aria-label="Start date"');
 

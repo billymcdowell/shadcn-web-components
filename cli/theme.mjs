@@ -12,7 +12,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import * as themeEngine from './lib/theme/index.mjs';
 import { buildPlan, CommandError, libraryName, writeChanges } from './lib/theme-files.mjs';
-import { installableVersion, installCommand, runInstall } from './lib/theme-install.mjs';
+import { fontWeights, installableVersion, installCommand, runInstall } from './lib/theme-install.mjs';
 import { createUi, designerUrl, siteUrl } from './lib/theme-output.mjs';
 import { detectPackageManager, findProject } from './lib/theme-project.mjs';
 
@@ -82,6 +82,7 @@ function defaultIo() {
       }).finally(() => rl.close());
     },
     version: (name) => installableVersion(name),
+    fontWeights: (name, root) => fontWeights(name, root),
     install: (command, cwd, env) => runInstall(command, cwd, env),
   };
 }
@@ -134,12 +135,15 @@ async function execute(args, io, ui) {
 
   const input = { project, design, code, url, engine, file: options.file, env: io.env };
   // Built from the files as they are now, so it can be built again after an install.
+  const weighted = [...new Set([design.font, design.heading, design.mono].map((font) => engine.weightedPackage(font)).filter(Boolean))];
+  let unknownWeights = [];
   const makePlan = async () => {
     const built = buildPlan(input);
-    if (built.staticPage && built.changes.some((change) => change.text.includes('/dist/styles/tokens.css'))) {
-      return buildPlan({ ...input, cdnVersion: await io.version(libraryName) });
-    }
-    return built;
+    const found = await Promise.all(weighted.map(async (name) => [name, await io.fontWeights(name, built.staticPage ? null : project.root)]));
+    unknownWeights = found.filter(([, weights]) => weights === null).map(([name]) => name);
+    const cdnVersion = built.staticPage && built.changes.some((change) => change.text.includes('/dist/styles/tokens.css')) ? await io.version(libraryName) : undefined;
+    if (weighted.length === 0 && cdnVersion === undefined) return built;
+    return buildPlan({ ...input, cdnVersion, weights: Object.fromEntries(found.map(([name, weights]) => [name, weights ?? []])) });
   };
   let plan = await makePlan();
 
@@ -229,6 +233,7 @@ async function execute(args, io, ui) {
     ui.line(`Not installed (--no-install). Run: ${command.command} ${command.args.join(' ')}`);
   }
 
+  if (unknownWeights.length > 0) ui.warn(`Could not check which weights the font has, so the theme loads only the regular weight of ${list(unknownWeights)}. Run this again when it is installed or you are online.`);
   if (plan.library?.tooOld) {
     const command = installCommand(manager, project.root, [`${libraryName}@${await io.version(libraryName)}`], project.pkg ?? {});
     ui.warn(`package.json has ${libraryName} ${plan.library.spec}. The theme needs 0.3 or newer: ${command.command} ${command.args.join(' ')}`);

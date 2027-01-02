@@ -26,6 +26,9 @@ const themed = [
 export const probeStyles = css`
   .probe {
     position: absolute;
+    width: max-content;
+    font-size: 12px;
+    white-space: nowrap;
     visibility: hidden;
     pointer-events: none;
     font-family: var(--font-sans);
@@ -39,6 +42,11 @@ export const probeStyles = css`
     --_border: var(--border);
     --_background: var(--background);
     --_track: var(--muted);
+  }
+
+  /* Its width tells one font from another: no event says in every browser that a font has loaded. */
+  .probe::before {
+    content: '0Mwil';
   }
 
   @media (forced-colors: active) {
@@ -74,6 +82,9 @@ export function resolveColor(probe: HTMLElement, value: string): string {
   probe.style.color = '';
   return color;
 }
+
+/** How wide some letters are in the font of the page, or `auto` while the chart is hidden. */
+export const lettersWidth = (probe: HTMLElement): string => getComputedStyle(probe).width;
 
 export function readPalette(probe: HTMLElement): ChartPalette {
   const color = (value: string) => resolveColor(probe, value);

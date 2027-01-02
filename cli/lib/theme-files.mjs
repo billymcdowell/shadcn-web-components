@@ -92,13 +92,14 @@ function stylesFolder(root, framework, hostFile) {
  * @param {{
  *   project: { root: string, pkg: object | null },
  *   design: object, code: string, url: string,
- *   engine: { themeCss: Function, fontPackage: Function, fontCssUrl: Function },
+ *   engine: { themeCss: Function, fontPackage: Function, fontImports: Function, fontCssUrls: Function },
  *   file?: string, env?: Record<string, string | undefined>,
  *   cdnVersion?: string,
+ *   weights?: Record<string, number[]>, the extra weights of each font package that has a file for each
  * }} input
  * @returns {Plan}
  */
-export function buildPlan({ project, design, code, url, engine, file, env, cdnVersion = 'latest' }) {
+export function buildPlan({ project, design, code, url, engine, file, env, cdnVersion = 'latest', weights = {} }) {
   const { root, pkg } = project;
   const framework = detectFramework(root, pkg);
   const files = listFiles(root);
@@ -162,15 +163,11 @@ export function buildPlan({ project, design, code, url, engine, file, env, cdnVe
 
   const fonts = [design.font, design.heading, design.mono].filter((font) => font && font !== 'body');
   const packages = [...new Set(fonts.map((font) => engine.fontPackage(font)).filter(Boolean))];
-  const imports = [];
+  const fontFiles = staticPage ? engine.fontCssUrls : engine.fontImports;
+  const imports = [...new Set(fonts.flatMap((font) => fontFiles(font, weights[engine.fontPackage(font)])))];
   if (staticPage) {
-    for (const font of fonts) {
-      const fontUrl = engine.fontCssUrl(font);
-      if (fontUrl && !imports.includes(fontUrl)) imports.push(fontUrl);
-    }
     if (!tokens) imports.push(`https://cdn.jsdelivr.net/npm/${libraryName}@${cdnVersion}/dist/styles/tokens.css`);
   } else {
-    imports.push(...packages);
     if (!tokens) imports.push(`${libraryName}/styles/tokens.css`);
   }
   const body = engine.themeCss(design, { imports });
@@ -232,8 +229,9 @@ export function buildPlan({ project, design, code, url, engine, file, env, cdnVe
   const declared = new Set(Object.keys({ ...pkg?.dependencies, ...pkg?.devDependencies, ...pkg?.optionalDependencies }));
   const install = pkg && !staticPage ? [libraryName, ...packages].filter((name) => !declared.has(name)) : [];
   const unusedFonts = (previous?.imports ?? [])
-    .filter((spec) => /^@fontsource(-variable)?\//.test(spec) && !packages.includes(spec))
-    .filter((spec, index, all) => all.indexOf(spec) === index);
+    .flatMap((spec) => /^@fontsource(?:-variable)?\/[^/]+/.exec(spec)?.[0] ?? [])
+    .filter((name) => !packages.includes(name))
+    .filter((name, index, all) => all.indexOf(name) === index);
 
   const manager = pkg ? detectPackageManager(root, env).name : 'npm';
   const spec = pkg?.dependencies?.[libraryName] ?? pkg?.devDependencies?.[libraryName];

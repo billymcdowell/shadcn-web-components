@@ -19,7 +19,7 @@ import {
   type ShadcnChartData,
 } from './config.js';
 import { planChart, stopsOf, type ChartGrid, type ChartStop } from './options.js';
-import { probeStyles, readPalette, resolveColor, watch, type ChartPalette } from './theme.js';
+import { lettersWidth, probeStyles, readPalette, resolveColor, watch, type ChartPalette } from './theme.js';
 
 export type { ChartData, ChartOptions, ChartType } from 'chart.js';
 
@@ -441,6 +441,8 @@ export class Chart extends LitElement {
   private colors: string[] = [];
   private stop?: number;
   private sizes?: ResizeObserver;
+  private letters?: ResizeObserver;
+  private drawnWidth = '';
   private shown = false;
 
   constructor() {
@@ -480,6 +482,7 @@ export class Chart extends LitElement {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.sizes?.disconnect();
+    this.letters?.disconnect();
     this.destroy();
   }
 
@@ -575,6 +578,8 @@ export class Chart extends LitElement {
       resolve: (color) => resolveColor(probe, color),
     });
     this.palette = palette;
+    this.drawnWidth = lettersWidth(probe);
+    (this.letters ??= new ResizeObserver(this.refont)).observe(probe);
     this.theme = JSON.stringify([palette, plan.colors]);
     this.addTooltip(plan.options);
     canvas.dir = isRtl(this) ? 'rtl' : 'ltr';
@@ -588,11 +593,20 @@ export class Chart extends LitElement {
         plugins: [this.cursor],
       });
     } else {
+      // Chart.js keeps the widths of its labels by the name of the font, which may have loaded since.
+      for (const scale of Object.values(this.instance.scales) as { _longestTextCache?: object }[]) scale._longestTextCache = {};
       this.instance.data = plan.data;
       this.instance.options = plan.options;
       this.instance.update();
     }
   }
+
+  /** A canvas keeps the letters it was drawn with, so another font, or one that arrives late, needs a new drawing. */
+  private readonly refont = (): void => {
+    const width = lettersWidth(this.renderRoot.querySelector('.probe')!);
+    if (!this.instance || width === 'auto' || width === this.drawnWidth) return;
+    void loadChartJs().then((Chart) => this.draw(Chart));
+  };
 
   /** Puts the HTML tooltip in place of the canvas one, unless the options ask otherwise. */
   private addTooltip(options: ChartOptions): void {
