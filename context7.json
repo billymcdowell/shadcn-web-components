@@ -2,10 +2,9 @@
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "shadcn Web Components",
   "description": "shadcn/ui's components and AI Elements as custom elements, built with Lit, for HTML, React, Vue, Svelte, Angular and Lit.",
-  "branch": "gh-pages",
-  "folders": ["dist/guides", "dist/components", "dist/ai"],
+  "folders": ["src"],
   "excludeFolders": [],
-  "excludeFiles": ["migrating-to-0.3.md"],
+  "excludeFiles": ["migrating-to-0.3.mdx"],
   "rules": [
     "Tags are the names of shadcn/ui in dashes: DialogTitle is <shadcn-dialog-title>. In HTML every element needs its closing tag.",
     "Load styles/tokens.css once, or styles/tailwind.css in a project with Tailwind CSS 4. Components have no colors or spacing without it.",
