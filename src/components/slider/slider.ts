@@ -65,9 +65,9 @@ interface Drag {
  * @csspart range - The filled part of the line.
  * @csspart thumb - Each thumb.
  *
- * @cssprop --slider-track-bg - Track background color
- * @cssprop --slider-range-bg - Range background color
- * @cssprop --slider-thumb-bg - Thumb background color
+ * @cssprop --slider-track-bg - Track background: a color or a gradient
+ * @cssprop --slider-range-bg - Range background: a color or a gradient
+ * @cssprop --slider-thumb-bg - Thumb background: a color or a gradient
  */
 @customElement('shadcn-slider')
 export class Slider extends FormControl {
@@ -117,7 +117,7 @@ export class Slider extends FormControl {
       width: 100%;
       height: var(--spacing-1);
       border-radius: var(--radius-full);
-      background-color: var(--slider-track-bg, var(--muted));
+      background: var(--slider-track-bg, var(--muted));
       ${printedStyle}
     }
 
@@ -130,7 +130,7 @@ export class Slider extends FormControl {
     .range {
       position: absolute;
       height: 100%;
-      background-color: var(--slider-range-bg, var(--primary));
+      background: var(--slider-range-bg, var(--primary));
     }
 
     .vertical .range {
@@ -146,7 +146,7 @@ export class Slider extends FormControl {
       height: var(--_thumb);
       border: 1px solid var(--ring);
       border-radius: var(--radius-full);
-      background-color: var(--slider-thumb-bg, white);
+      background: var(--slider-thumb-bg, white);
       transition: box-shadow var(--transition-fast);
     }
 
