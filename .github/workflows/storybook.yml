@@ -4,12 +4,18 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+# Let a deployment that has started finish, so the site is never left half done.
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -26,10 +32,21 @@ jobs:
           npm run build
           npm run build-storybook
 
-      - name: Create .nojekyll file
-        run: touch storybook-static/.nojekyll
-
-      - name: Deploy
-        uses: JamesIves/github-pages-deploy-action@v4.9.0
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
         with:
-          folder: storybook-static
+          path: storybook-static
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
